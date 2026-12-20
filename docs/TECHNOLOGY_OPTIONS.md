@@ -1,6 +1,6 @@
 # TECHNOLOGY OPTIONS – Fase 1
 
-Data: 2026-12-20 · Autore: Agente Opus (PM/Architect) · Stato: **PROPOSTA, in attesa di decisione utente**
+Data: 2026-12-20 · Autore: Agente Opus (PM/Architect) · Stato: **APPROVATO (D-010)** · T7 in attesa dell'esito dello spike (D-013)
 
 Vincoli già approvati: uso personale (D-001), Android (D-002), dati locali (D-003), UI italiana (D-004),
 animazioni stilizzate (D-005), livello misto (D-006), repo pubblico (D-007).

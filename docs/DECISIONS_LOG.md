@@ -14,4 +14,7 @@ Stati: **APPROVATA** (decisa dall'utente), **PROPOSTA** (in attesa dell'utente),
 | D-007 | 2026-12-20 | Il repository resta pubblico | Utente | APPROVATA |
 | D-008 | 2026-12-20 | Integrazione tramite Pull Request per fase | Utente | APPROVATA |
 | D-009 | 2026-12-20 | Documentazione salvata e versionata in `docs/` | Utente | APPROVATA |
-| D-010 | 2026-12-20 | Scelte tecnologiche di Fase 1 (vedi `TECHNOLOGY_OPTIONS.md`, T1–T10) | — | PROPOSTA |
+| D-010 | 2026-12-20 | Scelte tecnologiche di Fase 1 approvate come raccomandate (`TECHNOLOGY_OPTIONS.md`, T1–T10) | Utente | APPROVATA |
+| D-011 | 2026-12-20 | Prototipo (spike) animazioni SVG parametriche, separato dall'app (`prototypes/animation-spike/`) | Utente | APPROVATA |
+| D-012 | 2026-12-20 | Creato il branch `main`; le fasi si integrano con PR verso `main` | Utente | APPROVATA |
+| D-013 | 2026-12-20 | T7 definitiva: figura SVG parametrica, salvo esito dello spike | — | PROPOSTA |
