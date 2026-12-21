@@ -44,9 +44,17 @@ describe('REQ-AUD-02 voce', () => {
     const en = { lang: 'en-US', name: 'en' };
     const it1 = { lang: 'it-IT', name: 'it1' };
     const it2 = { lang: 'it-CH', name: 'it2' };
-    const s = fakeSynth([en, it1, it2]);
+    const s = fakeSynth([{ lang: 'id-ID', name: 'id' }, en, it1, it2]);
     make(s).speak('Squat');
     expect(s.spoken[0]!.voice).toBe(it1);
+  });
+
+  it('REQ-AUD-02 getVoices che lancia: nessun errore', () => {
+    const s = fakeSynth([]);
+    s.synth.getVoices = () => {
+      throw new Error('boom');
+    };
+    expect(() => make(s).speak('x')).not.toThrow();
   });
 
   it('REQ-AUD-02 nessuna voce italiana: voce predefinita non impostata', () => {

@@ -78,6 +78,22 @@ describe('REQ-AUD-01..04 orchestrazione del feedback', () => {
     expect(log).toEqual(['sound:tick', 'vib:short', 'vib:short']);
   });
 
+  it('REQ-AUD-04 getSettings con oggetto nuovo a ogni chiamata, letto una volta per evento anche nella stessa handle', () => {
+    const seq: FeedbackSettings[] = [
+      { sound: true, voice: true, vibration: true },
+      { sound: false, voice: true, vibration: true },
+      { sound: true, voice: false, vibration: false },
+    ];
+    let n = 0;
+    const getSettings = vi.fn(() => ({ ...seq[n++]! }));
+    const { fb, log } = setup(getSettings);
+    expect(getSettings).not.toHaveBeenCalled();
+    const tick: EngineEvent = { type: 'COUNTDOWN_SECOND', secondsLeft: 2 };
+    fb.handle([tick, tick, tick]);
+    expect(getSettings).toHaveBeenCalledTimes(3);
+    expect(log).toEqual(['sound:tick', 'vib:short', 'vib:short', 'sound:tick']);
+  });
+
   it('REQ-AUD-04 tutto spento: nessuna chiamata', () => {
     const { fb, sound, voice, haptics } = setup(() => ({
       sound: false,

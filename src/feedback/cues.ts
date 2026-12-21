@@ -43,12 +43,12 @@ function rawCue(event: EngineEvent, catalog: Catalog): Cue | null {
         }
         case 'rest':
           return { sound: 'rest', speak: 'Riposo', vibrate: 'medium' };
-        case 'countdown':
-        default: {
+        case 'countdown': {
           const speak = spokenNameOf(segment.exerciseId, catalog);
           return speak ? { speak } : null;
         }
       }
+      return null;
     }
     case 'FINISHED':
       return event.completed

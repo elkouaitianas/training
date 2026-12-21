@@ -86,6 +86,36 @@ function tones(ctx: FakeContext) {
 }
 const near = (a: number, b: number) => expect(a).toBeCloseTo(b, 6);
 
+describe('REQ-AUD-05 pack Classico, tabella completa', () => {
+  // [freq, partenza, volume, attacco, fine rilascio, stop dopo l'avvio]
+  const expected: Record<SoundId, number[][]> = {
+    tick: [[880, 0, 0.5, 0.005, 0.12, 0.17]],
+    go: [[1320, 0, 0.5, 0.005, 0.55, 0.6]],
+    end: [
+      [988, 0, 0.45, 0.005, 0.12, 0.17],
+      [740, 0.15, 0.45, 0.005, 0.25, 0.3],
+    ],
+    rest: [[523, 0, 0.4, 0.03, 0.6, 0.65]],
+    finish: [
+      [523, 0, 0.45, 0.005, 0.14, 0.19],
+      [659, 0.14, 0.45, 0.005, 0.14, 0.19],
+      [784, 0.28, 0.45, 0.005, 0.14, 0.19],
+      [1047, 0.42, 0.45, 0.005, 0.7, 0.75],
+    ],
+  };
+  for (const id of Object.keys(expected) as SoundId[]) {
+    it(`REQ-AUD-05 ${id}: ogni nota (frequenza, partenza, volume, attacco, rilascio, stop)`, () => {
+      const { ctx, player } = setup();
+      player.play(id);
+      const got = tones(ctx).map((t) => [t.f, t.start, t.vol, t.attackEnd, t.releaseEnd, t.stop]);
+      expect(got).toHaveLength(expected[id].length);
+      got.forEach((row, i) =>
+        row.forEach((v, j) => expect(v).toBeCloseTo(expected[id][i]![j]!, 6)),
+      );
+    });
+  }
+});
+
 describe('REQ-AUD-05 pack Classico', () => {
   it('REQ-AUD-05 tick: 880 Hz, 0.12 s, vol 0.5, attacco 0.005', () => {
     const { ctx, player } = setup();

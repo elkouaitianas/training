@@ -16,7 +16,11 @@ export function createVoice(
     (typeof SpeechSynthesisUtterance !== 'undefined' ? SpeechSynthesisUtterance : undefined);
 
   function italianVoice(): SpeechSynthesisVoice | undefined {
-    return synth?.getVoices().find((v) => v.lang.toLowerCase().startsWith('it'));
+    try {
+      return synth?.getVoices().find((v) => v.lang.toLowerCase().startsWith('it'));
+    } catch {
+      return undefined;
+    }
   }
 
   // Le voci possono arrivare dopo: riprova a ogni `voiceschanged`.
