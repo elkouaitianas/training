@@ -272,6 +272,7 @@ All'avvio: `navigator.storage.persist()`. `backup.ts` esporta e importa JSON (RE
 
 - Navigazione: stato interno di `App` + `history.pushState`, così il tasto Indietro di Android funziona. Nessuna libreria di routing.
 - Temi: variabili CSS in `tokens.css` per `[data-theme="dark"|"light"]`; "Automatico" usa `prefers-color-scheme`.
+- Browser minimo: Chrome 123 o successivo, per `light-dark()` (D-058). Senza preferenza del sistema, il tema automatico è scuro (D-059). Giro e tempo usano un colore attenuato opaco con contrasto ≥ 7:1 (D-057).
 - Font: Big Shoulders Display, incluso nell'app (OFL), nessuna richiesta di rete.
 - Colori e contrasti: quelli del prototipo `layout-lab-3` (D-037).
 

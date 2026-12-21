@@ -16,56 +16,56 @@ Solo l'Opus PM aggiorna questo file, dopo ogni review approvata.
 | REQ-HOME-04 | T-502 | C, E | `Home.test.tsx`, `home.spec.ts` | NON INIZIATO |
 | REQ-HOME-05 | T-505 | E | `suggest.spec.ts` | NON INIZIATO |
 | REQ-HOME-06 | T-502 | C | `Home.test.tsx` | NON INIZIATO |
-| REQ-WK-01 | T-101 | U | `validate.test.ts` | IN SVILUPPO (T-101 APPROVATO) |
-| REQ-WK-02 | T-101 | U | `validate.test.ts` | IN SVILUPPO (T-101 APPROVATO) |
-| REQ-WK-03 | T-101 | U | `validate.test.ts` | IN SVILUPPO (T-101 APPROVATO) |
-| REQ-WK-04 | T-102 | U | `compile.test.ts` | IN SVILUPPO (T-102 APPROVATO) |
-| REQ-WK-05 | T-102 | U | `compile.test.ts` | IN SVILUPPO (T-102 APPROVATO) |
-| REQ-WK-06 | T-102 | U | `compile.test.ts` | IN SVILUPPO (T-102 APPROVATO) |
-| REQ-WK-07 | T-102 | U | `duration.test.ts` | IN SVILUPPO (T-102 APPROVATO) |
+| REQ-WK-01 | T-101 | U | `validate.test.ts` | APPROVATO |
+| REQ-WK-02 | T-101 | U | `validate.test.ts` | APPROVATO |
+| REQ-WK-03 | T-101 | U | `validate.test.ts` | APPROVATO |
+| REQ-WK-04 | T-102 | U | `compile.test.ts` | APPROVATO |
+| REQ-WK-05 | T-102 | U | `compile.test.ts` | APPROVATO |
+| REQ-WK-06 | T-102 | U | `compile.test.ts` | APPROVATO |
+| REQ-WK-07 | T-102 | U | `duration.test.ts` | APPROVATO |
 | REQ-EX-01 | T-101, T-702 | U | `exercises.test.ts` | IN SVILUPPO (T-101 APPROVATO) |
 | REQ-EX-02 | T-701, T-702 | R | revisione dei contenuti | NON INIZIATO |
 | REQ-EX-03 | T-702 | U | `exercises.test.ts` | NON INIZIATO |
 | REQ-EX-04 | T-701, T-702, T-703 | U | `exercises.test.ts`, `workouts.test.ts` | NON INIZIATO |
-| REQ-EX-05 | T-101, T-702, T-704 | U, M | `exercises.test.ts` | NON INIZIATO |
+| REQ-EX-05 | T-101, T-702, T-704 | U, M | `exercises.test.ts` | IN SVILUPPO (T-101 APPROVATO) |
 | REQ-PRE-01 | T-503 | C, E | `PreWorkout.test.tsx` | NON INIZIATO |
 | REQ-PRE-02 | T-503 | C, E | `PreWorkout.test.tsx`, `prestart.spec.ts` | NON INIZIATO |
 | REQ-PRE-03 | T-503 | C, E | `prestart.spec.ts` | NON INIZIATO |
 | REQ-PRE-04 | T-503 | E | `prestart.spec.ts` | NON INIZIATO |
 | REQ-RUN-01 | T-402 | C, V | `Run.test.tsx`, `run.visual.spec.ts` | NON INIZIATO |
 | REQ-RUN-02 | T-401, T-402 | U, V | `contrast.test.ts`, `run.visual.spec.ts` | NON INIZIATO |
-| REQ-RUN-03 | T-103, T-404 | U, E | `engine.test.ts`, `run.spec.ts` | IN SVILUPPO (T-103 APPROVATO) |
-| REQ-RUN-04 | T-103, T-404 | U, E | `engine.test.ts`, `run.spec.ts` | IN SVILUPPO (T-103 APPROVATO) |
+| REQ-RUN-03 | T-103, T-404 | U, E | `engine.test.ts`, `runner.test.ts`, `run.spec.ts` | IN SVILUPPO (T-103, T-404 APPROVATI; E in T-405) |
+| REQ-RUN-04 | T-103, T-404 | U, E | `engine.test.ts`, `runner.test.ts`, `run.spec.ts` | IN SVILUPPO (T-103, T-404 APPROVATI; E in T-405) |
 | REQ-RUN-05 | T-103, T-402 | U, C | `engine.test.ts`, `Run.test.tsx` | IN SVILUPPO (T-103 APPROVATO) |
 | REQ-RUN-06 | T-103, T-402 | U, C | `engine.test.ts`, `Run.test.tsx` | IN SVILUPPO (T-103 APPROVATO) |
-| REQ-RUN-07 | T-102, T-202, T-402 | U, C, V | `compile.test.ts`, `Run.test.tsx` | NON INIZIATO |
+| REQ-RUN-07 | T-102, T-202, T-402 | U, C, V | `compile.test.ts`, `Run.test.tsx` | IN SVILUPPO (T-102 APPROVATO) |
 | REQ-RUN-08 | T-402 | C, V | `Run.test.tsx` | NON INIZIATO |
 | REQ-RUN-09 | T-103, T-403 | U, E | `engine.test.ts`, `pause.spec.ts` | IN SVILUPPO (T-103 APPROVATO) |
-| REQ-RUN-10 | T-103, T-104, T-404 | U | `engine.prop.test.ts`, `drift.test.ts` | IN SVILUPPO (T-103 APPROVATO) |
+| REQ-RUN-10 | T-103, T-104, T-404 | U | `engine.prop.test.ts`, `drift.test.ts`, `runner.test.ts` | APPROVATO (T-103, T-104, T-404) |
 | REQ-RUN-11 | T-302 | U, M | `wakeLock.test.ts` | IN REVISIONE (T-302 APPROVATO; M da fare) |
 | REQ-RUN-12 | T-302 | U, M | `fullscreen.test.ts` | IN REVISIONE (T-302 APPROVATO; M da fare) |
 | REQ-RUN-13 | T-402, T-802 | E, V | `viewports.spec.ts` | NON INIZIATO |
-| REQ-RUN-14 | T-302, T-404 | U, E | `visibility.test.ts`, `pause.spec.ts` | IN SVILUPPO (T-302 APPROVATO) |
+| REQ-RUN-14 | T-302, T-404 | U, E | `visibility.test.ts`, `runner.test.ts`, `pause.spec.ts` | IN SVILUPPO (T-302, T-404 APPROVATI; E in T-405) |
 | REQ-RUN-15 | T-403 | C, E | `Summary.test.tsx`, `run.spec.ts` | NON INIZIATO |
 | REQ-RUN-16 | T-402 | C, V | `Run.test.tsx` | NON INIZIATO |
 | REQ-RUN-17 | T-402 | C, V | `Run.test.tsx` | NON INIZIATO |
 | REQ-RUN-18 | T-402 | C, V | `Run.test.tsx` | NON INIZIATO |
 | REQ-UI-01 | T-401, T-504 | U, E, V | `contrast.test.ts`, `settings.spec.ts` | NON INIZIATO |
 | REQ-UI-02 | T-501 | R + tua approvazione | — | NON INIZIATO |
-| REQ-SET-01 | T-504, T-601 | C, E | `Settings.test.tsx`, `settings.spec.ts` | NON INIZIATO |
+| REQ-SET-01 | T-504, T-601 | C, E | `Settings.test.tsx`, `settings.spec.ts` | IN SVILUPPO (T-601 APPROVATO; T-504 da fare) |
 | REQ-ANI-01 | T-201, T-702 | U, V | `ik.test.ts`, `exercises.visual.spec.ts` | IN SVILUPPO (T-201 APPROVATO; contenuti in T-702) |
 | REQ-ANI-02 | T-202 | C, V, R | `Figure.test.tsx` | NON INIZIATO |
 | REQ-ANI-03 | T-202 | E, M | `perf.spec.ts` (misura indicativa) | NON INIZIATO |
-| REQ-ANI-04 | T-201 | U | `pose.test.ts` | IN SVILUPPO (T-201 APPROVATO) |
-| REQ-ANI-05 | T-203 | R | `tools/pose-editor/editing.test.ts` | IN REVISIONE (T-203 APPROVATO; M da fare) |
+| REQ-ANI-04 | T-201 | U | `pose.test.ts` | APPROVATO |
+| REQ-ANI-05 | T-203 | R | `tools/pose-editor/editing.test.ts` | APPROVATO |
 | REQ-AUD-01 | T-301 | U, M | `cues.test.ts` | IN REVISIONE (T-301 APPROVATO; M da fare) |
 | REQ-AUD-02 | T-301 | U, M | `cues.test.ts` | IN REVISIONE (T-301 APPROVATO; M da fare) |
 | REQ-AUD-03 | T-301 | U, M | `cues.test.ts` | IN REVISIONE (T-301 APPROVATO; M da fare) |
 | REQ-AUD-04 | T-301, T-504 | U, E | `cues.test.ts`, `settings.spec.ts` | IN SVILUPPO (T-301 APPROVATO; T-504 da fare) |
 | REQ-AUD-05 | T-301 | U, M | `cues.test.ts` | IN REVISIONE (T-301 APPROVATO; M da fare) |
 | REQ-SUG-01 | T-105, T-505 | U, E | `suggest.test.ts`, `suggest.spec.ts` | IN SVILUPPO (T-105 APPROVATO; T-505 da fare) |
-| REQ-HIST-01 | T-506, T-601 | U, E | `history.test.ts`, `history.spec.ts` | NON INIZIATO |
-| REQ-DATA-01 | T-601, T-801 | U, E | `db.test.ts`, `offline.spec.ts` | NON INIZIATO |
+| REQ-HIST-01 | T-506, T-601 | U, E | `history.test.ts`, `history.spec.ts` | IN SVILUPPO (T-601 APPROVATO; T-506 da fare) |
+| REQ-DATA-01 | T-601, T-801 | U, E | `db.test.ts`, `offline.spec.ts` | IN SVILUPPO (T-601 APPROVATO; T-801 da fare) |
 | REQ-DATA-02 | T-602 | U, E | `backup.test.ts` | NON INIZIATO |
 | REQ-NFR-01 | T-801 | E, M | `offline.spec.ts`, `pwa.spec.ts` | NON INIZIATO |
 | REQ-NFR-02 | T-402, T-502…T-506 | R | revisione dei testi | NON INIZIATO |

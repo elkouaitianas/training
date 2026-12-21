@@ -2,7 +2,7 @@
 
 Versione: **1.0 (APPROVATO)** · Data: 2026-12-21 · Stato: approvato dall'utente (D-040).
 
-Riferimenti: `PRODUCT_REQUIREMENTS.md` v1.1 · `TECHNICAL_ARCHITECTURE.md` · `AGENT_WORKFLOW.md` · `TEST_STRATEGY.md` · `CONTENT_PLAN.md`.
+Riferimenti: `PRODUCT_REQUIREMENTS.md` v1.2 · `TECHNICAL_ARCHITECTURE.md` · `AGENT_WORKFLOW.md` · `TEST_STRATEGY.md` · `CONTENT_PLAN.md`.
 
 ## 1. Milestone
 

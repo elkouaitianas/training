@@ -1,6 +1,8 @@
 # AGENT WORKFLOW
 
-Versione: **1.0 (APPROVATO, D-042/D-043/D-047)** · Data: 2026-12-21
+Prima dell’assegnazione segui [il protocollo di coordinamento](AGENT_COORDINATION.md). Registra la consegna e la revisione sullo stesso SHA. Il PM registra DONE dopo l’integrazione nel branch di sviluppo.
+
+Versione: **1.1 (APPROVATO, D-042/D-043/D-047, D-052, D-053)** · Data: 2026-12-21
 
 ## 1. Ruoli
 
@@ -11,7 +13,7 @@ Versione: **1.0 (APPROVATO, D-042/D-043/D-047)** · Data: 2026-12-21
 | **DEV-UI** | Sotto-agente | Sonnet | `src/ui`, `src/app`, `public/` | Introdurre librerie o stili fuori dal linguaggio approvato |
 | **DEV-ANIM** | Sotto-agente | Sonnet | `src/animation`, `src/content`, `tools/pose-editor` | Cambiare il rig senza autorizzazione |
 | **TEST** | Sotto-agente | Sonnet | `tests/`, file `*.test.ts(x)`, `.github/workflows` | Disattivare, saltare o indebolire un test |
-| **REVIEWER** | Sotto-agente indipendente | Opus | Solo `docs/reviews/` | Modificare codice; leggere i report degli sviluppatori prima della propria verifica |
+| **REVIEWER** | Sotto-agente indipendente | Opus; Sonnet secondo §3.1 (D-052) | Solo `docs/reviews/` | Modificare codice; leggere i report degli sviluppatori prima della propria verifica |
 
 Il modello di ogni agente si può cambiare: è una scelta di costo e qualità, non di architettura.
 
@@ -46,6 +48,23 @@ Dettagli:
 7. **Integrazione.** Opus integra il worktree nel branch di sviluppo, aggiorna `REQUIREMENTS_TRACEABILITY.md`, chiude il task.
 
 Il Reviewer **respinge**: approvazioni superficiali, requisiti parziali, test mancanti o deboli, funzioni simulate al posto di quelle vere, problemi noti non documentati.
+
+### 3.1 Efficienza del ciclo (D-052)
+
+Queste regole riducono il costo. Non cambiano il review gate: il PASS del Reviewer resta obbligatorio prima di ogni integrazione.
+
+1. **Verifica sistematica dello sviluppatore prima della consegna.**
+   - Modifica temporaneamente ogni condizione (`if`, `&&`, `||`, `?:`, confronti), ogni lista di eventi e ogni costante rilevante del codice di produzione. Prova almeno: rimozione, negazione, `<` ↔ `<=`, `round`/`floor`/`ceil`.
+   - Per ogni mutazione che sopravvive: aggiungi un test che la uccide, oppure dimostra nel report che è equivalente.
+   - Controlla che ogni ID requisito del task e della riga della matrice di tracciabilità compaia in almeno un test. Scrivi la tabella ID → test nel report.
+   - Usa dati con la stessa forma prodotta dal codice reale (per esempio i segmenti di `compile`).
+2. **Reviewer esaustivo al round 1.** Al round 1 il Reviewer cerca e segnala **tutti** i problemi bloccanti in una volta. Dal round 2 verifica solo le correzioni richieste e le regressioni. Non riapre verifiche già concluse.
+3. **Modello del Reviewer secondo il rischio.**
+   - Opus: round 1 dei task critici (`src/domain`, `src/runner`, `src/storage`, `src/feedback`, `src/platform`, contenuti degli esercizi) e revisione finale della PR di milestone.
+   - Sonnet: round ≥ 2 di sola verifica delle correzioni; task a basso rischio (strumenti di sviluppo, documenti, configurazione senza effetti sull'app).
+   - Il PM sceglie il modello nell'assegnazione della revisione e lo scrive nel registro di coordinamento.
+4. **Una sola revisione indipendente per consegna.** Quando lavorano più piattaforme (Claude, Codex), la revisione è incrociata: una piattaforma rivede le consegne dell'altra. Non si fa una seconda revisione completa della stessa consegna.
+5. **Comandi non ripetuti.** Lo sviluppatore e il Reviewer eseguono la suite completa con la copertura una volta per round. All'integrazione il PM non ripete la suite in locale: controlla la CI verde sul commit integrato.
 
 ## 4. Verifiche manuali (M)
 
@@ -89,6 +108,13 @@ Agente: DEV-CORE | Requisiti: REQ-… | Dipende da: T-…
 - Branch di sviluppo: `claude/friendly-keller-nxpyzc`.
 - Proposta: **una PR verso `main` per ogni milestone** (M0…M8) invece che una per fase, perché la Fase 4 è lunga. Ogni PR contiene solo task con PASS del Reviewer, CI verde.
 - **Merge della PR (richiesta utente del 2026-12-21, D-047):** il Reviewer fa la revisione finale della PR di milestone. Se il suo esito è APPROVATO e la CI è verde, l'Opus PM unisce la PR (squash) senza aspettarti. Se GitHub lo permette, il PM attiva l'auto-merge: GitHub unisce da solo quando la CI diventa verde.
+- **PR per task (D-053):** un task consegnato da una piattaforma diversa dalla sessione PM (per esempio Codex) arriva con una PR verso il branch di sviluppo. Il PM la integra solo dopo il PASS del Reviewer e con la CI verde. La PR di milestone verso `main` non cambia.
+- **Registro di coordinamento (D-053, D-054):** ogni assegnazione passa dal registro su `coordination/state` (`docs/AGENT_COORDINATION.md`).
+  - Un agente prenota da solo solo un task con specifica scritta o approvata dal PM.
+  - Il Reviewer scrive nel registro solo l'esito (approva o respingi); il verbale resta in `docs/reviews/`.
+  - Solo la sessione Claude principale usa `--pm`, con ID `claude-pm`.
+  - Il registro è pubblico: non contiene nomi o dati personali dell'utente.
+  - Il push su `coordination/state` avviene solo con gli script, solo fast-forward, mai forzato. Il branch non si unisce ad altri branch.
 - Il Reviewer non può usare il pulsante "Approve" di GitHub: tutti gli agenti usano il tuo account, e GitHub non permette di approvare una PR propria. La sua approvazione è il file `docs/reviews/M<n>-pr.md` più un commento nella PR.
 - **Il PM non unisce e ti scrive** se:
   - un task resta respinto (FAIL) al momento del merge. Se il Reviewer respinge lo stesso task 2 volte, il PM ti avvisa subito, ma se il task poi passa e la CI è verde il PM unisce senza aspettarti (D-050);

@@ -26,6 +26,9 @@ jobs:
       - name: Installa le dipendenze
         run: npm ci
 
+      - name: Test del coordinamento
+        run: npm run test:agent
+
       - name: Lint
         run: npm run lint
 
