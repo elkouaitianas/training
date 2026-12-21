@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-21 19:12 UTC · **12/33 integrati** · 2 disponibili · 1 inattivi
+Aggiornamento del 2026-12-21 19:32 UTC · **12/33 integrati** · 2 disponibili · 1 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -28,7 +28,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M4 · T-401 | [#6](https://github.com/elkouaitianas/training/issues/6) | IN_PROGRESS · **STALE** | codex-dev-401-a | T-001 | UI · Temi scuro/chiaro/automatico, token, font incluso |
 | M4 · T-402 | — | TODO | — | T-202, T-401 | UI · Schermate esercizio, transizione, riposo (layout Tappetino, giro e tempo in piccolo, fascia, respiro), verticale e orizzontale |
 | M4 · T-403 | — | TODO | — | T-402 | UI · Schermata di pausa, conferma Termina, riepilogo finale |
-| M4 · T-404 | [#8](https://github.com/elkouaitianas/training/issues/8) | IN_PROGRESS | claude-dev-404-a | T-103, T-301, T-302 | CORE · Runner&#58; ciclo rAF, motore, segnali, piattaforma |
+| M4 · T-404 | [#8](https://github.com/elkouaitianas/training/issues/8) | IN_REVIEW | claude-dev-404-a | T-103, T-301, T-302 | CORE · Runner&#58; ciclo rAF, motore, segnali, piattaforma |
 | M4 · T-405 | — | TODO | — | T-402, T-403, T-404 | TEST · E2E del primo workout completo con 3–4 esercizi di prova |
 | M5 · T-501 | — | TODO | — | T-401 | UI · &#42;&#42;Bozze&#42;&#42; di home, prima della partenza, impostazioni, storico, "Ho X minuti" nello stile Tappetino (skill frontend-design) |
 | M5 · T-502 | — | TODO | — | T-501, T-102 | UI · Home con categorie e filtro durata |
@@ -63,7 +63,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-301 | Claude | Claude | Claude | 2 | 0 | Claude | Claude | — | 2026-12-21 12:49 |
 | T-302 | Claude | Claude | Claude | 2 | 0 | Claude | Claude | — | 2026-12-21 11:04 |
 | T-401 | codex-dev-401-a | codex-dev-401-a | — | — | 0 | — | — | — | 2026-12-21 14:55 |
-| T-404 | claude-dev-404-a | claude-dev-404-a | — | — | 0 | — | — | — | 2026-12-21 19:02 |
+| T-404 | claude-dev-404-a | claude-dev-404-a | — | — | 0 | — | — | — | 2026-12-21 19:32 |
 | T-601 | claude-dev-601-a | claude-dev-601-a | claude-review-601-a | 1 | 0 | claude-dev-601-a | claude-pm | — | 2026-12-21 19:12 |
 
 ## Passaggi di consegne
