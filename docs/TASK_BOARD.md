@@ -29,7 +29,7 @@ Nessun task disponibile.
 | M4 · T-403 | [#18](https://github.com/elkouaitianas/training/issues/18) | IN_REVIEW | claude-dev-403-a | T-402 | UI · Schermata di pausa, conferma Termina, riepilogo finale |
 | M4 · T-404 | [#8](https://github.com/elkouaitianas/training/issues/8) | DONE | claude-dev-404-a | T-103, T-301, T-302 | CORE · Runner&#58; ciclo rAF, motore, segnali, piattaforma |
 | M4 · T-405 | — | TODO | — | T-402, T-403, T-404 | TEST · E2E del primo workout completo con 3–4 esercizi di prova |
-| M5 · T-501 | — | IN_PROGRESS | claude-dev-501-a | T-401 | UI · &#42;&#42;Bozze&#42;&#42; di home, prima della partenza, impostazioni, storico, "Ho X minuti" nello stile Tappetino (skill frontend-design) |
+| M5 · T-501 | [#19](https://github.com/elkouaitianas/training/issues/19) | IN_PROGRESS | claude-dev-501-a | T-401 | UI · &#42;&#42;Bozze&#42;&#42; di home, prima della partenza, impostazioni, storico, "Ho X minuti" nello stile Tappetino (skill frontend-design) |
 | M5 · T-502 | — | TODO | — | T-501, T-102 | UI · Home con categorie e filtro durata |
 | M5 · T-503 | — | TODO | — | T-501, T-402 | UI · Prima della partenza&#58; dettagli, istruzioni, modifica parametri, Inizia + 3-2-1 |
 | M5 · T-504 | — | TODO | — | T-501, T-601 | UI · Impostazioni&#58; tema, suoni, voce, vibrazione |
