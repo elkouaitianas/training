@@ -70,7 +70,7 @@ Solo l'Opus PM aggiorna questo file, dopo ogni review approvata.
 | REQ-NFR-01 | T-801 | E, M | `offline.spec.ts`, `pwa.spec.ts` | NON INIZIATO |
 | REQ-NFR-02 | T-402, T-502…T-506 | R | revisione dei testi | NON INIZIATO |
 | REQ-NFR-03 | T-801 | M | checklist manuale | NON INIZIATO |
-| REQ-NFR-04 | T-001, T-002 | R | workflow CI | IN SVILUPPO (T-001 APPROVATO, T-002 da fare) |
+| REQ-NFR-04 | T-001, T-002 | R | workflow CI | IN REVISIONE (T-001, T-002 APPROVATI; CI reale da verificare sulla PR M0) |
 | REQ-NFR-05 | T-202, T-802 | C, E | `a11y.spec.ts` | NON INIZIATO |
 
 Requisiti futuri (LATER-01…07): nessun task in questa versione.
