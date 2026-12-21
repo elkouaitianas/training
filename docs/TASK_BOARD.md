@@ -1,12 +1,16 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-21 22:44 UTC · **19/33 integrati** · 0 disponibili · 0 inattivi
+Aggiornamento del 2026-12-21 22:46 UTC · **20/33 integrati** · 5 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
 ## Disponibili
 
-Nessun task disponibile.
+- **T-502** · UI · Home con categorie e filtro durata
+- **T-503** · UI · Prima della partenza&#58; dettagli, istruzioni, modifica parametri, Inizia + 3-2-1
+- **T-504** · UI · Impostazioni&#58; tema, suoni, voce, vibrazione
+- **T-505** · UI · "Ho X minuti"
+- **T-506** · UI · Storico
 
 ## Piano
 
@@ -29,7 +33,7 @@ Nessun task disponibile.
 | M4 · T-403 | [#18](https://github.com/elkouaitianas/training/issues/18) | DONE | claude-dev-403-a | T-402 | UI · Schermata di pausa, conferma Termina, riepilogo finale |
 | M4 · T-404 | [#8](https://github.com/elkouaitianas/training/issues/8) | DONE | claude-dev-404-a | T-103, T-301, T-302 | CORE · Runner&#58; ciclo rAF, motore, segnali, piattaforma |
 | M4 · T-405 | [#20](https://github.com/elkouaitianas/training/issues/20) | IN_PROGRESS | claude-dev-405-a | T-402, T-403, T-404 | TEST · E2E del primo workout completo con 3–4 esercizi di prova |
-| M5 · T-501 | [#19](https://github.com/elkouaitianas/training/issues/19) | APPROVED | claude-dev-501-a | T-401 | UI · &#42;&#42;Bozze&#42;&#42; di home, prima della partenza, impostazioni, storico, "Ho X minuti" nello stile Tappetino (skill frontend-design) |
+| M5 · T-501 | [#19](https://github.com/elkouaitianas/training/issues/19) | DONE | claude-dev-501-a | T-401 | UI · &#42;&#42;Bozze&#42;&#42; di home, prima della partenza, impostazioni, storico, "Ho X minuti" nello stile Tappetino (skill frontend-design) |
 | M5 · T-502 | — | TODO | — | T-501, T-102 | UI · Home con categorie e filtro durata |
 | M5 · T-503 | — | TODO | — | T-501, T-402 | UI · Prima della partenza&#58; dettagli, istruzioni, modifica parametri, Inizia + 3-2-1 |
 | M5 · T-504 | — | TODO | — | T-501, T-601 | UI · Impostazioni&#58; tema, suoni, voce, vibrazione |
@@ -67,7 +71,7 @@ Nessun task disponibile.
 | T-403 | claude-dev-403-a | claude-dev-403-a | claude-review-403-b | 2 | 1 | claude-dev-403-a | claude-pm | — | 2026-12-21 22:25 |
 | T-404 | claude-dev-404-a | claude-dev-404-a | claude-review-404-b | 2 | 1 | claude-dev-404-a | claude-pm | — | 2026-12-21 19:58 |
 | T-405 | claude-dev-405-a | claude-dev-405-a | — | — | 0 | — | — | — | 2026-12-21 22:42 |
-| T-501 | claude-dev-501-a | claude-dev-501-a | claude-pm | 1 | 0 | claude-dev-501-a | — | — | 2026-12-21 22:41 |
+| T-501 | claude-dev-501-a | claude-dev-501-a | claude-pm | 1 | 0 | claude-dev-501-a | claude-pm | — | 2026-12-21 22:46 |
 | T-601 | claude-dev-601-a | claude-dev-601-a | claude-review-601-a | 1 | 0 | claude-dev-601-a | claude-pm | — | 2026-12-21 19:12 |
 | T-602 | claude-dev-602-a | claude-dev-602-a | claude-review-602-a | 1 | 0 | claude-dev-602-a | claude-pm | — | 2026-12-21 21:03 |
 | T-701 | codex-content-701-a | codex-content-701-a | codex-review-701-b | 1 | 0 | codex-content-701-a | claude-pm | [#15](https://github.com/elkouaitianas/training/pull/15) | 2026-12-21 21:20 |
@@ -111,11 +115,11 @@ Nessun task disponibile.
 | claude-dev-403-a | 0 | 1 | 0 | 1 | 0 |
 | claude-dev-404-a | 0 | 1 | 0 | 1 | 0 |
 | claude-dev-405-a | 1 | 1 | 0 | 0 | 0 |
-| claude-dev-501-a | 1 | 1 | 0 | 1 | 0 |
+| claude-dev-501-a | 0 | 1 | 0 | 1 | 0 |
 | claude-dev-601-a | 0 | 1 | 0 | 1 | 0 |
 | claude-dev-602-a | 0 | 1 | 0 | 1 | 0 |
 | claude-dev-702-a | 1 | 1 | 0 | 0 | 0 |
-| claude-pm | 0 | 0 | 1 | 0 | 9 |
+| claude-pm | 0 | 0 | 1 | 0 | 10 |
 | claude-review-104-b | 0 | 0 | 1 | 0 | 0 |
 | claude-review-202-a | 0 | 0 | 1 | 0 | 0 |
 | claude-review-401-b | 0 | 0 | 1 | 0 | 0 |

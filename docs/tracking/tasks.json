@@ -913,14 +913,14 @@
     "deps": [
       "T-401"
     ],
-    "status": "APPROVED",
+    "status": "DONE",
     "owner": "claude-dev-501-a",
     "developer": "claude-dev-501-a",
     "reviewer": "claude-pm",
     "completedBy": "claude-dev-501-a",
-    "integratedBy": null,
+    "integratedBy": "claude-pm",
     "rounds": 1,
-    "updatedAt": "2026-12-21T22:41:53.498Z",
+    "updatedAt": "2026-12-21T22:46:15.314Z",
     "issue": 19,
     "branch": "claude/t-501",
     "commit": "885389d43b7d80f1e0496c11b5afc52c2b505c35",
@@ -960,6 +960,15 @@
         "to": "APPROVED",
         "commit": "885389d43b7d80f1e0496c11b5afc52c2b505c35",
         "review": "docs/DECISIONS_LOG.md"
+      },
+      {
+        "at": "2026-12-21T22:46:15.314Z",
+        "agent": "claude-pm",
+        "command": "done",
+        "from": "APPROVED",
+        "approval": "utente, D-062",
+        "to": "DONE",
+        "commit": "885389d43b7d80f1e0496c11b5afc52c2b505c35"
       }
     ]
   },
