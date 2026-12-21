@@ -170,17 +170,17 @@
     "deps": [
       "T-103"
     ],
-    "status": "IN_PROGRESS",
+    "status": "IN_REVIEW",
     "owner": "claude-dev-104-a",
     "developer": "claude-dev-104-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 2,
-    "updatedAt": "2026-12-21T18:26:39.129Z",
+    "updatedAt": "2026-12-21T18:36:45.029Z",
     "issue": 4,
     "branch": "claude/friendly-keller-nxpyzc",
-    "commit": "a13889aeda4b2378a1e56c94309d7ecae1073216",
+    "commit": "22d21e305db9a3ace530b216c1fbb4b2addc275f",
     "pr": null,
     "checkpoint": "Revisione superata. Verificare PR #3 prima di integrare.",
     "reason": null,
@@ -232,6 +232,14 @@
         "from": "CLAIMED",
         "to": "IN_PROGRESS",
         "commit": "a13889aeda4b2378a1e56c94309d7ecae1073216"
+      },
+      {
+        "at": "2026-12-21T18:36:45.029Z",
+        "agent": "claude-dev-104-a",
+        "command": "review",
+        "from": "IN_PROGRESS",
+        "to": "IN_REVIEW",
+        "commit": "22d21e305db9a3ace530b216c1fbb4b2addc275f"
       }
     ]
   },
