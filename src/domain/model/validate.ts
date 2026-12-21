@@ -9,6 +9,7 @@ const LIMBS = ['armN', 'armF', 'legN', 'legF'] as const;
 type Range = { readonly min: number; readonly max: number };
 
 const isBlank = (v: unknown): boolean => typeof v !== 'string' || v.trim() === '';
+const isObj = (v: unknown): boolean => typeof v === 'object' && v !== null;
 const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 const isVec = (v: unknown): boolean =>
   Array.isArray(v) && v.length === 2 && v.every((n) => isNum(n));
@@ -82,10 +83,14 @@ function validateAnimation(out: string[], id: string, anim: AnimationClip): void
   const names = Object.keys(anim.poses ?? {});
   if (names.length < 2) out.push(`${base}: servono almeno 2 pose`);
   for (const n of names) validatePose(out, `${base}, posa "${n}"`, anim.poses[n] as Pose);
-  const cycle = anim.cycle ?? [];
+  const cycle = Array.isArray(anim.cycle) ? anim.cycle : [];
   if (cycle.length < 2) out.push(`${base}: il ciclo deve avere almeno 2 passi`);
   cycle.forEach((c, i) => {
     const w = `${base}, ciclo passo ${i + 1}`;
+    if (!isObj(c)) {
+      out.push(`${w}: passo non valido`);
+      return;
+    }
     if (!Object.hasOwn(anim.poses ?? {}, c.pose)) out.push(`${w}: posa "${c.pose}" inesistente`);
     if (!isNum(c.hold) || c.hold < 0 || c.hold >= 1) {
       out.push(`${w}: hold deve essere un numero in [0, 1) (valore ${String(c.hold)})`);
@@ -155,6 +160,10 @@ export function validateWorkout(w: Workout, catalog: Catalog): string[] {
   }
   w.blocks.forEach((b, bi) => {
     const bw = `${where}, blocco ${bi + 1}`;
+    if (!isObj(b)) {
+      out.push(`${bw}: blocco non valido`);
+      return;
+    }
     checkInt(out, bw, 'rounds', b.rounds, LIMITS.rounds);
     checkInt(out, bw, 'restBetweenStepsSec', b.restBetweenStepsSec, LIMITS.restBetweenStepsSec);
     checkInt(out, bw, 'restBetweenRoundsSec', b.restBetweenRoundsSec, LIMITS.restBetweenRoundsSec);
@@ -164,6 +173,10 @@ export function validateWorkout(w: Workout, catalog: Catalog): string[] {
     }
     b.steps.forEach((s, si) => {
       const sw = `${bw}, passo ${si + 1}`;
+      if (!isObj(s)) {
+        out.push(`${sw}: passo non valido`);
+        return;
+      }
       if (s.kind === 'reps') checkInt(out, sw, 'reps', s.reps, LIMITS.reps);
       else if (s.kind === 'time') checkInt(out, sw, 'seconds', s.seconds, LIMITS.seconds);
       else out.push(`${sw}: kind non valido (atteso "reps" o "time")`);
@@ -184,6 +197,10 @@ export function validateWorkout(w: Workout, catalog: Catalog): string[] {
 export function validateCatalog(c: Catalog): string[] {
   const out: string[] = [];
   for (const [key, ex] of Object.entries(c)) {
+    if (!isObj(ex)) {
+      out.push(`catalogo: la voce "${key}" non è un esercizio valido`);
+      continue;
+    }
     if (ex.id !== key) {
       out.push(`catalogo: la chiave "${key}" non coincide con l'id dell'esercizio "${ex.id}"`);
     }

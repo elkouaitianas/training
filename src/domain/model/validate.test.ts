@@ -460,3 +460,54 @@ describe('REQ-EX-01: validazione del catalogo', () => {
     expect(has(validateCatalog({ a: ex('a', { muscles: [] }) }), 'muscles')).toBe(true);
   });
 });
+
+describe('REQ-WK-01/EX-01: elementi null negli elenchi', () => {
+  it('REQ-WK-01: blocco nullo è rifiutato senza eccezioni', () => {
+    const w = workout({ blocks: [null as unknown as Workout['blocks'][0]] });
+    expect(validateWorkout(w, catalog)).toContain('workout "w1", blocco 1: blocco non valido');
+  });
+
+  it('REQ-WK-02: passo nullo è rifiutato senza eccezioni', () => {
+    const w = workout();
+    w.blocks = [{ ...w.blocks[0]!, steps: [null as unknown as Workout['blocks'][0]['steps'][0]] }];
+    expect(validateWorkout(w, catalog)).toContain(
+      'workout "w1", blocco 1, passo 1: passo non valido',
+    );
+  });
+
+  it('REQ-ANI-01: passo del ciclo nullo è rifiutato senza eccezioni', () => {
+    const e = ex('squat');
+    const broken = {
+      ...e,
+      animation: { ...e.animation, cycle: [e.animation.cycle[0], null, e.animation.cycle[1]] },
+    } as unknown as Exercise;
+    expect(validateExercise(broken)).toContain(
+      'esercizio "squat", animazione, ciclo passo 2: passo non valido',
+    );
+  });
+
+  it('REQ-EX-01: voce nulla nel catalogo è rifiutata senza eccezioni', () => {
+    const c = { a: ex('a'), b: null } as unknown as Catalog;
+    expect(validateCatalog(c)).toEqual(['catalogo: la voce "b" non è un esercizio valido']);
+  });
+
+  it('REQ-EX-01: elenchi di stringhe con null non lanciano eccezioni', () => {
+    const e = ex('squat', {
+      muscles: ['ok', null as unknown as string],
+      instructions: [null as unknown as string],
+      commonErrors: [undefined as unknown as string],
+    });
+    const msgs = validateExercise(e);
+    expect(has(msgs, 'muscles contiene voci vuote')).toBe(true);
+    expect(has(msgs, 'instructions contiene voci vuote')).toBe(true);
+    expect(has(msgs, 'commonErrors contiene voci vuote')).toBe(true);
+    const w = workout({ categories: [null as never] });
+    expect(has(validateWorkout(w, catalog), 'categoria non valida')).toBe(true);
+  });
+
+  it('REQ-ANI-01: ciclo non array non lancia eccezioni', () => {
+    const e = ex('squat');
+    const broken = { ...e, animation: { ...e.animation, cycle: 'xx' } } as unknown as Exercise;
+    expect(has(validateExercise(broken), 'almeno 2 passi')).toBe(true);
+  });
+});
