@@ -698,21 +698,21 @@
     "deps": [
       "T-402"
     ],
-    "status": "IN_REVIEW",
+    "status": "IN_PROGRESS",
     "owner": "claude-dev-403-a",
     "developer": "claude-dev-403-a",
-    "reviewer": null,
+    "reviewer": "claude-review-403-a",
     "completedBy": null,
     "integratedBy": null,
-    "rounds": 0,
-    "updatedAt": "2026-12-21T22:03:00.503Z",
+    "rounds": 1,
+    "updatedAt": "2026-12-21T22:11:06.964Z",
     "issue": 18,
     "branch": "claude/t-403",
     "commit": "3fb85f80d139bc50592daa356569fad93d988bb4",
     "pr": null,
     "checkpoint": null,
-    "reason": null,
-    "review": null,
+    "reason": "Mutazione M7 (end azzera skipped) non rilevata: mancano test Salta poi Termina",
+    "review": "docs/reviews/T-403-r1.md",
     "history": [
       {
         "at": "2026-12-21T21:51:25.588Z",
@@ -736,8 +736,19 @@
         "from": "IN_PROGRESS",
         "to": "IN_REVIEW",
         "commit": "3fb85f80d139bc50592daa356569fad93d988bb4"
+      },
+      {
+        "at": "2026-12-21T22:11:06.964Z",
+        "agent": "claude-review-403-a",
+        "command": "reject",
+        "from": "IN_REVIEW",
+        "reason": "Mutazione M7 (end azzera skipped) non rilevata: mancano test Salta poi Termina",
+        "to": "IN_PROGRESS",
+        "commit": "3fb85f80d139bc50592daa356569fad93d988bb4",
+        "review": "docs/reviews/T-403-r1.md"
       }
-    ]
+    ],
+    "rejections": 1
   },
   {
     "id": "T-404",
