@@ -1,5 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { compile } from '../../../domain/compiler';
+import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import type { Exercise, Workout } from '../../../domain/model/types';
 import type { Feedback } from '../../../feedback';
 import { defaultRunnerDeps, useWorkoutRunner } from '../../../runner';
@@ -7,6 +6,7 @@ import type { HistoryRepo } from '../../../storage';
 import { PauseScreen } from '../Pause';
 import { RunScreen } from '../Run';
 import { SummaryScreen } from '../Summary';
+import { prefersReducedMotion, timelineOf } from './session';
 import { summarize } from './summary';
 
 export interface WorkoutSessionProps {
@@ -19,13 +19,12 @@ export interface WorkoutSessionProps {
   onExit: () => void;
   /** Il genitore monta la sessione nel tocco su "Inizia" (T-503): il workout parte subito. */
   autoStart: boolean;
+  /** Tasto Indietro di Android: la sessione scrive qui la sua risposta. */
+  backRef?: RefObject<BackHandler | null> | undefined;
 }
 
-/** `compile` vuole un catalogo: basta quello degli esercizi del workout. */
-function compileWorkout(workout: Workout, exerciseOf: (id: string) => Exercise) {
-  const ids = workout.blocks.flatMap((block) => block.steps.map((step) => step.exerciseId));
-  return compile(workout, Object.fromEntries(ids.map((id) => [id, exerciseOf(id)])));
-}
+/** Vero: l'allenamento è in corso e la schermata resta. Falso: si può uscire. */
+export type BackHandler = () => boolean;
 
 const ignore = () => undefined;
 
@@ -37,13 +36,12 @@ export function WorkoutSession({
   feedback,
   onExit,
   autoStart,
+  backRef,
 }: WorkoutSessionProps) {
   // Timeline e dipendenze nascono una volta sola per sessione (T-404, decisione 1).
-  const [timeline] = useState(() => compileWorkout(workout, exerciseOf));
+  const [timeline] = useState(() => timelineOf(workout, exerciseOf));
   const [deps] = useState(() => defaultRunnerDeps(feedback));
-  const [reducedMotion] = useState(
-    () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false,
-  );
+  const [reducedMotion] = useState(prefersReducedMotion);
   const { snapshot, actions } = useWorkoutRunner(timeline, deps);
   const { status } = snapshot.state;
   const summary = useMemo(
@@ -58,6 +56,19 @@ export function WorkoutSession({
     // `start` non fa nulla se il runner è già partito.
     if (autoStart) actions.start();
   }, [autoStart, actions]);
+
+  // Indietro durante l'allenamento mette in pausa e non chiude (REQ-RUN-09, D-023).
+  useEffect(() => {
+    if (!backRef) return;
+    backRef.current = () => {
+      if (status === 'finished') return false;
+      actions.pause();
+      return true;
+    };
+    return () => {
+      backRef.current = null;
+    };
+  }, [backRef, status, actions]);
 
   // Gli errori dello storico non fermano l'allenamento (REQ-HIST-01).
   useEffect(() => {

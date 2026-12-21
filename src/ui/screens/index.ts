@@ -6,5 +6,7 @@ export { SummaryScreen } from './Summary';
 export type { SummaryScreenProps } from './Summary';
 export { WorkoutSession, summarize } from './Workout';
 export type { WorkoutSessionProps, WorkoutSummary } from './Workout';
+export { PreStartScreen, PreStartFlow } from './PreStart';
+export type { PreStartScreenProps, PreStartFlowProps } from './PreStart';
 export { HomeScreen } from './Home';
 export type { HomeScreenProps } from './Home';

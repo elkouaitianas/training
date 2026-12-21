@@ -13,10 +13,49 @@ test("REQ-HOME-01: all'apertura c'è subito la home, senza schermate intermedie"
   page,
 }) => {
   await page.goto('./');
-  await expect(
-    page.getByText('Nessun allenamento disponibile. Il catalogo è in costruzione.'),
-  ).toBeVisible();
+  await expect(page.locator('.card')).toHaveCount(12);
   await expect(page.getByRole('dialog')).toHaveCount(0);
+});
+
+test('REQ-HOME-02 / REQ-HOME-03: i filtri sui 12 workout veri', async ({ page }) => {
+  await page.goto('./');
+  const names = page.locator('.card .card-name');
+  const category = page.getByRole('combobox', { name: 'Filtra per categoria' });
+  const duration = page.getByRole('combobox', { name: 'Filtra per durata' });
+
+  for (const [value, expected] of [
+    ['full-body', ['Corpo intero rapido', 'Corpo intero completo']],
+    ['parte-alta', ['Braccia e spalle base', 'Parte alta forza']],
+    ['parte-bassa', ['Gambe base', 'Gambe di fuoco']],
+    ['core', ['Core breve', 'Core avanzato']],
+    ['cardio', ['Cardio base', 'Cardio HIIT']],
+    ['mobilita', ['Risveglio mobilità', 'Allungamento completo']],
+  ] as const) {
+    await category.selectOption(value);
+    await expect(names).toHaveText([...expected]);
+  }
+
+  await category.selectOption('all');
+  await duration.selectOption('short');
+  await expect(names).toHaveText([
+    'Corpo intero rapido',
+    'Braccia e spalle base',
+    'Gambe base',
+    'Core breve',
+    'Cardio base',
+    'Risveglio mobilità',
+  ]);
+  await duration.selectOption('long');
+  await expect(names).toHaveText([
+    'Corpo intero completo',
+    'Parte alta forza',
+    'Gambe di fuoco',
+    'Core avanzato',
+    'Cardio HIIT',
+    'Allungamento completo',
+  ]);
+  await category.selectOption('core');
+  await expect(names).toHaveText(['Core avanzato']);
 });
 
 test('REQ-HOME-06: il tasto Indietro del telefono torna alla home', async ({ page }) => {
@@ -31,7 +70,7 @@ test('REQ-HOME-06: il tasto Indietro del telefono torna alla home', async ({ pag
   }
 });
 
-// Il catalogo vero è vuoto (T-702, T-703): un server Vite monta l'app con dati di prova.
+// Misure con dati fissi: un server Vite monta l'app con un catalogo di prova.
 const exercise = (...muscles: string[]) => ({ muscles, secondsPerRep: 2.5 });
 const catalog = {
   squat: exercise('Gambe', 'Glutei'),
@@ -93,9 +132,14 @@ function harness(): Plugin {
         ? `import { createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from '/src/app/App.tsx';
+import { CATALOG } from '/src/content/index.ts';
 import '/src/ui/theme/fonts.css';
 import '/src/ui/theme/tokens.css';
-createRoot(document.getElementById('root')).render(createElement(App, ${JSON.stringify({ workouts, catalog })}));`
+// "Prima della partenza" vuole un esercizio completo: i dati di prova si appoggiano a uno vero.
+const data = ${JSON.stringify({ workouts, catalog })};
+for (const [id, e] of Object.entries(data.catalog))
+  data.catalog[id] = { ...CATALOG.exercises.squat, name: id, ...e, id };
+createRoot(document.getElementById('root')).render(createElement(App, data));`
         : null,
     configureServer(server) {
       server.middlewares.use((req, res, next) => {

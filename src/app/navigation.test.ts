@@ -71,4 +71,64 @@ describe('navigation', () => {
     unmount();
     expect(remove).toHaveBeenCalledWith('popstate', listener);
   });
+
+  const session = { screen: 'session', workout } as const;
+  const prestart = { screen: 'prestart', workout } as const;
+
+  function inSession(answer: boolean | null) {
+    const forward = vi.spyOn(window.history, 'forward').mockImplementation(() => undefined);
+    const back = vi.spyOn(window.history, 'back').mockImplementation(() => undefined);
+    const handler = answer === null ? null : vi.fn(() => answer);
+    const ref = { current: handler };
+    const hook = renderHook(() => useNavigation(ref));
+    act(() => hook.result.current.go(session));
+    return { ...hook, forward, back, handler };
+  }
+
+  it.each([prestart, { screen: 'home' }])(
+    'REQ-RUN-09: con la sessione in corso Indietro su $screen torna avanti',
+    (state) => {
+      const { result, forward, back, handler } = inSession(true);
+      pop(state);
+      expect(handler).toHaveBeenCalledTimes(1);
+      expect(forward).toHaveBeenCalledTimes(1);
+      expect(back).not.toHaveBeenCalled();
+      expect(result.current.route).toEqual(session);
+      // Il ritorno sulla voce della sessione non richiama la sessione.
+      pop(session);
+      expect(handler).toHaveBeenCalledTimes(1);
+      expect(result.current.route).toEqual(session);
+    },
+  );
+
+  it.each([false, null])(
+    'REQ-RUN-09: sessione finita (risposta %s), l’uscita salta "prima della partenza"',
+    (answer) => {
+      const { result, forward, back } = inSession(answer);
+      pop(prestart);
+      expect(back).toHaveBeenCalledTimes(1);
+      expect(forward).not.toHaveBeenCalled();
+      expect(result.current.route).toEqual(session);
+      pop({ screen: 'home' });
+      expect(back).toHaveBeenCalledTimes(1);
+      expect(result.current.route).toEqual({ screen: 'home' });
+    },
+  );
+
+  it('REQ-RUN-09: fuori dalla sessione Indietro non interroga la sessione', () => {
+    const handler = vi.fn(() => true);
+    const ref = { current: handler };
+    const { result } = renderHook(() => useNavigation(ref));
+    act(() => result.current.go(prestart));
+    pop(null);
+    expect(handler).not.toHaveBeenCalled();
+    expect(result.current.route).toBe(HOME);
+  });
+
+  it('REQ-RUN-09: "Avanti" su una sessione chiusa riapre "prima della partenza"', () => {
+    const { result } = renderHook(() => useNavigation());
+    pop(session);
+    expect(result.current.route).toEqual(prestart);
+    expect(window.history.state).toEqual(prestart);
+  });
 });

@@ -1,28 +1,18 @@
 import { useRef, useState } from 'react';
+import { CATALOG } from '../content';
 import type { Catalog, Workout } from '../domain/model';
+import { createFeedback, DEFAULT_FEEDBACK_SETTINGS, type Feedback } from '../feedback';
+import { createHistoryRepo, openDatabase, type HistoryRepo } from '../storage';
 import { BackButton, HOME_CHOICES, HomeScreen, type HomeChoices } from '../ui/screens/Home';
+import { PreStartFlow } from '../ui/screens/PreStart';
+import type { BackHandler } from '../ui/screens/Workout';
 import { useNavigation } from './navigation';
-
-// Il catalogo è vuoto fino a T-702 (esercizi) e T-703 (workout): qui si collegano i dati.
-const NO_WORKOUTS: readonly Workout[] = [];
-const NO_CATALOG: Catalog = {};
 
 export interface AppProps {
   workouts?: readonly Workout[];
   catalog?: Catalog;
-}
-
-interface PreStartSlotProps {
-  /** Workout scelto: una scheda, oppure la proposta di "Ho X minuti" (D-062). */
-  workout: Workout;
-  catalog: Catalog;
-  /** Ritorno alla home. */
-  onExit: () => void;
-}
-
-/** Punto di aggancio di T-503: il PM sostituisce il contenuto con `PreStartFlow`. */
-function PreStartSlot({ workout, onExit }: PreStartSlotProps) {
-  return <Placeholder title={workout.name} onBack={onExit} />;
+  history?: HistoryRepo;
+  feedback?: Feedback;
 }
 
 /** Schermata non ancora pronta: titolo e Indietro. */
@@ -37,8 +27,19 @@ function Placeholder({ title, onBack }: { title: string; onBack: () => void }) {
   );
 }
 
-export function App({ workouts = NO_WORKOUTS, catalog = NO_CATALOG }: AppProps) {
-  const { route, go, back } = useNavigation();
+export function App({
+  workouts = CATALOG.workouts,
+  catalog = CATALOG.exercises,
+  history,
+  feedback,
+}: AppProps) {
+  const sessionBack = useRef<BackHandler | null>(null);
+  const { route, go, back } = useNavigation(sessionBack);
+  const [historyRepo] = useState(() => history ?? createHistoryRepo(openDatabase()));
+  // Le impostazioni salvate si collegano con la loro schermata (T-504).
+  const [signals] = useState(
+    () => feedback ?? createFeedback({ catalog, getSettings: () => DEFAULT_FEEDBACK_SETTINGS }),
+  );
   // Le scelte della home restano quando si torna indietro.
   const [choices, setChoices] = useState(HOME_CHOICES);
   const scrollRef = useRef({ page: 0, list: 0 });
@@ -57,10 +58,20 @@ export function App({ workouts = NO_WORKOUTS, catalog = NO_CATALOG }: AppProps) 
           onSettings={() => go({ screen: 'settings' })}
         />
       );
-    // `PreStartFlow` monta da sé la sessione: le due schermate usano lo stesso aggancio.
+    // `PreStartFlow` monta da sé la sessione: le due schermate usano lo stesso elemento.
     case 'prestart':
     case 'session':
-      return <PreStartSlot workout={route.workout} catalog={catalog} onExit={back} />;
+      return (
+        <PreStartFlow
+          workout={route.workout}
+          exerciseOf={(id) => catalog[id]!}
+          history={historyRepo}
+          feedback={signals}
+          onStart={() => go({ screen: 'session', workout: route.workout })}
+          onExit={back}
+          backRef={sessionBack}
+        />
+      );
     case 'settings':
       return <Placeholder title="Impostazioni" onBack={back} />;
     case 'history':
