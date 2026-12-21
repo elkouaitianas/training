@@ -940,17 +940,17 @@
     "deps": [
       "T-601"
     ],
-    "status": "IN_PROGRESS",
+    "status": "IN_REVIEW",
     "owner": "claude-dev-602-a",
     "developer": "claude-dev-602-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-21T20:51:09.808Z",
+    "updatedAt": "2026-12-21T20:56:25.334Z",
     "issue": 12,
     "branch": "claude/t-602",
-    "commit": null,
+    "commit": "a09a884358284ce7d32d6fcb56592022f6252a46",
     "pr": null,
     "checkpoint": null,
     "reason": null,
@@ -970,6 +970,14 @@
         "command": "start",
         "from": "CLAIMED",
         "to": "IN_PROGRESS"
+      },
+      {
+        "at": "2026-12-21T20:56:25.334Z",
+        "agent": "claude-dev-602-a",
+        "command": "review",
+        "from": "IN_PROGRESS",
+        "to": "IN_REVIEW",
+        "commit": "a09a884358284ce7d32d6fcb56592022f6252a46"
       }
     ]
   },
