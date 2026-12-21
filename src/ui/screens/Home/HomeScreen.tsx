@@ -1,4 +1,4 @@
-import { useMemo, useRef, type ReactNode } from 'react';
+import { useLayoutEffect, useMemo, useRef, type ReactNode, type RefObject } from 'react';
 import { compile, plannedDurationMs } from '../../../domain/compiler';
 import type { Catalog, Category, Level, Workout } from '../../../domain/model';
 import { suggest } from '../../../domain/suggest';
@@ -23,11 +23,19 @@ export const HOME_CHOICES: HomeChoices = {
   duration: 'all',
 };
 
+/** Scorrimento della pagina (verticale) e della colonna dell'elenco (orizzontale). */
+export interface HomeScroll {
+  page: number;
+  list: number;
+}
+
 export interface HomeScreenProps {
   /** Già validati. */
   workouts: readonly Workout[];
   catalog: Catalog;
   choices: HomeChoices;
+  /** Conserva lo scorrimento quando la home si smonta. */
+  scrollRef: RefObject<HomeScroll>;
   onChoose: (change: Partial<HomeChoices>) => void;
   onOpen: (workout: Workout) => void;
   onHistory: () => void;
@@ -119,6 +127,7 @@ export function HomeScreen({
   workouts,
   catalog,
   choices,
+  scrollRef,
   onChoose,
   onOpen,
   onHistory,
@@ -126,6 +135,17 @@ export function HomeScreen({
 }: HomeScreenProps) {
   const { minutes, suggestCategory, category, duration } = choices;
   const list = useRef<HTMLDivElement>(null);
+  const page = useRef<HTMLElement>(null);
+  const column = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const main = page.current!;
+    const side = column.current;
+    main.scrollTop = scrollRef.current.page;
+    if (side) side.scrollTop = scrollRef.current.list;
+    return () => {
+      scrollRef.current = { page: main.scrollTop, list: side?.scrollTop ?? 0 };
+    };
+  }, [scrollRef]);
   const cards = useMemo(
     () =>
       workouts.map((workout) => {
@@ -172,7 +192,7 @@ export function HomeScreen({
 
   if (workouts.length === 0) {
     return (
-      <main className="home">
+      <main className="home" ref={page}>
         <h1 className="sr-only">Home Workout</h1>
         <div className="ask-bar end">{links}</div>
         <p className="empty">Nessun allenamento disponibile. Il catalogo è in costruzione.</p>
@@ -181,7 +201,7 @@ export function HomeScreen({
   }
 
   return (
-    <main className="home">
+    <main className="home" ref={page}>
       <h1 className="sr-only">Home Workout</h1>
       <div className="home-split">
         <section className="home-col ask" aria-label="Ho X minuti">
@@ -234,7 +254,7 @@ export function HomeScreen({
             </button>
           </div>
         </section>
-        <div className="home-col">
+        <div className="home-col" ref={column}>
           <button
             type="button"
             className="jump"

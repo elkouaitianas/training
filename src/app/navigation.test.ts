@@ -26,6 +26,16 @@ describe('navigation', () => {
     expect(result.current.route).toEqual({ screen: 'home' });
   });
 
+  it('REQ-HOME-01 / REQ-HOME-06: dopo un ricaricamento, Indietro torna alla home', async () => {
+    // La voce corrente conserva la schermata aperta prima del ricaricamento.
+    window.history.pushState({ screen: 'prestart', workout }, '');
+    const { result } = renderHook(() => useNavigation());
+    expect(window.history.state).toEqual({ screen: 'home' });
+    act(() => result.current.go({ screen: 'history' }));
+    act(() => result.current.back());
+    await waitFor(() => expect(result.current.route).toEqual({ screen: 'home' }));
+  });
+
   it.each([
     { screen: 'prestart', workout },
     { screen: 'session', workout },

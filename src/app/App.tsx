@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { Catalog, Workout } from '../domain/model';
 import { BackButton, HOME_CHOICES, HomeScreen, type HomeChoices } from '../ui/screens/Home';
 import { useNavigation } from './navigation';
@@ -41,6 +41,7 @@ export function App({ workouts = NO_WORKOUTS, catalog = NO_CATALOG }: AppProps) 
   const { route, go, back } = useNavigation();
   // Le scelte della home restano quando si torna indietro.
   const [choices, setChoices] = useState(HOME_CHOICES);
+  const scrollRef = useRef({ page: 0, list: 0 });
 
   switch (route.screen) {
     case 'home':
@@ -49,6 +50,7 @@ export function App({ workouts = NO_WORKOUTS, catalog = NO_CATALOG }: AppProps) 
           workouts={workouts}
           catalog={catalog}
           choices={choices}
+          scrollRef={scrollRef}
           onChoose={(change: Partial<HomeChoices>) => setChoices({ ...choices, ...change })}
           onOpen={(workout) => go({ screen: 'prestart', workout })}
           onHistory={() => go({ screen: 'history' })}

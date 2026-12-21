@@ -164,6 +164,24 @@ test.describe('home con dati di prova', () => {
     await server.close();
   });
 
+  for (const [width, height, selector] of [
+    [360, 640, '.home'],
+    [640, 360, '.home-col:not(.ask)'],
+  ] as const) {
+    test(`REQ-HOME-01: Indietro ritrova l'elenco dov'era, ${width}x${height}`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto(url);
+      const list = page.locator(selector);
+      await page.locator('.card').last().scrollIntoViewIfNeeded();
+      const top = await list.evaluate((el) => el.scrollTop);
+      expect(top).toBeGreaterThan(0);
+      await page.locator('.card').last().click();
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Allungamento completo');
+      await page.goBack();
+      await expect(list).toHaveJSProperty('scrollTop', top);
+    });
+  }
+
   for (const theme of ['dark', 'light'] as const) {
     for (const [width, height] of sizes) {
       const id = `home-${theme}-${width}x${height}`;

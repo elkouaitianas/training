@@ -56,6 +56,7 @@ function show(workouts: Workout[], over: Partial<HomeScreenProps> = {}) {
         workouts={workouts}
         catalog={catalog}
         choices={choices}
+        scrollRef={{ current: { page: 0, list: 0 } }}
         onChoose={(change) => setChoices({ ...choices, ...change })}
         {...spies}
       />

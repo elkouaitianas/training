@@ -21,6 +21,8 @@ export function useNavigation() {
   const [route, setRoute] = useState<Route>(HOME);
 
   useEffect(() => {
+    // Dopo un ricaricamento la voce corrente ha ancora la vecchia schermata: diventa la home.
+    window.history.replaceState(HOME, '');
     const onPop = (event: PopStateEvent) => setRoute(routeOf(event.state));
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);

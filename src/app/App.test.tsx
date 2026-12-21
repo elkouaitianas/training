@@ -79,6 +79,19 @@ describe('App', () => {
     },
   );
 
+  it('REQ-HOME-01: al ritorno da "prima della partenza" l\'elenco è dove era', async () => {
+    show();
+    const scrolled = () =>
+      [...document.querySelectorAll('.home, .home-col:not(.ask)')].map((el) => el.scrollTop);
+    expect(scrolled()).toEqual([0, 0]);
+    document.querySelector('.home')!.scrollTop = 120;
+    document.querySelector('.home-col:not(.ask)')!.scrollTop = 45;
+    click(/Addome controllato/);
+    expect(scrolled()).toEqual([0]);
+    await androidBack();
+    expect(scrolled()).toEqual([120, 45]);
+  });
+
   it('REQ-HOME-02 / REQ-HOME-05: le scelte della home restano dopo Indietro', async () => {
     show();
     click('30');
