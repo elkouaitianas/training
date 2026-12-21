@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-21 18:36 UTC · **10/33 integrati** · 3 disponibili · 1 inattivi
+Aggiornamento del 2026-12-21 18:39 UTC · **10/33 integrati** · 3 disponibili · 1 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -19,7 +19,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M1 · T-101 | — | DONE | Claude | T-001 | CORE · Tipi del modello e validatore |
 | M1 · T-102 | — | DONE | Claude | T-101 | CORE · Compilatore della timeline e durata prevista |
 | M1 · T-103 | — | DONE | Claude | T-102 | CORE · Motore a stati, eventi, selettori |
-| M1 · T-104 | [#4](https://github.com/elkouaitianas/training/issues/4) | IN_REVIEW | claude-dev-104-a | T-103 | TEST · Test di proprietà e test di deriva del motore |
+| M1 · T-104 | [#4](https://github.com/elkouaitianas/training/issues/4) | APPROVED | claude-dev-104-a | T-103 | TEST · Test di proprietà e test di deriva del motore |
 | M1 · T-105 | — | DONE | Claude | T-102 | CORE · Algoritmo "Ho X minuti" |
 | M2 · T-201 | — | DONE | Claude | T-001 | ANIM · Porta in TypeScript rig, IK, pose, &#96;arc&#96;, bounds dal prototipo |
 | M2 · T-202 | — | TODO | — | T-201, T-401 | ANIM · Componenti &#96;Figure&#96; (gesso, temi) e &#96;BreathCircle&#96; |
@@ -57,7 +57,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-101 | Claude | Claude | Claude | 4 | 0 | Claude | Claude | — | 2026-12-21 11:13 |
 | T-102 | Claude | Claude | Claude | 2 | 0 | Claude | Claude | — | 2026-12-21 12:46 |
 | T-103 | Claude | Claude | Claude | 5 | 0 | Claude | Claude | — | 2026-12-21 13:53 |
-| T-104 | Claude → Codex → claude-dev-104-a | claude-dev-104-a | — | 2 | 0 | — | — | — | 2026-12-21 18:36 |
+| T-104 | Claude → Codex → claude-dev-104-a | claude-dev-104-a | claude-review-104-b | 3 | 0 | claude-dev-104-a | — | — | 2026-12-21 18:39 |
 | T-105 | Claude | Claude | Claude | 2 | 0 | Claude | Claude | — | 2026-12-21 12:59 |
 | T-201 | Claude | Claude | Claude | 2 | 0 | Claude | Claude | — | 2026-12-21 12:48 |
 | T-203 | Claude | Claude | Claude | 2 | 0 | Claude | Claude | — | 2026-12-21 13:07 |
@@ -87,5 +87,6 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | Agente | In carico | Sviluppatore | Revisore | Completati | Integrati |
 | --- | --- | --- | --- | --- | --- |
 | Claude | 0 | 10 | 10 | 10 | 10 |
-| claude-dev-104-a | 1 | 1 | 0 | 0 | 0 |
+| claude-dev-104-a | 1 | 1 | 0 | 1 | 0 |
+| claude-review-104-b | 0 | 0 | 1 | 0 | 0 |
 | codex-dev-401-a | 1 | 1 | 0 | 0 | 0 |
