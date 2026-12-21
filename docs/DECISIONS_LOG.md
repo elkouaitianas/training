@@ -38,4 +38,7 @@ Stati: **APPROVATA** (decisa dall'utente), **PROPOSTA** (in attesa dell'utente),
 | D-031 | 2026-12-21 | Layout scelto: direzione 2 · Tappetino | Utente | APPROVATA |
 | D-032 | 2026-12-21 | Tema chiaro selezionabile dalle impostazioni, oltre al tema scuro | Utente | APPROVATA |
 | D-033 | 2026-12-21 | Numeri sempre pieni e nitidi: niente effetto "svuotamento", niente ombre. L'avanzamento passa alla fascia del tappetino | Utente | APPROVATA |
-| D-034 | 2026-12-21 | Visual del riposo da scegliere tra 5 proposte (`prototypes/layout-lab-3/`) | — | PROPOSTA |
+| D-034 | 2026-12-21 | Visual del riposo scelto tra 5 proposte (`prototypes/layout-lab-3/`): vedi D-035 | Utente | APPROVATA |
+| D-035 | 2026-12-21 | Riposo: respiro guidato nella prima parte, negli ultimi 5 s anteprima del prossimo esercizio (= transizione) | Utente | APPROVATA |
+| D-036 | 2026-12-21 | Tema con 3 opzioni: Scuro, Chiaro, Automatico | Utente | APPROVATA |
+| D-037 | 2026-12-21 | Colori del tema chiaro scuriti per un contrasto ≥ 6:1 dei numeri (esercizio `#08624C`, transizione `#97391A`, riposo `#5236C8`) | Opus (correzione tecnica) | APPROVATA |
