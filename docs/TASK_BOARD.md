@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-21 22:11 UTC · **18/33 integrati** · 0 disponibili · 0 inattivi
+Aggiornamento del 2026-12-21 22:19 UTC · **18/33 integrati** · 0 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -26,7 +26,7 @@ Nessun task disponibile.
 | M3 · T-302 | — | DONE | Claude | T-103 | CORE · Wake Lock, schermo intero, visibilità → pausa |
 | M4 · T-401 | [#6](https://github.com/elkouaitianas/training/issues/6) | DONE | codex-dev-401-a | T-001 | UI · Temi scuro/chiaro/automatico, token, font incluso |
 | M4 · T-402 | [#16](https://github.com/elkouaitianas/training/issues/16) | DONE | claude-dev-402-a | T-202, T-401 | UI · Schermate esercizio, transizione, riposo (layout Tappetino, giro e tempo in piccolo, fascia, respiro), verticale e orizzontale |
-| M4 · T-403 | [#18](https://github.com/elkouaitianas/training/issues/18) | IN_PROGRESS | claude-dev-403-a | T-402 | UI · Schermata di pausa, conferma Termina, riepilogo finale |
+| M4 · T-403 | [#18](https://github.com/elkouaitianas/training/issues/18) | IN_REVIEW | claude-dev-403-a | T-402 | UI · Schermata di pausa, conferma Termina, riepilogo finale |
 | M4 · T-404 | [#8](https://github.com/elkouaitianas/training/issues/8) | DONE | claude-dev-404-a | T-103, T-301, T-302 | CORE · Runner&#58; ciclo rAF, motore, segnali, piattaforma |
 | M4 · T-405 | — | TODO | — | T-402, T-403, T-404 | TEST · E2E del primo workout completo con 3–4 esercizi di prova |
 | M5 · T-501 | [#19](https://github.com/elkouaitianas/training/issues/19) | IN_PROGRESS | claude-dev-501-a | T-401 | UI · &#42;&#42;Bozze&#42;&#42; di home, prima della partenza, impostazioni, storico, "Ho X minuti" nello stile Tappetino (skill frontend-design) |
@@ -64,7 +64,7 @@ Nessun task disponibile.
 | T-302 | Claude | Claude | Claude | 2 | 0 | Claude | Claude | — | 2026-12-21 11:04 |
 | T-401 | codex-dev-401-a | codex-dev-401-a | claude-review-401-b | 2 | 1 | codex-dev-401-a | claude-pm | — | 2026-12-21 21:03 |
 | T-402 | claude-dev-402-a | claude-dev-402-a | claude-review-402-b | 2 | 1 | claude-dev-402-a | claude-pm | — | 2026-12-21 21:48 |
-| T-403 | claude-dev-403-a | claude-dev-403-a | claude-review-403-a | 1 | 1 | — | — | — | 2026-12-21 22:11 |
+| T-403 | claude-dev-403-a | claude-dev-403-a | — | 1 | 1 | — | — | — | 2026-12-21 22:19 |
 | T-404 | claude-dev-404-a | claude-dev-404-a | claude-review-404-b | 2 | 1 | claude-dev-404-a | claude-pm | — | 2026-12-21 19:58 |
 | T-501 | claude-dev-501-a | claude-dev-501-a | — | — | 0 | — | — | — | 2026-12-21 22:08 |
 | T-601 | claude-dev-601-a | claude-dev-601-a | claude-review-601-a | 1 | 0 | claude-dev-601-a | claude-pm | — | 2026-12-21 19:12 |
@@ -90,7 +90,7 @@ Nessun task disponibile.
 | T-302 | claude/friendly-keller-nxpyzc | — | — |
 | T-401 | codex/t-401 | Round 2 consegnato in PR &#35;11. Verifica delle correzioni e regressioni. | — |
 | T-402 | claude/t-402 | — | — |
-| T-403 | claude/t-403 | — | Mutazione M7 (end azzera skipped) non rilevata&#58; mancano test Salta poi Termina |
+| T-403 | claude/t-403 | — | — |
 | T-404 | claude/friendly-keller-nxpyzc | — | — |
 | T-501 | claude/t-501 | — | — |
 | T-601 | claude/friendly-keller-nxpyzc | — | — |
@@ -116,7 +116,6 @@ Nessun task disponibile.
 | claude-review-202-a | 0 | 0 | 1 | 0 | 0 |
 | claude-review-401-b | 0 | 0 | 1 | 0 | 0 |
 | claude-review-402-b | 0 | 0 | 1 | 0 | 0 |
-| claude-review-403-a | 0 | 0 | 1 | 0 | 0 |
 | claude-review-404-b | 0 | 0 | 1 | 0 | 0 |
 | claude-review-601-a | 0 | 0 | 1 | 0 | 0 |
 | claude-review-602-a | 0 | 0 | 1 | 0 | 0 |
