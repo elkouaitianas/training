@@ -26,7 +26,7 @@ Solo l'Opus PM aggiorna questo file, dopo ogni review approvata.
 | REQ-EX-01 | T-101, T-702 | U | `exercises.test.ts` | IN SVILUPPO (T-101 APPROVATO) |
 | REQ-EX-02 | T-701, T-702 | R | revisione dei contenuti | NON INIZIATO |
 | REQ-EX-03 | T-702 | U | `exercises.test.ts` | NON INIZIATO |
-| REQ-EX-04 | T-701, T-702, T-703 | U | `exercises.test.ts`, `workouts.test.ts` | NON INIZIATO |
+| REQ-EX-04 | T-701, T-702, T-703 | U | `exercises.test.ts`, `workouts.test.ts` | IN SVILUPPO (T-701 APPROVATO; T-702, T-703 da fare) |
 | REQ-EX-05 | T-101, T-702, T-704 | U, M | `exercises.test.ts` | IN SVILUPPO (T-101 APPROVATO) |
 | REQ-PRE-01 | T-503 | C, E | `PreWorkout.test.tsx` | NON INIZIATO |
 | REQ-PRE-02 | T-503 | C, E | `PreWorkout.test.tsx`, `prestart.spec.ts` | NON INIZIATO |

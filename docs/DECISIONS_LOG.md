@@ -64,3 +64,4 @@ Stati: **APPROVATA** (decisa dall'utente), **PROPOSTA** (in attesa dell'utente),
 | D-057 | 2026-12-21 | Giro e tempo della schermata esercizio (REQ-RUN-01) usano un nuovo colore attenuato opaco con contrasto ≥ 7:1 in entrambi i temi. REQ-RUN-02 invariato. `--soft` resta per la decorazione | Utente | APPROVATA |
 | D-058 | 2026-12-21 | Browser minimo: Chrome 123 o successivo (funzione CSS `light-dark()` usata dai temi, T-401) | Utente | APPROVATA |
 | D-059 | 2026-12-21 | Se il browser non comunica il tema del sistema, il tema automatico usa lo scuro (regola proposta in T-401) | Utente | APPROVATA |
+| D-060 | 2026-12-21 | Precisazioni di T-701 al piano dei contenuti (`CONTENT_PLAN.md` v1.1): lati alternati, affondo basso, varianti facilitate, nomi in italiano dei workout, durate calcolate. Approvate dall'utente con Codex (PR #15) | Utente | APPROVATA |
