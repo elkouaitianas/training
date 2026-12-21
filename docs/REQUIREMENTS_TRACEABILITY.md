@@ -38,7 +38,7 @@ Solo l'Opus PM aggiorna questo file, dopo ogni review approvata.
 | REQ-RUN-04 | T-103, T-404 | U, E | `engine.test.ts`, `runner.test.ts`, `run.spec.ts` | IN SVILUPPO (T-103, T-404 APPROVATI; E in T-405) |
 | REQ-RUN-05 | T-103, T-402 | U, C | `engine.test.ts`, `Run.test.tsx` | IN SVILUPPO (T-103 APPROVATO) |
 | REQ-RUN-06 | T-103, T-402 | U, C | `engine.test.ts`, `Run.test.tsx` | IN SVILUPPO (T-103 APPROVATO) |
-| REQ-RUN-07 | T-102, T-202, T-402 | U, C, V | `compile.test.ts`, `Run.test.tsx` | IN SVILUPPO (T-102 APPROVATO) |
+| REQ-RUN-07 | T-102, T-202, T-402 | U, C, V | `compile.test.ts`, `breath.test.ts`, `BreathCircle.test.tsx`, `Run.test.tsx` | IN SVILUPPO (T-102, T-202 APPROVATI; T-402 da fare) |
 | REQ-RUN-08 | T-402 | C, V | `Run.test.tsx` | NON INIZIATO |
 | REQ-RUN-09 | T-103, T-403 | U, E | `engine.test.ts`, `pause.spec.ts` | IN SVILUPPO (T-103 APPROVATO) |
 | REQ-RUN-10 | T-103, T-104, T-404 | U | `engine.prop.test.ts`, `drift.test.ts`, `runner.test.ts` | APPROVATO (T-103, T-104, T-404) |
@@ -54,8 +54,8 @@ Solo l'Opus PM aggiorna questo file, dopo ogni review approvata.
 | REQ-UI-02 | T-501 | R + tua approvazione | — | NON INIZIATO |
 | REQ-SET-01 | T-504, T-601 | C, E | `Settings.test.tsx`, `settings.spec.ts` | IN SVILUPPO (T-601 APPROVATO; T-504 da fare) |
 | REQ-ANI-01 | T-201, T-702 | U, V | `ik.test.ts`, `exercises.visual.spec.ts` | IN SVILUPPO (T-201 APPROVATO; contenuti in T-702) |
-| REQ-ANI-02 | T-202 | C, V, R | `Figure.test.tsx` | NON INIZIATO |
-| REQ-ANI-03 | T-202 | E, M | `perf.spec.ts` (misura indicativa) | NON INIZIATO |
+| REQ-ANI-02 | T-202 | C, V, R | `Figure.test.tsx` | IN SVILUPPO (T-202 APPROVATO; V e R in T-402) |
+| REQ-ANI-03 | T-202 | E, M | `Figure.test.tsx` (misura indicativa) | IN SVILUPPO (T-202 APPROVATO; M su telefono da fare) |
 | REQ-ANI-04 | T-201 | U | `pose.test.ts` | APPROVATO |
 | REQ-ANI-05 | T-203 | R | `tools/pose-editor/editing.test.ts` | APPROVATO |
 | REQ-AUD-01 | T-301 | U, M | `cues.test.ts` | IN REVISIONE (T-301 APPROVATO; M da fare) |
@@ -71,7 +71,7 @@ Solo l'Opus PM aggiorna questo file, dopo ogni review approvata.
 | REQ-NFR-02 | T-402, T-502…T-506 | R | revisione dei testi | NON INIZIATO |
 | REQ-NFR-03 | T-801 | M | checklist manuale | NON INIZIATO |
 | REQ-NFR-04 | T-001, T-002 | R | workflow CI | IN REVISIONE (T-001, T-002 APPROVATI; CI reale da verificare sulla PR M0) |
-| REQ-NFR-05 | T-202, T-802 | C, E | `a11y.spec.ts` | NON INIZIATO |
+| REQ-NFR-05 | T-202, T-802 | C, E | `a11y.spec.ts` | IN SVILUPPO (T-202 APPROVATO per riduci animazioni; T-802 da fare) |
 
 Requisiti futuri (LATER-01…07): nessun task in questa versione.
 
