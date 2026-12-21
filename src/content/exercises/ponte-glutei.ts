@@ -1,18 +1,5 @@
-import type { Exercise, Pose } from '../../domain/model/types';
-
-/** Posa comune «supino, ginocchia piegate, piedi a terra». */
-export const SUPINE_KNEES_BENT: Pose = {
-  label: 'Schiena a terra',
-  hip: [10, 10],
-  torso: 180,
-  head: 176,
-  armN: { fk: [-5, -3] },
-  armF: { fk: [-6, -4] },
-  legN: { ik: [50, 5], bend: 1 },
-  legF: { ik: [47, 5], bend: 1 },
-  footN: 0,
-  footF: 0,
-};
+import type { Exercise } from '../../domain/model/types';
+import { SUPINE_KNEES_BENT } from './poses';
 
 export const ponteGlutei: Exercise = {
   id: 'ponte-glutei',
@@ -30,7 +17,6 @@ export const ponteGlutei: Exercise = {
   level: 'principiante',
   equipment: 'tappetino',
   secondsPerRep: 2.5,
-  harderId: 'ponte-su-una-gamba',
   animation: {
     poses: {
       down: SUPINE_KNEES_BENT,

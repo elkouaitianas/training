@@ -1,5 +1,5 @@
 import type { Exercise } from '../../domain/model/types';
-import { SUPINE_KNEES_BENT } from './ponte-glutei';
+import { SUPINE_KNEES_BENT } from './poses';
 
 export const crunch: Exercise = {
   id: 'crunch',

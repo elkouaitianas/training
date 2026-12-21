@@ -1,4 +1,5 @@
 import type { Exercise } from '../../domain/model/types';
+import { QUADRUPED } from './poses';
 
 export const gattoEMucca: Exercise = {
   id: 'gatto-e-mucca',
@@ -19,28 +20,22 @@ export const gattoEMucca: Exercise = {
   animation: {
     poses: {
       cat: {
+        ...QUADRUPED,
         label: 'Gatto: espira',
         hip: [-23.9, 49.6],
         torso: 15,
         head: -60,
-        armN: { ik: [26, 5], bend: -1 },
-        armF: { ik: [22, 5], bend: -1 },
         legN: { fk: [262, 180] },
         legF: { fk: [262, 180] },
-        footN: 180,
-        footF: 180,
       },
       cow: {
+        ...QUADRUPED,
         label: 'Mucca: inspira',
         hip: [-34.6, 49.8],
         torso: 1,
         head: 55,
-        armN: { ik: [26, 5], bend: -1 },
-        armF: { ik: [22, 5], bend: -1 },
         legN: { fk: [276, 180] },
         legF: { fk: [276, 180] },
-        footN: 180,
-        footF: 180,
       },
     },
     cycle: [

@@ -1,5 +1,5 @@
 import type { Exercise } from '../../domain/model/types';
-import { SUPINE_KNEES_BENT } from './ponte-glutei';
+import { SUPINE_KNEES_BENT } from './poses';
 
 export const ponteSuUnaGamba: Exercise = {
   id: 'ponte-su-una-gamba',
@@ -21,7 +21,6 @@ export const ponteSuUnaGamba: Exercise = {
   level: 'intermedio',
   equipment: 'tappetino',
   secondsPerRep: 3,
-  easierId: 'ponte-glutei',
   animation: {
     poses: {
       down: SUPINE_KNEES_BENT,

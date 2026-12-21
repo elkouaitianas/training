@@ -50,7 +50,7 @@ const PLAN: Row[] = [
     'B',
     true,
   ],
-  ['cerchi-con-le-braccia', 'Cerchi con le braccia', 'Cerchi con le braccia', 2, 'B', false],
+  ['cerchi-con-le-braccia', 'Cerchi con le braccia', 'Cerchi con le braccia', 4, 'B', false],
 ];
 const LEVEL = { B: 'principiante', I: 'intermedio', A: 'avanzato' } as const;
 const PER_SIDE = ['affondi', 'ponte-su-una-gamba', 'dead-bug', 'bicicletta', 'affondo-basso'];
@@ -88,14 +88,14 @@ const SUPPORT: Record<string, { fixed: Point[]; contacts: number }> = {
   'skip-alto': { fixed: [], contacts: 0 },
   'calciata-ai-glutei': { fixed: [], contacts: 0 },
   scalatore: { fixed: HANDS, contacts: 4 },
-  burpee: { fixed: [], contacts: 24 },
-  bruco: { fixed: TOES, contacts: 56 },
+  burpee: { fixed: [], contacts: 12 },
+  bruco: { fixed: TOES, contacts: 16 },
   'gatto-e-mucca': { fixed: [...HANDS, ...KNEES, ...FEET], contacts: 16 },
   'posizione-del-bambino': { fixed: [...HANDS, ...KNEES, ...FEET], contacts: 16 },
   'cane-a-testa-in-giu': { fixed: [...HANDS, ...TOES], contacts: 8 },
   cobra: { fixed: [...HANDS, 'toeN', 'kneeF', 'ankleF', 'toeF'], contacts: 12 },
   'affondo-basso': { fixed: [], contacts: 84 },
-  'cerchi-con-le-braccia': { fixed: FEET, contacts: 32 },
+  'cerchi-con-le-braccia': { fixed: FEET, contacts: 8 },
 };
 
 const clipOf = (id: string): AnimationClip => exerciseById(id)!.animation;
@@ -120,6 +120,20 @@ const LIMB_OF: Partial<Record<Point, 'armN' | 'armF' | 'legN' | 'legF'>> = {
   ankleF: 'legF',
   toeF: 'legF',
 };
+/** Distanza del punto p dal segmento ab. */
+function segmentDist(
+  p: readonly [number, number],
+  a: readonly [number, number],
+  b: readonly [number, number],
+): number {
+  const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
+  const k = Math.max(
+    0,
+    Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy)),
+  );
+  return dist(p, [a[0] + k * dx, a[1] + k * dy]);
+}
+
 /** Un punto è a terra quando la sua quota non supera questo valore (metà spessore del tratto). */
 const GROUND = 8;
 
@@ -197,9 +211,10 @@ describe('catalogo (REQ-EX-01…05)', () => {
     expect(exerciseById('inesistente')).toBeUndefined();
   });
 
-  it('REQ-EX-02: il tappetino della clip coincide con l’attrezzatura', () => {
+  it('REQ-EX-02: il tappetino della clip segue l’attrezzatura (flessioni: come il prototipo)', () => {
     for (const ex of EXERCISES) {
-      expect(ex.animation.mat, ex.id).toBe(ex.equipment === 'tappetino');
+      const mat = ex.equipment === 'tappetino' || ex.id === 'flessioni';
+      expect(ex.animation.mat, ex.id).toBe(mat);
     }
   });
 
@@ -218,19 +233,11 @@ describe('catalogo (REQ-EX-01…05)', () => {
     expect(actual.sort()).toEqual(expected);
   });
 
-  it('REQ-EX-01: easierId e harderId indicano solo le progressioni, senza cicli', () => {
-    const links = (key: 'easierId' | 'harderId') =>
-      Object.fromEntries(EXERCISES.filter((e) => e[key]).map((e) => [e.id, e[key]]));
-    expect(links('harderId')).toEqual({
-      'flessioni-sulle-ginocchia': 'flessioni',
-      squat: 'squat-con-salto',
-      'ponte-glutei': 'ponte-su-una-gamba',
-    });
-    expect(links('easierId')).toEqual({
-      flessioni: 'flessioni-sulle-ginocchia',
-      'squat-con-salto': 'squat',
-      'ponte-su-una-gamba': 'ponte-glutei',
-    });
+  it('REQ-EX-01: nessuna variante collegata (il piano non ne indica); senza cicli', () => {
+    for (const e of EXERCISES) {
+      expect(e.easierId, e.id).toBeUndefined();
+      expect(e.harderId, e.id).toBeUndefined();
+    }
     for (const key of ['easierId', 'harderId'] as const) {
       for (const start of EXERCISES) {
         const seen = new Set<string>();
@@ -258,7 +265,7 @@ describe('clip (REQ-ANI-01, REQ-EX-03)', () => {
     expect(order('affondi')).toEqual(['stand', 'backN', 'stand', 'backF']);
     expect(order('ponte-su-una-gamba')).toEqual(['down', 'rightUp', 'down', 'leftUp']);
     expect(order('dead-bug')).toEqual(['centre', 'rightLeg', 'centre', 'leftLeg']);
-    expect(order('bicicletta')).toEqual(['rightIn', 'leftIn']);
+    expect(order('bicicletta')).toEqual(['rightIn', 'midToLeft', 'leftIn', 'midToRight']);
     // Lato destro = arto vicino (N): la figura guarda verso destra.
     const stand = at(clipOf('affondi'), 0);
     const back = at(clipOf('affondi'), 0.25);
@@ -306,6 +313,39 @@ describe('clip (REQ-ANI-01, REQ-EX-03)', () => {
     }
   });
 
+  it('REQ-EX-03: bicicletta, le gambe restano distinte per tutto il ciclo', () => {
+    const clip = clipOf('bicicletta');
+    for (const u of phases(clip)) {
+      const s = at(clip, u);
+      expect(dist(s.ankleN, s.ankleF), `u=${u}`).toBeGreaterThan(15);
+    }
+  });
+
+  it('REQ-EX-03: cerchi con le braccia, il gomito resta dritto', () => {
+    const clip = clipOf('cerchi-con-le-braccia');
+    for (const u of phases(clip)) {
+      const s = at(clip, u);
+      expect(dist(s.shoulder, s.wristN), `u=${u}`).toBeCloseTo(RIG.upperArm + RIG.forearm, 6);
+      expect(dist(s.shoulder, s.wristF), `u=${u}`).toBeCloseTo(RIG.upperArm + RIG.forearm, 6);
+    }
+  });
+
+  it.each(['posizione-del-bambino', 'cane-a-testa-in-giu'])(
+    'REQ-EX-03: %s, la testa è staccata dalle braccia',
+    (id) => {
+      const clip = clipOf(id);
+      for (const u of phases(clip)) {
+        const s = at(clip, u);
+        for (const [a, b] of [
+          [s.shoulder, s.elbowN],
+          [s.elbowN, s.wristN],
+        ] as const) {
+          expect(segmentDist(s.headC, a, b), `u=${u}`).toBeGreaterThan(RIG.headR + 3);
+        }
+      }
+    },
+  );
+
   it('REQ-ANI-01: ogni esercizio ha la sua riga di appoggi', () => {
     expect(Object.keys(SUPPORT).sort()).toEqual(EXERCISES.map((e) => e.id).sort());
   });
@@ -337,6 +377,8 @@ describe('clip (REQ-ANI-01, REQ-EX-03)', () => {
         for (const [limb, end] of [
           ['legN', 'ankleN'],
           ['legF', 'ankleF'],
+          ['armN', 'wristN'],
+          ['armF', 'wristF'],
         ] as const) {
           const [from, to] = [a[limb], b[limb]];
           if (!('ik' in from) || !('ik' in to) || dist(from.ik, to.ik) === 0) continue;

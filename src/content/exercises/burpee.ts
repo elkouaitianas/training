@@ -1,6 +1,5 @@
 import type { Exercise } from '../../domain/model/types';
-import { HIGH_PLANK, PUSH_UP_DOWN } from './flessioni';
-import { STANDING, STANDING_HANDS_DOWN } from './squat';
+import { STANDING, HIGH_PLANK, PUSH_UP_DOWN } from './poses';
 
 export const burpee: Exercise = {
   id: 'burpee',
@@ -26,28 +25,16 @@ export const burpee: Exercise = {
   secondsPerRep: 4,
   animation: {
     poses: {
-      stand: STANDING_HANDS_DOWN,
       crouch: {
         ...STANDING,
         label: 'Mani a terra',
-        hip: [-10, 40],
-        torso: 20,
-        head: 30,
-        armN: HIGH_PLANK.armN,
-        armF: HIGH_PLANK.armF,
-      },
-      hop: {
-        ...STANDING,
-        label: 'Salto indietro',
-        hip: [-8, 52],
+        hip: [-10, 50],
         torso: 5,
-        head: 16,
+        head: 18,
         armN: HIGH_PLANK.armN,
         armF: HIGH_PLANK.armF,
-        legN: { ik: [-48, 24], bend: 1 },
-        legF: { ik: [-50, 24], bend: 1 },
-        footN: -40,
-        footF: -40,
+        legN: { ik: [2, 5], bend: 1, arc: 12 },
+        legF: { ik: [-1, 5], bend: 1, arc: 12 },
       },
       plank: {
         ...HIGH_PLANK,
@@ -69,16 +56,13 @@ export const burpee: Exercise = {
         footF: -55,
       },
     },
+    // Ogni passo che tocca `crouch` sposta i piedi: l'arco vale solo per i salti.
     cycle: [
-      { pose: 'stand', hold: 0.05 },
       { pose: 'crouch', hold: 0 },
-      { pose: 'hop', hold: 0 },
       { pose: 'plank', hold: 0 },
       { pose: 'down', hold: 0 },
       { pose: 'plank', hold: 0 },
-      { pose: 'hop', hold: 0 },
       { pose: 'crouch', hold: 0 },
-      { pose: 'stand', hold: 0 },
       { pose: 'air', hold: 0.05 },
     ],
     repsPerCycle: 1,

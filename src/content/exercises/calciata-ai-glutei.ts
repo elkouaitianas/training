@@ -1,5 +1,5 @@
 import type { Exercise } from '../../domain/model/types';
-import { STANDING } from './squat';
+import { STANDING } from './poses';
 
 export const calciataAiGlutei: Exercise = {
   id: 'calciata-ai-glutei',

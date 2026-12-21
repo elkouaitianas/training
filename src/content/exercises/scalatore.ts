@@ -1,5 +1,5 @@
 import type { Exercise } from '../../domain/model/types';
-import { HIGH_PLANK } from './flessioni';
+import { HIGH_PLANK } from './poses';
 
 export const scalatore: Exercise = {
   id: 'scalatore',

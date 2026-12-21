@@ -1,5 +1,5 @@
 import type { Exercise } from '../../domain/model/types';
-import { STANDING } from './squat';
+import { STANDING } from './poses';
 
 export const squatConSalto: Exercise = {
   id: 'squat-con-salto',
@@ -21,7 +21,6 @@ export const squatConSalto: Exercise = {
   level: 'avanzato',
   equipment: 'nessuna',
   secondsPerRep: 3,
-  easierId: 'squat',
   animation: {
     poses: {
       down: {

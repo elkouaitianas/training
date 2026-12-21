@@ -1,5 +1,5 @@
 import type { Exercise } from '../../domain/model/types';
-import { STANDING } from './squat';
+import { STANDING } from './poses';
 
 export const cerchiConLeBraccia: Exercise = {
   id: 'cerchi-con-le-braccia',
@@ -9,8 +9,8 @@ export const cerchiConLeBraccia: Exercise = {
   muscles: ['Deltoidi', 'Cuffia dei rotatori', 'Trapezio'],
   instructions: [
     'Parti in piedi, con le braccia lungo i fianchi.',
-    'Porta le braccia tese avanti e in alto.',
-    'Continua indietro e in basso per chiudere il cerchio.',
+    'Fai un cerchio con le braccia tese: avanti, in alto, indietro, in basso.',
+    'Poi fai un cerchio nel verso opposto.',
     'Muovi le braccia piano.',
   ],
   commonErrors: [
@@ -20,67 +20,26 @@ export const cerchiConLeBraccia: Exercise = {
   ],
   level: 'principiante',
   equipment: 'nessuna',
-  secondsPerRep: 2,
+  secondsPerRep: 4,
   animation: {
+    // Il ciclo interpola gli angoli: il braccio resta teso. Il secondo passo torna indietro.
     poses: {
-      giu: {
+      start: {
         ...STANDING,
-        label: 'Braccia in basso',
-        armN: { ik: [-1.1, 85.3], bend: -1 },
-        armF: { ik: [-5.1, 85.4], bend: -1 },
+        label: 'Cerchio in avanti',
+        armN: { fk: [-90, -90] },
+        armF: { fk: [-96, -96] },
       },
-      'basso-avanti': {
+      turn: {
         ...STANDING,
-        label: 'Avanti in basso',
-        armN: { ik: [39.6, 102.1], bend: -1 },
-        armF: { ik: [36.6, 99.4], bend: -1 },
-      },
-      avanti: {
-        ...STANDING,
-        label: 'Braccia avanti',
-        armN: { ik: [56.4, 142.8], bend: -1 },
-        armF: { ik: [56.3, 138.8], bend: -1 },
-      },
-      'alto-avanti': {
-        ...STANDING,
-        label: 'Avanti in alto',
-        armN: { ik: [39.6, 183.5], bend: -1 },
-        armF: { ik: [42.3, 180.5], bend: -1 },
-      },
-      su: {
-        ...STANDING,
-        label: 'Braccia in alto',
-        armN: { ik: [-1.1, 200.3], bend: -1 },
-        armF: { ik: [2.9, 200.2], bend: -1 },
-      },
-      'alto-dietro': {
-        ...STANDING,
-        label: 'Indietro in alto',
-        armN: { ik: [-41.8, 183.5], bend: -1 },
-        armF: { ik: [-38.8, 186.2], bend: -1 },
-      },
-      dietro: {
-        ...STANDING,
-        label: 'Braccia indietro',
-        armN: { ik: [-58.6, 142.8], bend: -1 },
-        armF: { ik: [-58.5, 146.8], bend: -1 },
-      },
-      'basso-dietro': {
-        ...STANDING,
-        label: 'Indietro in basso',
-        armN: { ik: [-41.8, 102.1], bend: -1 },
-        armF: { ik: [-44.5, 105.1], bend: -1 },
+        label: 'Cerchio indietro',
+        armN: { fk: [270, 270] },
+        armF: { fk: [264, 264] },
       },
     },
     cycle: [
-      { pose: 'giu', hold: 0 },
-      { pose: 'basso-avanti', hold: 0 },
-      { pose: 'avanti', hold: 0 },
-      { pose: 'alto-avanti', hold: 0 },
-      { pose: 'su', hold: 0 },
-      { pose: 'alto-dietro', hold: 0 },
-      { pose: 'dietro', hold: 0 },
-      { pose: 'basso-dietro', hold: 0 },
+      { pose: 'start', hold: 0.04 },
+      { pose: 'turn', hold: 0.04 },
     ],
     repsPerCycle: 1,
     mat: false,

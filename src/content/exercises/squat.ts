@@ -1,25 +1,5 @@
-import type { Exercise, Pose } from '../../domain/model/types';
-
-/** Posa comune «in piedi» (dal prototipo, squat). */
-export const STANDING: Pose = {
-  label: 'In piedi',
-  hip: [-2, 90.8],
-  torso: 89,
-  head: 90,
-  armN: { fk: [-92, -88] },
-  armF: { fk: [-96, -92] },
-  legN: { ik: [2, 5], bend: 1 },
-  legF: { ik: [-1, 5], bend: 1 },
-  footN: 0,
-  footF: 0,
-};
-
-/** Posa «in piedi» con le mani in IK, per le clip che poi appoggiano le mani a terra. */
-export const STANDING_HANDS_DOWN: Pose = {
-  ...STANDING,
-  armN: { ik: [0, 86], bend: -1 },
-  armF: { ik: [-4, 86], bend: -1 },
-};
+import type { Exercise } from '../../domain/model/types';
+import { STANDING } from './poses';
 
 export const squat: Exercise = {
   id: 'squat',
@@ -41,7 +21,6 @@ export const squat: Exercise = {
   level: 'principiante',
   equipment: 'nessuna',
   secondsPerRep: 2.5,
-  harderId: 'squat-con-salto',
   animation: {
     poses: {
       up: STANDING,
