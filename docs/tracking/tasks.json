@@ -190,14 +190,14 @@
         "command": "claim",
         "agent": "Claude",
         "to": "IN_PROGRESS",
-        "source": "storico indicato da Anas"
+        "source": "storico indicato dall'utente"
       },
       {
         "command": "reassign",
         "agent": "Codex",
         "reason": "Limite della sessione Claude",
         "to": "CLAIMED",
-        "source": "passaggio indicato da Anas"
+        "source": "passaggio indicato dall'utente"
       },
       {
         "command": "approve",

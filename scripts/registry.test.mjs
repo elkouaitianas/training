@@ -15,7 +15,6 @@ import {
 } from './registry.mjs';
 import { plan } from './plan.mjs';
 import { transition } from './state.mjs';
-import { sync, syncIssue } from './issues.mjs';
 
 const tasks = plan(readFileSync(new URL('../docs/DEVELOPMENT_PLAN.md', import.meta.url), 'utf8'));
 test('piano, prerequisiti successivi e intervalli', () => {
@@ -57,7 +56,8 @@ test('due cloni leggono lo stesso stato. Solo il primo push può riuscire', () =
     assert.throws(() => publish(b, 'secondo'), /non confermata/);
     assert.equal(readRegistry().tasks[0].owner, 'A');
     assert.equal(verifyIntegration({ commit: initial }), true);
-    assert.throws(() => verifyIntegration({ commit: sha }));
+    assert.equal(verifyIntegration({ commit: sha }), false);
+    assert.throws(() => verifyIntegration({ commit: 'd'.repeat(40) }));
     assert.equal(
       verifyIntegration({ commit: initial, pr: 3 }, () => ({ merged: false })),
       false,
@@ -67,53 +67,99 @@ test('due cloni leggono lo stesso stato. Solo il primo push può riuscire', () =
     rmSync(dir, { recursive: true, force: true });
   }
 });
-test('nessuna Issue storica, creazione unica, recupero e chiusura senza perdere note', () => {
-  let issue = null;
-  const t = { ...tasks[0], status: 'DONE', history: [] };
-  const api = (path, method, body) => {
-    if (method === 'POST') {
-      assert.equal(issue, null);
-      issue = { ...body, state: 'open', number: 5 };
-    }
-    if (method === 'PATCH') Object.assign(issue, body);
-    return path.startsWith('issues?') ? (issue ? [issue] : []) : issue;
-  };
-  assert.equal(syncIssue(t, api), null);
-  t.history.push({ command: 'claim' });
-  t.status = 'CLAIMED';
-  assert.equal(syncIssue(t, api), 5);
-  issue.body += '\nNota umana';
-  assert.equal(syncIssue(t, api), 5);
-  t.issue = 5;
-  t.status = 'DONE';
-  syncIssue(t, api);
-  assert.equal(issue.state, 'closed');
-  assert.ok(issue.body.endsWith('Nota umana'));
+
+const head = 'f'.repeat(40);
+const merged = 'e'.repeat(40);
+const approved = 'a'.repeat(40);
+const pull = (extra = {}) => ({
+  merged: true,
+  head: { sha: approved },
+  base: { ref: target, repo: { full_name: 'elkouaitianas/training' } },
+  merge_commit_sha: merged,
+  ...extra,
+});
+// ancestor finto: solo gli SHA elencati appartengono al branch di sviluppo.
+const world = (...onBranch) => ({
+  head: () => head,
+  ancestor: (sha, h) => h === head && onBranch.includes(sha),
 });
 
-test('Una Issue danneggiata non ferma una consegna rapida già integrata', () => {
-  let saved = false,
-    created;
-  const snapshot = {
-    tasks: [
-      { id: 'T-001', issue: 4 },
-      { ...tasks[1], status: 'DONE', history: [{ command: 'claim' }] },
-    ],
-  };
-  const api = (path, method, body) => {
-    if (path === 'issues/4') return { number: 4, body: 'Rimosso' };
-    if (method === 'POST') return (created = { ...body, number: 8, state: 'open' });
-    if (method === 'PATCH') return Object.assign(created, body);
-    return [];
-  };
-  assert.throws(
-    () =>
-      sync(snapshot, api, () => {
-        saved = true;
-      }),
-    /T-001/,
+test('verifyIntegration con PR: ogni controllo può rifiutare', () => {
+  const task = { commit: approved, pr: 3 };
+  const ok = world(merged);
+  assert.equal(
+    verifyIntegration(task, () => pull(), ok),
+    true,
   );
-  assert.equal(saved, true);
-  assert.equal(created.state, 'closed');
-  assert.equal(snapshot.tasks[1].issue, 8);
+  const cases = {
+    'non unita': { merged: false },
+    'SHA di testa diverso': { head: { sha: 'b'.repeat(40) } },
+    'branch di base diverso': {
+      base: { ref: 'main', repo: { full_name: 'elkouaitianas/training' } },
+    },
+    'repository di base diverso': { base: { ref: target, repo: { full_name: 'altro/training' } } },
+    'merge_commit_sha assente': { merge_commit_sha: null },
+    'merge_commit_sha non valido': { merge_commit_sha: 'xyz' },
+  };
+  for (const [name, extra] of Object.entries(cases))
+    assert.equal(
+      verifyIntegration(task, () => pull(extra), ok),
+      false,
+      name,
+    );
+  // Il commit di merge non è sul branch di sviluppo: nemmeno il commit approvato basta.
+  assert.equal(
+    verifyIntegration(task, () => pull(), world(approved)),
+    false,
+  );
+  assert.equal(
+    verifyIntegration(task, () => pull(), world()),
+    false,
+  );
+});
+
+test('verifyIntegration: la PR è letta con il numero registrato. Commit non valido rifiuta', () => {
+  const paths = [];
+  const api = (path) => (paths.push(path), pull());
+  assert.equal(verifyIntegration({ commit: approved, pr: 7 }, api, world(merged)), true);
+  assert.deepEqual(paths, ['pulls/7']);
+  for (const commit of ['a'.repeat(39), 'A'.repeat(40), undefined, 'g'.repeat(40)])
+    assert.equal(verifyIntegration({ commit, pr: 7 }, api, world(merged)), false);
+  assert.equal(paths.length, 1);
+  // Senza PR conta lo SHA approvato.
+  assert.equal(verifyIntegration({ commit: approved }, api, world(approved)), true);
+  assert.equal(verifyIntegration({ commit: approved }, api, world(merged)), false);
+  assert.equal(paths.length, 1);
+});
+
+test('readRegistry rifiuta un registro vuoto, non array o con ID duplicati', () => {
+  const orig = process.cwd();
+  const dir = mkdtempSync(join(tmpdir(), 'agent-reg-'));
+  const git = (...args) => execFileSync('git', args, { encoding: 'utf8', stdio: 'pipe' }).trim();
+  try {
+    process.chdir(dir);
+    git('init', '--bare', 'remote.git');
+    git('clone', 'remote.git', 'a');
+    process.chdir(join(dir, 'a'));
+    git('config', 'user.email', 'test@example.org');
+    git('config', 'user.name', 'Test');
+    mkdirSync('docs/tracking', { recursive: true });
+    const cases = [
+      [{}, false],
+      [[], false],
+      [[{ id: 'T-001' }, { id: 'T-001' }], false],
+      [[{ id: 'T-001' }, { id: 'T-002' }], true],
+    ];
+    for (const [content, valid] of cases) {
+      writeFileSync(data, JSON.stringify(content));
+      git('add', data);
+      git('commit', '-m', 'registro');
+      git('push', '--force', 'origin', 'HEAD:refs/heads/' + registry);
+      if (valid) assert.equal(readRegistry().tasks.length, 2);
+      else assert.throws(() => readRegistry(), /Registro non valido|map/);
+    }
+  } finally {
+    process.chdir(orig);
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

@@ -76,13 +76,14 @@ export function publish({ base, tasks }, message) {
   }
 }
 
+// Il percorso vuoto legge il repository stesso.
 export function gh(path, method = 'GET', payload) {
   return JSON.parse(
     execFileSync(
       'gh',
       [
         'api',
-        'repos/' + repo + '/' + path,
+        'repos/' + repo + (path ? '/' + path : ''),
         '--method',
         method,
         ...(payload ? ['--input', '-'] : []),
@@ -92,7 +93,22 @@ export function gh(path, method = 'GET', payload) {
   );
 }
 
-export function verifyIntegration(task, api = gh) {
+function isAncestor(sha, head) {
+  try {
+    git(['merge-base', '--is-ancestor', sha, head]);
+    return true;
+  } catch (e) {
+    if (e.status === 1) return false;
+    throw e;
+  }
+}
+
+// api e ops sono parametri per i test. ops.head dà la testa del branch di sviluppo.
+export function verifyIntegration(
+  task,
+  api = gh,
+  ops = { head: () => remoteHead(target), ancestor: isAncestor },
+) {
   if (!/^[a-f0-9]{40}$/.test(task.commit)) return false;
   let sha = task.commit;
   if (task.pr) {
@@ -102,7 +118,5 @@ export function verifyIntegration(task, api = gh) {
     sha = p.merge_commit_sha;
   }
   if (!/^[a-f0-9]{40}$/.test(sha)) return false;
-  const head = remoteHead(target);
-  git(['merge-base', '--is-ancestor', sha, head]);
-  return true;
+  return ops.ancestor(sha, ops.head());
 }

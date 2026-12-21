@@ -1,6 +1,11 @@
 // La prenotazione scade solo per segnalazione. Il PM decide se riassegnare.
 const active = ['CLAIMED', 'IN_PROGRESS', 'IN_REVIEW'];
 const manual = ['T-501', 'T-701', 'T-704', 'T-803'];
+// D-053: solo la sessione principale del PM può usare --pm.
+export const pmAgent = 'claude-pm';
+
+// Chi ha preso in carico il task: per reassign è il nuovo titolare, non il PM.
+export const assignee = (e) => e.assignee ?? e.agent;
 
 export function stale(t, now = new Date().toISOString()) {
   return active.includes(t.status) && Date.parse(now) - Date.parse(t.updatedAt) >= 60 * 60 * 1000;
@@ -52,7 +57,11 @@ export function transition(tasks, command, id, options, now = new Date().toISOSt
   const owner = () => check(t.owner === agent, 'Task riservato a ' + t.owner);
   const reason = () => (event.reason = required(options, 'reason'));
   const approval = () => (event.approval = required(options, 'approval'));
-  const pm = () => check(options.pm === true, 'Serve la conferma del PM (--pm).');
+  const pm = () =>
+    check(
+      options.pm === true && agent === pmAgent,
+      'Serve la conferma del PM (--pm, solo ' + pmAgent + ').',
+    );
   function checkpoint() {
     if (options.checkpoint != null) next.checkpoint = required(options, 'checkpoint');
     if (options.commit != null) next.commit = revision(options);
@@ -102,20 +111,27 @@ export function transition(tasks, command, id, options, now = new Date().toISOSt
       next.status = 'TODO';
       next.owner = next.developer = null;
       break;
-    case 'reassign':
+    case 'reassign': {
       pm();
+      const to = required(options, 'to');
+      check(/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}$/.test(to), 'Identificativo agente non valido.');
+      const delivered = ['APPROVED', 'PR_OPEN'].includes(t.status);
       check(
-        stale(t, now) || ['PAUSED', 'BLOCKED'].includes(t.status),
-        'Il task non è sospeso, bloccato o inattivo.',
+        delivered || stale(t, now) || ['PAUSED', 'BLOCKED'].includes(t.status),
+        'Il task non è sospeso, bloccato, inattivo o consegnato.',
       );
-      check(agent.toLowerCase() !== t.owner.toLowerCase(), 'Scegli un altro agente.');
+      check(to.toLowerCase() !== t.owner.toLowerCase(), 'Scegli un altro agente.');
       approval();
       reason();
+      event.assignee = to;
       next.status = 'CLAIMED';
-      next.owner = next.developer = agent;
+      next.owner = next.developer = to;
       next.reason = null;
       next.branch = branch(options);
+      // Il lavoro consegnato perde esito, revisore e PR: serve una nuova revisione.
+      if (delivered) next.reviewer = next.review = next.completedBy = next.pr = null;
       break;
+    }
     case 'rework':
       inState('APPROVED', 'PR_OPEN');
       owner();
@@ -138,7 +154,7 @@ export function transition(tasks, command, id, options, now = new Date().toISOSt
           !t.history.some(
             (e) =>
               ['claim', 'reassign'].includes(e.command) &&
-              e.agent.toLowerCase() === agent.toLowerCase(),
+              assignee(e).toLowerCase() === agent.toLowerCase(),
           ),
         'Serve un revisore indipendente.',
       );
@@ -148,7 +164,8 @@ export function transition(tasks, command, id, options, now = new Date().toISOSt
       );
       next.review = required(options, 'review');
       next.reviewer = agent;
-      next.rounds++;
+      next.rounds = (t.rounds ?? 0) + 1;
+      if (command === 'reject') next.rejections = (t.rejections ?? 0) + 1;
       if (command === 'approve') {
         next.status = 'APPROVED';
         next.completedBy = t.developer;

@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-21 14:55 UTC · **10/33 integrati** · 3 disponibili · 0 inattivi
+Aggiornamento del 2026-12-21 18:26 UTC · **10/33 integrati** · 3 disponibili · 1 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -26,7 +26,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M2 · T-203 | — | DONE | Claude | T-201 | ANIM · Editor di pose (solo sviluppo) |
 | M3 · T-301 | — | DONE | Claude | T-103 | CORE · Suoni set A, voce, vibrazione, tabella dei segnali |
 | M3 · T-302 | — | DONE | Claude | T-103 | CORE · Wake Lock, schermo intero, visibilità → pausa |
-| M4 · T-401 | [#6](https://github.com/elkouaitianas/training/issues/6) | IN_PROGRESS | codex-dev-401-a | T-001 | UI · Temi scuro/chiaro/automatico, token, font incluso |
+| M4 · T-401 | [#6](https://github.com/elkouaitianas/training/issues/6) | IN_PROGRESS · **STALE** | codex-dev-401-a | T-001 | UI · Temi scuro/chiaro/automatico, token, font incluso |
 | M4 · T-402 | — | TODO | — | T-202, T-401 | UI · Schermate esercizio, transizione, riposo (layout Tappetino, giro e tempo in piccolo, fascia, respiro), verticale e orizzontale |
 | M4 · T-403 | — | TODO | — | T-402 | UI · Schermata di pausa, conferma Termina, riepilogo finale |
 | M4 · T-404 | — | TODO | — | T-103, T-301, T-302 | CORE · Runner&#58; ciclo rAF, motore, segnali, piattaforma |
@@ -50,20 +50,20 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 
 ## Consegne
 
-| Task | Prese in carico | Sviluppatore | Revisore | Round | Completato da | Integrato da | PR | Aggiornato (UTC) |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T-001 | Claude | Claude | Claude | 4 | Claude | Claude | — | 2026-12-21 10:05 |
-| T-002 | Claude | Claude | Claude | 1 | Claude | Claude | — | 2026-12-21 10:09 |
-| T-101 | Claude | Claude | Claude | 4 | Claude | Claude | — | 2026-12-21 11:13 |
-| T-102 | Claude | Claude | Claude | 2 | Claude | Claude | — | 2026-12-21 12:46 |
-| T-103 | Claude | Claude | Claude | 5 | Claude | Claude | — | 2026-12-21 13:53 |
-| T-104 | Claude → Codex | Codex | Codex-review | 2 | Codex | — | [#3](https://github.com/elkouaitianas/training/pull/3) | 2026-12-21 14:34 |
-| T-105 | Claude | Claude | Claude | 2 | Claude | Claude | — | 2026-12-21 12:59 |
-| T-201 | Claude | Claude | Claude | 2 | Claude | Claude | — | 2026-12-21 12:48 |
-| T-203 | Claude | Claude | Claude | 2 | Claude | Claude | — | 2026-12-21 13:07 |
-| T-301 | Claude | Claude | Claude | 2 | Claude | Claude | — | 2026-12-21 12:49 |
-| T-302 | Claude | Claude | Claude | 2 | Claude | Claude | — | 2026-12-21 11:04 |
-| T-401 | codex-dev-401-a | codex-dev-401-a | — | — | — | — | — | 2026-12-21 14:55 |
+| Task | Prese in carico | Sviluppatore | Revisore | Round | Respinte | Completato da | Integrato da | PR | Aggiornato (UTC) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T-001 | Claude | Claude | Claude | 4 | 0 | Claude | Claude | — | 2026-12-21 10:05 |
+| T-002 | Claude | Claude | Claude | 1 | 0 | Claude | Claude | — | 2026-12-21 10:09 |
+| T-101 | Claude | Claude | Claude | 4 | 0 | Claude | Claude | — | 2026-12-21 11:13 |
+| T-102 | Claude | Claude | Claude | 2 | 0 | Claude | Claude | — | 2026-12-21 12:46 |
+| T-103 | Claude | Claude | Claude | 5 | 0 | Claude | Claude | — | 2026-12-21 13:53 |
+| T-104 | Claude → Codex | Codex | Codex-review | 2 | 0 | Codex | — | [#3](https://github.com/elkouaitianas/training/pull/3) | 2026-12-21 14:34 |
+| T-105 | Claude | Claude | Claude | 2 | 0 | Claude | Claude | — | 2026-12-21 12:59 |
+| T-201 | Claude | Claude | Claude | 2 | 0 | Claude | Claude | — | 2026-12-21 12:48 |
+| T-203 | Claude | Claude | Claude | 2 | 0 | Claude | Claude | — | 2026-12-21 13:07 |
+| T-301 | Claude | Claude | Claude | 2 | 0 | Claude | Claude | — | 2026-12-21 12:49 |
+| T-302 | Claude | Claude | Claude | 2 | 0 | Claude | Claude | — | 2026-12-21 11:04 |
+| T-401 | codex-dev-401-a | codex-dev-401-a | — | — | 0 | — | — | — | 2026-12-21 14:55 |
 
 ## Passaggi di consegne
 

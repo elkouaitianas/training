@@ -1,14 +1,41 @@
 import { parseArgs } from 'node:util';
+import { pathToFileURL } from 'node:url';
 import { transition, available, stale } from './state.mjs';
 import { readRegistry, publish, verifyIntegration, gh, repo, target } from './registry.mjs';
 import { board } from './board.mjs';
 
-function main() {
-  const strings = ['agent', 'branch', 'reason', 'commit', 'pr', 'checkpoint', 'review', 'approval'];
+// Controlla che la PR registrata sia aperta e contenga il commit approvato.
+export function checkPullRequest(item, api = gh) {
+  const p = api('pulls/' + item.pr);
+  if (
+    p.state !== 'open' ||
+    p.base.ref !== target ||
+    p.head.repo?.full_name !== repo ||
+    p.head.ref !== item.branch ||
+    p.head.sha !== item.commit
+  )
+    throw Error('PR o commit non corrispondente');
+}
+
+// Restituisce le righe da stampare. Le dipendenze sono parametri per i test.
+export function run(argv, deps = {}) {
+  const d = { readRegistry, publish, verifyIntegration, gh, ...deps };
+  const strings = [
+    'agent',
+    'to',
+    'branch',
+    'reason',
+    'commit',
+    'pr',
+    'checkpoint',
+    'review',
+    'approval',
+  ];
   const {
     positionals: [cmd, id, ...extra],
     values: o,
   } = parseArgs({
+    args: argv,
     allowPositionals: true,
     options: {
       ...Object.fromEntries(strings.map((k) => [k, { type: 'string' }])),
@@ -17,57 +44,51 @@ function main() {
     },
   });
   if (!cmd || cmd === 'help')
-    return console.log(
+    return [
       'list | status [ID] | board | claim/start/heartbeat/pause/block/resume/release/reassign/review/approve/reject/rework/pr/done ID --agent SESSIONE. Leggi docs/AGENT_COORDINATION.md.',
-    );
+    ];
   if (extra.length) throw Error('Troppi argomenti');
-  const snapshot = readRegistry();
+  const snapshot = d.readRegistry();
   const { tasks } = snapshot;
   const item = tasks.find((t) => t.id === id);
   if (id && !item) throw Error('Task sconosciuto');
-  if (cmd === 'board') return console.log(board(tasks, new Date().toISOString()));
+  if (cmd === 'board') return [board(tasks, new Date().toISOString())];
   if (cmd === 'status' || cmd === 'list') {
     const rows = (item ? [item] : tasks)
       .filter((t) => cmd !== 'list' || available(tasks, t))
       .map((t) => ({
         ...t,
+        rejections: t.rejections ?? 0,
         stale: stale(t),
-        waiting: t.deps.filter((d) => tasks.find((x) => x.id === d)?.status !== 'DONE'),
+        waiting: t.deps.filter((x) => tasks.find((y) => y.id === x)?.status !== 'DONE'),
       }));
-    if (o.json || item)
-      return console.log(JSON.stringify(item ? (rows[0] ?? null) : rows, null, 2));
-    for (const t of rows)
-      console.log(
+    if (o.json || item) return [JSON.stringify(item ? (rows[0] ?? null) : rows, null, 2)];
+    return rows.map((t) =>
+      [
         t.id,
         t.status,
         t.stale ? 'STALE' : '',
         t.role,
         t.owner ?? '-',
         t.waiting.join(','),
+        'respinte=' + t.rejections,
         t.title,
-      );
-    return;
+      ].join(' '),
+    );
   }
   if (!item) throw Error('Specifica il task');
-  if (cmd === 'done') o.verified = verifyIntegration(item);
+  if (cmd === 'done') o.verified = d.verifyIntegration(item);
   transition(tasks, cmd, id, o);
-  if (cmd === 'pr') {
-    const p = gh('pulls/' + item.pr);
-    if (
-      p.state !== 'open' ||
-      p.base.ref !== target ||
-      p.head.repo?.full_name !== repo ||
-      p.head.ref !== item.branch ||
-      p.head.sha !== item.commit
-    )
-      throw Error('PR o commit non corrispondente');
-  }
-  const sha = publish(snapshot, id + ' ' + cmd + ' · ' + o.agent);
-  console.log(id, item.status, item.owner, sha);
+  if (cmd === 'pr') checkPullRequest(item, d.gh);
+  const sha = d.publish(snapshot, id + ' ' + cmd + ' · ' + o.agent);
+  return [[id, item.status, item.owner, sha].join(' ')];
 }
-try {
-  main();
-} catch (e) {
-  console.error(e.message);
-  process.exitCode = 1;
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  try {
+    for (const line of run(process.argv.slice(2))) console.log(line);
+  } catch (e) {
+    console.error(e.message);
+    process.exitCode = 1;
+  }
 }

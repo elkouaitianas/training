@@ -37,16 +37,18 @@ test('Riporta gli autori, la revisione e le consegne senza confondere approvazio
       developer: 'codex',
       reviewer: 'review',
       completedBy: 'codex',
+      rounds: 3,
+      rejections: 2,
       history: [
         { command: 'claim', agent: 'claude' },
         { command: 'heartbeat', agent: 'claude' },
-        { command: 'reassign', agent: 'codex' },
+        { command: 'reassign', agent: 'claude-pm', assignee: 'codex' },
       ],
     },
   ];
   const result = board(tasks, now, 'org/app');
   assert.match(result, /0\/1 integrati/);
-  assert.ok(result.includes('claude → codex | codex | review | — | codex | — |'));
+  assert.ok(result.includes('claude → codex | codex | review | 3 | 2 | codex | — |'));
   assert.ok(result.includes('[#7](https://github.com/org/app/issues/7)'));
   assert.ok(result.includes('[#3](https://github.com/org/app/pull/3)'));
   assert.ok(result.includes('| codex | 0 | 1 | 0 | 1 | 0 |'));
@@ -66,4 +68,10 @@ test('Le note non creano colonne, link o intestazioni', () => {
   );
   assert.doesNotMatch(result, /<img>|\| foo|\n# Test|\[link\]|@everyone|issues\/7/);
   assert.throws(() => board([], now, 'org/app)fake'));
+});
+
+test('Il contatore dei respingimenti vale 0 se il campo manca nel registro', () => {
+  const result = board([{ ...task, status: 'IN_PROGRESS', owner: 'a', rounds: 1 }], now);
+  assert.match(result, /\| Round \| Respinte \|/);
+  assert.ok(result.includes('| T-001 | a | — | — | 1 | 0 | — |'));
 });

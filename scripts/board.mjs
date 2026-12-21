@@ -1,4 +1,4 @@
-import { available, stale } from './state.mjs';
+import { available, stale, assignee } from './state.mjs';
 
 // Le note possono contenere Markdown, menzioni e separatori di colonna.
 function cell(value) {
@@ -9,7 +9,7 @@ function cell(value) {
 
 function owners(task) {
   const events = task.history?.filter((e) => ['claim', 'reassign'].includes(e.command)) ?? [];
-  return events.map((e) => cell(e.agent)).join(' → ') || cell(task.developer || task.owner);
+  return events.map((e) => cell(assignee(e))).join(' → ') || cell(task.developer || task.owner);
 }
 
 function table(columns, rows) {
@@ -68,6 +68,7 @@ export function board(tasks, now, repo = 'elkouaitianas/training') {
           'Sviluppatore',
           'Revisore',
           'Round',
+          'Respinte',
           'Completato da',
           'Integrato da',
           'PR',
@@ -79,6 +80,7 @@ export function board(tasks, now, repo = 'elkouaitianas/training') {
           cell(t.developer),
           cell(t.reviewer),
           cell(t.rounds),
+          cell(String(t.rejections ?? 0)),
           cell(t.completedBy),
           cell(t.integratedBy),
           link('pull', t.pr),
