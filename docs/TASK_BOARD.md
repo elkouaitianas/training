@@ -1,12 +1,11 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-21 20:13 UTC · **13/33 integrati** · 2 disponibili · 0 inattivi
+Aggiornamento del 2026-12-21 20:51 UTC · **13/33 integrati** · 1 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
 ## Disponibili
 
-- **T-602** · CORE · Esportazione e importazione JSON
 - **T-701** · Opus · Approvazione di &#96;CONTENT&#95;PLAN.md&#96;
 
 ## Piano
@@ -37,7 +36,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M5 · T-505 | — | TODO | — | T-501, T-105 | UI · "Ho X minuti" |
 | M5 · T-506 | — | TODO | — | T-501, T-601 | UI · Storico |
 | M6 · T-601 | [#9](https://github.com/elkouaitianas/training/issues/9) | DONE | claude-dev-601-a | T-101 | CORE · Database Dexie, repository impostazioni e storico, storage persistente |
-| M6 · T-602 | — | TODO | — | T-601 | CORE · Esportazione e importazione JSON |
+| M6 · T-602 | — | CLAIMED | claude-dev-602-a | T-601 | CORE · Esportazione e importazione JSON |
 | M7 · T-701 | — | TODO | — | — | Opus · Approvazione di &#96;CONTENT&#95;PLAN.md&#96; |
 | M7 · T-702 | — | TODO | — | T-203, T-701 | ANIM · 27 esercizi&#58; dati, pose, nomi parlati |
 | M7 · T-703 | — | TODO | — | T-702 | CORE · 12 workout |
@@ -65,6 +64,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-401 | codex-dev-401-a | codex-dev-401-a | claude-review-401-a | 1 | 1 | — | — | — | 2026-12-21 20:13 |
 | T-404 | claude-dev-404-a | claude-dev-404-a | claude-review-404-b | 2 | 1 | claude-dev-404-a | claude-pm | — | 2026-12-21 19:58 |
 | T-601 | claude-dev-601-a | claude-dev-601-a | claude-review-601-a | 1 | 0 | claude-dev-601-a | claude-pm | — | 2026-12-21 19:12 |
+| T-602 | claude-dev-602-a | claude-dev-602-a | — | — | 0 | — | — | — | 2026-12-21 20:51 |
 
 ## Passaggi di consegne
 
@@ -84,6 +84,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-401 | codex/t-401 | Consegnato nella PR &#35;11. Revisione incrociata Claude richiesta anche sulla specifica (D-056). | Tipo tema duplicato con ThemeChoice; specifica in conflitto con REQ-RUN-01 su --soft; ID del test del font errato |
 | T-404 | claude/friendly-keller-nxpyzc | — | — |
 | T-601 | claude/friendly-keller-nxpyzc | — | — |
+| T-602 | claude/t-602 | — | — |
 
 ## Attività per agente
 
@@ -93,6 +94,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | claude-dev-104-a | 0 | 1 | 0 | 1 | 0 |
 | claude-dev-404-a | 0 | 1 | 0 | 1 | 0 |
 | claude-dev-601-a | 0 | 1 | 0 | 1 | 0 |
+| claude-dev-602-a | 1 | 1 | 0 | 0 | 0 |
 | claude-pm | 0 | 0 | 0 | 0 | 3 |
 | claude-review-104-b | 0 | 0 | 1 | 0 | 0 |
 | claude-review-401-a | 0 | 0 | 1 | 0 | 0 |
