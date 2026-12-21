@@ -1,6 +1,13 @@
-import { THEME_CHOICES, type HistoryEntry, type HomeWorkoutDb, type Settings } from './db';
-import { createHistoryRepo } from './historyRepo';
-import { createSettingsRepo } from './settingsRepo';
+import type { HistoryEntry, HomeWorkoutDb, Settings } from './db';
+import {
+  createHistoryRepo,
+  hasShape,
+  isHistoryEntry,
+  isObject,
+  isTime,
+  type Shape,
+} from './historyRepo';
+import { createSettingsRepo, isSettings } from './settingsRepo';
 
 export const BACKUP_FORMAT = 'home-workout-backup';
 export const BACKUP_VERSION = 1;
@@ -18,68 +25,29 @@ export type ImportResult = { ok: true; historyCount: number } | { ok: false; err
 
 type ParseResult = { ok: true; backup: BackupFile } | { ok: false; error: string };
 
-type Check = (value: unknown) => boolean;
-/** Un controllo per ogni campo: il compilatore segnala un campo dimenticato. */
-type Shape<T> = Record<keyof T, Check>;
-
-const isText: Check = (value) => typeof value === 'string' && value.length > 0;
-const isBoolean: Check = (value) => typeof value === 'boolean';
-const isTime: Check = (value) => Number.isFinite(value) && (value as number) >= 0;
-const isCount: Check = (value) => Number.isInteger(value) && isTime(value);
-
-const SETTINGS_SHAPE: Shape<Settings> = {
-  theme: (value) => (THEME_CHOICES as readonly unknown[]).includes(value),
-  sound: isBoolean,
-  voice: isBoolean,
-  vibration: isBoolean,
-};
-
-const ENTRY_SHAPE: Shape<HistoryEntry> = {
-  id: (value) => isCount(value) && (value as number) > 0,
-  workoutId: isText,
-  workoutName: isText,
-  startedAt: isTime,
-  durationMs: isTime,
-  completed: isBoolean,
-  roundsCompleted: isCount,
-  exercisesCompleted: isCount,
-};
-
 const BACKUP_SHAPE: Shape<BackupFile> = {
   format: (value) => value === BACKUP_FORMAT,
   version: (value) => value === BACKUP_VERSION,
   exportedAt: isTime,
-  settings: (value) => hasShape(value, SETTINGS_SHAPE),
-  history: (value) => Array.isArray(value) && value.every((e) => hasShape(e, ENTRY_SHAPE)),
+  settings: isSettings,
+  history: (value) => Array.isArray(value) && value.every(isHistoryEntry),
 };
-
-function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
-}
-
-/**
- * Vero se l'oggetto ha tutti e soli i campi previsti, tutti validi.
- * Ogni controllo rifiuta `undefined`: un campo mancante è quindi respinto.
- */
-function hasShape<T>(value: unknown, shape: Shape<T>): boolean {
-  if (!isObject(value)) return false;
-  const checks = Object.entries<Check>(shape);
-  return (
-    Object.keys(value).length === checks.length && checks.every(([key, check]) => check(value[key]))
-  );
-}
 
 function fail(error: string): { ok: false; error: string } {
   return { ok: false, error };
 }
 
 export async function exportBackup(db: HomeWorkoutDb, now: number): Promise<string> {
+  // Una sola transazione: impostazioni e storico sono dello stesso istante.
+  const data = await db.transaction('r', db.settings, db.history, async () => ({
+    settings: await createSettingsRepo(db).get(),
+    history: await createHistoryRepo(db).list(),
+  }));
   const backup: BackupFile = {
     format: BACKUP_FORMAT,
     version: BACKUP_VERSION,
     exportedAt: now,
-    settings: await createSettingsRepo(db).get(),
-    history: await createHistoryRepo(db).list(),
+    ...data,
   };
   return JSON.stringify(backup, null, 2);
 }

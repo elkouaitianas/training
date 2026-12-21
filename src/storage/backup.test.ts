@@ -224,6 +224,19 @@ describe('importBackup', () => {
 });
 
 describe('exportBackup', () => {
+  it('REQ-DATA-02: una scrittura concorrente non mescola impostazioni e storico', async () => {
+    const db = await seeded();
+    const exported = exportBackup(db, 1);
+    const write = db.transaction('rw', db.settings, db.history, async () => {
+      await db.settings.put({ key: 'theme', value: 'dark' });
+      await db.history.add({ ...entry, id: 100 });
+    });
+    const [text] = await Promise.all([exported, write]);
+    const backup = JSON.parse(text) as BackupFile;
+    expect(backup.settings.theme).toBe('light');
+    expect(backup.history.map((e) => e.id)).toEqual([99]);
+  });
+
   it('REQ-DATA-02: database vuoto → default, storico vuoto, JSON con indentazione 2', async () => {
     const expected = {
       format: 'home-workout-backup',

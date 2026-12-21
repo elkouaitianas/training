@@ -18,6 +18,16 @@ function isValidValue(key: SettingKey, value: unknown): boolean {
   return typeof value === 'boolean';
 }
 
+/** Vero se il valore contiene tutte e sole le impostazioni, tutte valide. */
+export function isSettings(value: unknown): value is Settings {
+  if (typeof value !== 'object' || value === null) return false;
+  const record = value as Record<string, unknown>;
+  return (
+    Object.keys(record).length === KEYS.length &&
+    KEYS.every((key) => isValidValue(key, record[key]))
+  );
+}
+
 export function createSettingsRepo(db: HomeWorkoutDb): SettingsRepo {
   async function read(): Promise<Settings> {
     const rows = await db.settings.toArray();
