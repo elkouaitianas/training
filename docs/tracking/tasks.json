@@ -170,14 +170,14 @@
     "deps": [
       "T-103"
     ],
-    "status": "APPROVED",
+    "status": "DONE",
     "owner": "claude-dev-104-a",
     "developer": "claude-dev-104-a",
     "reviewer": "claude-review-104-b",
     "completedBy": "claude-dev-104-a",
-    "integratedBy": null,
+    "integratedBy": "claude-pm",
     "rounds": 3,
-    "updatedAt": "2026-12-21T18:39:02.196Z",
+    "updatedAt": "2026-12-21T18:39:12.795Z",
     "issue": 4,
     "branch": "claude/friendly-keller-nxpyzc",
     "commit": "22d21e305db9a3ace530b216c1fbb4b2addc275f",
@@ -249,6 +249,14 @@
         "to": "APPROVED",
         "commit": "22d21e305db9a3ace530b216c1fbb4b2addc275f",
         "review": "docs/reviews/T-104-r2.md"
+      },
+      {
+        "at": "2026-12-21T18:39:12.795Z",
+        "agent": "claude-pm",
+        "command": "done",
+        "from": "APPROVED",
+        "to": "DONE",
+        "commit": "22d21e305db9a3ace530b216c1fbb4b2addc275f"
       }
     ]
   },
