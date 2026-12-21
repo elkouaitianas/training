@@ -124,7 +124,7 @@ describe('dragHandle: polso e caviglia', () => {
     expect({ ...r, legN: p.legN }).toEqual(p);
   });
 
-  it('REQ-ANI-05: polso fk raggiungibile: l’estremità arriva su `to`, l’arto resta fk, bend braccio −1', () => {
+  it('REQ-ANI-05: polso fk raggiungibile: l’estremità arriva su `to`, l’arto resta fk, il lato del gomito è quello attuale', () => {
     const p = base();
     const root = skeleton(p).shoulder;
     const to: Vec2 = [root[0] + 25, root[1] - 30]; // distanza ≈ 39, raggiungibile
@@ -135,21 +135,90 @@ describe('dragHandle: polso e caviglia', () => {
     expect(s.wristF[1]).toBeCloseTo(to[1], 6);
     expect(dist(s.shoulder, s.elbowF)).toBeCloseTo(RIG.upperArm, 9);
     expect(dist(s.elbowF, s.wristF)).toBeCloseTo(RIG.forearm, 9);
-    // bend −1: il gomito sta dal lato orario rispetto all'asse spalla→polso
-    expect(cross(sub(s.wristF, s.shoulder), sub(s.elbowF, s.shoulder))).toBeLessThan(0);
+    // il gomito resta dallo stesso lato dell'asse spalla→polso di prima
+    const before = skeleton(p);
+    const was = cross(sub(before.wristF, before.shoulder), sub(before.elbowF, before.shoulder));
+    const now = cross(sub(s.wristF, s.shoulder), sub(s.elbowF, s.shoulder));
+    expect(Math.sign(now)).toBe(Math.sign(was));
     expect({ ...q, armF: p.armF }).toEqual(p);
   });
 
-  it('REQ-ANI-05: caviglia fk raggiungibile: bend gamba +1 (ginocchio dal lato antiorario)', () => {
+  it('REQ-ANI-05: caviglia fk raggiungibile: il ginocchio resta dal lato attuale', () => {
     const p = base();
     const to: Vec2 = [p.hip[0] + 20, p.hip[1] - 60]; // distanza ≈ 63, raggiungibile (max 86)
     const q = dragHandle(p, 'ankleF', to);
     const s = skeleton(q);
     expect(s.ankleF[0]).toBeCloseTo(to[0], 6);
     expect(s.ankleF[1]).toBeCloseTo(to[1], 6);
-    expect(cross(sub(s.ankleF, s.hip), sub(s.kneeF, s.hip))).toBeGreaterThan(0);
+    const before = skeleton(p);
+    const was = cross(sub(before.ankleF, before.hip), sub(before.kneeF, before.hip));
+    expect(Math.sign(cross(sub(s.ankleF, s.hip), sub(s.kneeF, s.hip)))).toBe(Math.sign(was));
     expect('fk' in q.legF).toBe(true);
     expect({ ...q, legF: p.legF }).toEqual(p);
+  });
+
+  it('REQ-ANI-05: polso fk: il bend è quello del lato attuale del giunto, non il predefinito', () => {
+    // Gomito/ginocchio sul lato opposto al predefinito (braccia −1, gambe +1).
+    const sideOf = (p: Pose, limb: LimbName): number => {
+      const s = skeleton(p);
+      const root = limb === 'armN' ? s.shoulder : s.hip;
+      const [joint, end] = limb === 'armN' ? [s.elbowN, s.wristN] : [s.kneeN, s.ankleN];
+      return cross(sub(end, root), sub(joint, root));
+    };
+    const arm = base({ armN: { fk: [-60, -150] } });
+    const leg = base({ legN: { fk: [-110, -60] } });
+    expect(sideOf(arm, 'armN')).toBeGreaterThan(0); // lato +1: non è quello predefinito (−1)
+    expect(sideOf(leg, 'legN')).toBeLessThan(0); // lato −1: non è quello predefinito (+1)
+    for (const [p, h, limb] of [
+      [arm, 'wristN', 'armN'],
+      [leg, 'ankleN', 'legN'],
+    ] as const) {
+      const before = handles(p);
+      const end = before[h];
+      const q = dragHandle(p, h, [end[0] + 0.5, end[1] - 0.5]); // spostamento piccolo
+      const after = handles(q);
+      const j = limb === 'armN' ? 'elbowN' : 'kneeN';
+      expect(dist(after[j], before[j])).toBeLessThan(1); // il giunto non salta dall'altra parte
+      expect(Math.sign(sideOf(q, limb))).toBe(Math.sign(sideOf(p, limb)));
+    }
+  });
+
+  it('REQ-ANI-05: polso fk con arto teso: bend predefinito (braccia −1, gambe +1)', () => {
+    const p = base({ armN: { fk: [-90, -90] }, legN: { fk: [-90, -90] } });
+    const s = skeleton(p);
+    const qa = skeleton(dragHandle(p, 'wristN', [s.wristN[0] + 20, s.wristN[1] + 15]));
+    const ql = skeleton(dragHandle(p, 'ankleN', [s.ankleN[0] + 20, s.ankleN[1] + 15]));
+    expect(cross(sub(qa.wristN, qa.shoulder), sub(qa.elbowN, qa.shoulder))).toBeLessThan(0);
+    expect(cross(sub(ql.ankleN, ql.hip), sub(ql.kneeN, ql.hip))).toBeGreaterThan(0);
+  });
+
+  it('REQ-ANI-05: polso/caviglia fk: gli angoli restano vicini ai precedenti attraversando ±180°', () => {
+    // Angoli a ridosso di ±180°: spostamenti piccoli in ogni direzione non devono produrre salti di 360°.
+    const starts: [number, number][] = [
+      [179.5, 175],
+      [-179.5, -175],
+      [175, 179.5],
+      [-175, -179.5],
+    ];
+    for (const [a1, a2] of starts) {
+      const p = base({ armF: { fk: [a1, a2] }, legF: { fk: [a1, a2] } });
+      for (const [h, limb] of [
+        ['wristF', 'armF'],
+        ['ankleF', 'legF'],
+      ] as const) {
+        const e = handles(p)[h];
+        for (let dx = -6; dx <= 6; dx += 2) {
+          for (let dy = -6; dy <= 6; dy += 2) {
+            const q = dragHandle(p, h, [e[0] + dx, e[1] + dy]);
+            const a = p[limb];
+            const b = q[limb];
+            if (!('fk' in a) || !('fk' in b)) throw new Error('atteso fk');
+            expect(Math.abs(b.fk[0] - a.fk[0])).toBeLessThan(90);
+            expect(Math.abs(b.fk[1] - a.fk[1])).toBeLessThan(90);
+          }
+        }
+      }
+    }
   });
 
   it('REQ-ANI-05: estremità fk fuori portata: si ferma alla distanza massima lungo la direzione', () => {

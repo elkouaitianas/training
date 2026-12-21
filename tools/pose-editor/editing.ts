@@ -72,6 +72,15 @@ export function handles(p: Pose): Record<Handle, Vec2> {
   };
 }
 
+/**
+ * Lato di piegamento (+1 antiorario, −1 orario) del giunto rispetto all'asse radice-estremità.
+ * Arto teso (lato non ricavabile): bend predefinito dell'arto.
+ */
+function bendFromPoints(limb: LimbName, root: Vec2, joint: Vec2, end: Vec2): 1 | -1 {
+  const c = cross(sub(end, root), sub(joint, root));
+  return Math.abs(c) < 1e-9 ? defaultBend(limb) : c > 0 ? 1 : -1;
+}
+
 /** Angoli fk (primo e secondo osso) che riproducono la geometria data. */
 function fkFromPoints(root: Vec2, joint: Vec2, end: Vec2, prev?: Vec2): Vec2 {
   const a = angleTo(root, joint);
@@ -97,7 +106,10 @@ function dragLimb(p: Pose, limb: LimbName, part: 'joint' | 'end', to: Vec2): Pos
     return { ...p, [limb]: { fk: [near(spec.fk[0], angleTo(root, to)), spec.fk[1]] } };
   }
   // Estremità di un arto fk: IK a 2 ossa verso `to`, poi si salvano gli angoli come fk.
-  const [joint, end] = solveLimb(root, { ik: to, bend: defaultBend(limb) }, l1, l2);
+  // Il bend è quello del lato attuale del giunto (default solo se l'arto è teso).
+  const [curJoint, curEnd] = solveLimb(root, spec, l1, l2);
+  const bend = bendFromPoints(limb, root, curJoint, curEnd);
+  const [joint, end] = solveLimb(root, { ik: to, bend }, l1, l2);
   return { ...p, [limb]: { fk: fkFromPoints(root, joint, end, spec.fk) } };
 }
 
@@ -130,8 +142,7 @@ export function setLimbMode(p: Pose, limb: LimbName, mode: 'ik' | 'fk'): Pose {
   const [l1, l2] = lengths(limb);
   const [joint, end] = solveLimb(root, spec, l1, l2);
   if (mode === 'fk') return { ...p, [limb]: { fk: fkFromPoints(root, joint, end) } };
-  const c = cross(sub(end, root), sub(joint, root));
-  const bend: 1 | -1 = Math.abs(c) < 1e-9 ? defaultBend(limb) : c > 0 ? 1 : -1;
+  const bend = bendFromPoints(limb, root, joint, end);
   return { ...p, [limb]: { ik: end, bend } };
 }
 

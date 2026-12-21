@@ -18,27 +18,35 @@ import {
 } from './editing';
 
 const VIEW = { x: -160, y: -210, w: 320, h: 230 };
-const COLORS = { near: '#e8ecf3', far: '#7a8499', handle: '#ff7a3d', ground: '#3a4252' };
+const COLORS = {
+  near: '#e8ecf3',
+  far: '#7a8499',
+  handle: '#ff7a3d',
+  handleFar: '#4aa3ff',
+  ground: '#3a4252',
+};
 const LIMBS: { id: LimbName; name: string }[] = [
   { id: 'armN', name: 'Braccio vicino' },
   { id: 'armF', name: 'Braccio lontano' },
   { id: 'legN', name: 'Gamba vicina' },
   { id: 'legF', name: 'Gamba lontana' },
 ];
-const HANDLE_NAMES: Handle[] = [
+// Ordine di disegno: prima le maniglie del lato lontano, per ultime quelle del lato vicino
+// (che nella vista laterale le coprirebbero), così tutte restano prendibili.
+const DRAW_ORDER: Handle[] = [
+  'elbowF',
+  'wristF',
+  'kneeF',
+  'ankleF',
+  'toeF',
   'hip',
   'shoulder',
   'head',
   'elbowN',
   'wristN',
-  'elbowF',
-  'wristF',
   'kneeN',
   'ankleN',
-  'kneeF',
-  'ankleF',
   'toeN',
-  'toeF',
 ];
 
 /** Coordinate del mondo (y verso l'alto) → SVG (y verso il basso). */
@@ -239,7 +247,7 @@ export function Editor(): ReactElement {
               {pose && <Figure pose={pose} />}
               {pose &&
                 hs &&
-                HANDLE_NAMES.map((h) => (
+                DRAW_ORDER.map((h) => (
                   <circle
                     key={h}
                     data-handle={h}
@@ -247,7 +255,7 @@ export function Editor(): ReactElement {
                     cx={hs[h][0]}
                     cy={-hs[h][1]}
                     r={5}
-                    fill={COLORS.handle}
+                    fill={h.endsWith('F') ? COLORS.handleFar : COLORS.handle}
                     fillOpacity={0.85}
                     stroke="#111"
                     strokeWidth={1}
@@ -396,7 +404,9 @@ export function Editor(): ReactElement {
           </section>
 
           <section style={panel} aria-label="Arti">
-            <h2 style={{ fontSize: 14, margin: '0 0 6px' }}>Arti (posa selezionata)</h2>
+            <h2 style={{ fontSize: 14, margin: '0 0 6px' }}>
+              Arti (ik/fk vale per tutta la clip; bend e arc solo per la posa selezionata)
+            </h2>
             {pose &&
               LIMBS.map(({ id, name }) => {
                 const spec = pose[id];
