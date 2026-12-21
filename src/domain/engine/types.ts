@@ -11,6 +11,8 @@ export interface EngineState {
   /** Tempo attivo accumulato nei segmenti chiusi. */
   activeMsBeforeSegment: number;
   endedEarly: boolean;
+  /** Ultimo secondo del conto alla rovescia emesso nel segmento corrente (null = nessuno). */
+  lastCountdownSecond: number | null;
 }
 
 export type EngineEvent =
