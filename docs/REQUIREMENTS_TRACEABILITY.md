@@ -16,14 +16,14 @@ Solo l'Opus PM aggiorna questo file, dopo ogni review approvata.
 | REQ-HOME-04 | T-502 | C, E | `Home.test.tsx`, `home.spec.ts` | NON INIZIATO |
 | REQ-HOME-05 | T-505 | E | `suggest.spec.ts` | NON INIZIATO |
 | REQ-HOME-06 | T-502 | C | `Home.test.tsx` | NON INIZIATO |
-| REQ-WK-01 | T-101 | U | `validate.test.ts` | NON INIZIATO |
-| REQ-WK-02 | T-101 | U | `validate.test.ts` | NON INIZIATO |
-| REQ-WK-03 | T-101 | U | `validate.test.ts` | NON INIZIATO |
+| REQ-WK-01 | T-101 | U | `validate.test.ts` | IN SVILUPPO (T-101 APPROVATO) |
+| REQ-WK-02 | T-101 | U | `validate.test.ts` | IN SVILUPPO (T-101 APPROVATO) |
+| REQ-WK-03 | T-101 | U | `validate.test.ts` | IN SVILUPPO (T-101 APPROVATO) |
 | REQ-WK-04 | T-102 | U | `compile.test.ts` | NON INIZIATO |
 | REQ-WK-05 | T-102 | U | `compile.test.ts` | NON INIZIATO |
 | REQ-WK-06 | T-102 | U | `compile.test.ts` | NON INIZIATO |
 | REQ-WK-07 | T-102 | U | `duration.test.ts` | NON INIZIATO |
-| REQ-EX-01 | T-101, T-702 | U | `exercises.test.ts` | NON INIZIATO |
+| REQ-EX-01 | T-101, T-702 | U | `exercises.test.ts` | IN SVILUPPO (T-101 APPROVATO) |
 | REQ-EX-02 | T-701, T-702 | R | revisione dei contenuti | NON INIZIATO |
 | REQ-EX-03 | T-702 | U | `exercises.test.ts` | NON INIZIATO |
 | REQ-EX-04 | T-701, T-702, T-703 | U | `exercises.test.ts`, `workouts.test.ts` | NON INIZIATO |
