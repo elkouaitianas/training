@@ -1471,14 +1471,14 @@
     "deps": [
       "T-702"
     ],
-    "status": "APPROVED",
+    "status": "DONE",
     "owner": "claude-dev-703-a",
     "developer": "claude-dev-703-a",
     "reviewer": "claude-review-703-a",
     "completedBy": "claude-dev-703-a",
-    "integratedBy": null,
+    "integratedBy": "claude-pm",
     "rounds": 1,
-    "updatedAt": "2026-12-21T23:04:58.761Z",
+    "updatedAt": "2026-12-21T23:08:12.140Z",
     "issue": 23,
     "branch": "claude/t-703",
     "commit": "aca35e88ffa34c06cc9140b68c80e5680577ae1a",
@@ -1518,6 +1518,14 @@
         "to": "APPROVED",
         "commit": "aca35e88ffa34c06cc9140b68c80e5680577ae1a",
         "review": "docs/reviews/T-703-r1.md"
+      },
+      {
+        "at": "2026-12-21T23:08:12.140Z",
+        "agent": "claude-pm",
+        "command": "done",
+        "from": "APPROVED",
+        "to": "DONE",
+        "commit": "aca35e88ffa34c06cc9140b68c80e5680577ae1a"
       }
     ]
   },
