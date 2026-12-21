@@ -562,14 +562,14 @@
       "T-301",
       "T-302"
     ],
-    "status": "APPROVED",
+    "status": "DONE",
     "owner": "claude-dev-404-a",
     "developer": "claude-dev-404-a",
     "reviewer": "claude-review-404-b",
     "completedBy": "claude-dev-404-a",
-    "integratedBy": null,
+    "integratedBy": "claude-pm",
     "rounds": 2,
-    "updatedAt": "2026-12-21T19:54:30.499Z",
+    "updatedAt": "2026-12-21T19:58:55.025Z",
     "issue": 8,
     "branch": "claude/friendly-keller-nxpyzc",
     "commit": "938adb51647a9ee49b045affbf0f91a7380f02bf",
@@ -627,6 +627,14 @@
         "to": "APPROVED",
         "commit": "938adb51647a9ee49b045affbf0f91a7380f02bf",
         "review": "docs/reviews/T-404-r2.md"
+      },
+      {
+        "at": "2026-12-21T19:58:55.025Z",
+        "agent": "claude-pm",
+        "command": "done",
+        "from": "APPROVED",
+        "to": "DONE",
+        "commit": "938adb51647a9ee49b045affbf0f91a7380f02bf"
       }
     ],
     "rejections": 1
