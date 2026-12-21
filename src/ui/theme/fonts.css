@@ -1,0 +1,12 @@
+@font-face {
+  font-family: 'Big Shoulders Display';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/BigShouldersDisplay.woff2') format('woff2');
+}
+
+:root {
+  font-family: 'Big Shoulders Display', sans-serif;
+  font-weight: 500;
+}
