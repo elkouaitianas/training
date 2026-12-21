@@ -78,17 +78,39 @@
   .item .title { display:flex; }
   .filters { gap:8px; }
 
-  /* --- Home B: la figura sta sulla sua striscia --- */
   .selects { display:grid; grid-template-columns:1.3fr 1fr; gap:8px; }
-  .selects select { min-height:52px; width:100%; min-width:0; border-radius:8px; border:2px solid var(--band); padding:0 8px; }
-  .selects option { background:var(--bg); color:var(--ink); }
-  .mats { display:grid; gap:28px; grid-template-columns:1fr; }
-  .mat { display:flex; flex-direction:column; gap:4px; width:100%; text-align:left; }
-  .mat > * { display:block; }
-  .mat .stage { height:120px; }
-  .mat .stage svg { width:100%; height:100%; }
-  .mat .strip { margin-bottom:6px; }
-  .mat .title { display:flex; }
+  select { min-height:52px; width:100%; min-width:0; border-radius:8px; border:2px solid var(--band); padding:0 8px; background:var(--bg); }
+  select option { background:var(--bg); color:var(--ink); }
+
+  /* --- "Ho X minuti" nella home (C e D) --- */
+  .ask { display:flex; flex-direction:column; gap:8px; }
+  .ask h1 { display:flex; align-items:baseline; gap:8px; font-size:2rem; white-space:nowrap; }
+  .ask .bar { gap:4px; }
+  .ask .bar .grow { min-width:0; }
+  .ask h1 b { font-size:4.75rem; font-weight:900; line-height:.9; }
+  .ask .quick .word { border:2px solid var(--band); min-width:56px; }
+  .ask .quick .word[aria-pressed=true] { border-color:var(--ink); }
+  .pick { display:flex; flex-direction:column; justify-content:center; gap:4px; width:100%; min-height:52px; text-align:left; }
+  .pick > * { display:block; }
+  .pick .title { display:flex; }
+  .pick .title h2 { font-size:1.4rem; }
+  .pick .title span { font-size:1.25rem; white-space:nowrap; }
+  .go { display:grid; grid-template-columns:1.2fr 1fr; gap:8px; }
+  .all h1 { font-size:1.9rem; }
+  .top { display:flex; justify-content:flex-end; gap:8px; }
+  .jump { display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; min-height:48px;
+    border-top:2px solid var(--band); font-size:1.75rem; font-weight:900; text-align:left; }
+  .jump .chev { width:28px; height:28px; }
+
+  /* --- Home D: solo la domanda, poi la freccia verso l'elenco --- */
+  .solo { justify-content:space-between; }
+  .solo .ask { gap:14px; margin:auto 0; }
+  .solo .ask h1 { justify-content:center; font-size:2.75rem; }
+  .solo .ask h1 b { font-size:9rem; }
+  .solo .go { grid-template-columns:1fr; }
+  .solo .primary { min-height:72px; font-size:2.25rem; }
+  .more { display:flex; flex-direction:column; align-items:center; width:100%; min-height:64px; font-size:1.5rem; font-weight:900; }
+  .more .chev { width:32px; height:32px; }
 
   /* --- Prima della partenza, comune --- */
   .sum { display:flex; align-items:baseline; flex-wrap:wrap; gap:0 12px; }
@@ -159,12 +181,30 @@
   /* --- Orizzontale basso (es. 640x360): due colonne --- */
   @media (orientation: landscape) and (max-height: 500px) {
     h1 { font-size:1.8rem; }
+    select { min-height:48px; }
     .scroll { padding:10px 16px 14px; gap:8px; }
     .col { gap:8px; }
     .split { display:grid; grid-template-columns:1fr 1.15fr; column-gap:24px; align-items:start; }
     .dock { padding:8px 16px; }
-    .mats { grid-template-columns:1fr 1fr; column-gap:24px; }
-    .mat .stage { height:52px; }
+    .ask { gap:6px; }
+    .fixedleft .go { grid-template-columns:1.7fr 1fr; gap:6px; }
+    .fixedleft .go select { padding:0 2px; font-size:1rem; }
+    .fixedleft .go .primary { font-size:1.4rem; padding:0 8px; gap:6px; }
+    .ask h1 { font-size:1.8rem; }
+    .ask h1 b { font-size:3.25rem; }
+    .ask .quick .word { min-width:48px; }
+    .solo { gap:0; padding-bottom:4px; }
+    .solo .top { height:48px; }
+    .solo .ask { display:grid; grid-template-columns:1fr 1.15fr; column-gap:24px; align-content:center; }
+    .solo .ask { gap:6px 24px; }
+    .solo .ask h1 { grid-row:1 / 4; align-self:center; font-size:2rem; }
+    .solo .ask h1 b { font-size:6.5rem; }
+    .solo .primary { min-height:48px; font-size:1.6rem; }
+    .solo select { min-height:48px; }
+    .solo .go { gap:6px; }
+    .solo .pick { min-height:48px; gap:2px; }
+    .more { flex-direction:row; justify-content:center; gap:8px; min-height:48px; font-size:1.25rem; }
+    .more .chev { width:22px; height:22px; }
     .sum b { font-size:2.75rem; }
     .sum span { font-size:1.1rem; }
     .hero .preview { height:56px; }
@@ -326,7 +366,7 @@ if (qs.has("shot")) document.body.classList.add("shot");
 const still = qs.has("shot") || matchMedia("(prefers-reduced-motion: reduce)").matches;
 const state = {
   screen: qs.get("screen") || "home",
-  homeVar: qs.get("home") || "a",
+  homeVar: qs.get("home") || "c",
   preVar: qs.get("pre") || "a",
   cat: "all", dur: "all",
   open: qs.has("open") ? +qs.get("open") : -1,
@@ -403,28 +443,39 @@ const heading = (w) => `<span class="title"><h2>${w.name}</h2><b class="num">${M
 const facts = (w) => `<span class="line">${w.muscles}</span>
   <span class="line muted">${exCount(w)} esercizi, livello ${w.level.toLowerCase()}, con ${equipment(w).toLowerCase()}</span>`;
 
+const select = (act, label, options, current, first) => `<select data-act="${act}" aria-label="${label}">${options
+  .map(([v, n]) => `<option value="${v}"${v === current ? " selected" : ""}>${v === "all" && first ? first : n}</option>`).join("")}</select>`;
+const filterSelects = () => `<div class="selects">${select("cat", "Filtra per categoria", CAT_OPTIONS, state.cat, "Tutte le categorie")}${select("dur", "Filtra per durata", DUR_OPTIONS, state.dur)}</div>`;
+const workoutList = () => filtered().map((w) => `<button class="item" data-act="go" data-v="pre">${heading(w)}
+  ${strip(timeline(w.blocks, w.rest), SCALE)}
+  <span class="line">${w.desc}</span>${facts(w)}</button>`).join("") || empty;
+const sugSegments = (r) => timeline(r.w.blocks.map((b, k) => ({ ...b, rounds: r.rounds[k] })), r.w.rest);
+/** La domanda "Ho X minuti": minuti, proposta, categoria facoltativa, avvio. */
+function ask(icons) {
+  const r = suggest();
+  const head = `<h1>Ho <b class="num">${state.minutes}</b> minuti</h1>`;
+  return `<section class="ask">${icons ? `<div class="bar"><div class="grow">${head}</div>${icons}</div>` : head}
+    ${chips("quick", [10, 15, 20, 25, 30].map((m) => [m, m]), state.minutes, "minset", "Minuti")}
+    <button class="pick" data-act="go" data-v="pre"><span class="title"><h2>${r.w.name}</h2><span class="num">${mmss(r.sec)}</span></span>${strip(sugSegments(r))}</button>
+    <div class="go">${select("sugcat", "Categoria (facoltativa)", CAT_OPTIONS, state.sugCat, "Qualsiasi categoria")}
+      <button class="primary" data-act="start" data-v="${r.w.blocks[0].steps[0].id}">${ICON.play}Inizia</button></div></section>`;
+}
+
 /* ---------- Schermate ---------- */
 const SCREENS = {
-  homeA() {
-    const cards = filtered().map((w) => `<button class="item" data-act="go" data-v="pre">${heading(w)}
-      ${strip(timeline(w.blocks, w.rest), SCALE)}
-      <span class="line">${w.desc}</span>${facts(w)}</button>`).join("");
+  homeC() {
     return `<main class="scroll fixedleft">
-      <div class="bar"><h1>Allenamenti</h1>${historyBtn()}${settingsBtn()}</div>
-      <div class="split"><div class="col filters">${minutesBtn().replace(" grow", "")}
-        ${chips("words", CAT_OPTIONS, state.cat, "cat", "Categoria")}${chips("segment", DUR_OPTIONS, state.dur, "dur", "Durata")}</div>
-      <div class="col"><div class="list">${cards || empty}</div></div></div></main>`;
+      <div class="split"><div class="col">${ask(historyBtn() + settingsBtn())}</div>
+      <div class="col"><button class="jump" data-act="jump">Tutti gli allenamenti${ICON.chev}</button>
+        ${filterSelects()}<div class="list">${workoutList()}</div></div></div></main>`;
   },
-  homeB() {
-    const select = (act, label, options, current) => `<select data-act="${act}" aria-label="${label}">${options
-      .map(([v, n]) => `<option value="${v}"${v === current ? " selected" : ""}>${v === "all" && act === "cat" ? "Tutte le categorie" : n}</option>`).join("")}</select>`;
-    const cards = filtered().map((w) => `<button class="mat" data-act="go" data-v="pre">
-      <span class="stage">${fig(w.fig)}</span>${strip(timeline(w.blocks, w.rest), SCALE)}
-      ${heading(w)}<span class="line">${w.desc}</span>${facts(w)}</button>`).join("");
-    return `<main class="scroll"><h1>Allenamenti</h1>
-      <div class="selects">${select("cat", "Categoria", CAT_OPTIONS, state.cat)}${select("dur", "Durata", DUR_OPTIONS, state.dur)}</div>
-      <div class="mats">${cards || empty}</div></main>
-      <nav class="dock">${minutesBtn()}${historyBtn()}${settingsBtn()}</nav>`;
+  homeD() {
+    return `<main class="scroll solo"><div class="top">${historyBtn()}${settingsBtn()}</div>
+      ${ask("")}
+      <button class="more" data-act="go" data-v="all">Vedi tutti gli allenamenti${ICON.chev}</button></main>`;
+  },
+  all() {
+    return `<main class="scroll all">${topBar("Tutti gli allenamenti")}${filterSelects()}<div class="list">${workoutList()}</div></main>`;
   },
   preA() {
     const rows = state.plan.map((x, i) => {
@@ -477,7 +528,7 @@ const SCREENS = {
   },
   minutes() {
     const r = suggest();
-    const segments = timeline(r.w.blocks.map((b, k) => ({ ...b, rounds: r.rounds[k] })), r.w.rest);
+    const segments = sugSegments(r);
     return `<main class="scroll">${topBar("Ho X minuti")}<div class="split"><div class="col">
       <div class="dial"><button data-act="min" data-v="-1" aria-label="Un minuto in meno">−</button>
         <output class="num" aria-label="Minuti">${state.minutes}</output>
@@ -537,7 +588,7 @@ function setTheme(theme) {
   document.documentElement.dataset.theme = theme;
 }
 let timer;
-function countdown() {
+function countdown(first = state.plan[0].id) {
   const box = document.createElement("div");
   box.className = "countdown";
   box.setAttribute("role", "timer");
@@ -545,7 +596,7 @@ function countdown() {
   let n = 3;
   const tick = () => {
     if (n === 0) return render();
-    box.innerHTML = `<b class="num">${n--}</b><h2>${EX[state.plan[0].id].n}</h2>`;
+    box.innerHTML = `<b class="num">${n--}</b><h2>${EX[first].n}</h2>`;
     timer = setTimeout(tick, 1000);
   };
   tick();
@@ -564,7 +615,8 @@ function act(name, v) {
   if (name === "min") state.minutes = Math.min(60, Math.max(5, state.minutes + +v));
   if (name === "minset") state.minutes = +v;
   if (name === "sugcat") state.sugCat = v;
-  if (name === "start") return countdown();
+  if (name === "start") return countdown(v);
+  if (name === "jump") return app.querySelector(".jump").scrollIntoView({ block: "start" });
   if (name === "step") {
     const [key, dir] = v.split(":");
     const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
@@ -603,7 +655,7 @@ function renderLab() {
   sep();
   const at = (screen, key, v) => () => { state.screen = screen; if (key) state[key] = v; state.open = -1; };
   const on = (screen, key, v) => state.screen === screen && (!key || state[key] === v);
-  for (const [label, screen, key, v] of [["Home A", "home", "homeVar", "a"], ["Home B", "home", "homeVar", "b"],
+  for (const [label, screen, key, v] of [["Home C", "home", "homeVar", "c"], ["Home D", "home", "homeVar", "d"], ["Tutti (D)", "all"],
     ["Prima A", "pre", "preVar", "a"], ["Prima B", "pre", "preVar", "b"], ["Impostazioni", "settings"],
     ["Storico", "history"], ["Ho X minuti", "minutes"]])
     mk(label, on(screen, key, v), at(screen, key, v));
