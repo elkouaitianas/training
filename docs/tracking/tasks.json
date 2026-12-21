@@ -923,14 +923,14 @@
     "deps": [
       "T-601"
     ],
-    "status": "CLAIMED",
+    "status": "IN_PROGRESS",
     "owner": "claude-dev-602-a",
     "developer": "claude-dev-602-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-21T20:51:06.909Z",
+    "updatedAt": "2026-12-21T20:51:09.808Z",
     "issue": null,
     "branch": "claude/t-602",
     "commit": null,
@@ -946,6 +946,13 @@
         "from": "TODO",
         "to": "CLAIMED",
         "branch": "claude/t-602"
+      },
+      {
+        "at": "2026-12-21T20:51:09.808Z",
+        "agent": "claude-dev-602-a",
+        "command": "start",
+        "from": "CLAIMED",
+        "to": "IN_PROGRESS"
       }
     ]
   },

@@ -36,7 +36,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M5 · T-505 | — | TODO | — | T-501, T-105 | UI · "Ho X minuti" |
 | M5 · T-506 | — | TODO | — | T-501, T-601 | UI · Storico |
 | M6 · T-601 | [#9](https://github.com/elkouaitianas/training/issues/9) | DONE | claude-dev-601-a | T-101 | CORE · Database Dexie, repository impostazioni e storico, storage persistente |
-| M6 · T-602 | — | CLAIMED | claude-dev-602-a | T-601 | CORE · Esportazione e importazione JSON |
+| M6 · T-602 | — | IN_PROGRESS | claude-dev-602-a | T-601 | CORE · Esportazione e importazione JSON |
 | M7 · T-701 | — | TODO | — | — | Opus · Approvazione di &#96;CONTENT&#95;PLAN.md&#96; |
 | M7 · T-702 | — | TODO | — | T-203, T-701 | ANIM · 27 esercizi&#58; dati, pose, nomi parlati |
 | M7 · T-703 | — | TODO | — | T-702 | CORE · 12 workout |
