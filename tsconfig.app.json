@@ -18,5 +18,6 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src"]
+  "include": ["src", "tools/pose-editor/**/*.ts", "tools/pose-editor/**/*.tsx"],
+  "exclude": ["tools/pose-editor/vite.config.ts"]
 }
