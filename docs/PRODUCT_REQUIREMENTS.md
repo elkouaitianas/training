@@ -1,14 +1,13 @@
 # PRODUCT REQUIREMENTS – Home Workout v1
 
-Versione: **0.9 (CANDIDATA ALL'APPROVAZIONE)** · Data: 2026-12-21 · Stato: in attesa di approvazione dell'utente (fine Fase 2)
+Versione: **1.0 (APPROVATA)** · Data: 2026-12-21 · Stato: approvata dall'utente (D-039). Modifiche solo con nuova approvazione.
 
-Fonti: richiesta iniziale dell'utente, decisioni D-001…D-036 (`DECISIONS_LOG.md`), prototipi in `prototypes/`.
+Fonti: richiesta iniziale dell'utente, decisioni D-001…D-039 (`DECISIONS_LOG.md`), prototipi in `prototypes/`.
 
 ## Convenzioni
 
 - **Priorità**: MUST (obbligatorio per la v1), SHOULD (atteso nella v1, rinviabile solo con approvazione dell'utente), LATER (dopo la v1).
 - **Verifica**: U = test unitario · C = test di componente · E = test end-to-end (Playwright, emulazione Android) · M = prova manuale su telefono Android reale · R = revisione del Requirements Reviewer.
-- I requisiti marcati **⚠** dipendono da una domanda aperta (sezione 13).
 - Un requisito cambia solo con approvazione dell'utente, registrata in `DECISIONS_LOG.md`.
 
 ## Glossario
@@ -72,7 +71,7 @@ Principio (D-014): durante il workout **solo** le informazioni essenziali, leggi
 
 | ID | Requisito | Priorità | Criteri di accettazione | Dipendenze | Verifica |
 |---|---|---|---|---|---|
-| REQ-RUN-01 | La schermata esercizio mostra solo: numero (ripetizioni o secondi), nome, animazione, fascia di avanzamento, Pausa, Salta ⚠ (giro e tempo trascorso: vedi Q-01) | MUST | Nessun testo di istruzioni durante l'esercizio | REQ-ANI-01 | C, R |
+| REQ-RUN-01 | La schermata esercizio mostra solo: numero (ripetizioni o secondi), nome, animazione, fascia di avanzamento, Pausa, Salta, e **in piccolo** giro corrente/totale e tempo trascorso (D-038) | MUST | Nessun testo di istruzioni durante l'esercizio; giro e tempo in colore attenuato, in alto | REQ-ANI-01 | C, R |
 | REQ-RUN-02 | Leggibilità a distanza | MUST | Numero ≥ 18% dell'altezza dello schermo in verticale; nome ≥ 5%; contrasto testo ≥ 7:1, numeri colorati ≥ 6:1, in entrambi i temi | REQ-UI-01 | C, M |
 | REQ-RUN-03 | Esercizio a ripetizioni: avanza da solo dopo il tempo stimato; un tocco ovunque (fuori dai pulsanti) lo chiude prima (D-016) | MUST | Avanzamento al secondo previsto ± 100 ms; il tocco passa subito alla fase successiva | REQ-WK-05 | U, E |
 | REQ-RUN-04 | Esercizio a tempo: conto alla rovescia, avanzamento automatico allo zero | MUST | ± 100 ms rispetto all'orologio di sistema | — | U |
@@ -156,9 +155,3 @@ Principio (D-014): durante il workout **solo** le informazioni essenziali, leggi
 | LATER-05 | Sostituzione di un esercizio durante il workout | Richiesta iniziale §6 |
 | LATER-06 | Modalità "ripeti fino alla durata stabilita" | D-025 |
 | LATER-07 | Generazione automatica di workout nuovi per "Ho X minuti" | D-026 |
-
-## 13. Domande aperte
-
-| ID | Domanda | Requisiti collegati |
-|---|---|---|
-| Q-01 | La richiesta iniziale chiedeva **giro corrente** e **tempo trascorso** sulla schermata esercizio; il layout Tappetino li mostra solo in pausa. Mostrarli in piccolo, o solo in pausa? | REQ-RUN-01, REQ-RUN-09 |
