@@ -422,7 +422,7 @@
     "integratedBy": null,
     "rounds": 0,
     "updatedAt": "2026-12-21T14:51:01.451Z",
-    "issue": null,
+    "issue": 6,
     "branch": "codex/t-401",
     "commit": null,
     "pr": null,
