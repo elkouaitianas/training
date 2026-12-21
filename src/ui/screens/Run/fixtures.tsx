@@ -3,6 +3,8 @@ import { compile, type Segment } from '../../../domain/compiler';
 import { createEngine } from '../../../domain/engine';
 import type { AnimationClip, Exercise, Pose, Workout } from '../../../domain/model/types';
 import type { RunnerSnapshot } from '../../../runner';
+import { PauseScreen } from '../Pause';
+import { SummaryScreen } from '../Summary';
 import { RunScreen } from './RunScreen';
 
 /* Due clip copiate da prototypes/shared/figure.js: il catalogo vero non esiste ancora. */
@@ -143,7 +145,34 @@ export const fixtures = {
 
 const nothing = () => undefined;
 
+/** Riepiloghi di prova: allenamento completato e interrotto con "Termina". */
+const summaries = {
+  summary: { durationMs: 754_000, exercisesCompleted: 10, roundsCompleted: 5, completed: true },
+  'summary-ended': {
+    durationMs: 272_000,
+    exercisesCompleted: 3,
+    roundsCompleted: 1,
+    completed: false,
+  },
+} as const;
+
 export function FixturePage({ name }: { name: string }) {
+  if (name === 'pause') {
+    // La conferma di "Termina" si apre con il pulsante, come nell'app.
+    return (
+      <PauseScreen
+        snapshot={fixtures.reps}
+        exerciseOf={exerciseOf}
+        onResume={nothing}
+        onRestart={nothing}
+        onSkip={nothing}
+        onEnd={nothing}
+      />
+    );
+  }
+  if (name === 'summary' || name === 'summary-ended') {
+    return <SummaryScreen summary={summaries[name]} onExit={nothing} />;
+  }
   if (!Object.hasOwn(fixtures, name)) return <p>Pagina di prova sconosciuta</p>;
   return (
     <RunScreen

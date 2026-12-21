@@ -1,0 +1,41 @@
+import type { Segment } from '../../../domain/compiler';
+import type { RunnerSnapshot } from '../../../runner';
+
+export interface WorkoutSummary {
+  durationMs: number;
+  exercisesCompleted: number;
+  roundsCompleted: number;
+  completed: boolean;
+}
+
+/**
+ * Riepilogo di un allenamento (REQ-RUN-15). Un esercizio è completato quando il motore lo ha
+ * superato (anche con "Salta"). Con "Termina" l'esercizio corrente non conta. Un giro è
+ * completato quando è superato il suo ultimo esercizio. Non usa `currentRound`: a fine
+ * allenamento quel valore è il totale dei giri anche dopo "Termina".
+ */
+export function summarize(timeline: Segment[], snapshot: RunnerSnapshot): WorkoutSummary {
+  const { status, index, endedEarly } = snapshot.state;
+  const completed = status === 'finished' && !endedEarly;
+  const passed = completed ? timeline.length : index;
+  const lastOfRound = new Map<string, number>();
+  let exercisesCompleted = 0;
+  timeline.forEach((segment, i) => {
+    if (segment.kind !== 'exercise') return;
+    lastOfRound.set(`${segment.blockIndex}:${segment.round}`, i);
+    if (i < passed) exercisesCompleted += 1;
+  });
+  return {
+    durationMs: snapshot.workoutElapsedMs,
+    exercisesCompleted,
+    roundsCompleted: [...lastOfRound.values()].filter((i) => i < passed).length,
+    completed,
+  };
+}
+
+/** 272900 ms -> "04:32" (solo secondi già compiuti). */
+export function formatDuration(ms: number): string {
+  const s = Math.floor(ms / 1000);
+  const pad = (n: number): string => String(n).padStart(2, '0');
+  return `${pad(Math.floor(s / 60))}:${pad(s % 60)}`;
+}
