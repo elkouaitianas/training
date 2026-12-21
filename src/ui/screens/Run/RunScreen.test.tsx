@@ -66,7 +66,7 @@ describe('REQ-RUN-01 / REQ-RUN-16 esercizio', () => {
     [1000, '39'],
     [39_001, '1'],
     [40_000, '0'],
-  ])('REQ-RUN-01: esercizio a tempo, dopo %i ms mostra %s (per eccesso)', (ms, expected) => {
+  ])('REQ-RUN-04: esercizio a tempo, dopo %i ms mostra %s (per eccesso)', (ms, expected) => {
     show({ snapshot: snapshotOf(byKind('exercise', 'squat'), ms / 40_000) });
     expect(text('.run-count')).toBe(expected);
     expect(text('.run-name')).toBe('Squat');
@@ -182,7 +182,7 @@ describe('REQ-PRE-04 conto alla rovescia', () => {
     expect(props.onCompleteReps).not.toHaveBeenCalled();
   });
 
-  it('senza segmento (allenamento finito) non mostra nulla', () => {
+  it('REQ-RUN-15: senza segmento (allenamento finito) non mostra nulla', () => {
     const { container } = show({ snapshot: { ...fixtures.reps, segment: null } });
     expect(container).toBeEmptyDOMElement();
   });
@@ -206,7 +206,7 @@ describe('REQ-RUN-08 / REQ-NFR-05 pulsanti', () => {
     expect(props.onCompleteReps).not.toHaveBeenCalled();
   });
 
-  it("REQ-RUN-08: il tocco sull'icona di un pulsante non chiude l'esercizio", () => {
+  it("REQ-RUN-03 / REQ-RUN-08: il tocco sull'icona di un pulsante non chiude l'esercizio", () => {
     const { props } = show();
     fireEvent.click(document.querySelector('.run-button svg rect')!);
     expect(props.onPause).toHaveBeenCalledTimes(1);
@@ -214,7 +214,7 @@ describe('REQ-RUN-08 / REQ-NFR-05 pulsanti', () => {
   });
 
   it.each(['.run', '.run-count', '.run-name', '.run-stage', '.run-meta'])(
-    'REQ-RUN-16: tocco su %s in un esercizio a ripetizioni lo chiude',
+    'REQ-RUN-03: tocco su %s in un esercizio a ripetizioni lo chiude',
     (selector) => {
       const { props } = show();
       fireEvent.click(document.querySelector(selector)!);
@@ -223,7 +223,7 @@ describe('REQ-RUN-08 / REQ-NFR-05 pulsanti', () => {
   );
 
   it.each(['time', 'transition', 'rest'] as const)(
-    'REQ-RUN-08: il tocco fuori dai pulsanti in %s non fa nulla',
+    'REQ-RUN-03 / REQ-RUN-08: il tocco fuori dai pulsanti in %s non fa nulla',
     (name) => {
       const { props } = show({ snapshot: fixtures[name] });
       fireEvent.click(document.querySelector('.run-count')!);
@@ -267,15 +267,15 @@ describe('REQ-RUN-17 numeri pieni', () => {
   });
 });
 
-describe('pagine di prova (REQ-RUN-13)', () => {
-  it('REQ-RUN-13: le pagine di prova hanno pulsanti senza effetto', () => {
+describe('pagine di prova (supporto ai test)', () => {
+  it('le pagine di prova hanno pulsanti senza effetto', () => {
     render(<FixturePage name="reps" />);
     for (const button of screen.getAllByRole('button')) fireEvent.click(button);
     fireEvent.click(document.querySelector('.run')!);
     expect(text('.run-count')).toBe('10');
   });
 
-  it('REQ-RUN-13: un nome sconosciuto non monta la schermata', () => {
+  it('un nome sconosciuto non monta la schermata', () => {
     render(<FixturePage name="toString" />);
     expect(document.body.textContent).toBe('Pagina di prova sconosciuta');
   });
