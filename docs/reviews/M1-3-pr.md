@@ -1,4 +1,4 @@
-# Revisione finale M1–M3 (PR #7) – Esito: RESPINTO (1 problema bloccante, correzione di una riga)
+# Revisione finale M1–M3 (PR #7) – Esito: APPROVATO (dopo la verifica della correzione B-1)
 
 Revisore: REQUIREMENTS REVIEWER indipendente (sessione `claude-review-m13-a`) · Data: 2026-12-21
 Oggetto: PR #7 "M1–M3: dominio, animazione, segnali e piattaforma", `claude/friendly-keller-nxpyzc` → `main`, head `702ead1`. Diff: `git diff origin/main...origin/claude/friendly-keller-nxpyzc` (133 file, +13298 / −46; 90 commit). Base: `main` a `da8bd74` (M0 unita).
@@ -68,3 +68,22 @@ Regole: `AGENT_WORKFLOW.md` §6 (D-047) e §3.1 (D-052). Non ho rifatto le revis
 ## Verdetto
 
 **RESPINTO.** Il codice, i test, la CI, l'integrazione tra moduli e i documenti sono pronti per il merge. L'unico problema bloccante è B-1 (nome dell'utente in `docs/reviews/PR-5-r1.md`): una riga da correggere. Dopo la correzione e la verifica indicata sopra, con la CI verde, la PR si può unire senza una nuova revisione completa.
+
+## Verifica della correzione B-1
+
+Data: 2026-12-21 · Head verificata: `c41a977` (`origin/claude/friendly-keller-nxpyzc`). Commit dopo `702ead1`: `0f26e5d` (questo verbale, identico alla versione scritta dal revisore), `b9c7ca4` (correzione B-1), `c41a977` (osservazioni 2 e 5; il PM le chiama note 1 e 4).
+
+| Controllo | Verifica eseguita | Esito | Note |
+|---|---|---|---|
+| B-1: solo la riga richiesta | `git show --stat b9c7ca4` e diff | PASS | 1 file (`docs/reviews/PR-5-r1.md`), +1 / −1, riga 121 (N-6). Il nome è sostituito da "il nome proprio dell'utente". Nessun altro cambio. |
+| B-1: nome assente dalla head | `git grep` del nome su `origin/claude/friendly-keller-nxpyzc` | PASS | Nessun risultato (exit 1). |
+| `c41a977`: solo documenti | `git show --stat c41a977` e diff | PASS | 2 file: `docs/DEVELOPMENT_PLAN.md` (riferimento PRD v1.1 → v1.2, nota 5) e `docs/REQUIREMENTS_TRACEABILITY.md` (12 righe di stato). Nessun codice. |
+| `c41a977`: stati coerenti con la legenda | Confronto di ogni riga cambiata con task, verifica e verbali | PASS | REQ-WK-01…07, REQ-ANI-04 (solo U, task tutti approvati) e REQ-ANI-05 (solo R, T-203 approvato) → APPROVATO. REQ-EX-05 e REQ-RUN-07 → IN SVILUPPO (T-101 / T-102 APPROVATO). REQ-RUN-14 → aggiunto "T-404 da fare". Nessuno stato oltre il reale. Resta aperto solo il dettaglio di REQ-RUN-05/06 (T-102 non nella colonna Task): non bloccante. |
+| Condizione 2: CI sull'head finale | `gh api …/commits/c41a977…/check-runs`; `pulls/7` | PASS | Check `verifica`: `completed`, `success`. PR head `c41a977`, `mergeable_state: clean`. |
+| Condizione 3: escalation D-050 | Dichiarazione del PM | PASS (dichiarato) | Il PM conferma che l'utente è stato avvisato per T-101 e T-103. Non verificabile dal revisore. |
+
+Il nuovo commit di questo verbale crea una nuova run di CI: il PM unisce quando anche quella è verde (D-047).
+
+## Verdetto finale
+
+**APPROVATO.** B-1 è corretto e verificato. Le condizioni 1, 2 e 3 sono soddisfatte. Le osservazioni non bloccanti 2 (tracciabilità) e 5 (versione del PRD) sono applicate, salvo il dettaglio di REQ-RUN-05/06. Le osservazioni 1, 3, 4, 6 e 7 restano valide.
