@@ -1163,7 +1163,7 @@
     "integratedBy": null,
     "rounds": 0,
     "updatedAt": "2026-12-21T21:24:05.801Z",
-    "issue": null,
+    "issue": 17,
     "branch": "codex/t-702",
     "commit": null,
     "pr": null,
