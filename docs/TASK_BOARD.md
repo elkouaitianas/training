@@ -33,7 +33,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M4 · T-405 | [#20](https://github.com/elkouaitianas/training/issues/20) | IN_PROGRESS | claude-dev-405-a | T-402, T-403, T-404 | TEST · E2E del primo workout completo con 3–4 esercizi di prova |
 | M5 · T-501 | [#19](https://github.com/elkouaitianas/training/issues/19) | DONE | claude-dev-501-a | T-401 | UI · &#42;&#42;Bozze&#42;&#42; di home, prima della partenza, impostazioni, storico, "Ho X minuti" nello stile Tappetino (skill frontend-design) |
 | M5 · T-502 | — | IN_PROGRESS | claude-dev-502-a | T-501, T-102 | UI · Home con categorie e filtro durata |
-| M5 · T-503 | — | CLAIMED | claude-dev-503-a | T-501, T-402 | UI · Prima della partenza&#58; dettagli, istruzioni, modifica parametri, Inizia + 3-2-1 |
+| M5 · T-503 | — | IN_PROGRESS | claude-dev-503-a | T-501, T-402 | UI · Prima della partenza&#58; dettagli, istruzioni, modifica parametri, Inizia + 3-2-1 |
 | M5 · T-504 | — | TODO | — | T-501, T-601 | UI · Impostazioni&#58; tema, suoni, voce, vibrazione |
 | M5 · T-505 | — | TODO | — | T-501, T-105 | UI · "Ho X minuti" |
 | M5 · T-506 | — | TODO | — | T-501, T-601 | UI · Storico |
