@@ -119,8 +119,10 @@ describe('useWorkoutRunner', () => {
   it('REQ-RUN-11: dispose allo smontaggio (rilascio, stop, iscrizione tolta)', () => {
     const t = setup();
     const timeline = compile(workout(10), catalog);
-    const { unmount } = renderHook(() => useWorkoutRunner(timeline, t.deps));
+    const { result, unmount } = renderHook(() => useWorkoutRunner(timeline, t.deps));
+    act(() => result.current.actions.start());
     expect(t.feedback.stop).not.toHaveBeenCalled();
+    expect(t.unsubscribe).not.toHaveBeenCalled();
     unmount();
     expect(t.feedback.stop).toHaveBeenCalledTimes(1);
     expect(t.wakeLock.release).toHaveBeenCalledTimes(1);

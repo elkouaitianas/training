@@ -76,6 +76,15 @@ function guard(call: () => Promise<void>): void {
   }
 }
 
+/** Esegue una chiamata sincrona dei segnali. Un errore non ferma il workout. */
+function guardSync(call: () => void): void {
+  try {
+    call();
+  } catch {
+    // ignorato: un errore di suono o voce non ferma il cronometro
+  }
+}
+
 export function createRunner(timeline: Timeline, deps: RunnerDeps): Runner {
   let state = createEngine(timeline);
   let lastNow = Number.NEGATIVE_INFINITY;
@@ -125,9 +134,10 @@ export function createRunner(timeline: Timeline, deps: RunnerDeps): Runner {
     const result = step(state, now);
     const changed = result.state !== state;
     state = result.state;
-    if (result.events.length > 0) deps.feedback.handle(result.events);
+    if (result.events.length > 0) guardSync(() => deps.feedback.handle(result.events));
     if (state.status === 'finished' && !released) {
       released = true;
+      stopWatchingVisibility();
       releaseResources();
     }
     if (state.status === 'running') scheduleFrame();
@@ -150,10 +160,20 @@ export function createRunner(timeline: Timeline, deps: RunnerDeps): Runner {
     apply(step);
   };
 
-  const unsubscribeVisibility = deps.onVisibilityChange((hidden) => {
-    if (disposed) return;
-    if (hidden && state.status === 'running') apply(enginePause);
-  });
+  /** Iscrizione alla visibilità: nasce al primo `start()` (precisazione PM). */
+  let unsubscribeVisibility: (() => void) | null = null;
+
+  function stopWatchingVisibility(): void {
+    unsubscribeVisibility?.();
+    unsubscribeVisibility = null;
+  }
+
+  function watchVisibility(): void {
+    unsubscribeVisibility = deps.onVisibilityChange((hidden) => {
+      if (disposed) return;
+      if (hidden && state.status === 'running') apply(enginePause);
+    });
+  }
 
   return {
     start() {
@@ -162,6 +182,7 @@ export function createRunner(timeline: Timeline, deps: RunnerDeps): Runner {
       guard(() => deps.feedback.unlock());
       guard(() => deps.fullscreen.enter());
       guard(() => deps.wakeLock.acquire());
+      watchVisibility();
       apply(engineStart);
     },
     pause: action(enginePause),
@@ -181,9 +202,9 @@ export function createRunner(timeline: Timeline, deps: RunnerDeps): Runner {
       if (disposed) return;
       disposed = true;
       cancelScheduledFrame();
-      unsubscribeVisibility();
+      stopWatchingVisibility();
       releaseResources();
-      deps.feedback.stop();
+      guardSync(() => deps.feedback.stop());
       listeners.clear();
     },
   };

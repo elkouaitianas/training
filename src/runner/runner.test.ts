@@ -92,6 +92,10 @@ export interface Harness {
   /** Simula il cambio di visibilità. */
   setHidden(hidden: boolean): void;
   visibilityListeners(): number;
+  /** Quante volte `onVisibilityChange` è stato chiamato. */
+  subscribeCount(): number;
+  /** Quante volte è stata chiamata la funzione che toglie l'iscrizione. */
+  unsubscribeCount(): number;
   /** Ultimo callback di visibilità registrato (anche se già tolto). */
   lastVisibilityCallback(): (hidden: boolean) => void;
 }
@@ -104,6 +108,8 @@ export function createHarness(): Harness {
   const frames = new Map<number, () => void>();
   let nextId = 1;
   const visibility = new Set<(hidden: boolean) => void>();
+  let subscribed = 0;
+  let unsubscribed = 0;
   let lastVisibility: (hidden: boolean) => void = () => undefined;
 
   const feedback = {
@@ -158,9 +164,11 @@ export function createHarness(): Harness {
     wakeLock,
     fullscreen,
     onVisibilityChange: (cb) => {
+      subscribed++;
       visibility.add(cb);
       lastVisibility = cb;
       return () => {
+        unsubscribed++;
         visibility.delete(cb);
       };
     },
@@ -192,6 +200,8 @@ export function createHarness(): Harness {
       for (const cb of [...visibility]) cb(hidden);
     },
     visibilityListeners: () => visibility.size,
+    subscribeCount: () => subscribed,
+    unsubscribeCount: () => unsubscribed,
     lastVisibilityCallback: () => lastVisibility,
   };
 }
@@ -441,13 +451,58 @@ describe('REQ-RUN-14 visibilità', () => {
     expect(runner.getSnapshot().state.status).toBe('running');
   });
 
-  it("REQ-RUN-14: dopo dispose la visibilità non agisce e l'iscrizione è tolta", () => {
-    const timeline = timelineOf([time('plank', 30)]);
+  it('REQ-RUN-14: nessuna iscrizione prima di start; una sola dopo start', () => {
     const h = createHarness();
-    const runner = createRunner(timeline, h.deps);
+    const runner = createRunner(timelineOf([time('plank', 30)]), h.deps);
+    expect(h.visibilityListeners()).toBe(0);
+    expect(h.subscribeCount()).toBe(0);
+    runner.start();
     expect(h.visibilityListeners()).toBe(1);
     runner.start();
+    expect(h.subscribeCount()).toBe(1);
+  });
+
+  it('REQ-RUN-14: un runner mai avviato non lascia listener, nemmeno dopo dispose', () => {
+    const h = createHarness();
+    const runner = createRunner(timelineOf([time('plank', 30)]), h.deps);
     runner.dispose();
+    runner.start();
+    expect(h.subscribeCount()).toBe(0);
+    expect(h.visibilityListeners()).toBe(0);
+  });
+
+  it('REQ-RUN-14: nessun listener dopo dispose', () => {
+    const h = createHarness();
+    const runner = createRunner(timelineOf([time('plank', 30)]), h.deps);
+    runner.start();
+    runner.dispose();
+    expect(h.visibilityListeners()).toBe(0);
+  });
+
+  it("REQ-RUN-14: l'iscrizione è tolta alla fine (naturale o con end), non in pausa", () => {
+    const h = createHarness();
+    const natural = createRunner(timelineOf([time('plank', 5)]), h.deps);
+    natural.start();
+    h.frame(1000);
+    natural.pause();
+    expect(h.visibilityListeners()).toBe(1);
+    natural.resume();
+    h.frame(20000);
+    expect(natural.getSnapshot().state.status).toBe('finished');
+    expect(h.visibilityListeners()).toBe(0);
+    natural.dispose();
+    expect(h.unsubscribeCount()).toBe(1);
+    const h2 = createHarness();
+    const ended = createRunner(timelineOf([time('plank', 30)]), h2.deps);
+    ended.start();
+    ended.end();
+    expect(h2.visibilityListeners()).toBe(0);
+  });
+
+  it('REQ-RUN-14: timeline vuota: nessun listener a fine start', () => {
+    const h = createHarness();
+    const runner = createRunner([], h.deps);
+    runner.start();
     expect(h.visibilityListeners()).toBe(0);
   });
 });
@@ -565,6 +620,100 @@ describe('REQ-RUN-03 ciclo dei frame', () => {
     captured();
     expect(runner.getSnapshot()).toBe(snap);
     expect(h.requestFrame).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('Errori dei segnali (feedback) non fermano il workout', () => {
+  /** Esegue lo stesso scenario con e senza errori e confronta gli esiti. */
+  function scenario(throwing: boolean) {
+    const h = createHarness();
+    if (throwing) {
+      h.feedback.unlock.mockImplementation(() => {
+        throw new Error('unlock');
+      });
+      h.feedback.handle.mockImplementation(() => {
+        throw new Error('handle');
+      });
+      h.feedback.stop.mockImplementation(() => {
+        throw new Error('stop');
+      });
+    }
+    const timeline = timelineOf([reps('squat', 3), time('plank', 6)]);
+    const runner = createRunner(timeline, h.deps);
+    const notified: string[] = [];
+    runner.subscribe(() => notified.push(runner.getSnapshot().state.status));
+    runner.start();
+    const frames: number[] = [];
+    const statuses: string[] = [];
+    let n = 0;
+    while (runner.getSnapshot().state.status !== 'finished') {
+      n++;
+      h.frame(16.67);
+      if (n === 50) runner.pause();
+      if (n === 51) runner.resume();
+      if (n === 300) runner.skip();
+      frames.push(h.pendingFrames());
+      const s = runner.getSnapshot();
+      statuses.push(`${s.state.status}:${s.state.index}:${s.remainingMs}`);
+    }
+    runner.dispose();
+    return {
+      final: runner.getSnapshot(),
+      frames,
+      statuses,
+      notified,
+      requested: h.requestFrame.mock.calls.length,
+      handleCalls: h.feedback.handle.mock.calls.length,
+      release: h.wakeLock.release.mock.calls.length,
+      exit: h.fullscreen.exit.mock.calls.length,
+      stop: h.feedback.stop.mock.calls.length,
+    };
+  }
+
+  it('REQ-RUN-12: eccezioni sincrone di unlock, handle e stop: esito identico al caso senza errore', () => {
+    const ok = scenario(false);
+    const bad = scenario(true);
+    expect(bad.final).toEqual(ok.final);
+    expect(bad.frames).toEqual(ok.frames);
+    expect(bad.statuses).toEqual(ok.statuses);
+    expect(bad.notified).toEqual(ok.notified);
+    expect(bad.requested).toBe(ok.requested);
+    expect(bad.handleCalls).toBe(ok.handleCalls);
+    // una volta alla fine, una volta al dispose
+    expect(bad.release).toBe(2);
+    expect(bad.exit).toBe(2);
+    expect(bad.stop).toBe(1);
+    expect([bad.release, bad.exit, bad.stop]).toEqual([ok.release, ok.exit, ok.stop]);
+    expect(ok.handleCalls).toBeGreaterThan(5);
+  });
+
+  it('REQ-RUN-12: se handle lancia, il motore, release ed exit proseguono comunque', () => {
+    const h = createHarness();
+    h.feedback.handle.mockImplementation(() => {
+      throw new Error('voce');
+    });
+    const runner = createRunner(timelineOf([time('plank', 5)]), h.deps);
+    runner.start();
+    expect(runner.getSnapshot().state.status).toBe('running');
+    expect(h.pendingFrames()).toBe(1);
+    h.frame(20000);
+    expect(runner.getSnapshot().state.status).toBe('finished');
+    expect(h.wakeLock.release).toHaveBeenCalledTimes(1);
+    expect(h.fullscreen.exit).toHaveBeenCalledTimes(1);
+  });
+
+  it('REQ-RUN-12: se stop lancia, dispose completa comunque (rilascio, iscrizione, frame)', () => {
+    const h = createHarness();
+    h.feedback.stop.mockImplementation(() => {
+      throw new Error('stop');
+    });
+    const runner = createRunner(timelineOf([time('plank', 30)]), h.deps);
+    runner.start();
+    expect(() => runner.dispose()).not.toThrow();
+    expect(h.wakeLock.release).toHaveBeenCalledTimes(1);
+    expect(h.fullscreen.exit).toHaveBeenCalledTimes(1);
+    expect(h.pendingFrames()).toBe(0);
+    expect(h.visibilityListeners()).toBe(0);
   });
 });
 
