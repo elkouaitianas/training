@@ -32,7 +32,7 @@ export const gattoEMucca: Exercise = {
         ...QUADRUPED,
         label: 'Mucca: inspira',
         hip: [-34.6, 49.8],
-        torso: 1,
+        torso: 14,
         head: 55,
         legN: { fk: [276, 180] },
         legF: { fk: [276, 180] },

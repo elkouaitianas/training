@@ -5,6 +5,7 @@ import { RIG } from '../../animation/rig';
 import { validateCatalog, validateExercise } from '../../domain/model/validate';
 import type { AnimationClip, Exercise } from '../../domain/model/types';
 import { EXERCISES, exerciseById } from '.';
+import { STANDING } from './poses';
 
 // Copia di docs/CONTENT_PLAN.md v1.1 §2. Colonne: id, nome, nome parlato, s/rep, livello, tappetino.
 // Per gli esercizi a tempo il piano non fissa s/rep: il valore è scelto in T-702 (affondo basso: 10).
@@ -85,8 +86,8 @@ const SUPPORT: Record<string, { fixed: Point[]; contacts: number }> = {
   'dead-bug': { fixed: [], contacts: 0 },
   barchetta: { fixed: [], contacts: 0 },
   bicicletta: { fixed: [], contacts: 0 },
-  'skip-alto': { fixed: [], contacts: 0 },
-  'calciata-ai-glutei': { fixed: [], contacts: 0 },
+  'skip-alto': { fixed: [], contacts: 8 },
+  'calciata-ai-glutei': { fixed: [], contacts: 8 },
   scalatore: { fixed: HANDS, contacts: 4 },
   burpee: { fixed: [], contacts: 12 },
   bruco: { fixed: TOES, contacts: 16 },
@@ -120,18 +121,17 @@ const LIMB_OF: Partial<Record<Point, 'armN' | 'armF' | 'legN' | 'legF'>> = {
   ankleF: 'legF',
   toeF: 'legF',
 };
-/** Distanza del punto p dal segmento ab. */
-function segmentDist(
-  p: readonly [number, number],
-  a: readonly [number, number],
-  b: readonly [number, number],
+/** Angolo al gomito in gradi: 180 = braccio teso. */
+function elbowAngle(
+  shoulder: readonly [number, number],
+  elbow: readonly [number, number],
+  wrist: readonly [number, number],
 ): number {
-  const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
-  const k = Math.max(
-    0,
-    Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy)),
-  );
-  return dist(p, [a[0] + k * dx, a[1] + k * dy]);
+  const cos =
+    ((shoulder[0] - elbow[0]) * (wrist[0] - elbow[0]) +
+      (shoulder[1] - elbow[1]) * (wrist[1] - elbow[1])) /
+    (dist(shoulder, elbow) * dist(wrist, elbow));
+  return (Math.acos(Math.max(-1, Math.min(1, cos))) * 180) / Math.PI;
 }
 
 /** Un punto è a terra quando la sua quota non supera questo valore (metà spessore del tratto). */
@@ -330,21 +330,65 @@ describe('clip (REQ-ANI-01, REQ-EX-03)', () => {
     }
   });
 
-  it.each(['posizione-del-bambino', 'cane-a-testa-in-giu'])(
-    'REQ-EX-03: %s, la testa è staccata dalle braccia',
+  it('REQ-EX-03: posizione del bambino, la fronte è a terra', () => {
+    const clip = clipOf('posizione-del-bambino');
+    for (const u of phases(clip)) {
+      expect(at(clip, u).headC[1], `u=${u}`).toBeLessThanOrEqual(RIG.headR + 2);
+    }
+  });
+
+  it('REQ-EX-03: cane a testa in giù, la testa è in linea con il busto', () => {
+    const clip = clipOf('cane-a-testa-in-giu');
+    for (const u of phases(clip)) {
+      const { pose } = poseAt(clip, u);
+      expect(Math.abs(pose.head - pose.torso), `u=${u}`).toBeLessThanOrEqual(10);
+    }
+  });
+
+  it.each([
+    ['gatto-e-mucca', 160],
+    ['cane-a-testa-in-giu', 150],
+  ] as const)('REQ-EX-03: %s, le braccia restano tese', (id, minAngle) => {
+    const clip = clipOf(id);
+    for (const u of phases(clip)) {
+      const s = at(clip, u);
+      for (const [elbow, wrist] of [
+        [s.elbowN, s.wristN],
+        [s.elbowF, s.wristF],
+      ] as const) {
+        expect(elbowAngle(s.shoulder, elbow, wrist), `u=${u}`).toBeGreaterThanOrEqual(minAngle);
+      }
+    }
+  });
+
+  // Corsa sul posto: in ogni campione almeno un piede è a terra, sotto il bacino.
+  it.each(['skip-alto', 'calciata-ai-glutei'])(
+    'REQ-ANI-01: %s, il piede di appoggio è a terra e fermo',
     (id) => {
       const clip = clipOf(id);
+      const stand = skeleton(STANDING);
       for (const u of phases(clip)) {
         const s = at(clip, u);
-        for (const [a, b] of [
-          [s.shoulder, s.elbowN],
-          [s.elbowN, s.wristN],
-        ] as const) {
-          expect(segmentDist(s.headC, a, b), `u=${u}`).toBeGreaterThan(RIG.headR + 3);
+        const grounded = TOES.filter((toe) => Math.abs(s[toe][1] - stand[toe][1]) <= 0.5);
+        expect(grounded.length, `u=${u}`).toBeGreaterThan(0);
+        for (const toe of grounded) {
+          expect(Math.abs(s[toe][0] - stand[toe][0]), `${toe} u=${u}`).toBeLessThanOrEqual(1);
         }
       }
     },
   );
+
+  it.each([
+    ['skip-alto', 'kneeN', 'kneeF'],
+    ['calciata-ai-glutei', 'heelN', 'heelF'],
+  ] as const)('REQ-EX-03: %s, in ogni posa chiave l’appoggio è giusto', (id, liftN, liftF) => {
+    const clip = clipOf(id);
+    const down = (name: string) =>
+      TOES.filter((toe) => skeleton(clip.poses[name]!)[toe][1] <= skeleton(STANDING)[toe][1] + 0.5);
+    expect(down(liftN)).toEqual(['toeF']);
+    expect(down(liftF)).toEqual(['toeN']);
+    expect(down('switch')).toEqual(['toeN', 'toeF']);
+  });
 
   it('REQ-ANI-01: ogni esercizio ha la sua riga di appoggi', () => {
     expect(Object.keys(SUPPORT).sort()).toEqual(EXERCISES.map((e) => e.id).sort());
