@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-21 21:12 UTC · **15/33 integrati** · 1 disponibili · 0 inattivi
+Aggiornamento del 2026-12-21 21:13 UTC · **15/33 integrati** · 1 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -37,7 +37,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M5 · T-506 | — | TODO | — | T-501, T-601 | UI · Storico |
 | M6 · T-601 | [#9](https://github.com/elkouaitianas/training/issues/9) | DONE | claude-dev-601-a | T-101 | CORE · Database Dexie, repository impostazioni e storico, storage persistente |
 | M6 · T-602 | [#12](https://github.com/elkouaitianas/training/issues/12) | DONE | claude-dev-602-a | T-601 | CORE · Esportazione e importazione JSON |
-| M7 · T-701 | [#13](https://github.com/elkouaitianas/training/issues/13) | IN_PROGRESS | codex-content-701-a | — | Opus · Approvazione di &#96;CONTENT&#95;PLAN.md&#96; |
+| M7 · T-701 | [#13](https://github.com/elkouaitianas/training/issues/13) | IN_REVIEW | codex-content-701-a | — | Opus · Approvazione di &#96;CONTENT&#95;PLAN.md&#96; |
 | M7 · T-702 | — | TODO | — | T-203, T-701 | ANIM · 27 esercizi&#58; dati, pose, nomi parlati |
 | M7 · T-703 | — | TODO | — | T-702 | CORE · 12 workout |
 | M7 · T-704 | — | TODO | — | T-702 | Tu · Ascolto dei nomi parlati sul telefono |
@@ -66,7 +66,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-404 | claude-dev-404-a | claude-dev-404-a | claude-review-404-b | 2 | 1 | claude-dev-404-a | claude-pm | — | 2026-12-21 19:58 |
 | T-601 | claude-dev-601-a | claude-dev-601-a | claude-review-601-a | 1 | 0 | claude-dev-601-a | claude-pm | — | 2026-12-21 19:12 |
 | T-602 | claude-dev-602-a | claude-dev-602-a | claude-review-602-a | 1 | 0 | claude-dev-602-a | claude-pm | — | 2026-12-21 21:03 |
-| T-701 | codex-content-701-a | codex-content-701-a | — | — | 0 | — | — | — | 2026-12-21 21:09 |
+| T-701 | codex-content-701-a | codex-content-701-a | — | — | 0 | — | — | — | 2026-12-21 21:13 |
 
 ## Passaggi di consegne
 
