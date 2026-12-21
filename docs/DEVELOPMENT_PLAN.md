@@ -36,6 +36,8 @@ flowchart LR
 
 M1, M2 e M3 sono indipendenti: possono procedere in parallelo, in worktree separati.
 
+Ordine reale di esecuzione (Fase 4): T-101 e T-302 → T-102, T-201, T-301 → T-103, T-105, T-203 → T-104. T-202 dipende dal tema (T-401): si esegue all'inizio di M4, insieme a T-401.
+
 ## 2. Task
 
 Legenda agenti: CORE = DEV-CORE · UI = DEV-UI · ANIM = DEV-ANIM · TEST = Testing Engineer. Ogni task passa dal review gate (`AGENT_WORKFLOW.md`). Il dettaglio completo di ogni task (istruzioni passo per passo) è scritto in `docs/tasks/T-xxx.md` al momento dell'assegnazione.

@@ -120,6 +120,12 @@ interface Workout {
 
 `validate(workout, catalog)` restituisce una lista di errori leggibili. Un workout non valido non entra mai nel motore.
 
+Precisazioni della Fase 4 (task T-101): la forma esatta dei tipi è in `docs/tasks/T-101.md`. Rispetto a questo schema:
+- `Exercise` ha anche `equipment` (serve per l'attrezzatura del workout, REQ-HOME-04).
+- `AnimationClip` è un tipo di soli dati in `domain/model` (pose, ciclo, `repsPerCycle`, `mat`, `focus`), così il dominio non dipende da `animation/` (TD-04).
+- Default e limiti min/max dei parametri (REQ-WK-04) sono in `domain/model/limits.ts`.
+- Lo spazio tra due esercizi dura max(R, T): se R > T, riposo (R − T) + transizione T; altrimenti solo transizione T (T = `transitionSec`, 5 s di default).
+
 ## 5. Compilatore (`domain/compiler`)
 
 Trasforma un `Workout` in una **timeline**: un array piatto di segmenti con durata fissa. Tutta la logica "cosa viene dopo" vive qui, non nel motore e non nell'interfaccia.
