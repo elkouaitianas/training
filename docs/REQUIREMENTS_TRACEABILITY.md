@@ -63,7 +63,7 @@ Solo l'Opus PM aggiorna questo file, dopo ogni review approvata.
 | REQ-AUD-03 | T-301 | U, M | `cues.test.ts` | IN REVISIONE (T-301 APPROVATO; M da fare) |
 | REQ-AUD-04 | T-301, T-504 | U, E | `cues.test.ts`, `settings.spec.ts` | IN SVILUPPO (T-301 APPROVATO; T-504 da fare) |
 | REQ-AUD-05 | T-301 | U, M | `cues.test.ts` | IN REVISIONE (T-301 APPROVATO; M da fare) |
-| REQ-SUG-01 | T-105, T-505 | U, E | `suggest.test.ts`, `suggest.spec.ts` | NON INIZIATO |
+| REQ-SUG-01 | T-105, T-505 | U, E | `suggest.test.ts`, `suggest.spec.ts` | IN SVILUPPO (T-105 APPROVATO; T-505 da fare) |
 | REQ-HIST-01 | T-506, T-601 | U, E | `history.test.ts`, `history.spec.ts` | NON INIZIATO |
 | REQ-DATA-01 | T-601, T-801 | U, E | `db.test.ts`, `offline.spec.ts` | NON INIZIATO |
 | REQ-DATA-02 | T-602 | U, E | `backup.test.ts` | NON INIZIATO |
