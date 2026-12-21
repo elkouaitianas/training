@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-21 22:20 UTC · **18/33 integrati** · 0 disponibili · 0 inattivi
+Aggiornamento del 2026-12-21 22:24 UTC · **18/33 integrati** · 0 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -38,7 +38,7 @@ Nessun task disponibile.
 | M6 · T-601 | [#9](https://github.com/elkouaitianas/training/issues/9) | DONE | claude-dev-601-a | T-101 | CORE · Database Dexie, repository impostazioni e storico, storage persistente |
 | M6 · T-602 | [#12](https://github.com/elkouaitianas/training/issues/12) | DONE | claude-dev-602-a | T-601 | CORE · Esportazione e importazione JSON |
 | M7 · T-701 | [#13](https://github.com/elkouaitianas/training/issues/13) | DONE | codex-content-701-a | — | Opus · Approvazione di &#96;CONTENT&#95;PLAN.md&#96; |
-| M7 · T-702 | [#17](https://github.com/elkouaitianas/training/issues/17) | IN_PROGRESS | codex-dev-702-a | T-203, T-701 | ANIM · 27 esercizi&#58; dati, pose, nomi parlati |
+| M7 · T-702 | [#17](https://github.com/elkouaitianas/training/issues/17) | CLAIMED | claude-dev-702-a | T-203, T-701 | ANIM · 27 esercizi&#58; dati, pose, nomi parlati |
 | M7 · T-703 | — | TODO | — | T-702 | CORE · 12 workout |
 | M7 · T-704 | — | TODO | — | T-702 | Tu · Ascolto dei nomi parlati sul telefono |
 | M8 · T-801 | — | TODO | — | T-502 | CORE · PWA&#58; manifest, icone, service worker, offline |
@@ -70,7 +70,7 @@ Nessun task disponibile.
 | T-601 | claude-dev-601-a | claude-dev-601-a | claude-review-601-a | 1 | 0 | claude-dev-601-a | claude-pm | — | 2026-12-21 19:12 |
 | T-602 | claude-dev-602-a | claude-dev-602-a | claude-review-602-a | 1 | 0 | claude-dev-602-a | claude-pm | — | 2026-12-21 21:03 |
 | T-701 | codex-content-701-a | codex-content-701-a | codex-review-701-b | 1 | 0 | codex-content-701-a | claude-pm | [#15](https://github.com/elkouaitianas/training/pull/15) | 2026-12-21 21:20 |
-| T-702 | codex-dev-702-a | codex-dev-702-a | — | — | 0 | — | — | — | 2026-12-21 21:24 |
+| T-702 | codex-dev-702-a → claude-dev-702-a | claude-dev-702-a | — | — | 0 | — | — | — | 2026-12-21 22:24 |
 
 ## Passaggi di consegne
 
@@ -96,7 +96,7 @@ Nessun task disponibile.
 | T-601 | claude/friendly-keller-nxpyzc | — | — |
 | T-602 | claude/t-602 | — | — |
 | T-701 | codex/t-701-content-plan | — | — |
-| T-702 | codex/t-702 | — | — |
+| T-702 | claude/t-702 | — | — |
 
 ## Attività per agente
 
@@ -111,6 +111,7 @@ Nessun task disponibile.
 | claude-dev-501-a | 1 | 1 | 0 | 0 | 0 |
 | claude-dev-601-a | 0 | 1 | 0 | 1 | 0 |
 | claude-dev-602-a | 0 | 1 | 0 | 1 | 0 |
+| claude-dev-702-a | 1 | 1 | 0 | 0 | 0 |
 | claude-pm | 0 | 0 | 0 | 0 | 8 |
 | claude-review-104-b | 0 | 0 | 1 | 0 | 0 |
 | claude-review-202-a | 0 | 0 | 1 | 0 | 0 |
@@ -122,5 +123,4 @@ Nessun task disponibile.
 | claude-review-602-a | 0 | 0 | 1 | 0 | 0 |
 | codex-content-701-a | 0 | 1 | 0 | 1 | 0 |
 | codex-dev-401-a | 0 | 1 | 0 | 1 | 0 |
-| codex-dev-702-a | 1 | 1 | 0 | 0 | 0 |
 | codex-review-701-b | 0 | 0 | 1 | 0 | 0 |

@@ -1267,16 +1267,16 @@
       "T-203",
       "T-701"
     ],
-    "status": "IN_PROGRESS",
-    "owner": "codex-dev-702-a",
-    "developer": "codex-dev-702-a",
+    "status": "CLAIMED",
+    "owner": "claude-dev-702-a",
+    "developer": "claude-dev-702-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-21T21:24:05.801Z",
+    "updatedAt": "2026-12-21T22:24:42.831Z",
     "issue": 17,
-    "branch": "codex/t-702",
+    "branch": "claude/t-702",
     "commit": null,
     "pr": null,
     "checkpoint": null,
@@ -1297,6 +1297,17 @@
         "command": "start",
         "from": "CLAIMED",
         "to": "IN_PROGRESS"
+      },
+      {
+        "at": "2026-12-21T22:24:42.831Z",
+        "agent": "claude-pm",
+        "command": "reassign",
+        "from": "IN_PROGRESS",
+        "approval": "utente, in chat",
+        "reason": "Codex fermo per limite; nessun lavoro pubblicato",
+        "assignee": "claude-dev-702-a",
+        "to": "CLAIMED",
+        "branch": "claude/t-702"
       }
     ]
   },
