@@ -61,3 +61,6 @@ Stati: **APPROVATA** (decisa dall'utente), **PROPOSTA** (in attesa dell'utente),
 | D-054 | 2026-12-21 | La sessione Claude può fare push su `coordination/state`, solo tramite gli script di coordinamento, solo fast-forward, mai forzato e mai unito ad altri branch | Utente | APPROVATA |
 | D-055 | 2026-12-21 | Le correzioni della PR #3 (T-104) e della PR #5 (coordinamento) dopo il FAIL del Reviewer le fa Claude | Utente | APPROVATA |
 | D-056 | 2026-12-21 | T-401 avviato da Codex con specifica propria: prenotazione rispettata; il Reviewer verifica anche la specifica contro requisiti e architettura al round 1 | Utente | APPROVATA |
+| D-057 | 2026-12-21 | Giro e tempo della schermata esercizio (REQ-RUN-01) usano un nuovo colore attenuato opaco con contrasto ≥ 7:1 in entrambi i temi. REQ-RUN-02 invariato. `--soft` resta per la decorazione | Utente | APPROVATA |
+| D-058 | 2026-12-21 | Browser minimo: Chrome 123 o successivo (funzione CSS `light-dark()` usata dai temi, T-401) | Utente | APPROVATA |
+| D-059 | 2026-12-21 | Se il browser non comunica il tema del sistema, il tema automatico usa lo scuro (regola proposta in T-401) | Utente | APPROVATA |
