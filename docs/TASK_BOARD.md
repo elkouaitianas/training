@@ -1,11 +1,12 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-21 21:20 UTC · **16/33 integrati** · 2 disponibili · 0 inattivi
+Aggiornamento del 2026-12-21 21:20 UTC · **17/33 integrati** · 3 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
 ## Disponibili
 
+- **T-402** · UI · Schermate esercizio, transizione, riposo (layout Tappetino, giro e tempo in piccolo, fascia, respiro), verticale e orizzontale
 - **T-501** · UI · &#42;&#42;Bozze&#42;&#42; di home, prima della partenza, impostazioni, storico, "Ho X minuti" nello stile Tappetino (skill frontend-design)
 - **T-702** · ANIM · 27 esercizi&#58; dati, pose, nomi parlati
 
@@ -21,7 +22,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M1 · T-104 | [#4](https://github.com/elkouaitianas/training/issues/4) | DONE | claude-dev-104-a | T-103 | TEST · Test di proprietà e test di deriva del motore |
 | M1 · T-105 | — | DONE | Claude | T-102 | CORE · Algoritmo "Ho X minuti" |
 | M2 · T-201 | — | DONE | Claude | T-001 | ANIM · Porta in TypeScript rig, IK, pose, &#96;arc&#96;, bounds dal prototipo |
-| M2 · T-202 | [#14](https://github.com/elkouaitianas/training/issues/14) | APPROVED | claude-dev-202-a | T-201, T-401 | ANIM · Componenti &#96;Figure&#96; (gesso, temi) e &#96;BreathCircle&#96; |
+| M2 · T-202 | [#14](https://github.com/elkouaitianas/training/issues/14) | DONE | claude-dev-202-a | T-201, T-401 | ANIM · Componenti &#96;Figure&#96; (gesso, temi) e &#96;BreathCircle&#96; |
 | M2 · T-203 | — | DONE | Claude | T-201 | ANIM · Editor di pose (solo sviluppo) |
 | M3 · T-301 | — | DONE | Claude | T-103 | CORE · Suoni set A, voce, vibrazione, tabella dei segnali |
 | M3 · T-302 | — | DONE | Claude | T-103 | CORE · Wake Lock, schermo intero, visibilità → pausa |
@@ -59,7 +60,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-104 | Claude → Codex → claude-dev-104-a | claude-dev-104-a | claude-review-104-b | 3 | 0 | claude-dev-104-a | claude-pm | — | 2026-12-21 18:39 |
 | T-105 | Claude | Claude | Claude | 2 | 0 | Claude | Claude | — | 2026-12-21 12:59 |
 | T-201 | Claude | Claude | Claude | 2 | 0 | Claude | Claude | — | 2026-12-21 12:48 |
-| T-202 | claude-dev-202-a | claude-dev-202-a | claude-review-202-a | 1 | 0 | claude-dev-202-a | — | — | 2026-12-21 21:20 |
+| T-202 | claude-dev-202-a | claude-dev-202-a | claude-review-202-a | 1 | 0 | claude-dev-202-a | claude-pm | — | 2026-12-21 21:20 |
 | T-203 | Claude | Claude | Claude | 2 | 0 | Claude | Claude | — | 2026-12-21 13:07 |
 | T-301 | Claude | Claude | Claude | 2 | 0 | Claude | Claude | — | 2026-12-21 12:49 |
 | T-302 | Claude | Claude | Claude | 2 | 0 | Claude | Claude | — | 2026-12-21 11:04 |
@@ -97,11 +98,11 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | --- | --- | --- | --- | --- | --- |
 | Claude | 0 | 10 | 10 | 10 | 10 |
 | claude-dev-104-a | 0 | 1 | 0 | 1 | 0 |
-| claude-dev-202-a | 1 | 1 | 0 | 1 | 0 |
+| claude-dev-202-a | 0 | 1 | 0 | 1 | 0 |
 | claude-dev-404-a | 0 | 1 | 0 | 1 | 0 |
 | claude-dev-601-a | 0 | 1 | 0 | 1 | 0 |
 | claude-dev-602-a | 0 | 1 | 0 | 1 | 0 |
-| claude-pm | 0 | 0 | 0 | 0 | 6 |
+| claude-pm | 0 | 0 | 0 | 0 | 7 |
 | claude-review-104-b | 0 | 0 | 1 | 0 | 0 |
 | claude-review-202-a | 0 | 0 | 1 | 0 | 0 |
 | claude-review-401-b | 0 | 0 | 1 | 0 | 0 |
