@@ -22,6 +22,7 @@ export function createEngine(timeline: Segment[]): EngineState {
     pausedAt: null,
     activeMsBeforeSegment: 0,
     endedEarly: false,
+    skipped: [],
     lastCountdownSecond: null,
   };
 }
@@ -148,6 +149,12 @@ export function resume(s: EngineState, now: number): Result {
   };
 }
 
+/** Stato con il segmento corrente segnato come saltato, se è un esercizio (D-061). */
+function markSkipped(s: EngineState): EngineState {
+  if (s.timeline[s.index]?.kind !== 'exercise') return s;
+  return { ...s, skipped: [...s.skipped, s.index] };
+}
+
 /** Chiude il segmento corrente (skip / completeReps) su uno stato già avanzato. */
 function closeCurrent(s: EngineState, now: number, prior: EngineEvent[]): Result {
   const elapsed = segmentElapsed(s, now);
@@ -183,9 +190,9 @@ export function skip(s: EngineState, now: number): Result {
   if (s.status === 'running') {
     const t = advance(s, now);
     if (t.state.status !== 'running') return t;
-    return closeCurrent(t.state, now, t.events);
+    return closeCurrent(markSkipped(t.state), now, t.events);
   }
-  if (s.status === 'paused') return closeCurrent(s, now, []);
+  if (s.status === 'paused') return closeCurrent(markSkipped(s), now, []);
   return noop(s);
 }
 

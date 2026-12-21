@@ -2,6 +2,7 @@ import { useMemo, type CSSProperties, type MouseEvent } from 'react';
 import { BreathCircle, cycleSeconds, Figure, frameView } from '../../../animation';
 import type { Exercise } from '../../../domain/model/types';
 import type { RunnerSnapshot } from '../../../runner';
+import { formatDuration, pad } from '../Workout/summary';
 import './run.css';
 
 export interface RunScreenProps {
@@ -24,18 +25,10 @@ const PHASE_COLOR = {
 
 const secondsLeft = (ms: number): number => Math.ceil(ms / 1000);
 
-const pad = (n: number): string => String(n).padStart(2, '0');
-
 /** 24000 ms -> "0:24" (tempo residuo del riposo). */
 function restTime(ms: number): string {
   const s = secondsLeft(ms);
   return `${Math.floor(s / 60)}:${pad(s % 60)}`;
-}
-
-/** 272900 ms -> "04:32" (tempo trascorso: solo secondi già compiuti). */
-function elapsedTime(ms: number): string {
-  const s = Math.floor(ms / 1000);
-  return `${pad(Math.floor(s / 60))}:${pad(s % 60)}`;
 }
 
 /** Fascia del tappetino: larghezza piena = frazione di tempo trascorso (REQ-RUN-18). */
@@ -129,7 +122,7 @@ export function RunScreen({
         <span>
           Giro {currentRound} di {segment.roundsTotal}
         </span>
-        <span>{elapsedTime(workoutElapsedMs)}</span>
+        <span>{formatDuration(workoutElapsedMs)}</span>
       </div>
       <div className={String(count).length > 2 ? 'run-count run-count-wide' : 'run-count'}>
         {count}

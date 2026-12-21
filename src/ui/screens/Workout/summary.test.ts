@@ -5,6 +5,8 @@ import {
   completeReps,
   createEngine,
   end,
+  pause,
+  resume,
   skip,
   start,
   tick,
@@ -126,6 +128,7 @@ describe('summarize', () => {
         const result = summarize(t, snap(state, now));
         const passed = state.endedEarly ? state.index : t.length;
         const done = t.slice(0, passed).filter((s) => s.kind === 'exercise');
+        const skipped = done.filter((s) => state.skipped.includes(t.indexOf(s)));
         // Un giro è completo se i suoi esercizi superati sono tanti quanti i passi del blocco.
         const rounds = blocks.reduce(
           (sum, b, blockIndex) =>
@@ -140,11 +143,51 @@ describe('summarize', () => {
         expect(result).toEqual({
           durationMs: state.activeMsBeforeSegment,
           completed: !state.endedEarly,
-          exercisesCompleted: done.length,
+          exercisesCompleted: done.length - skipped.length,
           roundsCompleted: rounds,
         });
       }),
     );
+  });
+
+  /** Avvia la timeline ed esegue `step` su ogni esercizio; gli altri segmenti scadono. */
+  function run(step: (s: EngineState, now: number) => { state: EngineState }, pauseFirst = false) {
+    const reps = compile(
+      workout([
+        {
+          rounds: 2,
+          steps: [{ kind: 'reps', exerciseId: 'squat', reps: 10 }],
+          restBetweenStepsSec: 0,
+          restBetweenRoundsSec: 0,
+        },
+      ]),
+      catalog,
+    );
+    let now = 0;
+    let state = start(createEngine(reps), now).state;
+    while (state.status !== 'finished') {
+      const segment = state.timeline[state.index]!;
+      if (segment.kind === 'exercise') {
+        now += 1000;
+        if (pauseFirst) state = pause(state, now).state;
+        state = step(state, now).state;
+        if (state.status === 'paused') state = resume(state, now).state;
+      } else {
+        now += segment.durationMs;
+        state = tick(state, now).state;
+      }
+    }
+    return summarize(reps, snap(state, now));
+  }
+
+  it.each([
+    ['Salta', 0, () => run(skip)],
+    ['Salta in pausa', 0, () => run(skip, true)],
+    ['fine naturale', 2, () => run((s, now) => tick(s, now + 60_000))],
+    ['completeReps', 2, () => run(completeReps)],
+    ['Termina', 0, () => run(end)],
+  ])('REQ-RUN-15 / REQ-HIST-01 / D-061: %s conta %i esercizi', (_, exercises, result) => {
+    expect(result().exercisesCompleted).toBe(exercises);
   });
 
   it.each([

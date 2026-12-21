@@ -259,6 +259,18 @@ describe('WorkoutSession: avvio, fine e storico', () => {
     expect(onExit).toHaveBeenCalledTimes(1);
   });
 
+  it('REQ-RUN-15 / REQ-HIST-01 / D-061: un esercizio saltato non conta', async () => {
+    const { history } = await mount();
+    await advance(4000);
+    await press('Salta esercizio');
+    await advance(200_000);
+    expect(results()).toContain(' 1 2');
+    expect(history.finish).toHaveBeenCalledWith(
+      7,
+      expect.objectContaining({ exercisesCompleted: 1 }),
+    );
+  });
+
   it('REQ-RUN-03: in un esercizio a ripetizioni il tocco chiude l’esercizio', async () => {
     const history = fakeHistory();
     render(

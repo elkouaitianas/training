@@ -62,6 +62,7 @@ const base = (over: Partial<EngineState>): EngineState => ({
   pausedAt: null,
   activeMsBeforeSegment: 0,
   endedEarly: false,
+  skipped: [],
   lastCountdownSecond: null,
   ...over,
 });
@@ -84,6 +85,7 @@ describe('REQ-RUN-09 createEngine', () => {
       pausedAt: null,
       activeMsBeforeSegment: 0,
       endedEarly: false,
+      skipped: [],
       lastCountdownSecond: null,
     });
   });
@@ -144,6 +146,7 @@ describe('REQ-RUN-09 tabella stato x azione', () => {
         pausedAt: null,
         activeMsBeforeSegment: 0,
         endedEarly: false,
+        skipped: [],
         lastCountdownSecond: null,
       },
       events: [started(0, A)],
@@ -169,7 +172,12 @@ describe('REQ-RUN-09 tabella stato x azione', () => {
   it('REQ-RUN-09 skip in running: elapsed accumulato, successivo da now', () => {
     const r = skip(running(), T0 + 4_000);
     expect(r).toEqual({
-      state: base({ index: 1, segmentStartAt: T0 + 4_000, activeMsBeforeSegment: 4_000 }),
+      state: base({
+        skipped: [0],
+        index: 1,
+        segmentStartAt: T0 + 4_000,
+        activeMsBeforeSegment: 4_000,
+      }),
       events: [started(1, B)],
     });
   });
@@ -179,6 +187,7 @@ describe('REQ-RUN-09 tabella stato x azione', () => {
     expect(r).toEqual({
       state: base({
         status: 'paused',
+        skipped: [0],
         index: 1,
         segmentStartAt: T0 + 9_000,
         pausedAt: T0 + 9_000,
@@ -192,7 +201,7 @@ describe('REQ-RUN-09 tabella stato x azione', () => {
     const s = skip(paused(), T0 + 9_000).state;
     const r = resume(s, T0 + 20_000);
     expect(r.state).toEqual(
-      base({ index: 1, segmentStartAt: T0 + 20_000, activeMsBeforeSegment: 4_000 }),
+      base({ skipped: [0], index: 1, segmentStartAt: T0 + 20_000, activeMsBeforeSegment: 4_000 }),
     );
   });
 
@@ -202,6 +211,7 @@ describe('REQ-RUN-09 tabella stato x azione', () => {
     expect(r).toEqual({
       state: base({
         timeline: [A],
+        skipped: [0],
         status: 'finished',
         activeMsBeforeSegment: 3_000,
       }),
@@ -213,7 +223,12 @@ describe('REQ-RUN-09 tabella stato x azione', () => {
     const s = pause(running([A]), T0 + 3_000).state;
     const r = skip(s, T0 + 8_000);
     expect(r).toEqual({
-      state: base({ timeline: [A], status: 'finished', activeMsBeforeSegment: 3_000 }),
+      state: base({
+        timeline: [A],
+        skipped: [0],
+        status: 'finished',
+        activeMsBeforeSegment: 3_000,
+      }),
       events: [finished(true)],
     });
   });
@@ -953,7 +968,7 @@ describe("REQ-RUN-09 chiusura dell'ultimo segmento dopo un tick interno", () => 
 
   it('REQ-RUN-09 skip dopo 12 s: eventi del tick interno e FINISHED completed true', () => {
     expect(skip(running(tl), T0 + 12_000)).toEqual({
-      state: expectedState(),
+      state: { ...expectedState(), skipped: [1] },
       events: expectedEvents,
     });
   });
@@ -974,5 +989,32 @@ describe("REQ-RUN-10 pausa all'istante 0", () => {
       state: base({ segmentStartAt: 5_000 }),
       events: [{ type: 'RESUMED' }],
     });
+  });
+});
+
+describe('D-061 esercizi saltati', () => {
+  it('REQ-RUN-15 D-061: skip di un esercizio lo segna, anche in pausa', () => {
+    expect(skip(running(), T0 + 1_000).state.skipped).toEqual([0]);
+    expect(skip(paused(), T0 + 5_000).state.skipped).toEqual([0]);
+  });
+
+  it('REQ-RUN-15 D-061: skip accumula solo gli esercizi, anche sull’ultimo segmento', () => {
+    const atRest = skip(running(), T0 + 1_000).state;
+    const atLast = skip(atRest, T0 + 2_000).state;
+    expect(atLast.skipped).toEqual([0]);
+    const over = skip(atLast, T0 + 3_000).state;
+    expect(over.status).toBe('finished');
+    expect(over.skipped).toEqual([0, 2]);
+  });
+
+  it('REQ-RUN-15 D-061: fine naturale, completeReps ed end non segnano nulla', () => {
+    expect(tick(running(), T0 + 60_000).state.skipped).toEqual([]);
+    expect(completeReps(running(), T0 + 1_000).state.skipped).toEqual([]);
+    expect(end(running(), T0 + 1_000).state.skipped).toEqual([]);
+  });
+
+  it('REQ-RUN-15 D-061: skip segna il segmento corrente dopo il tick interno', () => {
+    // Il primo esercizio e il riposo sono già scaduti: Salta riguarda il terzo segmento.
+    expect(skip(running(), T0 + 16_000).state.skipped).toEqual([2]);
   });
 });
