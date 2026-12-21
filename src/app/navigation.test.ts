@@ -124,4 +124,11 @@ describe('navigation', () => {
     expect(handler).not.toHaveBeenCalled();
     expect(result.current.route).toBe(HOME);
   });
+
+  it('REQ-RUN-09: "Avanti" su una sessione chiusa riapre "prima della partenza"', () => {
+    const { result } = renderHook(() => useNavigation());
+    pop(session);
+    expect(result.current.route).toEqual(prestart);
+    expect(window.history.state).toEqual(prestart);
+  });
 });

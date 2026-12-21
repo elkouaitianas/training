@@ -205,4 +205,65 @@ describe('App', () => {
     });
     expect(running()).toBe(true);
   });
+
+  it('REQ-RUN-09: dopo "Avanti" su un allenamento concluso, Indietro mette in pausa', async () => {
+    await start();
+    await backInSession();
+    click('Termina allenamento');
+    click('Sì, termina');
+    await act(async () => {});
+    await act(async () => {
+      click('Fine');
+      await vi.waitFor(() => expect(entry()).toBe('home'));
+    });
+    const forward = () =>
+      act(
+        () =>
+          new Promise<void>((resolve) => {
+            window.addEventListener('popstate', () => resolve(), { once: true });
+            window.history.forward();
+          }),
+      );
+    await forward();
+    await forward();
+    expect(entry()).toBe('prestart');
+    click('Inizia');
+    await act(async () => {});
+    await backInSession();
+    expect(heading()).toBe('In pausa');
+    // Un solo "Fine" porta alla home, attraverso le due voci "prima della partenza".
+    click('Termina allenamento');
+    click('Sì, termina');
+    await act(async () => {});
+    await act(async () => {
+      click('Fine');
+      await vi.waitFor(() => expect(entry()).toBe('home'));
+    });
+    expect(heading()).toBe('Home Workout');
+  });
+
+  it('REQ-PRE-04 / D-051: con i segnali veri la voce dice il primo esercizio', async () => {
+    const spoken: string[] = [];
+    vi.stubGlobal(
+      'SpeechSynthesisUtterance',
+      class {
+        constructor(readonly text: string) {}
+      },
+    );
+    vi.stubGlobal('speechSynthesis', {
+      getVoices: () => [],
+      addEventListener: vi.fn(),
+      cancel: vi.fn(),
+      speak: (utterance: { text: string }) => spoken.push(utterance.text),
+    });
+    render(<App history={history} />);
+    const workout = CATALOG.workouts[0]!;
+    const first = CATALOG.exercises[workout.blocks[0]!.steps[0]!.exerciseId]!;
+    click(new RegExp(`${workout.name}.*livello`));
+    expect(spoken).toEqual([]);
+    click('Inizia');
+    expect(spoken).toEqual([first.spokenName]);
+    await act(async () => {});
+    vi.unstubAllGlobals();
+  });
 });

@@ -41,6 +41,13 @@ export function useNavigation(sessionBack?: RefObject<BackHandler | null>) {
         if (sessionBack?.current?.()) return window.history.forward();
         if (next.screen === 'prestart') return window.history.back();
       }
+      // Con "Avanti" si torna su una sessione già chiusa: la voce torna "prima della partenza",
+      // altrimenti il prossimo "Inizia" avrebbe sotto di sé un'altra voce `session`.
+      if (next.screen === 'session') {
+        const reopened: Route = { screen: 'prestart', workout: next.workout };
+        window.history.replaceState(reopened, '');
+        return show(reopened);
+      }
       show(next);
     };
     window.addEventListener('popstate', onPop);

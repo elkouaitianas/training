@@ -175,7 +175,7 @@ export function PreStartScreen({
             <Row
               open={openRounds}
               onToggle={() => setOpenRounds(!openRounds)}
-              head={<span className="pre-name pre-wide">Giri e riposi</span>}
+              head={<span className="pre-name">Giri e riposi</span>}
             >
               {workout.blocks.map((_, block) => (
                 <div
