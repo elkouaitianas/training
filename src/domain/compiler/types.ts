@@ -2,7 +2,7 @@ export type SegmentKind = 'countdown' | 'exercise' | 'transition' | 'rest';
 
 export interface Segment {
   kind: SegmentKind;
-  /** Per esercizi a ripetizioni: reps × secondsPerRep × 1000. */
+  /** Per esercizi a ripetizioni: reps × round(secondsPerRep × 1000). */
   durationMs: number;
   /** Esercizio corrente (exercise) o successivo (countdown, transition, rest). */
   exerciseId?: string;
