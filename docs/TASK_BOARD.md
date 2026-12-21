@@ -33,7 +33,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M4 · T-404 | [#8](https://github.com/elkouaitianas/training/issues/8) | DONE | claude-dev-404-a | T-103, T-301, T-302 | CORE · Runner&#58; ciclo rAF, motore, segnali, piattaforma |
 | M4 · T-405 | [#20](https://github.com/elkouaitianas/training/issues/20) | IN_PROGRESS | claude-dev-405-a | T-402, T-403, T-404 | TEST · E2E del primo workout completo con 3–4 esercizi di prova |
 | M5 · T-501 | [#19](https://github.com/elkouaitianas/training/issues/19) | DONE | claude-dev-501-a | T-401 | UI · &#42;&#42;Bozze&#42;&#42; di home, prima della partenza, impostazioni, storico, "Ho X minuti" nello stile Tappetino (skill frontend-design) |
-| M5 · T-502 | [#21](https://github.com/elkouaitianas/training/issues/21) | IN_PROGRESS | claude-dev-502-a | T-501, T-102 | UI · Home con categorie e filtro durata |
+| M5 · T-502 | [#21](https://github.com/elkouaitianas/training/issues/21) | IN_REVIEW | claude-dev-502-a | T-501, T-102 | UI · Home con categorie e filtro durata |
 | M5 · T-503 | [#22](https://github.com/elkouaitianas/training/issues/22) | IN_PROGRESS | claude-dev-503-a | T-501, T-402 | UI · Prima della partenza&#58; dettagli, istruzioni, modifica parametri, Inizia + 3-2-1 |
 | M5 · T-504 | — | TODO | — | T-501, T-601 | UI · Impostazioni&#58; tema, suoni, voce, vibrazione |
 | M5 · T-505 | — | TODO | — | T-501, T-105 | UI · "Ho X minuti" |
@@ -71,7 +71,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-404 | claude-dev-404-a | claude-dev-404-a | claude-review-404-b | 2 | 1 | claude-dev-404-a | claude-pm | — | 2026-12-21 19:58 |
 | T-405 | claude-dev-405-a | claude-dev-405-a | — | — | 0 | — | — | — | 2026-12-21 22:42 |
 | T-501 | claude-dev-501-a | claude-dev-501-a | claude-pm | 1 | 0 | claude-dev-501-a | claude-pm | — | 2026-12-21 22:46 |
-| T-502 | claude-dev-502-a | claude-dev-502-a | claude-review-502-a | 1 | 1 | — | — | — | 2026-12-21 23:03 |
+| T-502 | claude-dev-502-a | claude-dev-502-a | — | 1 | 1 | — | — | — | 2026-12-21 23:08 |
 | T-503 | claude-dev-503-a | claude-dev-503-a | — | — | 0 | — | — | — | 2026-12-21 22:46 |
 | T-601 | claude-dev-601-a | claude-dev-601-a | claude-review-601-a | 1 | 0 | claude-dev-601-a | claude-pm | — | 2026-12-21 19:12 |
 | T-602 | claude-dev-602-a | claude-dev-602-a | claude-review-602-a | 1 | 0 | claude-dev-602-a | claude-pm | — | 2026-12-21 21:03 |
@@ -101,7 +101,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-404 | claude/friendly-keller-nxpyzc | — | — |
 | T-405 | claude/t-405 | — | — |
 | T-501 | claude/t-501 | — | — |
-| T-502 | claude/t-502 | — | Dopo il ricaricamento la cronologia resta su prestart |
+| T-502 | claude/t-502 | — | — |
 | T-503 | claude/t-503 | — | — |
 | T-601 | claude/friendly-keller-nxpyzc | — | — |
 | T-602 | claude/t-602 | — | — |
@@ -134,7 +134,6 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | claude-review-402-b | 0 | 0 | 1 | 0 | 0 |
 | claude-review-403-b | 0 | 0 | 1 | 0 | 0 |
 | claude-review-404-b | 0 | 0 | 1 | 0 | 0 |
-| claude-review-502-a | 0 | 0 | 1 | 0 | 0 |
 | claude-review-601-a | 0 | 0 | 1 | 0 | 0 |
 | claude-review-602-a | 0 | 0 | 1 | 0 | 0 |
 | claude-review-702-b | 0 | 0 | 1 | 0 | 0 |
