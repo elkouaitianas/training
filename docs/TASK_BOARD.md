@@ -42,7 +42,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M6 · T-602 | [#12](https://github.com/elkouaitianas/training/issues/12) | DONE | claude-dev-602-a | T-601 | CORE · Esportazione e importazione JSON |
 | M7 · T-701 | [#13](https://github.com/elkouaitianas/training/issues/13) | DONE | codex-content-701-a | — | Opus · Approvazione di &#96;CONTENT&#95;PLAN.md&#96; |
 | M7 · T-702 | [#17](https://github.com/elkouaitianas/training/issues/17) | DONE | claude-dev-702-a | T-203, T-701 | ANIM · 27 esercizi&#58; dati, pose, nomi parlati |
-| M7 · T-703 | — | CLAIMED | claude-dev-703-a | T-702 | CORE · 12 workout |
+| M7 · T-703 | — | IN_PROGRESS | claude-dev-703-a | T-702 | CORE · 12 workout |
 | M7 · T-704 | — | TODO | — | T-702 | Tu · Ascolto dei nomi parlati sul telefono |
 | M8 · T-801 | — | TODO | — | T-502 | CORE · PWA&#58; manifest, icone, service worker, offline |
 | M8 · T-802 | — | TODO | — | T-001, T-002, T-101, T-102, T-103, T-104, T-105, T-201, T-202, T-203, T-301, T-302, T-401, T-402, T-403, T-404, T-405, T-501, T-502, T-503, T-504, T-505, T-506, T-601, T-602, T-701, T-702, T-703, T-704, T-801 | TEST · Suite E2E completa, viewport, visivi, accessibilità di base |
