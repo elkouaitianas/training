@@ -1075,21 +1075,21 @@
       "T-501",
       "T-402"
     ],
-    "status": "IN_REVIEW",
+    "status": "IN_PROGRESS",
     "owner": "claude-dev-503-a",
     "developer": "claude-dev-503-a",
-    "reviewer": null,
+    "reviewer": "claude-review-503-a",
     "completedBy": null,
     "integratedBy": null,
-    "rounds": 0,
-    "updatedAt": "2026-12-21T23:27:01.454Z",
+    "rounds": 1,
+    "updatedAt": "2026-12-21T23:34:10.250Z",
     "issue": 22,
     "branch": "claude/t-503",
     "commit": "6a484415a427cf2cd576b3fb069a3ee6580331d6",
     "pr": null,
     "checkpoint": null,
-    "reason": null,
-    "review": null,
+    "reason": "Nessun test verifica i segnali veri in App",
+    "review": "docs/reviews/T-503-r1.md",
     "history": [
       {
         "at": "2026-12-21T22:46:24.089Z",
@@ -1113,8 +1113,19 @@
         "from": "IN_PROGRESS",
         "to": "IN_REVIEW",
         "commit": "6a484415a427cf2cd576b3fb069a3ee6580331d6"
+      },
+      {
+        "at": "2026-12-21T23:34:10.250Z",
+        "agent": "claude-review-503-a",
+        "command": "reject",
+        "from": "IN_REVIEW",
+        "reason": "Nessun test verifica i segnali veri in App",
+        "to": "IN_PROGRESS",
+        "commit": "6a484415a427cf2cd576b3fb069a3ee6580331d6",
+        "review": "docs/reviews/T-503-r1.md"
       }
-    ]
+    ],
+    "rejections": 1
   },
   {
     "id": "T-504",
