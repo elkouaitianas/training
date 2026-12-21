@@ -613,21 +613,21 @@
       "T-202",
       "T-401"
     ],
-    "status": "IN_PROGRESS",
+    "status": "IN_REVIEW",
     "owner": "claude-dev-402-a",
     "developer": "claude-dev-402-a",
-    "reviewer": "claude-review-402-a",
+    "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 1,
-    "updatedAt": "2026-12-21T21:41:25.508Z",
+    "updatedAt": "2026-12-21T21:42:19.341Z",
     "issue": 16,
     "branch": "claude/t-402",
-    "commit": "f32979f8dac1a73a41e434e980c6f9d075d24ddc",
+    "commit": "b04c51d61c2c96530ec98bdfec2729767dd9ff81",
     "pr": null,
     "checkpoint": null,
-    "reason": "ID requisito errati nei nomi dei test",
-    "review": "docs/reviews/T-402-r1.md",
+    "reason": null,
+    "review": null,
     "history": [
       {
         "at": "2026-12-21T21:22:36.263Z",
@@ -661,6 +661,14 @@
         "to": "IN_PROGRESS",
         "commit": "f32979f8dac1a73a41e434e980c6f9d075d24ddc",
         "review": "docs/reviews/T-402-r1.md"
+      },
+      {
+        "at": "2026-12-21T21:42:19.341Z",
+        "agent": "claude-dev-402-a",
+        "command": "review",
+        "from": "IN_PROGRESS",
+        "to": "IN_REVIEW",
+        "commit": "b04c51d61c2c96530ec98bdfec2729767dd9ff81"
       }
     ],
     "rejections": 1
