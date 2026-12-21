@@ -20,3 +20,8 @@ Stati: **APPROVATA** (decisa dall'utente), **PROPOSTA** (in attesa dell'utente),
 | D-013 | 2026-12-21 | T7 definitiva: animazioni con figura SVG parametrica (stile dello spike approvato) | Utente | APPROVATA |
 | D-014 | 2026-12-21 | Principio UX: durante il workout solo informazioni essenziali (esercizio, animazione, reps/timer, round, tempo). Istruzioni e indicazioni solo nella schermata prima della partenza | Utente | APPROVATA |
 | D-015 | 2026-12-21 | Milestone futura (dopo il primo rilascio): fotocamera frontale, rilevamento del corpo come stickman, conteggio reps, punteggio della forma e correzioni. Fuori dallo scope della v1 | Utente | APPROVATA |
+| D-016 | 2026-12-21 | Q2-1: esercizi a reps avanzano da soli dopo il tempo stimato; un tocco ovunque chiude prima | Utente | APPROVATA |
+| D-017 | 2026-12-21 | Q2-2: v1 supporta workout a ripetizioni e a tempo | Utente | APPROVATA |
+| D-018 | 2026-12-21 | Q2-3: categorie Full Body, Parte alta, Parte bassa, Core, Cardio, Mobilità; durata come filtro | Utente | APPROVATA |
+| D-019 | 2026-12-21 | Q2-4: v1 = modifica parametri prima di partire + "Ho X minuti"; editor da zero dopo la v1 | Utente | APPROVATA |
+| D-020 | 2026-12-21 | Q2-5: v1 = storico semplice; statistiche/calendario/streak dopo la v1 | Utente | APPROVATA |
