@@ -1,6 +1,6 @@
 # CONTENT PLAN – esercizi e workout v1
 
-Versione: **0.1 (PROPOSTA)** · Data: 2026-12-21 · Requisiti: REQ-EX-01…05, REQ-HOME-02/03 · Task: T-701 (approvazione), T-702, T-703, T-704
+Versione: **1.0 (APPROVATO, D-046)** · Data: 2026-12-21 · Requisiti: REQ-EX-01…05, REQ-HOME-02/03 · Task: T-701 (approvazione), T-702, T-703, T-704
 
 Da approvare **prima** di creare gli esercizi (REQ-EX-04).
 

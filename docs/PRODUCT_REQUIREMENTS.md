@@ -1,6 +1,6 @@
 # PRODUCT REQUIREMENTS – Home Workout v1
 
-Versione: **1.0 (APPROVATA)** · Data: 2026-12-21 · Stato: approvata dall'utente (D-039). Modifiche solo con nuova approvazione.
+Versione: **1.1 (APPROVATA)** · Data: 2026-12-21 · Stato: approvata dall'utente (D-039; v1.1: CR-01 = D-044, CR-02 = D-045, LATER-08 = D-046). Modifiche solo con nuova approvazione.
 
 Fonti: richiesta iniziale dell'utente, decisioni D-001…D-039 (`DECISIONS_LOG.md`), prototipi in `prototypes/`.
 
@@ -95,7 +95,7 @@ Principio (D-014): durante il workout **solo** le informazioni essenziali, leggi
 | ID | Requisito | Priorità | Criteri di accettazione | Dipendenze | Verifica |
 |---|---|---|---|---|---|
 | REQ-UI-01 | Tema **Scuro**, **Chiaro** e **Automatico** (segue il telefono) (D-032, D-036) | MUST | Tutti i colori passano da variabili di tema; scelta salvata | REQ-DATA-01 | C, E |
-| REQ-UI-02 | Home, schermata prima della partenza, storico e impostazioni usano lo stesso linguaggio visivo del Tappetino | MUST | Bozze approvate dall'utente in Fase 3, prima dello sviluppo | REQ-RUN-16 | R |
+| REQ-UI-02 | Home, schermata prima della partenza, storico e impostazioni usano lo stesso linguaggio visivo del Tappetino | MUST | Bozze approvate dall'utente prima dello sviluppo di queste schermate (T-501) | REQ-RUN-16 | R |
 | REQ-SET-01 | Impostazioni: tema, suoni, voce, vibrazione | MUST | Ogni impostazione si applica subito e resta dopo il riavvio | REQ-DATA-01 | C, E |
 
 ## 7. Animazioni
@@ -135,7 +135,7 @@ Principio (D-014): durante il workout **solo** le informazioni essenziali, leggi
 | ID | Requisito | Priorità | Criteri di accettazione | Dipendenze | Verifica |
 |---|---|---|---|---|---|
 | REQ-DATA-01 | Dati solo locali (IndexedDB), nessun server (D-003) | MUST | Nessuna richiesta di rete dopo il primo caricamento | — | E |
-| REQ-DATA-02 | Esportazione e importazione in JSON di storico, impostazioni e workout modificati | SHOULD | L'import di un export produce dati identici | REQ-DATA-01 | U |
+| REQ-DATA-02 | Esportazione e importazione in JSON di storico e impostazioni | SHOULD | L'import di un export produce dati identici | REQ-DATA-01 | U |
 | REQ-NFR-01 | PWA installabile su Android, funzionante offline | MUST | Installazione da Chrome; workout completo in modalità aereo | — | M |
 | REQ-NFR-02 | Interfaccia in italiano (D-004) | MUST | Nessun testo in altre lingue, salvo i nomi di esercizi ammessi da REQ-EX-05 | — | R |
 | REQ-NFR-03 | Avvio rapido | SHOULD | Home visibile in < 2 s su telefono di fascia media, dopo l'installazione | — | M |
@@ -155,3 +155,4 @@ Principio (D-014): durante il workout **solo** le informazioni essenziali, leggi
 | LATER-05 | Sostituzione di un esercizio durante il workout | Richiesta iniziale §6 |
 | LATER-06 | Modalità "ripeti fino alla durata stabilita" | D-025 |
 | LATER-07 | Generazione automatica di workout nuovi per "Ho X minuti" | D-026 |
+| LATER-08 | Vista frontale della figura ed esercizi visibili solo di fronte (jumping jack, torsioni russe…) | D-046 |

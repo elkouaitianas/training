@@ -1,6 +1,6 @@
 # TEST STRATEGY
 
-Versione: **0.1 (PROPOSTA, Fase 3)** · Data: 2026-12-21
+Versione: **1.0 (APPROVATA, D-040)** · Data: 2026-12-21
 
 ## 1. Livelli
 

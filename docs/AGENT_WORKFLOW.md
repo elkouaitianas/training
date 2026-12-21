@@ -1,10 +1,10 @@
 # AGENT WORKFLOW
 
-Versione: **0.1 (PROPOSTA, Fase 3)** · Data: 2026-12-21
+Versione: **1.0 (APPROVATO, D-042/D-043/D-047)** · Data: 2026-12-21
 
 ## 1. Ruoli
 
-| Ruolo | Agente | Modello proposto | Può modificare | Non può |
+| Ruolo | Agente | Modello | Può modificare | Non può |
 |---|---|---|---|---|
 | **PM / Architect** | Opus (sessione principale) | Opus | `docs/`, assegnazione task, merge dei task approvati | Dichiarare PASS un requisito senza il Reviewer |
 | **DEV-CORE** | Sotto-agente | Sonnet | `src/domain`, `src/runner`, `src/storage`, `src/platform`, `src/feedback` | Cambiare interfacce di `TECHNICAL_ARCHITECTURE.md` senza autorizzazione |

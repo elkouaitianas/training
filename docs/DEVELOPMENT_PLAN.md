@@ -1,6 +1,6 @@
 # DEVELOPMENT PLAN
 
-Versione: **0.1 (PROPOSTA, Fase 3)** · Data: 2026-12-21 · Stato: in attesa di approvazione. **Nessuno sviluppo parte prima dell'approvazione.**
+Versione: **1.0 (APPROVATO)** · Data: 2026-12-21 · Stato: approvato dall'utente (D-040).
 
 Riferimenti: `PRODUCT_REQUIREMENTS.md` v1.0 · `TECHNICAL_ARCHITECTURE.md` · `AGENT_WORKFLOW.md` · `TEST_STRATEGY.md` · `CONTENT_PLAN.md`.
 
@@ -118,9 +118,9 @@ Legenda agenti: CORE = DEV-CORE · UI = DEV-UI · ANIM = DEV-ANIM · TEST = Test
 | T-803 | Tu + Opus | Checklist manuale su Android | tutti M | T-801 | `docs/MANUAL_TEST_CHECKLIST.md` | Nessun punto bloccante | M |
 | T-804 | REVIEWER | Validazione finale | tutti | tutti | `docs/reviews/FINAL.md` | Criteri di `TEST_STRATEGY.md` §6 | — |
 
-## 3. Richieste di modifica ai requisiti (da approvare)
+## 3. Richieste di modifica ai requisiti (approvate: D-044, D-045 → PRD v1.1)
 
-Rileggendo i requisiti v1.0 per pianificare ho trovato due punti da correggere. Non li ho modificati.
+Rileggendo i requisiti v1.0 per pianificare ho trovato due punti da correggere. Applicate nella v1.1 dei requisiti.
 
 | ID | Requisito | Problema | Proposta |
 |---|---|---|---|

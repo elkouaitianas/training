@@ -1,6 +1,6 @@
 # TECHNICAL ARCHITECTURE
 
-Versione: **0.1 (PROPOSTA, Fase 3)** · Data: 2026-12-21 · Autore: Opus (PM/Architect)
+Versione: **1.0 (APPROVATA, D-040/D-041)** · Data: 2026-12-21 · Autore: Opus (PM/Architect)
 Base: `PRODUCT_REQUIREMENTS.md` v1.0, decisioni tecnologiche T1–T10 (D-010).
 
 ## 1. Principi
@@ -275,7 +275,7 @@ All'avvio: `navigator.storage.persist()`. `backup.ts` esporta e importa JSON (RE
 - Deploy su GitHub Pages da `main` (base `/training/`). **Azione dell'utente**: attivare Pages con sorgente "GitHub Actions" in Settings → Pages (da qui non posso cambiare le impostazioni del repository).
 - PWA: `vite-plugin-pwa`, manifest, service worker con precache di tutto (offline completo).
 
-## 13. Decisioni tecniche proposte in questa fase (da approvare)
+## 13. Decisioni tecniche di questa fase (approvate, D-041)
 
 | ID | Proposta | Motivo |
 |---|---|---|

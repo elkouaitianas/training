@@ -1,6 +1,6 @@
 # REQUIREMENTS TRACEABILITY
 
-Versione requisiti: **PRODUCT_REQUIREMENTS v1.0** · Piano: `DEVELOPMENT_PLAN.md` v0.1 · Data: 2026-12-21
+Versione requisiti: **PRODUCT_REQUIREMENTS v1.1** · Piano: `DEVELOPMENT_PLAN.md` v1.0 · Data: 2026-12-21
 
 Ogni requisito ha almeno un task e almeno una verifica. Livelli di verifica (`TEST_STRATEGY.md`): U = unitario, C = componente, E = end-to-end, V = visivo (screenshot), M = manuale sul telefono, R = revisione del Requirements Reviewer.
 
@@ -51,7 +51,7 @@ Solo l'Opus PM aggiorna questo file, dopo ogni review approvata.
 | REQ-RUN-17 | T-402 | C, V | `Run.test.tsx` | NON INIZIATO |
 | REQ-RUN-18 | T-402 | C, V | `Run.test.tsx` | NON INIZIATO |
 | REQ-UI-01 | T-401, T-504 | U, E, V | `contrast.test.ts`, `settings.spec.ts` | NON INIZIATO |
-| REQ-UI-02 | T-501 | R + tua approvazione | — | NON INIZIATO (vedi CR-01) |
+| REQ-UI-02 | T-501 | R + tua approvazione | — | NON INIZIATO |
 | REQ-SET-01 | T-504, T-601 | C, E | `Settings.test.tsx`, `settings.spec.ts` | NON INIZIATO |
 | REQ-ANI-01 | T-201, T-702 | U, V | `ik.test.ts`, `exercises.visual.spec.ts` | NON INIZIATO |
 | REQ-ANI-02 | T-202 | C, V, R | `Figure.test.tsx` | NON INIZIATO |
@@ -66,7 +66,7 @@ Solo l'Opus PM aggiorna questo file, dopo ogni review approvata.
 | REQ-SUG-01 | T-105, T-505 | U, E | `suggest.test.ts`, `suggest.spec.ts` | NON INIZIATO |
 | REQ-HIST-01 | T-506, T-601 | U, E | `history.test.ts`, `history.spec.ts` | NON INIZIATO |
 | REQ-DATA-01 | T-601, T-801 | U, E | `db.test.ts`, `offline.spec.ts` | NON INIZIATO |
-| REQ-DATA-02 | T-602 | U, E | `backup.test.ts` | NON INIZIATO (vedi CR-02) |
+| REQ-DATA-02 | T-602 | U, E | `backup.test.ts` | NON INIZIATO |
 | REQ-NFR-01 | T-801 | E, M | `offline.spec.ts`, `pwa.spec.ts` | NON INIZIATO |
 | REQ-NFR-02 | T-402, T-502…T-506 | R | revisione dei testi | NON INIZIATO |
 | REQ-NFR-03 | T-801 | M | checklist manuale | NON INIZIATO |
