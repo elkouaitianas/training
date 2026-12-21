@@ -2,7 +2,7 @@
 
 Prima dell’assegnazione segui [il protocollo di coordinamento](AGENT_COORDINATION.md). Registra la consegna e la revisione sullo stesso SHA. Il PM registra DONE dopo l’integrazione nel branch di sviluppo.
 
-Versione: **1.0 (APPROVATO, D-042/D-043/D-047)** · Data: 2026-12-21
+Versione: **1.1 (APPROVATO, D-042/D-043/D-047, D-052, D-053)** · Data: 2026-12-21
 
 ## 1. Ruoli
 
@@ -108,6 +108,13 @@ Agente: DEV-CORE | Requisiti: REQ-… | Dipende da: T-…
 - Branch di sviluppo: `claude/friendly-keller-nxpyzc`.
 - Proposta: **una PR verso `main` per ogni milestone** (M0…M8) invece che una per fase, perché la Fase 4 è lunga. Ogni PR contiene solo task con PASS del Reviewer, CI verde.
 - **Merge della PR (richiesta utente del 2026-12-21, D-047):** il Reviewer fa la revisione finale della PR di milestone. Se il suo esito è APPROVATO e la CI è verde, l'Opus PM unisce la PR (squash) senza aspettarti. Se GitHub lo permette, il PM attiva l'auto-merge: GitHub unisce da solo quando la CI diventa verde.
+- **PR per task (D-053):** un task consegnato da una piattaforma diversa dalla sessione PM (per esempio Codex) arriva con una PR verso il branch di sviluppo. Il PM la integra solo dopo il PASS del Reviewer e con la CI verde. La PR di milestone verso `main` non cambia.
+- **Registro di coordinamento (D-053, D-054):** ogni assegnazione passa dal registro su `coordination/state` (`docs/AGENT_COORDINATION.md`).
+  - Un agente prenota da solo solo un task con specifica scritta o approvata dal PM.
+  - Il Reviewer scrive nel registro solo l'esito (approva o respingi); il verbale resta in `docs/reviews/`.
+  - Solo la sessione Claude principale usa `--pm`, con ID `claude-pm`.
+  - Il registro è pubblico: non contiene nomi o dati personali dell'utente.
+  - Il push su `coordination/state` avviene solo con gli script, solo fast-forward, mai forzato. Il branch non si unisce ad altri branch.
 - Il Reviewer non può usare il pulsante "Approve" di GitHub: tutti gli agenti usano il tuo account, e GitHub non permette di approvare una PR propria. La sua approvazione è il file `docs/reviews/M<n>-pr.md` più un commento nella PR.
 - **Il PM non unisce e ti scrive** se:
   - un task resta respinto (FAIL) al momento del merge. Se il Reviewer respinge lo stesso task 2 volte, il PM ti avvisa subito, ma se il task poi passa e la CI è verde il PM unisce senza aspettarti (D-050);
