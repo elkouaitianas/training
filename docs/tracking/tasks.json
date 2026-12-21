@@ -459,21 +459,21 @@
     "deps": [
       "T-001"
     ],
-    "status": "IN_PROGRESS",
+    "status": "IN_REVIEW",
     "owner": "codex-dev-401-a",
     "developer": "codex-dev-401-a",
-    "reviewer": "claude-review-401-a",
+    "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 1,
-    "updatedAt": "2026-12-21T20:13:31.814Z",
+    "updatedAt": "2026-12-21T20:53:36.964Z",
     "issue": 6,
     "branch": "codex/t-401",
-    "commit": "738f35a941afa8c76243d95747a8f9d7dbb53539",
+    "commit": "fb79db279d5378e643a8cd1bd953ee754a459553",
     "pr": null,
-    "checkpoint": "Consegnato nella PR #11. Revisione incrociata Claude richiesta anche sulla specifica (D-056).",
-    "reason": "Tipo tema duplicato con ThemeChoice; specifica in conflitto con REQ-RUN-01 su --soft; ID del test del font errato",
-    "review": "docs/reviews/T-401-r1.md",
+    "checkpoint": "Round 2 consegnato in PR #11. Verifica delle correzioni e regressioni.",
+    "reason": null,
+    "review": null,
     "history": [
       {
         "at": "2026-12-21T14:51:01.449Z",
@@ -525,6 +525,23 @@
         "to": "IN_PROGRESS",
         "commit": "738f35a941afa8c76243d95747a8f9d7dbb53539",
         "review": "docs/reviews/T-401-r1.md"
+      },
+      {
+        "at": "2026-12-21T20:53:36.962Z",
+        "agent": "codex-dev-401-a",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "commit": "738f35a941afa8c76243d95747a8f9d7dbb53539",
+        "checkpoint": "Round 2 consegnato in PR #11. Verifica delle correzioni e regressioni."
+      },
+      {
+        "at": "2026-12-21T20:53:36.964Z",
+        "agent": "codex-dev-401-a",
+        "command": "review",
+        "from": "IN_PROGRESS",
+        "to": "IN_REVIEW",
+        "commit": "fb79db279d5378e643a8cd1bd953ee754a459553"
       }
     ],
     "rejections": 1
