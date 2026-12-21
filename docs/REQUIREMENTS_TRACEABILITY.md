@@ -41,7 +41,7 @@ Solo l'Opus PM aggiorna questo file, dopo ogni review approvata.
 | REQ-RUN-07 | T-102, T-202, T-402 | U, C, V | `compile.test.ts`, `Run.test.tsx` | NON INIZIATO |
 | REQ-RUN-08 | T-402 | C, V | `Run.test.tsx` | NON INIZIATO |
 | REQ-RUN-09 | T-103, T-403 | U, E | `engine.test.ts`, `pause.spec.ts` | IN SVILUPPO (T-103 APPROVATO) |
-| REQ-RUN-10 | T-103, T-104, T-404 | U | `engine.prop.test.ts`, `drift.test.ts` | IN SVILUPPO (T-103 APPROVATO) |
+| REQ-RUN-10 | T-103, T-104, T-404 | U | `engine.prop.test.ts`, `drift.test.ts` | IN SVILUPPO (T-103, T-104 APPROVATI; T-404 da fare) |
 | REQ-RUN-11 | T-302 | U, M | `wakeLock.test.ts` | IN REVISIONE (T-302 APPROVATO; M da fare) |
 | REQ-RUN-12 | T-302 | U, M | `fullscreen.test.ts` | IN REVISIONE (T-302 APPROVATO; M da fare) |
 | REQ-RUN-13 | T-402, T-802 | E, V | `viewports.spec.ts` | NON INIZIATO |
