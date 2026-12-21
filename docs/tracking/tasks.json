@@ -706,7 +706,7 @@
     "integratedBy": null,
     "rounds": 0,
     "updatedAt": "2026-12-21T21:51:28.388Z",
-    "issue": null,
+    "issue": 18,
     "branch": "claude/t-403",
     "commit": null,
     "pr": null,
