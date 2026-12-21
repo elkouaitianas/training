@@ -173,7 +173,10 @@ describe('ancoraggio (REQ-ANI-01)', () => {
     });
   }
 
-  it('REQ-ANI-01: fuori portata lo scivolamento è contenuto (≤ 3 unità) nelle pose di riposo', () => {
+  // Scivolamento misurato (campione 200): rest-stand armN 2,61 e armF 2,98; rest-sit armN 1,74 e armF 1,89.
+  // Il limite 3,5 lascia un margine di 0,5 sul massimo (2,98): il valore 3 era fragile (margine 0,02).
+  // Decisione PM: clip di riposo non usate dall'app (nel riposo c'è il respiro guidato), scivolamento accettato.
+  it('REQ-ANI-01: fuori portata lo scivolamento è contenuto (≤ 3,5 unità) nelle pose di riposo', () => {
     for (const [id, limbs] of Object.entries(OVERREACH)) {
       const ex = proto.EXERCISES.find((e) => e.id === id)!;
       const clip = toClip(ex);
@@ -185,7 +188,7 @@ describe('ancoraggio (REQ-ANI-01)', () => {
           const p = skeleton(poseAt(clip, i / 200).pose)[key];
           maxDrift = Math.max(maxDrift, Math.hypot(p[0] - p0[0], p[1] - p0[1]));
         }
-        expect(maxDrift, `${id} ${limb}`).toBeLessThanOrEqual(3);
+        expect(maxDrift, `${id} ${limb}`).toBeLessThanOrEqual(3.5);
       }
     }
   });
