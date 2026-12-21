@@ -13,13 +13,28 @@ describe('TD-04: purezza del dominio', () => {
     expect(errors).toHaveLength(1);
   });
 
-  it('vieta a src/domain di importare moduli fuori dal dominio', async () => {
+  it('vieta a src/domain/<cartella> di importare moduli fuori dal dominio', async () => {
     const errors = await lint('src/domain/model/x.ts', "import '../../ui/theme';\n");
     expect(errors).toHaveLength(1);
   });
 
-  it('ammette import dentro src/domain', async () => {
-    const errors = await lint('src/domain/model/x.ts', "import './purity.test';\n");
+  it('vieta a un file direttamente in src/domain di importare moduli fuori dal dominio', async () => {
+    const errors = await lint('src/domain/x.ts', "import '../ui/theme';\n");
+    expect(errors).toHaveLength(1);
+  });
+
+  it('vieta a un file profondo di importare moduli fuori dal dominio', async () => {
+    const errors = await lint('src/domain/engine/sub/x.ts', "import '../../../ui';\n");
+    expect(errors).toHaveLength(1);
+  });
+
+  it('ammette import tra sottocartelle del dominio', async () => {
+    const errors = await lint('src/domain/model/x.ts', "import '../engine';\n");
+    expect(errors).toHaveLength(0);
+  });
+
+  it('ammette import interni al dominio da un file profondo', async () => {
+    const errors = await lint('src/domain/engine/sub/x.ts', "import '../../model';\n");
     expect(errors).toHaveLength(0);
   });
 });
