@@ -20,7 +20,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M1 · T-104 | [#4](https://github.com/elkouaitianas/training/issues/4) | DONE | claude-dev-104-a | T-103 | TEST · Test di proprietà e test di deriva del motore |
 | M1 · T-105 | — | DONE | Claude | T-102 | CORE · Algoritmo "Ho X minuti" |
 | M2 · T-201 | — | DONE | Claude | T-001 | ANIM · Porta in TypeScript rig, IK, pose, &#96;arc&#96;, bounds dal prototipo |
-| M2 · T-202 | — | IN_PROGRESS | claude-dev-202-a | T-201, T-401 | ANIM · Componenti &#96;Figure&#96; (gesso, temi) e &#96;BreathCircle&#96; |
+| M2 · T-202 | [#14](https://github.com/elkouaitianas/training/issues/14) | IN_PROGRESS | claude-dev-202-a | T-201, T-401 | ANIM · Componenti &#96;Figure&#96; (gesso, temi) e &#96;BreathCircle&#96; |
 | M2 · T-203 | — | DONE | Claude | T-201 | ANIM · Editor di pose (solo sviluppo) |
 | M3 · T-301 | — | DONE | Claude | T-103 | CORE · Suoni set A, voce, vibrazione, tabella dei segnali |
 | M3 · T-302 | — | DONE | Claude | T-103 | CORE · Wake Lock, schermo intero, visibilità → pausa |
