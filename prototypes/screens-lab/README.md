@@ -9,12 +9,28 @@ Pagina usa e getta, senza build. Non fa parte dell'app.
 
 La barra in basso cambia tema e schermata.
 
+## Disegno
+
+Metodo: skill `frontend-design`.
+
+- Colore: token di `tokens.css`. Menta = lavoro, pesca = cambio, lavanda = riposo, come nella schermata di allenamento.
+- Carattere: Big Shoulders, con scala per titolo, numero e testo. Testo allineato a sinistra.
+- Elemento distintivo: la striscia sul tappetino. La lunghezza è la durata. I tratti sono esercizi, cambi e riposi. Nello storico si ferma dove ti sei fermato.
+- Nessun riquadro uguale per ogni voce, nessun punto centrale, nessuna etichetta in maiuscolo.
+
+```
+Allenamenti        (storico) (impostazioni)
+Corpo intero rapido                  12 min
+▮▮▮▮▮ ▮▮▮▮▮ ▮▮▮▮▮ ▮▮▮▮▮
+Descrizione, muscoli, esercizi e livello
+```
+
 ## Schermate e varianti
 
 | Schermata | Variante A | Variante B |
 |---|---|---|
-| Home | Elenco compatto. Filtri a pulsanti. Azioni in alto | Schede con figura sul tappetino. Due menu a tendina. Azioni in basso |
-| Prima della partenza | Elenco di righe che si aprono. Giri e riposi in un riquadro | Figura grande. Numeri 1–5 per l'esercizio. Schede Istruzioni, Errori, Modifica |
+| Home | Elenco senza riquadri. Filtri a parole. "Ho X minuti" in alto | Figura in piedi sulla striscia. Due menu a tendina. Azioni in basso |
+| Prima della partenza | Durata grande, striscia, elenco in ordine con righe che si aprono | Figura grande. Le 5 figure in ordine per scegliere. Schede Istruzioni, Errori, Modifica |
 
 Impostazioni, storico e "Ho X minuti" hanno una sola variante.
 
