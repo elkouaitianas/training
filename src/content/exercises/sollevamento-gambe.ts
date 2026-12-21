@@ -1,0 +1,55 @@
+import type { Exercise } from '../../domain/model/types';
+
+export const sollevamentoGambe: Exercise = {
+  id: 'sollevamento-gambe',
+  name: 'Sollevamento gambe',
+  spokenName: 'Sollevamento gambe',
+  description: 'Da supino abbassi e rialzi le gambe tese. Allena l’addome.',
+  muscles: ['Retto addominale', 'Flessori dell’anca', 'Core'],
+  instructions: [
+    'Sdraiati sulla schiena con le braccia lungo i fianchi.',
+    'Porta le gambe tese verso l’alto.',
+    'Abbassa le gambe piano senza toccare terra.',
+    'Risali. Tieni la zona lombare a terra.',
+    'Variante facilitata: piega le ginocchia.',
+  ],
+  commonErrors: ['Schiena che si inarca.', 'Gambe che cadono di colpo.', 'Spinta con le braccia.'],
+  level: 'intermedio',
+  equipment: 'tappetino',
+  secondsPerRep: 3,
+  animation: {
+    poses: {
+      up: {
+        label: 'Gambe in alto',
+        hip: [10, 10],
+        torso: 180,
+        head: 176,
+        armN: { fk: [-8, 0] },
+        armF: { fk: [-9, -1] },
+        legN: { fk: [88, 90] },
+        legF: { fk: [86, 88] },
+        footN: 92,
+        footF: 90,
+      },
+      down: {
+        label: 'Gambe sospese',
+        hip: [10, 10],
+        torso: 180,
+        head: 172,
+        armN: { fk: [-8, 0] },
+        armF: { fk: [-9, -1] },
+        legN: { fk: [9, 7] },
+        legF: { fk: [8, 6] },
+        footN: 12,
+        footF: 10,
+      },
+    },
+    cycle: [
+      { pose: 'up', hold: 0.12 },
+      { pose: 'down', hold: 0.12 },
+    ],
+    repsPerCycle: 1,
+    mat: true,
+    focus: ['torso', 'thigh'],
+  },
+};

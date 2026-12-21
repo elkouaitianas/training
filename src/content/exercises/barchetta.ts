@@ -1,0 +1,55 @@
+import type { Exercise } from '../../domain/model/types';
+
+export const barchetta: Exercise = {
+  id: 'barchetta',
+  name: 'Barchetta (hollow hold)',
+  spokenName: 'Barchetta',
+  description: 'Tenuta con spalle e gambe sollevate, a forma di barca. Allena tutto l’addome.',
+  muscles: ['Retto addominale', 'Core', 'Flessori dell’anca'],
+  instructions: [
+    'Sdraiati sulla schiena.',
+    'Premi la zona lombare a terra.',
+    'Solleva spalle e gambe e porta le braccia oltre la testa.',
+    'Tieni la posizione e respira.',
+    'Variante facilitata: tieni le ginocchia piegate.',
+  ],
+  commonErrors: ['Zona lombare che si stacca da terra.', 'Fiato trattenuto.', 'Mento sul petto.'],
+  level: 'intermedio',
+  equipment: 'tappetino',
+  secondsPerRep: 4,
+  animation: {
+    poses: {
+      exhale: {
+        label: 'Espira',
+        hip: [0, 9],
+        torso: 162,
+        head: 156,
+        armN: { fk: [164, 162] },
+        armF: { fk: [160, 158] },
+        legN: { fk: [16, 16] },
+        legF: { fk: [14, 14] },
+        footN: 16,
+        footF: 14,
+      },
+      inhale: {
+        label: 'Inspira',
+        hip: [0, 9],
+        torso: 158,
+        head: 151,
+        armN: { fk: [160, 158] },
+        armF: { fk: [156, 154] },
+        legN: { fk: [19, 19] },
+        legF: { fk: [17, 17] },
+        footN: 19,
+        footF: 17,
+      },
+    },
+    cycle: [
+      { pose: 'exhale', hold: 0.1 },
+      { pose: 'inhale', hold: 0.1 },
+    ],
+    repsPerCycle: 1,
+    mat: true,
+    focus: ['torso', 'thigh'],
+  },
+};
