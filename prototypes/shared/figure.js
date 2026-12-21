@@ -89,6 +89,33 @@ const EXERCISES = [
     },
     cycle: [{ pose: "nearIn", hold: 0.05 }, { pose: "farIn", hold: 0.05 }],
   },
+  /* Pose di riposo (non sono esercizi): respiro lento, ciclo di 4 s */
+  {
+    id: "rest-stand", name: "Riposo in piedi", repsLabel: "30 SEC", tempo: 4, repsPerCycle: 1, mat: false,
+    muscles: ["Recupero"], focus: [], howto: ["Mani sulle ginocchia, respira lentamente."], errors: ["Trattenere il respiro."],
+    poses: {
+      out: { label: "Espira", hip: [-14, 80], torso: 30, head: 20,
+             armN: { ik: [18, 50], bend: 1 }, armF: { ik: [15, 50], bend: 1 },
+             legN: { ik: [2, 5], bend: 1 }, legF: { ik: [-1, 5], bend: 1 }, footN: 0, footF: 0 },
+      in:  { label: "Inspira", hip: [-14, 80.5], torso: 34, head: 30,
+             armN: { ik: [18, 50], bend: 1 }, armF: { ik: [15, 50], bend: 1 },
+             legN: { ik: [2, 5], bend: 1 }, legF: { ik: [-1, 5], bend: 1 }, footN: 0, footF: 0 },
+    },
+    cycle: [{ pose: "out", hold: 0.1 }, { pose: "in", hold: 0.1 }],
+  },
+  {
+    id: "rest-sit", name: "Riposo seduto", repsLabel: "30 SEC", tempo: 4, repsPerCycle: 1, mat: true,
+    muscles: ["Recupero"], focus: [], howto: ["Seduto, gambe distese, appoggiato sulle mani."], errors: ["Spalle contratte."],
+    poses: {
+      out: { label: "Espira", hip: [-6, 10], torso: 110, head: 96,
+             armN: { ik: [-33, 1], bend: 1 }, armF: { ik: [-36, 1], bend: 1 },
+             legN: { fk: [2, -1] }, legF: { fk: [4, 1] }, footN: 78, footF: 80 },
+      in:  { label: "Inspira", hip: [-6, 10], torso: 106, head: 100,
+             armN: { ik: [-33, 1], bend: 1 }, armF: { ik: [-36, 1], bend: 1 },
+             legN: { fk: [2, -1] }, legF: { fk: [4, 1] }, footN: 78, footF: 80 },
+    },
+    cycle: [{ pose: "out", hold: 0.1 }, { pose: "in", hold: 0.1 }],
+  },
 ];
 
 /* ------------------------------------------------------------------

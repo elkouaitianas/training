@@ -73,7 +73,11 @@ Principio (D-014): durante il workout **solo** le informazioni essenziali, leggi
 | REQ-RUN-11 | Layout verticale e orizzontale (telefono, tablet, monitor) | MUST | Nessun elemento tagliato o sovrapposto a 360×640, 640×360, 800×1280, 1920×1080 | — | E |
 | REQ-RUN-12 | Quando l'app va in background il workout va in pausa da solo (D-023) | MUST | Al ritorno lo stato è PAUSA con lo stesso tempo residuo del momento dell'uscita (± 100 ms) | REQ-RUN-08 | U, E, M |
 | REQ-RUN-13 | Schermata finale: riepilogo (durata reale, esercizi, round completati) | MUST | Dati uguali a quelli salvati nello storico | REQ-HIST-01 | C, E |
-| REQ-RUN-14 | Layout della schermata di allenamento | ⚠ DA SCEGLIERE tramite prototipo `prototypes/layout-lab-2/` (direzione 1, 2 o 3) | — | — | — |
+| REQ-RUN-14 | Layout "Tappetino" (D-031): numero gigante in alto, nome sotto, figura sulla fascia del tappetino, Pausa e Salta in basso (D-030) | MUST | Corrisponde al prototipo `prototypes/layout-lab-3/` | REQ-RUN-01 | C, R |
+| REQ-RUN-15 | Numeri sempre pieni e leggibili, senza tagli, sfumature o ombre (D-033) | MUST | Nessun effetto di riempimento sul testo | REQ-RUN-14 | C, R |
+| REQ-RUN-16 | Avanzamento della fase mostrato dalla fascia del tappetino che si riempie col colore della fase | MUST | Larghezza riempita = frazione di tempo trascorso ± 1% | REQ-RUN-14 | U, C |
+| REQ-RUN-17 | Visual della schermata di riposo | ⚠ DA SCEGLIERE (D-034) | — | — | — |
+| REQ-UI-01 | Tema scuro e tema chiaro selezionabili nelle impostazioni (D-032) | MUST | Tutti i colori passano da variabili di tema; contrasto testo ≥ 4.5:1 in entrambi i temi; scelta salvata | REQ-DATA-01 | C, E |
 
 ## 6. Animazioni
 

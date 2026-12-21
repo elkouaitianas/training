@@ -34,4 +34,8 @@ Stati: **APPROVATA** (decisa dall'utente), **PROPOSTA** (in attesa dell'utente),
 | D-027 | 2026-12-21 | Set di suoni scelto: A · Classico | Utente | APPROVATA |
 | D-028 | 2026-12-21 | Nomi degli esercizi in italiano quando esiste un termine comune (es. Flessioni); termine inglese solo se è quello usato in italiano (es. Squat), con grafia fonetica per la voce. Fine workout = "Allenamento completato" | Utente | APPROVATA |
 | D-029 | 2026-12-21 | Layout della prima tornata (A, B, C) respinti; seconda tornata con skill frontend-design (direzioni 1, 2, 3) | Utente | APPROVATA |
-| D-030 | 2026-12-21 | Durante l'esercizio solo Pausa e Salta visibili; Ricomincia e Termina nella schermata di pausa | — | PROPOSTA |
+| D-030 | 2026-12-21 | Durante l'esercizio solo Pausa e Salta visibili; Ricomincia e Termina nella schermata di pausa | Utente | APPROVATA |
+| D-031 | 2026-12-21 | Layout scelto: direzione 2 · Tappetino | Utente | APPROVATA |
+| D-032 | 2026-12-21 | Tema chiaro selezionabile dalle impostazioni, oltre al tema scuro | Utente | APPROVATA |
+| D-033 | 2026-12-21 | Numeri sempre pieni e nitidi: niente effetto "svuotamento", niente ombre. L'avanzamento passa alla fascia del tappetino | Utente | APPROVATA |
+| D-034 | 2026-12-21 | Visual del riposo da scegliere tra 5 proposte (`prototypes/layout-lab-3/`) | — | PROPOSTA |
