@@ -18,6 +18,7 @@ export default defineConfig({
         'src/feedback/**',
         'src/storage/**',
         'src/platform/**',
+        'src/runner/**',
       ],
       exclude: ['**/*.test.{ts,tsx}', '**/index.ts'],
       // Soglie per area (TEST_STRATEGY §3). Le cartelle ancora vuote non fanno fallire il comando.
@@ -28,6 +29,7 @@ export default defineConfig({
         'src/feedback/**': { lines: 85, branches: 80 },
         'src/storage/**': { lines: 85, branches: 80 },
         'src/platform/**': { lines: 85, branches: 80 },
+        'src/runner/**': { lines: 90, branches: 85 },
       },
     },
   },
