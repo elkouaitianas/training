@@ -9,7 +9,11 @@ import { createHistoryRepo, openDatabase, type HistoryRepo } from '../../../stor
 import { exerciseOf } from '../Run/fixtures';
 import { WorkoutSession } from './WorkoutSession';
 
-const fake = vi.hoisted(() => ({ now: 0, frame: null as (() => void) | null }));
+const fake = vi.hoisted(() => ({
+  now: 0,
+  frame: null as (() => void) | null,
+  visibility: null as ((hidden: boolean) => void) | null,
+}));
 
 vi.mock('../../../runner', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../../runner')>();
@@ -24,7 +28,10 @@ vi.mock('../../../runner', async (importOriginal) => {
         active: false,
       },
       fullscreen: { enter: () => Promise.resolve(), exit: () => Promise.resolve() },
-      onVisibilityChange: () => () => undefined,
+      onVisibilityChange: (cb) => {
+        fake.visibility = cb;
+        return () => undefined;
+      },
       requestFrame: (cb) => {
         fake.frame = cb;
         return 1;
@@ -129,6 +136,7 @@ const results = () =>
 
 /** Istante d'inizio di ogni fase e numero mostrato all'inizio di ogni fase. */
 const PHASES = {
+  countdown: { at: 0, start: '3', duration: 3000, name: null },
   esercizio: { at: 3000, start: '20', duration: 20_000, name: 'Squat' },
   riposo: { at: 23_000, start: '0:25', duration: 25_000, name: 'Riposo' },
   transizione: { at: 48_000, start: '5', duration: 5000, name: 'Squat' },
@@ -141,7 +149,9 @@ describe('WorkoutSession: pausa (REQ-RUN-09)', () => {
   async function pauseIn(phase: keyof typeof PHASES) {
     const session = await mount();
     await advance(PHASES[phase].at + 2000);
-    await press('Pausa');
+    // Il conto alla rovescia non ha pulsanti: la pausa arriva dal background (REQ-RUN-14).
+    if (phase === 'countdown') await act(async () => fake.visibility!(true));
+    else await press('Pausa');
     expect(paused()).toBe(true);
     return session;
   }
@@ -168,6 +178,7 @@ describe('WorkoutSession: pausa (REQ-RUN-09)', () => {
   });
 
   it.each([
+    ['countdown', PHASES.esercizio],
     ['esercizio', PHASES.riposo],
     ['riposo', PHASES.transizione],
     ['transizione', PHASES.esercizio],
@@ -192,6 +203,7 @@ describe('WorkoutSession: pausa (REQ-RUN-09)', () => {
   });
 
   it.each([
+    ['countdown', false, '00:02 0 0'],
     ['esercizio', false, '00:05 0 0'],
     ['riposo', false, '00:25 1 1'],
     ['transizione', false, '00:50 1 1'],
@@ -259,16 +271,30 @@ describe('WorkoutSession: avvio, fine e storico', () => {
     expect(onExit).toHaveBeenCalledTimes(1);
   });
 
-  it('REQ-RUN-15 / REQ-HIST-01 / D-061: un esercizio saltato non conta', async () => {
+  it('REQ-RUN-15 / REQ-HIST-01 / D-061: un esercizio saltato non conta, il suo giro sì', async () => {
     const { history } = await mount();
     await advance(4000);
     await press('Salta esercizio');
     await advance(200_000);
-    expect(results()).toContain(' 1 2');
-    expect(history.finish).toHaveBeenCalledWith(
-      7,
-      expect.objectContaining({ exercisesCompleted: 1 }),
-    );
+    expect(results()).toBe('00:54 1 2');
+    expect(history.finish.mock.calls).toEqual([
+      [7, { durationMs: 54_000, completed: true, exercisesCompleted: 1, roundsCompleted: 2 }],
+    ]);
+  });
+
+  it('REQ-RUN-15 / REQ-HIST-01 / D-061: Salta poi Termina non conta l’esercizio saltato', async () => {
+    const { history } = await mount();
+    await advance(4000);
+    await press('Salta esercizio');
+    await advance(32_000); // 2 s dentro il secondo esercizio
+    await press('Pausa');
+    await press('Termina allenamento');
+    await press('Sì, termina');
+    expect(text('h1')).toBe('Allenamento interrotto');
+    expect(results()).toBe('00:36 0 1');
+    expect(history.finish.mock.calls).toEqual([
+      [7, { durationMs: 36_000, completed: false, exercisesCompleted: 0, roundsCompleted: 1 }],
+    ]);
   });
 
   it('REQ-RUN-03: in un esercizio a ripetizioni il tocco chiude l’esercizio', async () => {

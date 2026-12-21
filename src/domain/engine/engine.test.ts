@@ -1017,4 +1017,10 @@ describe('D-061 esercizi saltati', () => {
     // Il primo esercizio e il riposo sono già scaduti: Salta riguarda il terzo segmento.
     expect(skip(running(), T0 + 16_000).state.skipped).toEqual([2]);
   });
+
+  it('REQ-RUN-15 D-061: Salta poi Termina conserva l’esercizio saltato, in corsa e in pausa', () => {
+    const afterSkip = skip(running(), T0 + 1_000).state;
+    expect(end(afterSkip, T0 + 2_000).state.skipped).toEqual([0]);
+    expect(end(pause(afterSkip, T0 + 2_000).state, T0 + 3_000).state.skipped).toEqual([0]);
+  });
 });
