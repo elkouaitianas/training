@@ -2,16 +2,9 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { cycleSeconds, Figure } from '../../../animation';
 import { plannedDurationMs, type Segment } from '../../../domain/compiler';
 import type { Exercise, Workout } from '../../../domain/model/types';
+import { catalogOf, timelineOf } from '../Workout/session';
 import { pad } from '../Workout/summary';
-import {
-  catalogOf,
-  paramValue,
-  stepParam,
-  targetOf,
-  timelineOf,
-  type BlockField,
-  type Param,
-} from './params';
+import { paramValue, stepParam, targetOf, type BlockField, type Param } from './params';
 import './prestart.css';
 
 export interface PreStartScreenProps {

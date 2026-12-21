@@ -1,8 +1,7 @@
 /* Modifiche ai parametri prima della partenza (REQ-PRE-03). Solo funzioni pure. */
-import { compile, type Segment } from '../../../domain/compiler';
 import { LIMITS } from '../../../domain/model/limits';
 import { validateWorkout } from '../../../domain/model/validate';
-import type { Block, Catalog, Exercise, Step, Workout } from '../../../domain/model/types';
+import type { Block, Catalog, Step, Workout } from '../../../domain/model/types';
 
 export type BlockField = 'rounds' | 'restBetweenRoundsSec' | 'restBetweenStepsSec';
 
@@ -17,16 +16,6 @@ const INCREMENT = {
   restBetweenRoundsSec: 5,
   restBetweenStepsSec: 5,
 } as const;
-
-/** Il catalogo degli esercizi usati dal workout. */
-export function catalogOf(workout: Workout, exerciseOf: (id: string) => Exercise): Catalog {
-  const ids = workout.blocks.flatMap((block) => block.steps.map((step) => step.exerciseId));
-  return Object.fromEntries(ids.map((id) => [id, exerciseOf(id)]));
-}
-
-export function timelineOf(workout: Workout, exerciseOf: (id: string) => Exercise): Segment[] {
-  return compile(workout, catalogOf(workout, exerciseOf));
-}
 
 export const targetOf = (step: Step): number => (step.kind === 'reps' ? step.reps : step.seconds);
 

@@ -3,7 +3,7 @@ import { flushSync } from 'react-dom';
 import type { Exercise, Workout } from '../../../domain/model/types';
 import type { Feedback } from '../../../feedback';
 import type { HistoryRepo } from '../../../storage';
-import { WorkoutSession } from '../Workout';
+import { prefersReducedMotion, WorkoutSession } from '../Workout';
 import { PreStartScreen } from './PreStartScreen';
 
 export interface PreStartFlowProps {
@@ -26,9 +26,7 @@ export function PreStartFlow({
 }: PreStartFlowProps) {
   const [edited, setEdited] = useState(workout);
   const [started, setStarted] = useState(false);
-  const [reducedMotion] = useState(
-    () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false,
-  );
+  const [reducedMotion] = useState(prefersReducedMotion);
 
   if (started) {
     return (

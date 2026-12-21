@@ -5,7 +5,8 @@ import { LIMITS } from '../../../domain/model/limits';
 import { validateWorkout } from '../../../domain/model/validate';
 import type { Block, Workout } from '../../../domain/model/types';
 import { catalog, exerciseOf } from '../Run/fixtures';
-import { catalogOf, paramValue, setParam, stepParam, timelineOf, type Param } from './params';
+import { timelineOf } from '../Workout/session';
+import { paramValue, setParam, stepParam, type Param } from './params';
 
 type FieldName = 'rounds' | 'reps' | 'seconds' | 'restBetweenRoundsSec' | 'restBetweenStepsSec';
 
@@ -136,16 +137,5 @@ describe('params', () => {
       expect(paramValue(atLimit, param)).toBe(limit);
       expect(stepParam(atLimit, catalog, param, direction)).toBe(atLimit);
     }
-  });
-
-  it('REQ-PRE-03: il catalogo contiene gli esercizi di tutti i blocchi', () => {
-    const two = {
-      ...workout,
-      blocks: [
-        { ...block(), steps: [block().steps[0]!] },
-        { ...block(), steps: [block().steps[1]!] },
-      ],
-    };
-    expect(catalogOf(two, exerciseOf)).toEqual(catalog);
   });
 });
