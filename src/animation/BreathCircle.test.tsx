@@ -28,6 +28,13 @@ describe('BreathCircle', () => {
     }
   });
 
+  it('REQ-RUN-07 la parola sta fuori dal viewBox: la sua dimensione non segue il disegno', () => {
+    const { container } = render(<BreathCircle elapsedMs={0} />);
+    const label = container.querySelector('text')!;
+    expect(label.closest('svg')).not.toHaveAttribute('viewBox');
+    expect(disc(container).closest('svg')).toHaveAttribute('viewBox', '0 0 100 100');
+  });
+
   it('REQ-ANI-02 usa solo token del tema e il filtro a gesso con id unico', () => {
     const { container } = render(
       <>
