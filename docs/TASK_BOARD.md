@@ -1,11 +1,12 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-21 19:12 UTC · **11/33 integrati** · 1 disponibili · 1 inattivi
+Aggiornamento del 2026-12-21 19:12 UTC · **12/33 integrati** · 2 disponibili · 1 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
 ## Disponibili
 
+- **T-602** · CORE · Esportazione e importazione JSON
 - **T-701** · Opus · Approvazione di &#96;CONTENT&#95;PLAN.md&#96;
 
 ## Piano
@@ -35,7 +36,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M5 · T-504 | — | TODO | — | T-501, T-601 | UI · Impostazioni&#58; tema, suoni, voce, vibrazione |
 | M5 · T-505 | — | TODO | — | T-501, T-105 | UI · "Ho X minuti" |
 | M5 · T-506 | — | TODO | — | T-501, T-601 | UI · Storico |
-| M6 · T-601 | [#9](https://github.com/elkouaitianas/training/issues/9) | APPROVED | claude-dev-601-a | T-101 | CORE · Database Dexie, repository impostazioni e storico, storage persistente |
+| M6 · T-601 | [#9](https://github.com/elkouaitianas/training/issues/9) | DONE | claude-dev-601-a | T-101 | CORE · Database Dexie, repository impostazioni e storico, storage persistente |
 | M6 · T-602 | — | TODO | — | T-601 | CORE · Esportazione e importazione JSON |
 | M7 · T-701 | — | TODO | — | — | Opus · Approvazione di &#96;CONTENT&#95;PLAN.md&#96; |
 | M7 · T-702 | — | TODO | — | T-203, T-701 | ANIM · 27 esercizi&#58; dati, pose, nomi parlati |
@@ -63,7 +64,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-302 | Claude | Claude | Claude | 2 | 0 | Claude | Claude | — | 2026-12-21 11:04 |
 | T-401 | codex-dev-401-a | codex-dev-401-a | — | — | 0 | — | — | — | 2026-12-21 14:55 |
 | T-404 | claude-dev-404-a | claude-dev-404-a | — | — | 0 | — | — | — | 2026-12-21 19:02 |
-| T-601 | claude-dev-601-a | claude-dev-601-a | claude-review-601-a | 1 | 0 | claude-dev-601-a | — | — | 2026-12-21 19:12 |
+| T-601 | claude-dev-601-a | claude-dev-601-a | claude-review-601-a | 1 | 0 | claude-dev-601-a | claude-pm | — | 2026-12-21 19:12 |
 
 ## Passaggi di consegne
 
@@ -91,8 +92,8 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | Claude | 0 | 10 | 10 | 10 | 10 |
 | claude-dev-104-a | 0 | 1 | 0 | 1 | 0 |
 | claude-dev-404-a | 1 | 1 | 0 | 0 | 0 |
-| claude-dev-601-a | 1 | 1 | 0 | 1 | 0 |
-| claude-pm | 0 | 0 | 0 | 0 | 1 |
+| claude-dev-601-a | 0 | 1 | 0 | 1 | 0 |
+| claude-pm | 0 | 0 | 0 | 0 | 2 |
 | claude-review-104-b | 0 | 0 | 1 | 0 | 0 |
 | claude-review-601-a | 0 | 0 | 1 | 0 | 0 |
 | codex-dev-401-a | 1 | 1 | 0 | 0 | 0 |
