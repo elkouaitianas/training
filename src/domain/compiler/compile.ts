@@ -54,9 +54,10 @@ export function compile(workout: Workout, catalog: Catalog): Segment[] {
     }
     let target: Target;
     let durationMs: number;
+    // Ms per ripetizione arrotondati a intero, poi moltiplicati (nessun errore in virgola mobile sul prodotto).
     if (p.step.kind === 'reps') {
       target = { reps: p.step.reps };
-      durationMs = Math.round(p.step.reps * exercise.secondsPerRep * 1000);
+      durationMs = p.step.reps * Math.round(exercise.secondsPerRep * 1000);
     } else {
       target = { seconds: p.step.seconds };
       durationMs = p.step.seconds * 1000;

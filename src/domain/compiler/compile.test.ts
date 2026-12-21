@@ -47,7 +47,7 @@ const block = (
 
 const at = (t: Segment[], i: number): Segment => {
   const s = t[i];
-  if (!s) throw new Error('segmento ${i} assente');
+  if (!s) throw new Error(`segmento ${i} assente`);
   return s;
 };
 
@@ -111,10 +111,17 @@ describe('REQ-WK-04 durata degli esercizi (regola 2)', () => {
     expect(at(t, 0).durationMs).toBe(30000);
     expect(at(t, 0).target).toEqual({ seconds: 30 });
   });
+  it('REQ-WK-04: ms per ripetizione arrotondati prima di moltiplicare (7 × 1,2345 s = 8645 ms)', () => {
+    // round(1234.5) = 1235 ms per ripetizione; 7 × 1235 = 8645 (non 8641 né 8642)
+    const c: Catalog = { x: ex('x', 1.2345) };
+    const t = compile(wk({ countdownSec: 0, blocks: [block([reps('x', 7)])] }), c);
+    expect(at(t, 0).durationMs).toBe(7 * Math.round(1.2345 * 1000));
+    expect(at(t, 0).durationMs).toBe(8645);
+  });
   it('arrotonda al ms intero', () => {
     const c: Catalog = { x: ex('x', 0.3333) };
     const t = compile(wk({ countdownSec: 0, blocks: [block([reps('x', 3)])] }), c);
-    expect(at(t, 0).durationMs).toBe(1000); // 0.9999 s → 999.9 ms → 1000
+    expect(at(t, 0).durationMs).toBe(999); // 3 × round(333,3) = 3 × 333
     expect(Number.isInteger(at(t, 0).durationMs)).toBe(true);
     const c2: Catalog = { x: ex('x', 0.5004) };
     const t2 = compile(wk({ countdownSec: 0, blocks: [block([reps('x', 1)])] }), c2);
@@ -303,11 +310,15 @@ describe('REQ-RUN-05 campi dei segmenti non-esercizio (regole 4 e 6)', () => {
       blockIndex: 0,
       stepIndex: 1,
     });
-    expect(at(t, 3)).toMatchObject({
+    expect(at(t, 3)).toEqual({
       kind: 'transition',
+      durationMs: 5000,
       exerciseId: 'plank',
-      stepIndex: 1,
+      target: { seconds: 30 },
       round: 1,
+      roundsTotal: 2,
+      blockIndex: 0,
+      stepIndex: 1,
     });
   });
   it('rest/transition tra giri: round successivo, stepIndex 0', () => {
@@ -321,17 +332,22 @@ describe('REQ-RUN-05 campi dei segmenti non-esercizio (regole 4 e 6)', () => {
       blockIndex: 0,
       stepIndex: 0,
     });
-    expect(at(t, 6)).toMatchObject({
+    expect(at(t, 6)).toEqual({
       kind: 'transition',
+      durationMs: 5000,
       exerciseId: 'flessioni',
+      target: { reps: 10 },
       round: 2,
+      roundsTotal: 2,
+      blockIndex: 0,
       stepIndex: 0,
     });
   });
   it('rest/transition tra blocchi: blocco successivo, round 1', () => {
     const i = t.findIndex((s) => s.blockIndex === 1);
-    expect(at(t, i)).toMatchObject({
+    expect(at(t, i)).toEqual({
       kind: 'rest',
+      durationMs: 25000,
       exerciseId: 'squat',
       target: { reps: 4 },
       round: 1,
@@ -339,7 +355,16 @@ describe('REQ-RUN-05 campi dei segmenti non-esercizio (regole 4 e 6)', () => {
       blockIndex: 1,
       stepIndex: 0,
     });
-    expect(at(t, i + 1)).toMatchObject({ kind: 'transition', blockIndex: 1, exerciseId: 'squat' });
+    expect(at(t, i + 1)).toEqual({
+      kind: 'transition',
+      durationMs: 5000,
+      exerciseId: 'squat',
+      target: { reps: 4 },
+      round: 1,
+      roundsTotal: 1,
+      blockIndex: 1,
+      stepIndex: 0,
+    });
   });
   it("il target dei segmenti non è lo stesso oggetto di quello dell'esercizio", () => {
     expect(at(t, 2).target).not.toBe(at(t, 3).target);
@@ -359,7 +384,7 @@ describe('REQ-WK-07 fine allenamento', () => {
   });
 });
 
-describe('REQ-RUN-06 durate intere e positive (regola 8)', () => {
+describe('REQ-WK-05 durate intere e positive (regola 8)', () => {
   it('tutti i segmenti hanno durata intera > 0', () => {
     const c: Catalog = { x: ex('x', 0.777) };
     const w = wk({
@@ -372,7 +397,7 @@ describe('REQ-RUN-06 durate intere e positive (regola 8)', () => {
   });
 });
 
-describe('REQ-WK-05 errori di programmazione (regola 7)', () => {
+describe('T-102 regola 7: esercizio mancante dal catalogo', () => {
   it('esercizio mancante dal catalogo: Error con id e posizione', () => {
     const w = wk({ blocks: [block([reps('squat', 5)]), block([reps('sconosciuto', 5)])] });
     expect(() => compile(w, catalog)).toThrow(/sconosciuto.*blocco 2, passo 1/);
@@ -383,7 +408,7 @@ describe('REQ-WK-05 errori di programmazione (regola 7)', () => {
   });
 });
 
-describe('purezza', () => {
+describe('REQ-WK-05 / T-102 criterio 2: purezza', () => {
   it('non modifica il workout né il catalogo e dà lo stesso risultato', () => {
     const w = wk({ blocks: [block([reps('squat', 5), time('plank', 20)], 2, 8, 30)] });
     const wCopy = JSON.stringify(w);
