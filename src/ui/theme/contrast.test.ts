@@ -23,9 +23,21 @@ function luminance(token: string, theme: 'light' | 'dark'): number {
 }
 
 for (const theme of ['light', 'dark'] as const) {
+  it(`REQ-RUN-01: ${theme}, giro e tempo sono attenuati rispetto al testo principale`, () => {
+    const ink = luminance('--ink', theme);
+    const muted = luminance('--muted', theme);
+    for (const token of ['--bg', '--band']) {
+      const background = luminance(token, theme);
+      expect(muted).toBeGreaterThan(Math.min(ink, background));
+      expect(muted).toBeLessThan(Math.max(ink, background));
+    }
+  });
+
   it.each([
     ['--ink', '--bg', 7],
     ['--ink', '--band', 7],
+    ['--muted', '--bg', 7],
+    ['--muted', '--band', 7],
     ['--work', '--bg', 6],
     ['--prep', '--bg', 6],
     ['--rest', '--bg', 6],

@@ -4,12 +4,14 @@
   --bg: light-dark(#f6f4fa, #2b2140);
   --band: light-dark(#e7e1f1, #382b52);
   --ink: light-dark(#2b2140, #f3eff8);
+  /* Giro e tempo usano un colore opaco attenuato anche sulla fascia. */
+  --muted: light-dark(#4b4059, #cdc4dc);
   --work: light-dark(#08624c, #7fd8be);
   --prep: light-dark(#97391a, #ffb38a);
   --rest: light-dark(#5236c8, #b9a7ff);
   --onaccent: light-dark(#ffffff, #2b2140);
 
-  /* Solo decorazione. Non usare queste tinte per il testo essenziale. */
+  /* --soft serve solo per la decorazione. Per giro e tempo usa --muted. */
   --soft: light-dark(
     color-mix(in srgb, var(--ink) 35%, transparent),
     color-mix(in srgb, var(--ink) 42%, transparent)
@@ -32,8 +34,4 @@
 
 :root[data-theme='light'] {
   color-scheme: light;
-}
-
-:root[data-theme='dark'] {
-  color-scheme: dark;
 }

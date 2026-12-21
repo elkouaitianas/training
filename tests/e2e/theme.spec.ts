@@ -6,6 +6,7 @@ const palette = {
     bg: '#2b2140',
     band: '#382b52',
     ink: '#f3eff8',
+    muted: '#cdc4dc',
     work: '#7fd8be',
     prep: '#ffb38a',
     rest: '#b9a7ff',
@@ -15,6 +16,7 @@ const palette = {
     bg: '#f6f4fa',
     band: '#e7e1f1',
     ink: '#2b2140',
+    muted: '#4b4059',
     work: '#08624c',
     prep: '#97391a',
     rest: '#5236c8',
@@ -68,7 +70,7 @@ test('REQ-UI-01 / REQ-RUN-02: segue il sistema e rispetta la scelta esplicita', 
   await checkTheme(page, 'light');
 });
 
-test('REQ-UI-01: carica Big Shoulders Display dalla build locale', async ({ page }) => {
+test('REQ-DATA-01: carica Big Shoulders Display dalla build locale', async ({ page }) => {
   const requests: string[] = [];
   page.on('request', (request) => {
     if (request.resourceType() === 'font') requests.push(request.url());
