@@ -564,8 +564,28 @@ describe('REQ-WK-01/EX-01: robustezza su qualunque dato JSON', () => {
     expect(has(validateExercise(broken), 'focus contiene voci vuote')).toBe(true);
   });
 
-  // Fuzz deterministico: valori JSON arbitrari sostituiti in un punto casuale di un dato valido.
-  const jsonArb = fc.jsonValue();
+  it('REQ-EX-01: easierId e harderId con toString proprio non lanciano eccezioni', () => {
+    const c = {
+      a: ex('a', { easierId: evil(), harderId: evil() }),
+      b: ex('b', { easierId: 'zz' }),
+    } as Catalog;
+    const msgs = validateCatalog(c);
+    expect(has(msgs, 'easierId "{"toString":1}" non presente nel catalogo')).toBe(true);
+    expect(has(msgs, 'harderId "{"toString":1}" non presente nel catalogo')).toBe(true);
+    expect(has(validateExercise(ex('a', { easierId: evil() })), 'easierId')).toBe(false);
+  });
+
+  // Fuzz deterministico: valori JSON arbitrari (anche con chiavi toString/valueOf proprie)
+  // sostituiti in un punto casuale di un dato valido. Seme e numero di casi fissi.
+  const KEYS = ['toString', 'valueOf', 'id', 'pose', 'exerciseId', 'hold', 'kind'];
+  const jsonArb: fc.Arbitrary<unknown> = fc.oneof(
+    fc.jsonValue(),
+    fc.dictionary(fc.constantFrom(...KEYS), fc.jsonValue()),
+    fc.dictionary(
+      fc.constantFrom(...KEYS),
+      fc.dictionary(fc.constantFrom(...KEYS), fc.jsonValue()),
+    ),
+  );
   const pick = (base: unknown, repl: unknown, path: number[]): unknown => {
     if (path.length === 0 || typeof base !== 'object' || base === null) return repl;
     const keys = Object.keys(base);
@@ -588,31 +608,25 @@ describe('REQ-WK-01/EX-01: robustezza su qualunque dato JSON', () => {
       }),
       { seed: 20261221, numRuns: 3000 },
     );
+  const mutated = (base: unknown) => sub.map(({ repl, path }) => pick(base, repl, path));
+  const fuzzCatalog: Catalog = {
+    a: ex('a', { harderId: 'b' }),
+    b: ex('b', { easierId: 'a', harderId: 'a' }),
+  };
 
-  it('REQ-WK-01: fuzz di validateWorkout, nessuna eccezione', () => {
-    const base = { ...workout(), blocks: workout().blocks };
-    run(
-      sub.map(({ repl, path }) => pick(base, repl, path)),
-      (v) => validateWorkout(v, catalog),
-    );
-    run(jsonArb, (v) => validateWorkout(v, catalog));
-    run(jsonArb, (v) => validateWorkout(workout(), v));
+  it('REQ-WK-01: fuzz di validateWorkout, nessuna eccezione', async () => {
+    await run(mutated(workout()), (v) => validateWorkout(v, catalog));
+    await run(jsonArb, (v) => validateWorkout(v, catalog));
+    await run(jsonArb, (v) => validateWorkout(workout(), v));
   });
 
-  it('REQ-EX-01: fuzz di validateExercise, nessuna eccezione', () => {
-    const base = ex('squat', { easierId: 'a' });
-    run(
-      sub.map(({ repl, path }) => pick(base, repl, path)),
-      (v) => validateExercise(v),
-    );
-    run(jsonArb, (v) => validateExercise(v));
+  it('REQ-EX-01: fuzz di validateExercise, nessuna eccezione', async () => {
+    await run(mutated(ex('squat', { easierId: 'a', harderId: 'b' })), (v) => validateExercise(v));
+    await run(jsonArb, (v) => validateExercise(v));
   });
 
-  it('REQ-EX-01: fuzz di validateCatalog, nessuna eccezione', () => {
-    run(
-      sub.map(({ repl, path }) => pick(catalog, repl, path)),
-      (v) => validateCatalog(v),
-    );
-    run(jsonArb, (v) => validateCatalog(v));
+  it('REQ-EX-01: fuzz di validateCatalog, nessuna eccezione', async () => {
+    await run(mutated(fuzzCatalog), (v) => validateCatalog(v));
+    await run(jsonArb, (v) => validateCatalog(v));
   });
 });
