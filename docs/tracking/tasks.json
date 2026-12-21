@@ -981,17 +981,17 @@
       "T-501",
       "T-102"
     ],
-    "status": "IN_PROGRESS",
+    "status": "IN_REVIEW",
     "owner": "claude-dev-502-a",
     "developer": "claude-dev-502-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-21T22:46:21.162Z",
+    "updatedAt": "2026-12-21T22:59:09.576Z",
     "issue": 21,
     "branch": "claude/t-502",
-    "commit": null,
+    "commit": "f2c44f82057060a6c180220429624e1e31cb1e54",
     "pr": null,
     "checkpoint": null,
     "reason": null,
@@ -1011,6 +1011,14 @@
         "command": "start",
         "from": "CLAIMED",
         "to": "IN_PROGRESS"
+      },
+      {
+        "at": "2026-12-21T22:59:09.576Z",
+        "agent": "claude-dev-502-a",
+        "command": "review",
+        "from": "IN_PROGRESS",
+        "to": "IN_REVIEW",
+        "commit": "f2c44f82057060a6c180220429624e1e31cb1e54"
       }
     ]
   },
