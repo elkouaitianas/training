@@ -25,3 +25,9 @@ Stati: **APPROVATA** (decisa dall'utente), **PROPOSTA** (in attesa dell'utente),
 | D-018 | 2026-12-21 | Q2-3: categorie Full Body, Parte alta, Parte bassa, Core, Cardio, Mobilità; durata come filtro | Utente | APPROVATA |
 | D-019 | 2026-12-21 | Q2-4: v1 = modifica parametri prima di partire + "Ho X minuti"; editor da zero dopo la v1 | Utente | APPROVATA |
 | D-020 | 2026-12-21 | Q2-5: v1 = storico semplice; statistiche/calendario/streak dopo la v1 | Utente | APPROVATA |
+| D-021 | 2026-12-21 | Q2-6: beep negli ultimi 3 s, voce italiana e vibrazione attive di default, disattivabili. Set di suoni da scegliere tramite prototipo | Utente | APPROVATA |
+| D-022 | 2026-12-21 | La voce annuncia solo il nome dell'esercizio (senza "Prossimo:") | Utente | APPROVATA |
+| D-023 | 2026-12-21 | Q2-7: il workout va in pausa da solo quando l'app va in background | Utente | APPROVATA |
+| D-024 | 2026-12-21 | Q2-8: contenuti v1 ≈ 25 esercizi e 12 workout (2 per categoria); elenco da approvare | Utente | APPROVATA |
+| D-025 | 2026-12-21 | Q2-9: nessuna modalità "ripeti fino alla durata": il workout termina dopo i round (rinviata a dopo la v1) | Utente | APPROVATA |
+| D-026 | 2026-12-21 | Q2-10: "Ho X minuti" sceglie il workout pronto più vicino (filtrabile per categoria) e adatta i round | Utente | APPROVATA |

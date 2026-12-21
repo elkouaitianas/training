@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratorio suoni – Home Workout</title>
+<style>
+  :root { --bg:#0e1116; --panel:#171b22; --line:#262c36; --text:#e8ecf3; --muted:#8b95a7; --accent:#ff7a3d; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,Roboto,sans-serif; }
+  header { padding:16px; }
+  h1 { margin:0; font-size:1.15rem; }
+  header p { margin:6px 0 0; color:var(--muted); font-size:.9rem; line-height:1.4; }
+  main { display:grid; gap:12px; padding:0 16px 32px; }
+  @media (min-width: 820px) { main { grid-template-columns: 1fr 1fr; } }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:14px; }
+  .card h2 { margin:0 0 2px; font-size:1.05rem; }
+  .card .desc { margin:0 0 12px; color:var(--muted); font-size:.85rem; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  button { background:#232934; color:var(--text); border:1px solid var(--line); border-radius:12px;
+    padding:12px 10px; font-size:.92rem; cursor:pointer; text-align:left; }
+  button:active { transform:scale(.98); }
+  button.demo { grid-column:1 / -1; background:var(--accent); color:#111; border:0; font-weight:800; text-align:center; }
+  button small { display:block; color:var(--muted); font-size:.75rem; margin-top:2px; }
+  button.demo small { color:#3a1d0d; }
+  label { display:flex; gap:8px; align-items:center; color:var(--muted); font-size:.9rem; margin:8px 0; }
+  select, input[type=range] { flex:1; accent-color:var(--accent); background:#232934; color:var(--text);
+    border:1px solid var(--line); border-radius:8px; padding:6px; }
+  .log { color:var(--muted); font-size:.8rem; min-height:1.2em; margin-top:8px; }
+  .warn { color:#ffb4a0; font-size:.85rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Laboratorio suoni</h1>
+  <p>Prototipo usa e getta. Tutti i suoni sono <b>generati dal telefono</b> (nessun file audio, nessuna licenza).
+     Il pulsante arancione fa sentire una <b>sequenza reale compressa</b>: fine esercizio → riposo → 3-2-1 → nuovo esercizio → … → fine workout.
+     Volume alto consigliato, telefono appoggiato a 2 metri.</p>
+</header>
+<main id="main"></main>
+
+<script>
+"use strict";
+let ctx = null;
+const ac = () => (ctx ??= new (window.AudioContext || window.webkitAudioContext)());
+
+/* ---------- Primitive di sintesi ---------- */
+function tone({ f = 880, f2 = null, type = "sine", t = 0, dur = 0.15, vol = 0.5, attack = 0.005, release = null }) {
+  const a = ac(), t0 = a.currentTime + t;
+  const o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t0);
+  if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur);
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(vol, t0 + attack);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + (release ?? dur));
+  o.connect(g).connect(a.destination); o.start(t0); o.stop(t0 + (release ?? dur) + 0.05);
+}
+/** Marimba/legno: sinusoide con armonica e decadimento rapido. */
+function mallet(f, t = 0, vol = 0.55, decay = 0.5) {
+  tone({ f, t, dur: decay, vol, attack: 0.003 });
+  tone({ f: f * 4, t, dur: decay * 0.25, vol: vol * 0.25, attack: 0.002 });
+}
+/** Campana: parziali inarmoniche con decadimento lungo (tipo gong del ring). */
+function bell(f, t = 0, vol = 0.45, decay = 1.8) {
+  [[1, 1], [2.76, .5], [5.4, .3], [8.93, .18]].forEach(([m, v]) =>
+    tone({ f: f * m, t, dur: decay / m ** .3, vol: vol * v, attack: 0.002 }));
+}
+/** Click di legno: rumore filtrato brevissimo. */
+function click(t = 0, vol = 0.6, freq = 1800) {
+  const a = ac(), t0 = a.currentTime + t, len = 0.05;
+  const buf = a.createBuffer(1, a.sampleRate * len, a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (d.length * 0.12));
+  const s = a.createBufferSource(), bp = a.createBiquadFilter(), g = a.createGain();
+  bp.type = "bandpass"; bp.frequency.value = freq; bp.Q.value = 6; g.gain.value = vol * 3;
+  s.buffer = buf; s.connect(bp).connect(g).connect(a.destination); s.start(t0);
+}
+/** Fischietto: sinusoide acuta con vibrato rapido. */
+function whistle(t = 0, dur = 0.45, vol = 0.35) {
+  const a = ac(), t0 = a.currentTime + t;
+  const o = a.createOscillator(), lfo = a.createOscillator(), lg = a.createGain(), g = a.createGain();
+  o.frequency.value = 2700; lfo.frequency.value = 28; lg.gain.value = 90;
+  lfo.connect(lg).connect(o.frequency);
+  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.02);
+  g.gain.setValueAtTime(vol, t0 + dur - 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g).connect(a.destination); o.start(t0); lfo.start(t0); o.stop(t0 + dur + .05); lfo.stop(t0 + dur + .05);
+}
+
+/* ---------- Set di suoni: uno per evento ---------- */
+const EVENTS = [
+  ["tick", "Conto alla rovescia", "ultimi 3 s di ogni fase"],
+  ["go", "Inizio esercizio", "\"via!\""],
+  ["end", "Fine esercizio", ""],
+  ["rest", "Inizio riposo", ""],
+  ["finish", "Fine workout", ""],
+];
+const PACKS = [
+  { id: "classico", name: "A · Classico", desc: "Beep puliti, stile timer da palestra. Molto riconoscibili.",
+    tick: () => tone({ f: 880, dur: .12, vol: .5 }),
+    go:   () => tone({ f: 1320, dur: .5, vol: .5, release: .55 }),
+    end:  () => { tone({ f: 988, dur: .12, vol: .45 }); tone({ f: 740, t: .15, dur: .25, vol: .45 }); },
+    rest: () => tone({ f: 523, dur: .6, vol: .4, attack: .03 }),
+    finish: () => [523, 659, 784, 1047].forEach((f, i) => tone({ f, t: i * .14, dur: i === 3 ? .7 : .14, vol: .45 })) },
+  { id: "morbido", name: "B · Morbido", desc: "Marimba e note calde. Meno invadente, adatto anche a mobilità e stretching.",
+    tick: () => mallet(659, 0, .5, .35),
+    go:   () => { mallet(784, 0, .5, .8); mallet(988, 0, .35, .8); mallet(1175, 0, .3, .8); },
+    end:  () => { mallet(784, 0, .5, .4); mallet(587, .16, .5, .6); },
+    rest: () => { mallet(392, 0, .45, 1.1); mallet(494, 0, .3, 1.1); },
+    finish: () => [523, 659, 784, 1047, 1319].forEach((f, i) => mallet(f, i * .12, .45, i === 4 ? 1.4 : .5)) },
+  { id: "ring", name: "C · Ring", desc: "Legnetto, fischietto e campana da ring. Carattere sportivo.",
+    tick: () => click(0, .7, 1600),
+    go:   () => whistle(0, .5),
+    end:  () => { bell(620, 0, .4, 1.2); },
+    rest: () => bell(330, 0, .35, 2.2),
+    finish: () => [0, .45, .9].forEach(t => bell(620, t, .4, 1.4)) },
+  { id: "digitale", name: "D · Digitale", desc: "Pip brevi e acuti, stile cronometro o smartwatch. Molto discreto.",
+    tick: () => tone({ f: 2000, dur: .06, vol: .35 }),
+    go:   () => tone({ f: 2000, dur: .45, vol: .35, release: .45 }),
+    end:  () => { tone({ f: 2000, dur: .06, vol: .35 }); tone({ f: 2000, t: .12, dur: .06, vol: .35 }); },
+    rest: () => tone({ f: 1500, f2: 900, dur: .35, vol: .3 }),
+    finish: () => [0, .12, .24, .5].forEach((t, i) => tone({ f: i === 3 ? 2600 : 2000, t, dur: i === 3 ? .5 : .06, vol: .35 })) },
+];
+
+/* ---------- Voce (sintesi vocale del telefono) ---------- */
+let voices = [];
+const voiceOn = () => document.getElementById("voiceOn")?.checked;
+function loadVoices() {
+  voices = speechSynthesis.getVoices().filter(v => v.lang?.toLowerCase().startsWith("it"));
+  const sel = document.getElementById("voice"); if (!sel) return;
+  sel.innerHTML = voices.map((v, i) => `<option value="${i}">${v.name}</option>`).join("") || "<option>Voce di sistema</option>";
+  document.getElementById("voiceWarn").textContent = voices.length ? "" :
+    "Nessuna voce italiana trovata in questo browser: apri la pagina in Chrome su Android.";
+}
+function say(text) {
+  if (!("speechSynthesis" in window) || !voiceOn()) return;
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "it-IT"; const v = voices[+document.getElementById("voice").value]; if (v) u.voice = v;
+  u.rate = +document.getElementById("rate").value; u.pitch = 1;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+
+/* ---------- Sequenza dimostrativa (tempi compressi) ---------- */
+let timers = [];
+function demo(pack) {
+  timers.forEach(clearTimeout); timers = []; speechSynthesis?.cancel?.();
+  const at = (s, fn, txt) => timers.push(setTimeout(() => { fn(); if (txt) log(txt); }, s * 1000));
+  at(0,   pack.tick, "Push-up: ultimi 3 secondi…");  at(1, pack.tick); at(2, pack.tick);
+  at(3,   () => { pack.end(); }, "Fine esercizio");
+  at(3.5, () => { pack.rest(); say("Riposo"); }, "Riposo (compresso)");
+  at(6,   pack.tick, "Riposo: ultimi 3 secondi…"); at(7, pack.tick); at(8, pack.tick);
+  at(9,   () => say("Squat"), "Transizione: annuncio solo il nome");
+  at(10.4, pack.tick); at(11.4, pack.tick); at(12.4, pack.tick);
+  at(13.4, pack.go, "Via! Squat");
+  at(15.5, pack.finish, "…fine workout");
+  at(16.3, () => say("Workout completato"));
+  at(18.5, () => log(""));
+}
+const log = t => { document.querySelectorAll(".log").forEach(l => l.textContent = t); };
+
+/* ---------- UI ---------- */
+const main = document.getElementById("main");
+main.innerHTML = PACKS.map(p => `
+  <section class="card">
+    <h2>${p.name}</h2><p class="desc">${p.desc}</p>
+    <div class="grid">
+      <button class="demo" data-p="${p.id}" data-e="demo">▶ Sequenza completa<small>circa 18 secondi, con voce</small></button>
+      ${EVENTS.map(([e, n, h]) => `<button data-p="${p.id}" data-e="${e}">${n}<small>${h || "&nbsp;"}</small></button>`).join("")}
+    </div>
+    <div class="log"></div>
+  </section>`).join("") + `
+  <section class="card">
+    <h2>Voce</h2><p class="desc">Usa la sintesi vocale italiana installata sul telefono (offline). La qualità dipende dal dispositivo.</p>
+    <label><input type="checkbox" id="voiceOn" checked> Voce attiva nella sequenza</label>
+    <label>Voce <select id="voice"></select></label>
+    <label>Velocità <input type="range" id="rate" min="0.7" max="1.4" step="0.05" value="1"></label>
+    <div class="grid">
+      ${["Push-up", "Squat", "Leg raise", "Mountain climber", "Riposo", "Workout completato"]
+        .map(t => `<button data-say="${t}">${t}</button>`).join("")}
+    </div>
+    <p class="warn" id="voiceWarn"></p>
+  </section>`;
+
+main.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  ac().resume?.();
+  if (b.dataset.say) { const was = document.getElementById("voiceOn").checked;
+    document.getElementById("voiceOn").checked = true; say(b.dataset.say); document.getElementById("voiceOn").checked = was; return; }
+  const p = PACKS.find(x => x.id === b.dataset.p);
+  if (b.dataset.e === "demo") demo(p); else p[b.dataset.e]();
+  if (navigator.vibrate && b.dataset.e !== "demo") navigator.vibrate(b.dataset.e === "tick" ? 40 : 150);
+});
+if ("speechSynthesis" in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+else document.getElementById("voiceWarn").textContent = "Sintesi vocale non disponibile in questo browser.";
+</script>
+</body>
+</html>
