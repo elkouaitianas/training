@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-21 14:51 UTC · **10/33 integrati** · 3 disponibili · 0 inattivi
+Aggiornamento del 2026-12-21 14:55 UTC · **10/33 integrati** · 3 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -63,7 +63,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-203 | Claude | Claude | Claude | 2 | Claude | Claude | — | 2026-12-21 13:07 |
 | T-301 | Claude | Claude | Claude | 2 | Claude | Claude | — | 2026-12-21 12:49 |
 | T-302 | Claude | Claude | Claude | 2 | Claude | Claude | — | 2026-12-21 11:04 |
-| T-401 | codex-dev-401-a | codex-dev-401-a | — | — | — | — | — | 2026-12-21 14:51 |
+| T-401 | codex-dev-401-a | codex-dev-401-a | — | — | — | — | — | 2026-12-21 14:55 |
 
 ## Passaggi di consegne
 
@@ -80,7 +80,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-203 | claude/friendly-keller-nxpyzc | — | — |
 | T-301 | claude/friendly-keller-nxpyzc | — | — |
 | T-302 | claude/friendly-keller-nxpyzc | — | — |
-| T-401 | codex/t-401 | — | — |
+| T-401 | codex/t-401 | Tema e font pronti. Test Playwright 9/9. In verifica finale. | — |
 
 ## Attività per agente
 

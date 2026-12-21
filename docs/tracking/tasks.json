@@ -421,12 +421,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-21T14:51:01.451Z",
+    "updatedAt": "2026-12-21T14:55:14.908Z",
     "issue": 6,
     "branch": "codex/t-401",
-    "commit": null,
+    "commit": "b3beeb88edf0353c276841b07d3aa3b65bf3e31c",
     "pr": null,
-    "checkpoint": null,
+    "checkpoint": "Tema e font pronti. Test Playwright 9/9. In verifica finale.",
     "reason": null,
     "review": null,
     "history": [
@@ -444,6 +444,15 @@
         "command": "start",
         "from": "CLAIMED",
         "to": "IN_PROGRESS"
+      },
+      {
+        "at": "2026-12-21T14:55:14.908Z",
+        "agent": "codex-dev-401-a",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "commit": "b3beeb88edf0353c276841b07d3aa3b65bf3e31c",
+        "checkpoint": "Tema e font pronti. Test Playwright 9/9. In verifica finale."
       }
     ]
   },
