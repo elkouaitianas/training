@@ -1155,22 +1155,31 @@
       "T-203",
       "T-701"
     ],
-    "status": "TODO",
-    "owner": null,
-    "developer": null,
+    "status": "CLAIMED",
+    "owner": "codex-dev-702-a",
+    "developer": "codex-dev-702-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": null,
+    "updatedAt": "2026-12-21T21:23:39.063Z",
     "issue": null,
-    "branch": null,
+    "branch": "codex/t-702",
     "commit": null,
     "pr": null,
     "checkpoint": null,
     "reason": null,
     "review": null,
-    "history": []
+    "history": [
+      {
+        "at": "2026-12-21T21:23:39.063Z",
+        "agent": "codex-dev-702-a",
+        "command": "claim",
+        "from": "TODO",
+        "to": "CLAIMED",
+        "branch": "codex/t-702"
+      }
+    ]
   },
   {
     "id": "T-703",
