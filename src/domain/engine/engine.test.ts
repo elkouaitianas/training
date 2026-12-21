@@ -319,8 +319,8 @@ describe('REQ-RUN-09 tabella stato x azione', () => {
   });
 });
 
-describe('REQ-RUN-03 / REQ-RUN-04 avanzamento al ms esatto', () => {
-  it("REQ-RUN-04 il segmento successivo parte all'istante esatto, non a now", () => {
+describe('REQ-RUN-10 avanzamento al ms esatto', () => {
+  it("REQ-RUN-10 il segmento successivo parte all'istante esatto, non a now", () => {
     const s = running([reps(10_000), rest(5_000)]);
     const r = tick(s, T0 + 10_007);
     expect(r.state.index).toBe(1);
@@ -328,32 +328,32 @@ describe('REQ-RUN-03 / REQ-RUN-04 avanzamento al ms esatto', () => {
     expect(r.state.activeMsBeforeSegment).toBe(10_000);
   });
 
-  it('REQ-RUN-04 tick esattamente al confine avanza', () => {
+  it('REQ-RUN-10 tick esattamente al confine avanza', () => {
     const r = tick(running([A, B]), T0 + 10_000);
     expect(r.state.index).toBe(1);
     expect(r.state.segmentStartAt).toBe(T0 + 10_000);
   });
 
-  it('REQ-RUN-04 tick 1 ms prima del confine non avanza', () => {
+  it('REQ-RUN-10 tick 1 ms prima del confine non avanza', () => {
     const r = tick(running([A, B]), T0 + 9_999);
     expect(r.state.index).toBe(0);
   });
 
-  it('REQ-RUN-03 tick senza novità restituisce lo stesso oggetto e nessun evento', () => {
+  it('REQ-RUN-10 tick senza novità restituisce lo stesso oggetto e nessun evento', () => {
     const s = running([A, B]);
     const r = tick(s, T0 + 1_000);
     expect(r.state).toBe(s);
     expect(r.events).toEqual([]);
   });
 
-  it('REQ-RUN-03 tick con now precedente a segmentStartAt non cambia nulla', () => {
+  it('REQ-RUN-10 tick con now precedente a segmentStartAt non cambia nulla', () => {
     const s = running([A, B]);
     const r = tick(s, T0 - 500);
     expect(r.state).toBe(s);
     expect(r.events).toEqual([]);
   });
 
-  it('REQ-RUN-04 salto di 10 minuti in un tick: attraversa i segmenti necessari', () => {
+  it('REQ-RUN-10 salto di 10 minuti in un tick: attraversa i segmenti necessari', () => {
     const tl = [reps(10_000), rest(5_000), timed(20_000), rest(5_000)];
     const r = tick(running(tl), T0 + 600_000);
     expect(r.state.status).toBe('finished');
@@ -378,7 +378,7 @@ describe('REQ-RUN-03 / REQ-RUN-04 avanzamento al ms esatto', () => {
     ]);
   });
 
-  it('REQ-RUN-04 salto che si ferma a metà di un segmento intermedio', () => {
+  it('REQ-RUN-10 salto che si ferma a metà di un segmento intermedio', () => {
     const tl = [reps(10_000), rest(5_000), timed(20_000)];
     const r = tick(running(tl), T0 + 17_000);
     expect(r.state).toEqual(
@@ -401,7 +401,7 @@ describe('REQ-RUN-03 / REQ-RUN-04 avanzamento al ms esatto', () => {
     ]);
   });
 
-  it('REQ-RUN-03 FINISHED completed true una sola volta; tick successivi sono no-op', () => {
+  it('REQ-AUD-01 FINISHED completed true una sola volta; tick successivi sono no-op', () => {
     const s = running([rest(2_000)]);
     const r = tick(s, T0 + 2_000);
     expect(r.events).toEqual([cd(1), finished(true)]);
@@ -417,7 +417,7 @@ describe('REQ-RUN-03 / REQ-RUN-04 avanzamento al ms esatto', () => {
     expect(again.events).toEqual([]);
   });
 
-  it('REQ-RUN-03 esecuzione senza interventi: workoutElapsed = durata pianificata', () => {
+  it('REQ-WK-05 esecuzione senza interventi: workoutElapsed = durata pianificata', () => {
     const tl = [rest(3_000), reps(7_500), rest(1_000), timed(12_345)];
     let s = running(tl, 123);
     for (let t = 123; s.status === 'running'; t += 16) s = tick(s, t).state;
@@ -427,7 +427,7 @@ describe('REQ-RUN-03 / REQ-RUN-04 avanzamento al ms esatto', () => {
   });
 });
 
-describe('REQ-RUN-05 conto alla rovescia 3-2-1', () => {
+describe('REQ-AUD-01 conto alla rovescia 3-2-1', () => {
   const tl = [reps(10_000), rest(6_000)];
   const expected: EngineEvent[] = [
     started(0, tl[0] as Segment),
@@ -453,18 +453,18 @@ describe('REQ-RUN-05 conto alla rovescia 3-2-1', () => {
   };
 
   for (const step of [16, 1_000, 5_000]) {
-    it(`REQ-RUN-05 tick ogni ${step} ms: stessi eventi nello stesso ordine`, () => {
+    it(`REQ-AUD-01 tick ogni ${step} ms: stessi eventi nello stesso ordine`, () => {
       expect(run(step)).toEqual(expected);
     });
   }
 
-  it('REQ-RUN-05 un solo tick finale: stessi eventi', () => {
+  it('REQ-AUD-01 un solo tick finale: stessi eventi', () => {
     const r0 = start(createEngine(tl), T0);
     const r = tick(r0.state, T0 + 1_000_000);
     expect([...r0.events, ...r.events]).toEqual(expected);
   });
 
-  it('REQ-RUN-05 ogni secondo emesso al massimo una volta (tick ripetuti)', () => {
+  it('REQ-AUD-01 ogni secondo emesso al massimo una volta (tick ripetuti)', () => {
     let s = running([reps(10_000)]);
     const all: EngineEvent[] = [];
     for (const dt of [7_000, 7_000, 7_100, 7_500, 8_000, 8_500, 8_500, 9_100, 9_100, 9_999]) {
@@ -475,7 +475,7 @@ describe('REQ-RUN-05 conto alla rovescia 3-2-1', () => {
     expect(all).toEqual([cd(3), cd(2), cd(1)]);
   });
 
-  it('REQ-RUN-05 soglie esatte: 3 a residuo 3000, 2 a 2000, 1 a 1000', () => {
+  it('REQ-AUD-01 soglie esatte: 3 a residuo 3000, 2 a 2000, 1 a 1000', () => {
     let s = running([reps(10_000)]);
     const out = (dt: number): EngineEvent[] => {
       const r = tick(s, T0 + dt);
@@ -491,50 +491,50 @@ describe('REQ-RUN-05 conto alla rovescia 3-2-1', () => {
     expect(s.lastCountdownSecond).toBe(1);
   });
 
-  it("REQ-RUN-05 lastCountdownSecond memorizza l'ultimo k emesso", () => {
+  it("REQ-AUD-01 lastCountdownSecond memorizza l'ultimo k emesso", () => {
     const r = tick(running([reps(10_000)]), T0 + 8_500);
     expect(r.events).toEqual([cd(3), cd(2)]);
     expect(r.state.lastCountdownSecond).toBe(2);
   });
 
-  it('REQ-RUN-05 segmento di 1 s: solo "1", subito dopo SEGMENT_STARTED', () => {
+  it('REQ-AUD-01 segmento di 1 s: solo "1", subito dopo SEGMENT_STARTED', () => {
     const r = start(createEngine([rest(1_000), A]), T0);
     expect(r.events).toEqual([started(0, rest(1_000)), cd(1)]);
     expect(r.state.lastCountdownSecond).toBe(1);
   });
 
-  it('REQ-RUN-05 segmento di 2 s: "2" subito, "1" a 1 s, nessun "3"', () => {
+  it('REQ-AUD-01 segmento di 2 s: "2" subito, "1" a 1 s, nessun "3"', () => {
     const r = start(createEngine([rest(2_000), A]), T0);
     expect(r.events).toEqual([started(0, rest(2_000)), cd(2)]);
     expect(tick(r.state, T0 + 999).events).toEqual([]);
     expect(tick(r.state, T0 + 1_000).events).toEqual([cd(1)]);
   });
 
-  it('REQ-RUN-05 segmento di 1500 ms (ceil = 2): "2" subito, "1" a residuo 1000', () => {
+  it('REQ-AUD-01 segmento di 1500 ms (ceil = 2): "2" subito, "1" a residuo 1000', () => {
     const r = start(createEngine([rest(1_500), A]), T0);
     expect(r.events).toEqual([started(0, rest(1_500)), cd(2)]);
     expect(tick(r.state, T0 + 500).events).toEqual([cd(1)]);
   });
 
-  it('REQ-RUN-05 segmento di 3 s: "3" subito dopo SEGMENT_STARTED, poi 2 e 1', () => {
+  it('REQ-AUD-01 segmento di 3 s: "3" subito dopo SEGMENT_STARTED, poi 2 e 1', () => {
     const r = start(createEngine([rest(3_000)]), T0);
     expect(r.events).toEqual([started(0, rest(3_000)), cd(3)]);
     expect(tick(r.state, T0 + 3_000).events).toEqual([cd(2), cd(1), finished(true)]);
   });
 
-  it('REQ-RUN-05 segmento di 3001 ms: parte senza countdown, "3" dopo 1 ms', () => {
+  it('REQ-AUD-01 segmento di 3001 ms: parte senza countdown, "3" dopo 1 ms', () => {
     const s = start(createEngine([rest(3_001)]), T0);
     expect(s.events).toEqual([started(0, rest(3_001))]);
     expect(tick(s.state, T0 + 1).events).toEqual([cd(3)]);
   });
 
-  it('REQ-RUN-05 il segmento successivo breve emette il countdown dopo il suo SEGMENT_STARTED', () => {
+  it('REQ-AUD-01 il segmento successivo breve emette il countdown dopo il suo SEGMENT_STARTED', () => {
     const tl = [reps(4_000), rest(2_000), reps(4_000)];
     const r = tick(running(tl), T0 + 4_100);
     expect(r.events).toEqual([cd(3), cd(2), cd(1), started(1, tl[1] as Segment), cd(2)]);
   });
 
-  it('REQ-RUN-05 restart in running azzera i secondi emessi: il conto riparte', () => {
+  it('REQ-AUD-01 restart in running azzera i secondi emessi: il conto riparte', () => {
     const s = tick(running([reps(10_000)]), T0 + 9_500).state;
     expect(s.lastCountdownSecond).toBe(1);
     const r = restartSegment(s, T0 + 9_600);
@@ -543,14 +543,14 @@ describe('REQ-RUN-05 conto alla rovescia 3-2-1', () => {
     expect(again.events).toEqual([cd(3)]);
   });
 
-  it('REQ-RUN-05 restart in running di segmento corto: countdown dopo SEGMENT_STARTED', () => {
+  it('REQ-AUD-01 restart in running di segmento corto: countdown dopo SEGMENT_STARTED', () => {
     const tl = [rest(2_000)];
     const s = tick(running(tl), T0 + 500).state;
     const r = restartSegment(s, T0 + 600);
     expect(r.events).toEqual([started(0, tl[0] as Segment), cd(2)]);
   });
 
-  it('REQ-RUN-05 restart in pausa su segmento corto: countdown rimandato alla ripresa', () => {
+  it('REQ-AUD-01 restart in pausa su segmento corto: countdown rimandato alla ripresa', () => {
     const tl = [rest(2_000)];
     const p = pause(running(tl), T0 + 100).state;
     const r = restartSegment(p, T0 + 200);
@@ -560,13 +560,13 @@ describe('REQ-RUN-05 conto alla rovescia 3-2-1', () => {
     expect(tick(res.state, T0 + 300).events).toEqual([cd(2)]);
   });
 
-  it('REQ-RUN-05 skip in running verso un segmento corto: countdown dopo SEGMENT_STARTED', () => {
+  it('REQ-AUD-01 skip in running verso un segmento corto: countdown dopo SEGMENT_STARTED', () => {
     const tl = [reps(10_000), rest(2_000)];
     const r = skip(running(tl), T0 + 100);
     expect(r.events).toEqual([started(1, tl[1] as Segment), cd(2)]);
   });
 
-  it('REQ-RUN-05 skip in pausa verso un segmento corto: countdown rimandato', () => {
+  it('REQ-AUD-01 skip in pausa verso un segmento corto: countdown rimandato', () => {
     const tl = [reps(10_000), rest(2_000)];
     const p = pause(running(tl), T0 + 100).state;
     const r = skip(p, T0 + 200);
@@ -574,7 +574,7 @@ describe('REQ-RUN-05 conto alla rovescia 3-2-1', () => {
     expect(r.state.lastCountdownSecond).toBeNull();
   });
 
-  it('REQ-RUN-05 segmento a durata zero attraversato senza countdown', () => {
+  it('REQ-AUD-01 segmento a durata zero attraversato senza countdown', () => {
     const tl = [rest(1_000), rest(0), rest(1_000)];
     const r = tick(running(tl), T0 + 5_000);
     expect(r.events).toEqual([
@@ -586,15 +586,15 @@ describe('REQ-RUN-05 conto alla rovescia 3-2-1', () => {
   });
 });
 
-describe('REQ-RUN-06 pausa e ripresa', () => {
-  it('REQ-RUN-06 il tempo residuo non cambia durante la pausa', () => {
+describe('REQ-RUN-09 pausa e ripresa', () => {
+  it('REQ-RUN-09 il tempo residuo non cambia durante la pausa', () => {
     const p = pause(running([A]), T0 + 4_000).state;
     const r = tick(p, T0 + 500_000);
     expect(r.state).toBe(p);
     expect(r.events).toEqual([]);
   });
 
-  it('REQ-RUN-06 pausa/ripresa: il segmento dura esattamente quanto il tempo attivo', () => {
+  it('REQ-RUN-09 pausa/ripresa: il segmento dura esattamente quanto il tempo attivo', () => {
     const p = pause(running([A, B]), T0 + 4_000).state;
     const r = resume(p, T0 + 64_000).state;
     expect(r.segmentStartAt).toBe(T0 + 60_000);
@@ -602,7 +602,7 @@ describe('REQ-RUN-06 pausa e ripresa', () => {
     expect(tick(r, T0 + 70_000).state.index).toBe(1);
   });
 
-  it('REQ-RUN-06 pause attraversa prima i segmenti scaduti (tick interno)', () => {
+  it('REQ-RUN-09 pause attraversa prima i segmenti scaduti (tick interno)', () => {
     const tl = [reps(10_000), rest(5_000)];
     const r = pause(running(tl), T0 + 12_000);
     expect(r.events).toEqual([
@@ -626,18 +626,18 @@ describe('REQ-RUN-06 pausa e ripresa', () => {
     );
   });
 
-  it('REQ-RUN-06 pause oltre la fine: FINISHED completed true senza PAUSED', () => {
+  it('REQ-RUN-09 pause oltre la fine: FINISHED completed true senza PAUSED', () => {
     const r = pause(running([A]), T0 + 99_000);
     expect(r.state.status).toBe('finished');
     expect(r.events).toEqual([cd(3), cd(2), cd(1), finished(true)]);
   });
 
-  it('REQ-RUN-06 resume con now precedente a pausedAt non sposta indietro', () => {
+  it('REQ-RUN-09 resume con now precedente a pausedAt non sposta indietro', () => {
     const p = pause(running([A]), T0 + 4_000).state;
     expect(resume(p, T0 + 1_000).state.segmentStartAt).toBe(T0);
   });
 
-  it('REQ-RUN-06 pause tiene pausedAt e un secondo pause è no-op', () => {
+  it('REQ-RUN-09 pause tiene pausedAt e un secondo pause è no-op', () => {
     const p = pause(running([A]), T0 + 4_000);
     const again = pause(p.state, T0 + 6_000);
     expect(again.state).toBe(p.state);
@@ -645,8 +645,8 @@ describe('REQ-RUN-06 pausa e ripresa', () => {
   });
 });
 
-describe('REQ-RUN-10 skip, restart, completeReps', () => {
-  it('REQ-RUN-10 skip con tick interno: include gli eventi del tempo trascorso', () => {
+describe('REQ-RUN-09 skip, restart, completeReps', () => {
+  it('REQ-RUN-09 skip con tick interno: include gli eventi del tempo trascorso', () => {
     const tl = [reps(10_000), rest(5_000), timed(8_000)];
     const r = skip(running(tl), T0 + 12_000);
     expect(r.events).toEqual([
@@ -667,19 +667,19 @@ describe('REQ-RUN-10 skip, restart, completeReps', () => {
     );
   });
 
-  it('REQ-RUN-10 skip in running oltre la fine: solo tick, FINISHED completed true', () => {
+  it('REQ-RUN-09 skip in running oltre la fine: solo tick, FINISHED completed true', () => {
     const r = skip(running([A]), T0 + 99_000);
     expect(r.events).toEqual([cd(3), cd(2), cd(1), finished(true)]);
     expect(r.state.activeMsBeforeSegment).toBe(10_000);
   });
 
-  it('REQ-RUN-10 restart accumula il tempo già trascorso nel tempo attivo', () => {
+  it('REQ-RUN-09 restart accumula il tempo già trascorso nel tempo attivo', () => {
     const r = restartSegment(running(), T0 + 4_000);
     expect(workoutElapsedMs(r.state, T0 + 4_000)).toBe(4_000);
     expect(workoutElapsedMs(r.state, T0 + 6_000)).toBe(6_000);
   });
 
-  it('REQ-RUN-10 restart con tick interno oltre il segmento: riparte il segmento nuovo', () => {
+  it('REQ-RUN-09 restart con tick interno oltre il segmento: riparte il segmento nuovo', () => {
     const tl = [reps(10_000), rest(5_000)];
     const r = restartSegment(running(tl), T0 + 12_000);
     expect(r.events).toEqual([
@@ -700,17 +700,17 @@ describe('REQ-RUN-10 skip, restart, completeReps', () => {
     );
   });
 
-  it("REQ-RUN-10 restart oltre la fine dell'ultimo segmento: FINISHED completed true", () => {
+  it("REQ-RUN-09 restart oltre la fine dell'ultimo segmento: FINISHED completed true", () => {
     const r = restartSegment(running([A]), T0 + 50_000);
     expect(r.events).toEqual([cd(3), cd(2), cd(1), finished(true)]);
   });
 
-  it('REQ-RUN-10 completeReps oltre la fine: FINISHED completed true dal tick', () => {
+  it('REQ-RUN-09 completeReps oltre la fine: FINISHED completed true dal tick', () => {
     const r = completeReps(running([A]), T0 + 50_000);
     expect(r.events).toEqual([cd(3), cd(2), cd(1), finished(true)]);
   });
 
-  it('REQ-RUN-10 completeReps dopo avanzamento interno a segmento a tempo: nessun effetto sul nuovo segmento', () => {
+  it('REQ-RUN-09 completeReps dopo avanzamento interno a segmento a tempo: nessun effetto sul nuovo segmento', () => {
     const tl = [reps(2_000), timed(30_000)];
     const r = completeReps(running(tl), T0 + 2_500);
     expect(r.events).toEqual([cd(1), started(1, tl[1] as Segment)]);
@@ -748,28 +748,29 @@ describe('REQ-RUN-09 end', () => {
   });
 });
 
-describe("REQ-AUD-01 eventi nell'ordine reale", () => {
+describe("REQ-AUD-01 / T-103 eventi nell'ordine reale", () => {
   it('REQ-AUD-01 start di un segmento da 10 s: solo SEGMENT_STARTED', () => {
     expect(start(createEngine(TL), T0).events).toEqual([started(0, A)]);
   });
 
-  it('REQ-AUD-01 timeline vuota: start -> finished completed true', () => {
+  it('T-103 timeline vuota: start -> finished completed true', () => {
     const r = start(createEngine([]), T0);
     expect(r.state.status).toBe('finished');
     expect(r.events).toEqual([finished(true)]);
   });
 
-  it('REQ-AUD-01 tick su timeline vuota in running è no-op', () => {
+  it('T-103 tick su timeline vuota in running è no-op', () => {
     const s = base({ timeline: [], index: 0 });
     const r = tick(s, T0 + 1);
     expect(r.state).toBe(s);
     expect(r.events).toEqual([]);
   });
 
-  it('REQ-AUD-01 restart/skip/end su stato running con timeline vuota: nessun crash', () => {
+  it('T-103 restart/skip/end su stato running con timeline vuota: nessun crash', () => {
     const s = base({ timeline: [], index: 0 });
     expect(restartSegment(s, T0).state).toBe(s);
     expect(skip(s, T0).state.status).toBe('finished');
+    expect(end(s, T0).state.status).toBe('finished');
   });
 });
 
@@ -798,8 +799,8 @@ describe('REQ-RUN-09 immutabilità e purezza (regola 8)', () => {
   });
 });
 
-describe('REQ-RUN-04 workoutElapsedMs con pause', () => {
-  it('REQ-RUN-04 il tempo in pausa non conta', () => {
+describe('REQ-RUN-10 workoutElapsedMs con pause', () => {
+  it('REQ-RUN-10 il tempo in pausa non conta', () => {
     const tl = [reps(10_000), rest(5_000)];
     let s = running(tl);
     s = pause(s, T0 + 4_000).state;
