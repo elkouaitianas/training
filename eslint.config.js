@@ -1,35 +1,55 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import js from '@eslint/js';
 import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
-const OUT_MSG = 'Il dominio non può importare moduli fuori da src/domain/ (TD-04).';
-const MAX_DEPTH = 5;
+const DOMAIN_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'src/domain');
 
-function domainBlocks() {
-  return Array.from({ length: MAX_DEPTH + 1 }, (_, depth) => ({
-    files: [`src/domain/${'*/'.repeat(depth)}*.{ts,tsx}`],
-    rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          paths: [
-            { name: 'react', message: 'Il dominio non può importare React (TD-04).' },
-            { name: 'react-dom', message: 'Il dominio non può importare React DOM (TD-04).' },
-          ],
-          patterns: [
-            {
-              group: ['react/*', 'react-dom/*'],
-              message: 'Il dominio non può importare React (TD-04).',
-            },
-            { group: [`${'../'.repeat(depth + 1)}*`], message: OUT_MSG },
-            { group: ['@/*', 'src/*', '/src/*'], message: OUT_MSG },
-          ],
-        },
-      ],
-    },
-  }));
-}
+const MSG_OUT =
+  'TD-04: il dominio non può importare moduli fuori da src/domain/ (import "{{spec}}").';
+const MSG_REACT = 'TD-04: il dominio non può importare React ("{{spec}}").';
+const MSG_ALIAS =
+  'TD-04: il dominio non può usare alias o percorsi assoluti verso altre cartelle ("{{spec}}").';
+
+// Regola locale (nessuna dipendenza): vale a qualunque profondità del file.
+const domainBoundary = {
+  meta: {
+    type: 'problem',
+    schema: [],
+    messages: { out: MSG_OUT, react: MSG_REACT, alias: MSG_ALIAS },
+  },
+  create(context) {
+    function check(node, spec) {
+      if (typeof spec !== 'string') return;
+      if (spec.startsWith('.')) {
+        const target = path.resolve(path.dirname(context.filename), spec);
+        const rel = path.relative(DOMAIN_DIR, target);
+        if (rel.startsWith('..') || path.isAbsolute(rel)) {
+          context.report({ node, messageId: 'out', data: { spec } });
+        }
+      } else if (/^(react|react-dom)(\/|$)/.test(spec)) {
+        context.report({ node, messageId: 'react', data: { spec } });
+      } else if (spec.startsWith('/') || spec.startsWith('@/') || spec.startsWith('src/')) {
+        context.report({ node, messageId: 'alias', data: { spec } });
+      }
+    }
+    const fromSource = (node) => {
+      if (node.source) check(node.source, node.source.value);
+    };
+    return {
+      ImportDeclaration: fromSource,
+      ExportNamedDeclaration: fromSource,
+      ExportAllDeclaration: fromSource,
+      ImportExpression(node) {
+        if (node.source.type === 'Literal') check(node.source, node.source.value);
+      },
+    };
+  },
+};
+
+const localPlugin = { rules: { 'domain-boundary': domainBoundary } };
 
 export default tseslint.config(
   { ignores: ['dist', 'coverage', 'playwright-report', 'test-results', 'prototypes', 'docs'] },
@@ -45,12 +65,15 @@ export default tseslint.config(
     files: ['*.config.{js,ts}', 'tests/**/*.ts'],
     languageOptions: { globals: { ...globals.node } },
   },
-  // TD-04: il dominio resta puro e testabile. I file in src/domain/** non possono importare
-  // react, react-dom né alcun modulo fuori da src/domain/ (alias, altre cartelle di src).
-  // Il divieto sugli import relativi dipende dalla profondità del file: un file in
-  // src/domain/ esce dal dominio con '../', uno in src/domain/<a>/ con '../../', e così via.
-  // Per questo c'è un blocco per ogni profondità (da 0 a 5 sottocartelle sotto src/domain).
-  // Gli import relativi interni al dominio restano ammessi a ogni profondità.
+  // TD-04: il dominio resta puro e testabile. La regola locale local/domain-boundary vale per
+  // ogni file in src/domain/** a qualunque profondità. Controlla import statici, export con
+  // sorgente (export ... from) e import() con stringa letterale. Un import relativo viene
+  // risolto e deve restare dentro src/domain/. Sono vietati react, react-dom (e sottopercorsi),
+  // gli alias '@/...', 'src/...' e i percorsi assoluti. Gli altri pacchetti npm sono ammessi.
   // Le API del browser non si vietano via import: la regola riguarda solo gli import.
-  ...domainBlocks(),
+  {
+    files: ['src/domain/**/*.{ts,tsx}'],
+    plugins: { local: localPlugin },
+    rules: { 'local/domain-boundary': 'error' },
+  },
 );
