@@ -1029,7 +1029,7 @@
     "integratedBy": null,
     "rounds": 0,
     "updatedAt": "2026-12-21T21:07:47.655Z",
-    "issue": null,
+    "issue": 13,
     "branch": "codex/t-701-content-plan",
     "commit": null,
     "pr": null,
