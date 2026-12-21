@@ -459,14 +459,14 @@
     "deps": [
       "T-001"
     ],
-    "status": "APPROVED",
+    "status": "DONE",
     "owner": "codex-dev-401-a",
     "developer": "codex-dev-401-a",
     "reviewer": "claude-review-401-b",
     "completedBy": "codex-dev-401-a",
-    "integratedBy": null,
+    "integratedBy": "claude-pm",
     "rounds": 2,
-    "updatedAt": "2026-12-21T20:58:48.781Z",
+    "updatedAt": "2026-12-21T21:03:42.337Z",
     "issue": 6,
     "branch": "codex/t-401",
     "commit": "fb79db279d5378e643a8cd1bd953ee754a459553",
@@ -551,6 +551,14 @@
         "to": "APPROVED",
         "commit": "fb79db279d5378e643a8cd1bd953ee754a459553",
         "review": "docs/reviews/T-401-r2.md"
+      },
+      {
+        "at": "2026-12-21T21:03:42.337Z",
+        "agent": "claude-pm",
+        "command": "done",
+        "from": "APPROVED",
+        "to": "DONE",
+        "commit": "fb79db279d5378e643a8cd1bd953ee754a459553"
       }
     ],
     "rejections": 1
