@@ -7,6 +7,7 @@ import {
   pause,
   restartSegment,
   resume,
+  segmentElapsed,
   skip,
   start,
   tick,
@@ -262,6 +263,20 @@ describe('REQ-RUN-09 tabella stato x azione', () => {
     }
   });
 
+  it('REQ-RUN-03 / REQ-RUN-09 completeReps su countdown/transition/rest con target reps (forma di compile): nessun effetto', () => {
+    for (const kind of ['countdown', 'transition', 'rest'] as const) {
+      const lead = seg({ kind, durationMs: 9_000, exerciseId: 'e', target: { reps: 10 } });
+      const running_ = running([lead, A]);
+      const r = completeReps(running_, T0 + 1_000);
+      expect(r.state).toBe(running_);
+      expect(r.events).toEqual([]);
+      const p = pause(running_, T0 + 1_000).state;
+      const rp = completeReps(p, T0 + 2_000);
+      expect(rp.state).toBe(p);
+      expect(rp.events).toEqual([]);
+    }
+  });
+
   it('REQ-RUN-09 completeReps su exercise senza target: nessun effetto', () => {
     const s = running([seg({ kind: 'exercise', durationMs: 9_000 }), A]);
     const r = completeReps(s, T0 + 1_000);
@@ -428,10 +443,20 @@ describe('REQ-RUN-10 avanzamento al ms esatto', () => {
 });
 
 describe('REQ-RUN-05 / REQ-RUN-06 avanzamento automatico tra fasi', () => {
-  const TRANSITION = seg({ kind: 'transition', durationMs: 5_000, exerciseId: 'e' });
+  const TRANSITION = seg({
+    kind: 'transition',
+    durationMs: 5_000,
+    exerciseId: 'e',
+    target: { reps: 10 },
+  });
   const EXERCISE = reps(10_000);
-  const REST = rest(30_000);
-  const NEXT = seg({ kind: 'transition', durationMs: 5_000, exerciseId: 'e' });
+  const REST = seg({ kind: 'rest', durationMs: 30_000, exerciseId: 'e', target: { reps: 10 } });
+  const NEXT = seg({
+    kind: 'transition',
+    durationMs: 5_000,
+    exerciseId: 'e',
+    target: { reps: 10 },
+  });
 
   it('REQ-RUN-05 transizione -> esercizio: avanza da sola dopo il tempo configurato', () => {
     const tl = [TRANSITION, EXERCISE];
@@ -869,5 +894,40 @@ describe('REQ-RUN-10 workoutElapsedMs con pause', () => {
     s = tick(s, T0 + 106_000 + 5_000).state; // fine del primo segmento a +106000
     expect(s.index).toBe(1);
     expect(workoutElapsedMs(s, T0 + 111_000)).toBe(15_000);
+  });
+});
+
+describe('T-103 regola 1 segmentElapsed e stati incoerenti (difesa)', () => {
+  it('T-103 segmentElapsed vale 0 in idle e in finished, anche con now lontano', () => {
+    expect(segmentElapsed(createEngine(TL), T0 + 5_000)).toBe(0);
+    const f = { ...done(), segmentStartAt: T0 };
+    expect(f.status).toBe('finished');
+    expect(segmentElapsed(f, T0 + 5_000)).toBe(0);
+  });
+
+  it('T-103 segmentElapsed in running ignora un pausedAt residuo', () => {
+    const s = base({ status: 'running', pausedAt: T0 + 1_000 });
+    expect(segmentElapsed(s, T0 + 4_000)).toBe(4_000);
+  });
+
+  it('T-103 segmentElapsed in paused senza pausedAt ricade su now', () => {
+    const s = base({ status: 'paused', pausedAt: null });
+    expect(segmentElapsed(s, T0 + 4_000)).toBe(4_000);
+  });
+
+  it('T-103 resume di uno stato paused senza pausedAt non sposta segmentStartAt', () => {
+    const s = base({ status: 'paused', pausedAt: null });
+    expect(resume(s, T0 + 9_000)).toEqual({ state: base({}), events: [{ type: 'RESUMED' }] });
+  });
+
+  it("REQ-RUN-10 now all'indietro dopo skip in pausa: trascorso 0 e countdown dovuto emesso", () => {
+    const tl = [reps(10_000), rest(2_000)];
+    const p = skip(pause(running(tl), T0 + 100).state, T0 + 200).state;
+    const r = resume(p, T0 + 5_000).state;
+    expect(r.segmentStartAt).toBe(T0 + 5_000);
+    expect(tick(r, T0 + 4_900)).toEqual({
+      state: { ...r, lastCountdownSecond: 2 },
+      events: [cd(2)],
+    });
   });
 });
