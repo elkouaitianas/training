@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-21 23:01 UTC · **21/33 integrati** · 4 disponibili · 0 inattivi
+Aggiornamento del 2026-12-21 23:02 UTC · **21/33 integrati** · 4 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -42,7 +42,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M6 · T-602 | [#12](https://github.com/elkouaitianas/training/issues/12) | DONE | claude-dev-602-a | T-601 | CORE · Esportazione e importazione JSON |
 | M7 · T-701 | [#13](https://github.com/elkouaitianas/training/issues/13) | DONE | codex-content-701-a | — | Opus · Approvazione di &#96;CONTENT&#95;PLAN.md&#96; |
 | M7 · T-702 | [#17](https://github.com/elkouaitianas/training/issues/17) | DONE | claude-dev-702-a | T-203, T-701 | ANIM · 27 esercizi&#58; dati, pose, nomi parlati |
-| M7 · T-703 | [#23](https://github.com/elkouaitianas/training/issues/23) | IN_PROGRESS | claude-dev-703-a | T-702 | CORE · 12 workout |
+| M7 · T-703 | [#23](https://github.com/elkouaitianas/training/issues/23) | IN_REVIEW | claude-dev-703-a | T-702 | CORE · 12 workout |
 | M7 · T-704 | — | TODO | — | T-702 | Tu · Ascolto dei nomi parlati sul telefono |
 | M8 · T-801 | — | TODO | — | T-502 | CORE · PWA&#58; manifest, icone, service worker, offline |
 | M8 · T-802 | — | TODO | — | T-001, T-002, T-101, T-102, T-103, T-104, T-105, T-201, T-202, T-203, T-301, T-302, T-401, T-402, T-403, T-404, T-405, T-501, T-502, T-503, T-504, T-505, T-506, T-601, T-602, T-701, T-702, T-703, T-704, T-801 | TEST · Suite E2E completa, viewport, visivi, accessibilità di base |
@@ -77,7 +77,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-602 | claude-dev-602-a | claude-dev-602-a | claude-review-602-a | 1 | 0 | claude-dev-602-a | claude-pm | — | 2026-12-21 21:03 |
 | T-701 | codex-content-701-a | codex-content-701-a | codex-review-701-b | 1 | 0 | codex-content-701-a | claude-pm | [#15](https://github.com/elkouaitianas/training/pull/15) | 2026-12-21 21:20 |
 | T-702 | codex-dev-702-a → claude-dev-702-a | claude-dev-702-a | claude-review-702-b | 2 | 1 | claude-dev-702-a | claude-pm | — | 2026-12-21 22:58 |
-| T-703 | claude-dev-703-a | claude-dev-703-a | — | — | 0 | — | — | — | 2026-12-21 23:00 |
+| T-703 | claude-dev-703-a | claude-dev-703-a | — | — | 0 | — | — | — | 2026-12-21 23:02 |
 
 ## Passaggi di consegne
 
