@@ -57,7 +57,7 @@ Solo l'Opus PM aggiorna questo file, dopo ogni review approvata.
 | REQ-ANI-02 | T-202 | C, V, R | `Figure.test.tsx` | NON INIZIATO |
 | REQ-ANI-03 | T-202 | E, M | `perf.spec.ts` (misura indicativa) | NON INIZIATO |
 | REQ-ANI-04 | T-201 | U | `pose.test.ts` | IN SVILUPPO (T-201 APPROVATO) |
-| REQ-ANI-05 | T-203 | R | — | NON INIZIATO |
+| REQ-ANI-05 | T-203 | R | `tools/pose-editor/editing.test.ts` | IN REVISIONE (T-203 APPROVATO; M da fare) |
 | REQ-AUD-01 | T-301 | U, M | `cues.test.ts` | IN REVISIONE (T-301 APPROVATO; M da fare) |
 | REQ-AUD-02 | T-301 | U, M | `cues.test.ts` | IN REVISIONE (T-301 APPROVATO; M da fare) |
 | REQ-AUD-03 | T-301 | U, M | `cues.test.ts` | IN REVISIONE (T-301 APPROVATO; M da fare) |
