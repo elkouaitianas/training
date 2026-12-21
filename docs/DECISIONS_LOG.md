@@ -17,4 +17,6 @@ Stati: **APPROVATA** (decisa dall'utente), **PROPOSTA** (in attesa dell'utente),
 | D-010 | 2026-12-20 | Scelte tecnologiche di Fase 1 approvate come raccomandate (`TECHNOLOGY_OPTIONS.md`, T1–T10) | Utente | APPROVATA |
 | D-011 | 2026-12-20 | Prototipo (spike) animazioni SVG parametriche, separato dall'app (`prototypes/animation-spike/`) | Utente | APPROVATA |
 | D-012 | 2026-12-20 | Creato il branch `main`; le fasi si integrano con PR verso `main` | Utente | APPROVATA |
-| D-013 | 2026-12-20 | T7 definitiva: figura SVG parametrica, salvo esito dello spike | — | PROPOSTA |
+| D-013 | 2026-12-21 | T7 definitiva: animazioni con figura SVG parametrica (stile dello spike approvato) | Utente | APPROVATA |
+| D-014 | 2026-12-21 | Principio UX: durante il workout solo informazioni essenziali (esercizio, animazione, reps/timer, round, tempo). Istruzioni e indicazioni solo nella schermata prima della partenza | Utente | APPROVATA |
+| D-015 | 2026-12-21 | Milestone futura (dopo il primo rilascio): fotocamera frontale, rilevamento del corpo come stickman, conteggio reps, punteggio della forma e correzioni. Fuori dallo scope della v1 | Utente | APPROVATA |

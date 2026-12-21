@@ -39,3 +39,11 @@ Il progetto parte da zero: nessuno stack esistente, nessuna funzionalità da pre
 | 9 | Documenti | Salvati in `docs/` e committati |
 
 Le decisioni sono registrate in `DECISIONS_LOG.md`.
+
+## 4. Note per le fasi successive
+
+- **Milestone "Coach con fotocamera" (D-015)**: tecnicamente fattibile nella PWA con modelli di *pose estimation*
+  eseguiti sul dispositivo (es. MediaPipe Pose Landmarker), senza inviare immagini a server.
+  La figura SVG della v1 usa le stesse articolazioni (spalla, gomito, polso, anca, ginocchio, caviglia):
+  la posa dell'utente potrà essere confrontata con le pose di riferimento degli esercizi.
+  Da analizzare in dettaglio solo dopo il primo rilascio.
