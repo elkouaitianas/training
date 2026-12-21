@@ -165,7 +165,7 @@ function supportRuns(clip: AnimationClip): { contacts: number; drift: number; wo
 }
 
 describe('catalogo (REQ-EX-01…05)', () => {
-  it('REQ-EX-04: i 27 esercizi coincidono con il piano, in ordine', () => {
+  it('REQ-EX-04, REQ-EX-05: i 27 esercizi (con i nomi parlati) coincidono con il piano, in ordine', () => {
     const actual = EXERCISES.map((e) => [
       e.id,
       e.name,
@@ -346,6 +346,19 @@ describe('clip (REQ-ANI-01, REQ-EX-03)', () => {
           expect(mid[1], `${limb} passo ${i + 1}`).toBeGreaterThan(line + 4);
         }
       });
+    });
+
+    // Il limite 3 accetta la gamba lontana del push-up del prototipo (2,6). Lo scivolamento
+    // degli appoggi resta comunque ≤ 1 (test sopra).
+    it('REQ-ANI-01: nessun bersaglio ik è fuori portata (scarto ≤ 3 unità)', () => {
+      const ENDS = { armN: 'wristN', armF: 'wristF', legN: 'ankleN', legF: 'ankleF' } as const;
+      for (const [name, pose] of Object.entries(clip.poses)) {
+        const s = skeleton(pose);
+        for (const [limb, end] of Object.entries(ENDS)) {
+          const spec = pose[limb as keyof typeof ENDS];
+          if ('ik' in spec) expect(dist(s[end], spec.ik), `${name} ${limb}`).toBeLessThanOrEqual(3);
+        }
+      }
     });
 
     it('REQ-EX-03: la figura sta dentro frameView e non scende sotto il suolo', () => {
