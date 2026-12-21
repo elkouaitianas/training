@@ -15,7 +15,7 @@ export default defineConfig({
       include: [
         'src/domain/**',
         'src/animation/**',
-        'src/feedback/cues.ts',
+        'src/feedback/**',
         'src/storage/**',
         'src/platform/**',
       ],
@@ -24,7 +24,7 @@ export default defineConfig({
       thresholds: {
         'src/domain/**': { lines: 95, branches: 90 },
         'src/animation/**': { lines: 85, branches: 80 },
-        'src/feedback/cues.ts': { lines: 85, branches: 80 },
+        'src/feedback/**': { lines: 85, branches: 80 },
         'src/storage/**': { lines: 85, branches: 80 },
         'src/platform/**': { lines: 85, branches: 80 },
       },
