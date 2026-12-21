@@ -1308,17 +1308,17 @@
       "T-203",
       "T-701"
     ],
-    "status": "IN_PROGRESS",
+    "status": "IN_REVIEW",
     "owner": "claude-dev-702-a",
     "developer": "claude-dev-702-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-21T22:24:45.637Z",
+    "updatedAt": "2026-12-21T22:44:10.353Z",
     "issue": 17,
     "branch": "claude/t-702",
-    "commit": null,
+    "commit": "e47ba84f9f152dfd4c232e681a7168da4cd49280",
     "pr": null,
     "checkpoint": null,
     "reason": null,
@@ -1356,6 +1356,14 @@
         "command": "start",
         "from": "CLAIMED",
         "to": "IN_PROGRESS"
+      },
+      {
+        "at": "2026-12-21T22:44:10.353Z",
+        "agent": "claude-dev-702-a",
+        "command": "review",
+        "from": "IN_PROGRESS",
+        "to": "IN_REVIEW",
+        "commit": "e47ba84f9f152dfd4c232e681a7168da4cd49280"
       }
     ]
   },
