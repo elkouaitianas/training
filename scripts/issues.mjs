@@ -30,18 +30,40 @@ function section(t) {
   ].join('\n\n');
 }
 
-export function syncIssue(t, api = gh) {
+const bot = 'github-actions[bot]';
+
+// Fidati solo il bot di GitHub Actions e il proprietario del repository (letto dall'API).
+function trustedAuthors(api) {
+  const owner = api('')?.owner?.login;
+  if (typeof owner !== 'string' || !owner) throw Error('Proprietario del repository non letto');
+  return [bot, owner].map((name) => name.toLowerCase());
+}
+
+const trusted = (authors, i) =>
+  typeof i.user?.login === 'string' && authors.includes(i.user.login.toLowerCase());
+
+export function syncIssue(t, api = gh, warn = console.warn) {
   if (!t.issue && !t.history.some((e) => e.command === 'claim')) return null;
   let issue;
-  if (t.issue) issue = api('issues/' + t.issue);
-  else {
+  if (t.issue) {
+    issue = api('issues/' + t.issue);
+    if (!trusted(trustedAuthors(api), issue)) throw Error('Autore della Issue non fidato');
+  } else {
+    const authors = trustedAuthors(api);
     // Recupera anche una creazione interrotta prima della registrazione del numero.
     for (let n = 1; ; n++) {
       const batch = api('issues?state=all&per_page=100&page=' + n);
-      issue = batch.find(
-        (i) =>
-          !i.pull_request && i.title.startsWith('[' + t.id + '] ') && i.body?.startsWith(marker(t)),
-      );
+      issue = batch.find((i) => {
+        if (
+          i.pull_request ||
+          !i.title.startsWith('[' + t.id + '] ') ||
+          !i.body?.startsWith(marker(t))
+        )
+          return false;
+        if (trusted(authors, i)) return true;
+        warn('Issue #' + Number(i.number) + ' ignorata per ' + t.id + ': autore non fidato.');
+        return false;
+      });
       if (issue || batch.length < 100) break;
     }
     if (!issue) {
@@ -66,12 +88,12 @@ export function syncIssue(t, api = gh) {
   return issue.number;
 }
 
-export function sync(snapshot = readRegistry(), api = gh, save = publish) {
+export function sync(snapshot = readRegistry(), api = gh, save = publish, warn = console.warn) {
   const failures = [];
   let changed = false;
   for (const t of snapshot.tasks) {
     try {
-      const n = syncIssue(t, api);
+      const n = syncIssue(t, api, warn);
       if (n && t.issue !== n) {
         t.issue = n;
         changed = true;
@@ -83,4 +105,4 @@ export function sync(snapshot = readRegistry(), api = gh, save = publish) {
   if (changed) save(snapshot, 'Coordina le Issue dei task');
   if (failures.length) throw Error('Sincronizzazione incompleta: ' + failures.join(', '));
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) sync();
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) sync();

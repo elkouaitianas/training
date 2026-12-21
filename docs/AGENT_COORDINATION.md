@@ -19,7 +19,7 @@ npm run agent -- status T-401
 Gli script usano solo Node e Git. Non serve installare le dipendenze dell’app.
 Per lo sviluppo crea un altro worktree dal branch di sviluppo aggiornato.
 Usa un ID univoco per sessione e ruolo, per esempio claude-dev-401-a o codex-review-401-b.
-Non usare lo stesso ID in due sessioni. I ruoli e il flag PM sono dichiarazioni tracciate. Con un unico account GitHub non identificano la persona dietro la sessione.
+Non usare lo stesso ID in due sessioni. Il flag `--pm` è riservato all’ID `claude-pm` (sessione principale del PM). Con un altro ID il comando fallisce. I ruoli sono dichiarazioni tracciate. Con un unico account GitHub non identificano la persona dietro la sessione.
 
 ## Prenotazione
 
@@ -57,7 +57,8 @@ npm run agent -- done T-401 --agent claude-pm --pm
 
 - Per respingere usa reject al posto di approve. Aggiungi `--reason "difetto riproducibile"`. Il task torna in sviluppo.
 - Se il codice cambia dopo il PASS usa `rework` con `--reason`. Ripeti la revisione. Se serve, registra di nuovo la PR.
-- Se l’autore non è più attivo, il PM può associare la PR con il proprio ID e `--pm`.
+- Se l’autore non è più attivo, il PM può associare la PR con `--agent claude-pm --pm`.
+- Ogni respingimento (`reject`) incrementa `rejections`. Il contatore `rounds` conta approvazioni e respingimenti insieme. `status` e la dashboard mostrano `rejections`. Un registro senza il campo vale 0. Dopo 2 respingimenti il PM avvisa l’utente (D-050).
 - PR_OPEN indica una consegna da integrare. Per la PR di task il branch di destinazione è `claude/friendly-keller-nxpyzc`. La CLI controlla lo SHA e il branch. Il PM controlla la CI.
 - DONE indica integrazione nel branch di sviluppo. Per le PR si verificano merge e appartenenza del commit di merge al branch. Senza PR si richiede che lo SHA approvato sia un antenato del branch. Conserva la storia Git in questo caso.
 - Per T-501, T-701, T-704 e T-803 aggiungi `--approval` con un riferimento all’approvazione utente. Non inserire messaggi privati.
@@ -70,16 +71,20 @@ Usa resume con lo stesso ID. Usa release con motivo solo se vuoi restituire il t
 Dopo 60 minuti senza aggiornamenti CLAIMED, IN_PROGRESS e IN_REVIEW risultano STALE. Lo stato calcolato è visibile subito con status o board. La dashboard statica si aggiorna alla prossima scrittura.
 L’inattività non libera il task. Il PM verifica l’ultimo commit e autorizza il passaggio su PAUSED, BLOCKED o STALE.
 
+`reassign` usa `--agent claude-pm --pm` per il PM e `--to` per il nuovo titolare. L’evento registra il PM come autore e il nuovo titolare in `assignee`. Servono `--to`, `--branch`, `--reason` e `--approval`.
+
 ```sh
-npm run agent -- reassign T-401 --agent codex-dev-401-c --branch codex/t-401 --pm --approval "Decisione PM registrata nella Issue" --reason "Sessione interrotta"
+npm run agent -- reassign T-401 --agent claude-pm --pm --to codex-dev-401-c --branch codex/t-401 --approval "Decisione PM registrata nella Issue" --reason "Sessione interrotta"
 ```
+
+`reassign` è ammesso anche da APPROVED e PR_OPEN, per esempio dopo un FAIL del revisore indipendente su un lavoro già consegnato. In questo caso il comando azzera `reviewer`, `review`, `completedBy` e `pr` e porta il task a CLAIMED. Serve una nuova revisione. Il nuovo titolare non può essere lo stesso agente.
 
 Leggi lo storico prima di riprendere. Recupera il commit pubblicato. Le modifiche locali non pubblicate restano nel vecchio worktree.
 
 ## Registro e Issue
 
 La fonte operativa è `docs/tracking/tasks.json` su `coordination/state`. La dashboard viene scritta nello stesso commit.
-GitHub Actions sincronizza le Issue in serie. La prima presa in carico apre una Issue. DONE la chiude.
+GitHub Actions sincronizza le Issue in serie. La sincronizzazione adotta una Issue esistente solo se l’autore è `github-actions[bot]` o il proprietario del repository (letto dall’API). Ignora le altre con un avviso. Una Issue già registrata con autore diverso non viene usata. La prima presa in carico apre una Issue. DONE la chiude.
 Mantieni i marcatori HTML e scrivi i commenti fuori dalla sezione gestita. Non cambiare lo stato solo su GitHub.
 Se la sincronizzazione fallisce, controlla il workflow e ripeti il job. In assenza di Actions, un solo PM può eseguire `node scripts/issues.mjs` con gh autenticato.
 Prima di riprovare verifica che non sia già in corso una sincronizzazione.
