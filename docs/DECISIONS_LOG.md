@@ -42,7 +42,7 @@ Stati: **APPROVATA** (decisa dall'utente), **PROPOSTA** (in attesa dell'utente),
 | D-035 | 2026-12-21 | Riposo: respiro guidato nella prima parte, negli ultimi 5 s anteprima del prossimo esercizio (= transizione) | Utente | APPROVATA |
 | D-036 | 2026-12-21 | Tema con 3 opzioni: Scuro, Chiaro, Automatico | Utente | APPROVATA |
 | D-037 | 2026-12-21 | Colori del tema chiaro scuriti per un contrasto ≥ 6:1 dei numeri (esercizio `#08624C`, transizione `#97391A`, riposo `#5236C8`) | Opus (correzione tecnica) | APPROVATA |
-| D-038 | 2026-12-21 | Q-01: giro corrente e tempo trascorso visibili in piccolo durante esercizio, transizione e riposo | Utente | APPROVATA |
+| D-038 | 2026-12-21 | Q-01: giro corrente e tempo trascorso visibili in piccolo durante esercizio, transizione e riposo (aggiunti al prototipo di riferimento `prototypes/layout-lab-3/`) | Utente | APPROVATA |
 | D-039 | 2026-12-21 | Requisiti v1.0 approvati (`PRODUCT_REQUIREMENTS.md`). Fine Fase 2 | Utente | APPROVATA |
 | D-040 | 2026-12-21 | Piano di sviluppo M0–M8 (`DEVELOPMENT_PLAN.md`) | Opus | APPROVATA |
 | D-041 | 2026-12-21 | TD-01…TD-05 (`TECHNICAL_ARCHITECTURE.md` §13): niente libreria di routing; fast-check per i test; screenshot Playwright; confini di import per `domain/`; app nella radice del repo | Opus | APPROVATA |
