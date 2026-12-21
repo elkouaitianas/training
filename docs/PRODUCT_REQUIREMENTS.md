@@ -42,6 +42,7 @@ Fonti: richiesta iniziale dell'utente, decisioni D-001…D-015 (`DECISIONS_LOG.m
 | REQ-EX-01 | Ogni esercizio ha: nome IT, descrizione, muscoli, istruzioni, errori comuni, livello, animazione, varianti più facili/difficili (se esistono), secondi stimati per ripetizione | MUST | Il validatore rifiuta esercizi con campi obbligatori mancanti | — | U |
 | REQ-EX-02 | Solo esercizi a corpo libero o con tappetino | MUST | Nessun esercizio richiede altra attrezzatura | — | R |
 | REQ-EX-03 | Ogni esercizio ha un'animazione con figura SVG parametrica (D-013) | MUST | Animazione in loop, mostra posizione iniziale e finale | REQ-ANI-01 | C, M |
+| REQ-EX-05 | Nome in italiano quando esiste un termine comune; altrimenti il termine inglese usato in palestra, con `nome parlato` in grafia fonetica per la voce (D-028) | MUST | Ogni esercizio ha `nome` e `nome parlato`; verificati a orecchio su Android | — | U, M |
 | REQ-EX-04 | Contenuti v1: circa 25 esercizi e 12 workout (2 per categoria) (D-024) | MUST | Elenco approvato dall'utente prima della realizzazione; ogni categoria ha ≥ 2 workout | REQ-EX-01 | R |
 
 ## 4. Schermata prima della partenza
@@ -72,7 +73,7 @@ Principio (D-014): durante il workout **solo** le informazioni essenziali, leggi
 | REQ-RUN-11 | Layout verticale e orizzontale (telefono, tablet, monitor) | MUST | Nessun elemento tagliato o sovrapposto a 360×640, 640×360, 800×1280, 1920×1080 | — | E |
 | REQ-RUN-12 | Quando l'app va in background il workout va in pausa da solo (D-023) | MUST | Al ritorno lo stato è PAUSA con lo stesso tempo residuo del momento dell'uscita (± 100 ms) | REQ-RUN-08 | U, E, M |
 | REQ-RUN-13 | Schermata finale: riepilogo (durata reale, esercizi, round completati) | MUST | Dati uguali a quelli salvati nello storico | REQ-HIST-01 | C, E |
-| REQ-RUN-14 | Layout della schermata di allenamento | ⚠ DA SCEGLIERE tramite prototipo `prototypes/layout-lab/` (A, B o C) | — | — | — |
+| REQ-RUN-14 | Layout della schermata di allenamento | ⚠ DA SCEGLIERE tramite prototipo `prototypes/layout-lab-2/` (direzione 1, 2 o 3) | — | — | — |
 
 ## 6. Animazioni
 
@@ -88,10 +89,10 @@ Principio (D-014): durante il workout **solo** le informazioni essenziali, leggi
 | ID | Requisito | Priorità | Criteri di accettazione | Dipendenze | Verifica |
 |---|---|---|---|---|---|
 | REQ-AUD-01 | Segnali sonori per: ultimi 3 s di ogni fase, inizio esercizio, fine esercizio, inizio pausa, fine workout (D-021) | MUST | Ogni evento produce il suono del set scelto; latenza < 100 ms | — | U, M |
-| REQ-AUD-02 | Voce italiana: annuncia **solo il nome** dell'esercizio all'inizio della transizione (D-022), "Riposo", "Workout completato" | MUST | Nessun prefisso tipo "Prossimo:" | — | U, M |
+| REQ-AUD-02 | Voce italiana: annuncia **solo il nome** dell'esercizio all'inizio della transizione (D-022), "Riposo", "Allenamento completato" (D-028) | MUST | Nessun prefisso tipo "Prossimo:"; la voce legge il campo `nome parlato` dell'esercizio | REQ-EX-05 | U, M |
 | REQ-AUD-03 | Vibrazione sugli stessi eventi | SHOULD | — | — | M |
 | REQ-AUD-04 | Suoni, voce e vibrazione attivi di default e disattivabili singolarmente; impostazioni salvate | MUST | Le impostazioni restano dopo il riavvio | REQ-DATA-01 | U, E |
-| REQ-AUD-05 | Set di suoni | ⚠ DA SCEGLIERE tramite prototipo `prototypes/sound-lab/` | — | — | — |
+| REQ-AUD-05 | Set di suoni A · Classico (D-027): beep sinusoidali generati, nessun file audio | MUST | Suoni identici al prototipo `prototypes/sound-lab/` set A | — | M |
 
 ## 8. Suggerimento "Ho X minuti"
 

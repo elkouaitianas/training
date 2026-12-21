@@ -31,3 +31,7 @@ Stati: **APPROVATA** (decisa dall'utente), **PROPOSTA** (in attesa dell'utente),
 | D-024 | 2026-12-21 | Q2-8: contenuti v1 ≈ 25 esercizi e 12 workout (2 per categoria); elenco da approvare | Utente | APPROVATA |
 | D-025 | 2026-12-21 | Q2-9: nessuna modalità "ripeti fino alla durata": il workout termina dopo i round (rinviata a dopo la v1) | Utente | APPROVATA |
 | D-026 | 2026-12-21 | Q2-10: "Ho X minuti" sceglie il workout pronto più vicino (filtrabile per categoria) e adatta i round | Utente | APPROVATA |
+| D-027 | 2026-12-21 | Set di suoni scelto: A · Classico | Utente | APPROVATA |
+| D-028 | 2026-12-21 | Nomi degli esercizi in italiano quando esiste un termine comune (es. Flessioni); termine inglese solo se è quello usato in italiano (es. Squat), con grafia fonetica per la voce. Fine workout = "Allenamento completato" | Utente | APPROVATA |
+| D-029 | 2026-12-21 | Layout della prima tornata (A, B, C) respinti; seconda tornata con skill frontend-design (direzioni 1, 2, 3) | Utente | APPROVATA |
+| D-030 | 2026-12-21 | Durante l'esercizio solo Pausa e Salta visibili; Ricomincia e Termina nella schermata di pausa | — | PROPOSTA |

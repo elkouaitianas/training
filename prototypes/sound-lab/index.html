@@ -94,7 +94,7 @@ const EVENTS = [
   ["finish", "Fine workout", ""],
 ];
 const PACKS = [
-  { id: "classico", name: "A · Classico", desc: "Beep puliti, stile timer da palestra. Molto riconoscibili.",
+  { id: "classico", name: "A · Classico ✓ scelto", desc: "Beep puliti, stile timer da palestra. Molto riconoscibili.",
     tick: () => tone({ f: 880, dur: .12, vol: .5 }),
     go:   () => tone({ f: 1320, dur: .5, vol: .5, release: .55 }),
     end:  () => { tone({ f: 988, dur: .12, vol: .45 }); tone({ f: 740, t: .15, dur: .25, vol: .45 }); },
@@ -120,7 +120,20 @@ const PACKS = [
     finish: () => [0, .12, .24, .5].forEach((t, i) => tone({ f: i === 3 ? 2600 : 2000, t, dur: i === 3 ? .5 : .06, vol: .35 })) },
 ];
 
-/* ---------- Voce (sintesi vocale del telefono) ---------- */
+/* ---------- Voce (sintesi vocale del telefono) ----------
+ * [nome mostrato, testo letto dalla voce, nota] */
+const NAMES = [
+  ["Flessioni", "Flessioni", "push-up"],
+  ["Squat", "Scuòt", "fonetica: scuòt"],
+  ["Sollevamento gambe", "Sollevamento gambe", "leg raise"],
+  ["Scalatore", "Scalatore", "mountain climber"],
+  ["Plank", "Plènk", "fonetica: plènk"],
+  ["Burpee", "Bèrpi", "fonetica: bèrpi"],
+  ["Jumping jack", "Giàmpin gièk", "fonetica: giàmpin gièk"],
+  ["Affondi", "Affondi", "lunges"],
+  ["Riposo", "Riposo", ""],
+  ["Allenamento completato", "Allenamento completato", "fine workout"],
+];
 let voices = [];
 const voiceOn = () => document.getElementById("voiceOn")?.checked;
 function loadVoices() {
@@ -147,11 +160,11 @@ function demo(pack) {
   at(3,   () => { pack.end(); }, "Fine esercizio");
   at(3.5, () => { pack.rest(); say("Riposo"); }, "Riposo (compresso)");
   at(6,   pack.tick, "Riposo: ultimi 3 secondi…"); at(7, pack.tick); at(8, pack.tick);
-  at(9,   () => say("Squat"), "Transizione: annuncio solo il nome");
+  at(9,   () => say("Scuòt"), "Transizione: annuncio solo il nome (Squat)");
   at(10.4, pack.tick); at(11.4, pack.tick); at(12.4, pack.tick);
   at(13.4, pack.go, "Via! Squat");
   at(15.5, pack.finish, "…fine workout");
-  at(16.3, () => say("Workout completato"));
+  at(16.3, () => say("Allenamento completato"));
   at(18.5, () => log(""));
 }
 const log = t => { document.querySelectorAll(".log").forEach(l => l.textContent = t); };
@@ -168,13 +181,12 @@ main.innerHTML = PACKS.map(p => `
     <div class="log"></div>
   </section>`).join("") + `
   <section class="card">
-    <h2>Voce</h2><p class="desc">Usa la sintesi vocale italiana installata sul telefono (offline). La qualità dipende dal dispositivo.</p>
+    <h2>Voce · nomi in italiano</h2><p class="desc">Nomi italiani quando esistono. Dove in palestra si usa il termine inglese (squat, plank, burpee) la voce legge una <b>grafia fonetica</b> per pronunciarlo come lo diciamo in italiano. Prova e dimmi quali suonano male.</p>
     <label><input type="checkbox" id="voiceOn" checked> Voce attiva nella sequenza</label>
     <label>Voce <select id="voice"></select></label>
     <label>Velocità <input type="range" id="rate" min="0.7" max="1.4" step="0.05" value="1"></label>
     <div class="grid">
-      ${["Push-up", "Squat", "Leg raise", "Mountain climber", "Riposo", "Workout completato"]
-        .map(t => `<button data-say="${t}">${t}</button>`).join("")}
+      ${NAMES.map(([shown, spoken, note]) => `<button data-say="${spoken}">${shown}<small>${note}</small></button>`).join("")}
     </div>
     <p class="warn" id="voiceWarn"></p>
   </section>`;

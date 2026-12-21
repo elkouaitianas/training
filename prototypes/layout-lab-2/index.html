@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Laboratorio layout 2 – schermata allenamento</title>
+<style>
+  @font-face { font-family:"Archivo"; src:url(../shared/fonts/Archivo.woff2) format("woff2");
+    font-weight:400 900; font-stretch:62% 125%; font-display:block; }
+  @font-face { font-family:"Big Shoulders"; src:url(../shared/fonts/BigShouldersDisplay.woff2) format("woff2");
+    font-weight:500 900; font-display:block; }
+  @font-face { font-family:"Bricolage"; src:url(../shared/fonts/BricolageGrotesque.woff2) format("woff2");
+    font-weight:400 800; font-stretch:75% 100%; font-display:block; }
+
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; overflow:hidden; }
+  #screen { position:fixed; inset:0; bottom:var(--labh, 44px); }
+  body.shot #screen { bottom:0; }
+  .fig { display:block; width:100%; height:100%; }
+  button { font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; }
+  .ic svg { width:44%; height:44%; }
+  @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
+
+  /* Barra del laboratorio: non fa parte del design */
+  #lab { position:fixed; left:0; right:0; bottom:0; z-index:10; display:flex; gap:6px; padding:6px;
+    background:#000d; overflow-x:auto; font:13px system-ui, sans-serif; }
+  #lab button { flex:none; background:#2a2f38; color:#fff; border-radius:999px; padding:6px 12px; }
+  #lab button[aria-pressed=true] { background:#fff; color:#000; }
+  body.shot #lab { display:none; }
+
+  /* ================= D1 · PITTOGRAMMA ================= */
+  .d1 { --bg:#EDF0F2; --ink:#1B2A41; --work:#2F5BEA; --rest:#5E9E7E; --prep:#E9A92F; --muted:#7D8796;
+    background:var(--bg); color:var(--ink); font-family:"Archivo", sans-serif;
+    display:grid; grid-template-rows:auto 1fr auto auto auto; padding:22px 22px 18px; gap:6px; }
+  .d1 .name { font-weight:650; font-stretch:100%; font-size:clamp(2rem, 10vmin, 4.2rem); letter-spacing:-.02em; line-height:1; }
+  .d1 .sub { color:var(--muted); font-size:clamp(1rem, 4.2vmin, 1.5rem); margin-top:8px; font-weight:500; }
+  .d1 .stage { min-height:0; }
+  .d1 .count { font-weight:900; font-stretch:125%; font-size:clamp(6rem, 33vmin, 15rem); line-height:.78; letter-spacing:-.04em;
+    font-variant-numeric:tabular-nums; color:var(--phase); }
+  .d1 .unit { font-size:clamp(1rem, 4.4vmin, 1.6rem); color:var(--muted); font-weight:500; margin-top:10px; }
+  .d1 .strip { display:flex; align-items:center; gap:14px; margin-top:18px; }
+  .d1 .rounds { flex:1; display:flex; gap:10px; }
+  .d1 .round { flex:1; display:flex; gap:3px; }
+  .d1 .blk { flex:1; height:12px; border-radius:2px; background:color-mix(in srgb, var(--ink) 14%, transparent); overflow:hidden; }
+  .d1 .blk.done { background:var(--ink); }
+  .d1 .blk.now i { display:block; height:100%; background:var(--phase); }
+  .d1 .time { font-weight:600; font-stretch:110%; font-variant-numeric:tabular-nums; font-size:clamp(1rem, 4vmin, 1.4rem); }
+  .d1 .ctrls { display:flex; justify-content:flex-end; gap:14px; margin-top:12px; }
+  .d1 .ic { width:clamp(56px, 15vmin, 76px); aspect-ratio:1; border-radius:50%; display:grid; place-items:center;
+    border:2px solid var(--ink); }
+  .d1 .ic.primary { background:var(--ink); color:var(--bg); }
+  .d1.land { grid-template-columns:1.25fr 1fr; grid-template-rows:auto 1fr auto auto; column-gap:32px; }
+  .d1.land .stage { grid-row:1 / -1; grid-column:1; }
+  .d1.land > :not(.stage) { grid-column:2; }
+  .d1.land .count { font-size:clamp(5rem, 30vmin, 12rem); align-self:end; }
+
+  /* ================= D2 · TAPPETINO ================= */
+  .d2 { --bg:#2B2140; --band:#382B52; --chalk:#F3EFF8; --work:#7FD8BE; --rest:#B9A7FF; --prep:#FFB38A;
+    background:var(--bg); color:var(--chalk); font-family:"Big Shoulders", sans-serif;
+    display:grid; grid-template-rows:auto auto 1fr auto; padding:18px 18px 16px; justify-items:center; }
+  .d2 .count { font-weight:900; font-size:clamp(9rem, 52vmin, 26rem); line-height:.82; letter-spacing:-.01em;
+    font-variant-numeric:tabular-nums; color:transparent; -webkit-background-clip:text; background-clip:text;
+    background-image:linear-gradient(to top, var(--phase) var(--level), color-mix(in srgb, var(--chalk) 16%, transparent) var(--level));
+    margin-top:2vh; }
+  .d2 .name { font-weight:700; font-size:clamp(2.2rem, 11vmin, 4.6rem); letter-spacing:.01em; line-height:1; text-align:center; }
+  .d2 .sub { font-weight:600; font-size:clamp(1.1rem, 5vmin, 1.8rem); opacity:.7; letter-spacing:.02em; margin-top:4px; }
+  .d2 .mat { align-self:stretch; width:100%; min-height:0; padding:4vh 0; }
+  .d2 .mat svg { overflow:visible; }
+  .d2 .ctrls { width:100%; display:flex; justify-content:space-between; }
+  .d2 .ic { width:clamp(58px, 16vmin, 78px); aspect-ratio:1; border-radius:50%; display:grid; place-items:center;
+    background:color-mix(in srgb, var(--chalk) 12%, transparent); }
+  .d2.land { grid-template-columns:1fr 1.2fr; grid-template-rows:1fr auto auto; column-gap:24px; }
+  .d2.land .count { grid-row:1 / 3; grid-column:1; align-self:center; font-size:clamp(8rem, 62vmin, 22rem); }
+  .d2.land .namebox { grid-column:2; grid-row:1; align-self:end; }
+  .d2.land .mat { grid-column:2; grid-row:2; width:100%; height:40vh; }
+  .d2.land .ctrls { grid-column:1 / -1; grid-row:3; }
+
+  /* ================= D3 · METRONOMO ================= */
+  .d3 { --bg:#FFFFFF; --ink:#000000; --work:#E8341C; --rest:#2C7BE5; --prep:#F0A202; --muted:#9AA0A6;
+    background:var(--bg); color:var(--ink); font-family:"Bricolage", sans-serif;
+    display:grid; grid-template-rows:auto 1fr auto auto; padding:20px 20px 18px; gap:10px; }
+  .d3 .head { display:flex; justify-content:space-between; align-items:baseline; gap:12px; }
+  .d3 .name { font-weight:800; font-stretch:75%; font-size:clamp(2.4rem, 12vmin, 5rem); line-height:.95; letter-spacing:-.01em; }
+  .d3 .time { font-weight:600; font-size:clamp(1rem, 4.2vmin, 1.5rem); font-variant-numeric:tabular-nums; color:var(--muted); }
+  .d3 .sub { font-weight:500; font-size:clamp(1rem, 4.4vmin, 1.6rem); color:var(--muted); margin-top:6px; }
+  .d3 .stage { min-height:0; }
+  .d3 .beat { display:flex; align-items:flex-end; gap:16px; }
+  .d3 .ticks { flex:1; display:flex; gap:clamp(4px, 1.4vmin, 8px); height:clamp(56px, 16vmin, 96px); align-items:flex-end; }
+  .d3 .tick { flex:1; height:100%; background:#0000000f; border-radius:3px; position:relative; overflow:hidden; }
+  .d3 .tick i { position:absolute; left:0; right:0; bottom:0; background:var(--phase); }
+  .d3 .count { font-weight:800; font-stretch:75%; font-size:clamp(5rem, 26vmin, 12rem); line-height:.8; color:var(--phase);
+    font-variant-numeric:tabular-nums; }
+  .d3 .ctrls { display:flex; gap:14px; justify-content:flex-end; }
+  .d3 .ic { width:clamp(56px, 15vmin, 76px); aspect-ratio:1; border-radius:50%; display:grid; place-items:center; background:#0000000d; }
+  .d3 .ic.primary { background:var(--ink); color:#fff; }
+  .d3.land { grid-template-columns:1.2fr 1fr; grid-template-rows:auto 1fr auto auto; column-gap:28px; }
+  .d3.land .stage { grid-row:1 / -1; grid-column:1; }
+  .d3.land > :not(.stage) { grid-column:2; }
+
+  /* ================= PAUSA (tutte le direzioni) ================= */
+  .pause { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:flex-end; gap:12px;
+    padding:24px 22px 22px; backdrop-filter:blur(10px); }
+  .d1 .pause { background:color-mix(in srgb, var(--bg) 88%, transparent); }
+  .d2 .pause { background:color-mix(in srgb, var(--bg) 90%, transparent); }
+  .d3 .pause { background:color-mix(in srgb, #fff 90%, transparent); }
+  .pause .ptitle { font-size:clamp(2.2rem, 11vmin, 4.4rem); font-weight:800; line-height:1; }
+  .d1 .pause .ptitle { font-stretch:100%; font-weight:650; } .d3 .pause .ptitle { font-stretch:75%; }
+  .pause .pmeta { font-size:clamp(1rem, 4.4vmin, 1.5rem); opacity:.65; margin-bottom:auto; margin-top:8px; font-variant-numeric:tabular-nums; }
+  .pause .pbtn { display:flex; align-items:center; justify-content:center; min-height:64px; border-radius:16px;
+    font-size:clamp(1.1rem, 4.6vmin, 1.5rem); font-weight:700; border:2px solid currentColor; }
+  .pause .pbtn.primary { border-color:transparent; }
+  .d1 .pause .pbtn.primary { background:var(--ink); color:var(--bg); }
+  .d2 .pause .pbtn.primary { background:var(--work); color:var(--bg); }
+  .d3 .pause .pbtn.primary { background:var(--ink); color:#fff; }
+  .pause .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .pause .pbtn.quiet { border:0; min-height:52px; opacity:.7; }
+</style>
+</head>
+<body>
+<div id="screen"></div>
+<nav id="lab"></nav>
+
+<script src="../shared/figure.js"></script>
+<script>
+"use strict";
+/* ---------------- Dati di esempio ---------------- */
+const SCREENS = {
+  work:  { phase:"work", ex:"push-up", name:"Flessioni", count:"10", unit:"ripetizioni", prog:.45, reps:10 },
+  prep:  { phase:"prep", ex:"squat",   name:"Squat",     count:"3",  unit:"",            prog:.4,  sub:"Preparati" },
+  rest:  { phase:"rest", ex:"squat",   name:"Riposo",    count:"0:24", unit:"",          prog:.2,  sub:"Dopo: Squat" },
+  pause: { phase:"work", ex:"push-up", name:"Flessioni", count:"10", unit:"ripetizioni", prog:.45, reps:10, paused:true },
+};
+const ROUNDS = 5, PER_ROUND = 3, CUR_ROUND = 2, CUR_EX = 1, ELAPSED = "04:32";
+const DIRS = { 1:"1 Pittogramma", 2:"2 Tappetino", 3:"3 Metronomo" };
+
+const ICON = {
+  pause:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="5.5" y="4" width="4.5" height="16" rx="1.2"/><rect x="14" y="4" width="4.5" height="16" rx="1.2"/></svg>',
+  skip:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.5 5.2v13.6a.8.8 0 0 0 1.25.66L15 13v5.8h3V5.2h-3V11L5.75 4.54a.8.8 0 0 0-1.25.66z"/></svg>',
+};
+
+/* ---------------- Figura stilizzata (3 stili) ---------------- */
+const STYLE = {
+  1: { near:"var(--ink)", far:"#9AA6B8", limb:10, torso:16, gap:4.5, neck:false, ground:"color-mix(in srgb, var(--ink) 25%, transparent)", groundW:2 },
+  2: { near:"var(--chalk)", far:"color-mix(in srgb, var(--chalk) 42%, transparent)", limb:9, torso:13, gap:0, neck:true, chalk:true, ground:null, band:"var(--band)" },
+  3: { near:"#000", far:"#B5BAC0", limb:11, torso:17, gap:0, neck:true, ground:"#000", groundW:2.5 },
+};
+const P = p => `${p[0].toFixed(1)},${(-p[1]).toFixed(1)}`;
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+const along = (a, b, d) => { const v = sub(b, a), L = Math.hypot(...v) || 1; return [a[0] + v[0] / L * d, a[1] + v[1] / L * d]; };
+
+function viewFor(ex, svg) {
+  let x0 = Infinity, x1 = -Infinity, y1 = 0;
+  for (let u = 0; u < 1; u += .02) {
+    const s = skeleton(poseAt(ex, u).pose);
+    for (const k in s) { const pad = k === "headC" ? RIG.headR + 2 : 8; x0 = Math.min(x0, s[k][0] - pad); x1 = Math.max(x1, s[k][0] + pad); y1 = Math.max(y1, s[k][1] + pad); }
+  }
+  svg.setAttribute("viewBox", `${(x0 - 6).toFixed(1)} ${(-y1 - 4).toFixed(1)} ${(x1 - x0 + 12).toFixed(1)} ${(y1 + 10).toFixed(1)}`);
+  return [x0 - 6, x1 + 6];
+}
+function figureSVG(s, st, dim) {
+  const line = (pts, w, c) => `<polyline points="${pts.map(P).join(" ")}" stroke="${c}" stroke-width="${w}" />`;
+  const g = st.gap;
+  // Pittogramma: arti staccati dal busto (spalla/anca) e testa staccata
+  const armStart = e => g ? along(s.shoulder, e, g + 2) : s.shoulder;
+  const legStart = k => g ? along(s.hip, k, g + 2) : s.hip;
+  const torsoA = g ? along(s.hip, s.shoulder, 1) : s.hip, torsoB = g ? along(s.shoulder, s.hip, g * .6) : s.shoulder;
+  let out = "";
+  out += line([armStart(s.elbowF), s.elbowF, s.wristF], st.limb, st.far);
+  out += line([legStart(s.kneeF), s.kneeF, s.ankleF, s.toeF], st.limb + 1, st.far);
+  out += line([torsoA, torsoB], st.torso, st.near);
+  if (st.neck) out += line([s.shoulder, along(s.shoulder, s.headC, RIG.neck)], st.limb * .8, st.near);
+  out += line([legStart(s.kneeN), s.kneeN, s.ankleN, s.toeN], st.limb + 1, st.near);
+  out += line([armStart(s.elbowN), s.elbowN, s.wristN], st.limb, st.near);
+  out += `<circle cx="${s.headC[0].toFixed(1)}" cy="${(-s.headC[1]).toFixed(1)}" r="${RIG.headR + (g ? 0.5 : 0)}" fill="${st.near}" />`;
+  return `<g fill="none" stroke-linecap="round" stroke-linejoin="round" ${st.chalk ? 'filter="url(#chalk)"' : ""} opacity="${dim ? .5 : 1}">${out}</g>`;
+}
+const CHALK_DEFS = `<defs><filter id="chalk" x="-5%" y="-5%" width="110%" height="110%">
+  <feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="2" seed="4"/>
+  <feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></defs>`;
+
+/* ---------------- Render ---------------- */
+const qs = new URLSearchParams(location.search);
+let dir = +(qs.get("d") || 1), screenId = qs.get("screen") || "work";
+if (qs.get("shot")) document.body.classList.add("shot");
+
+function render() {
+  const s = SCREENS[screenId], land = innerWidth > innerHeight * 1.15;
+  const root = document.getElementById("screen");
+  root.className = `d${dir} ${land ? "land" : ""}`;
+  root.style.setProperty("--phase", `var(--${s.phase})`);
+  const ctrls = cls => `<div class="ctrls">
+      <button class="ic ${cls}" aria-label="Pausa">${ICON.pause}</button>
+      <button class="ic" aria-label="Salta esercizio">${ICON.skip}</button></div>`;
+  const stage = `<div class="stage"><svg class="fig"></svg></div>`;
+  let html = "";
+
+  if (dir === 1) {
+    const rounds = Array.from({ length: ROUNDS }, (_, r) => `<div class="round">${Array.from({ length: PER_ROUND }, (_, e) => {
+      const idx = r * PER_ROUND + e, cur = (CUR_ROUND - 1) * PER_ROUND + (CUR_EX - 1);
+      return idx < cur ? '<span class="blk done"></span>' : idx === cur ? `<span class="blk now"><i style="width:${s.prog * 100}%"></i></span>` : '<span class="blk"></span>';
+    }).join("")}</div>`).join("");
+    html = `<div><div class="name">${s.name}</div>${s.sub ? `<div class="sub">${s.sub}</div>` : ""}</div>${stage}
+      <div><div class="count">${s.count}</div>${s.unit ? `<div class="unit">${s.unit}</div>` : ""}</div>
+      <div class="strip"><div class="rounds">${rounds}</div><span class="time">${ELAPSED}</span></div>${ctrls("primary")}`;
+  } else if (dir === 2) {
+    root.style.setProperty("--level", `${((1 - s.prog) * 100).toFixed(0)}%`);
+    html = `<div class="count">${s.count}</div>
+      <div class="namebox"><div class="name">${s.name}</div>${s.sub ? `<div class="sub" style="text-align:center">${s.sub}</div>` : ""}</div>
+      <div class="mat"><svg class="fig"></svg></div>${ctrls("")}`;
+  } else {
+    const n = s.reps || (s.phase === "rest" ? 6 : 3);          // riposo 30 s → 6 tacche da 5 s
+    const filled = s.prog * n;
+    const ticks = Array.from({ length: n }, (_, i) => `<span class="tick"><i style="height:${Math.max(0, Math.min(1, filled - i)) * 100}%"></i></span>`).join("");
+    html = `<div><div class="head"><div class="name">${s.name}</div><span class="time">${ELAPSED}</span></div>${s.sub ? `<div class="sub">${s.sub}</div>` : ""}</div>
+      ${stage}<div class="beat"><div class="ticks">${ticks}</div><div class="count">${s.count}</div></div>${ctrls("primary")}`;
+  }
+  if (s.paused) html += `<div class="pause">
+      <div class="ptitle">In pausa</div><div class="pmeta">Flessioni, giro ${CUR_ROUND} di ${ROUNDS}<br>Tempo trascorso ${ELAPSED}</div>
+      <button class="pbtn primary">Riprendi</button>
+      <div class="row"><button class="pbtn">Ricomincia esercizio</button><button class="pbtn">Salta esercizio</button></div>
+      <button class="pbtn quiet">Termina allenamento</button></div>`;
+  root.innerHTML = html;
+
+  const svg = root.querySelector("svg.fig"), ex = EXERCISES.find(e => e.id === s.ex), st = STYLE[dir];
+  const [gx0, gx1] = viewFor(ex, svg);
+  const band = st.band ? `<rect x="-600" width="1200" y="-1" height="9" fill="${st.band}"/>` : "";
+  const ground = band + (st.ground ? `<line x1="${gx0}" x2="${gx1}" y1="1.5" y2="1.5" stroke="${st.ground}" stroke-width="${st.groundW}" stroke-linecap="round"/>` : "");
+  const t0 = performance.now(), still = qs.get("still");
+  cancelAnimationFrame(render.raf);
+  (function loop(now) {
+    const u = still ? parseFloat(still) : ((now - t0) / 1000 / ex.tempo) % 1;
+    svg.innerHTML = (st.chalk ? CHALK_DEFS : "") + ground + figureSVG(skeleton(poseAt(ex, u).pose), st, s.phase === "rest");
+    if (!still) render.raf = requestAnimationFrame(loop);
+  })(t0);
+}
+
+/* ---------------- Barra laboratorio ---------------- */
+const lab = document.getElementById("lab");
+function buildLab() {
+  lab.innerHTML = "";
+  const mk = (label, on, fn) => { const b = document.createElement("button"); b.textContent = label;
+    b.setAttribute("aria-pressed", on); b.onclick = fn; lab.appendChild(b); };
+  for (const k in DIRS) mk(DIRS[k], +k === dir, () => { dir = +k; buildLab(); render(); });
+  for (const [k, n] of [["work", "Esercizio"], ["prep", "Transizione"], ["rest", "Riposo"], ["pause", "Pausa"]])
+    mk(n, k === screenId, () => { screenId = k; buildLab(); render(); });
+}
+document.fonts.ready.then(() => { buildLab(); render(); });
+addEventListener("resize", render);
+</script>
+</body>
+</html>
