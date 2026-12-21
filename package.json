@@ -15,7 +15,9 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
-    "pose-editor": "vite --config tools/pose-editor/vite.config.ts"
+    "pose-editor": "vite --config tools/pose-editor/vite.config.ts",
+    "agent": "node scripts/agent.mjs",
+    "test:agent": "node --test scripts/*.test.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",
