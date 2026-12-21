@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spike animazioni – figura SVG parametrica</title>
+<style>
+  :root {
+    --bg: #0e1116; --panel: #171b22; --line: #262c36; --text: #e8ecf3; --muted: #8b95a7;
+    --accent: #ff7a3d; --body: #e8ecf3; --body-far: #5b6577; --focus: #ff7a3d; --focus-far: #a4532d;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { padding: 14px 16px 6px; }
+  header h1 { margin: 0; font-size: 1.05rem; font-weight: 700; letter-spacing: .02em; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: .85rem; }
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding: 10px 16px; scrollbar-width: none; }
+  .chip { flex: none; border: 1px solid var(--line); background: var(--panel); color: var(--text);
+    padding: 8px 14px; border-radius: 999px; font-size: .9rem; cursor: pointer; }
+  .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #111; font-weight: 700; }
+  main { display: grid; gap: 12px; padding: 0 16px 24px; }
+  @media (min-width: 900px) and (orientation: landscape) {
+    main { grid-template-columns: 1.6fr 1fr; align-items: start; }
+  }
+  .stage { background: radial-gradient(ellipse at 50% 85%, #1d232d 0%, var(--panel) 70%);
+    border: 1px solid var(--line); border-radius: 18px; padding: 8px; position: relative; }
+  .stage svg { width: 100%; height: auto; display: block; max-height: 62vh; margin-top: 44px; }
+  .overlay { position: absolute; inset: 12px 16px auto 16px; display: flex; justify-content: space-between;
+    align-items: baseline; pointer-events: none; }
+  .ex-name { font-size: clamp(1.3rem, 5vw, 2.2rem); font-weight: 800; text-transform: uppercase; letter-spacing: .03em; }
+  .reps { font-size: clamp(1.1rem, 4vw, 1.8rem); font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .phase { padding: 4px 0 6px; text-align: center; font-weight: 700;
+    letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-size: .85rem; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; }
+  .controls { display: grid; gap: 12px; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  button.main-btn { background: var(--accent); color: #111; border: 0; border-radius: 12px; padding: 10px 18px;
+    font-weight: 800; font-size: 1rem; cursor: pointer; min-width: 120px; }
+  label { color: var(--muted); font-size: .9rem; display: flex; gap: 8px; align-items: center; }
+  input[type=range] { flex: 1; min-width: 140px; accent-color: var(--accent); }
+  .val { font-variant-numeric: tabular-nums; color: var(--text); min-width: 4.5em; }
+  h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin: 14px 0 6px; }
+  ul { margin: 0; padding-left: 18px; line-height: 1.45; font-size: .92rem; }
+  .muscles { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { background: #232934; border-radius: 999px; padding: 3px 10px; font-size: .8rem; }
+  .meta { color: var(--muted); font-size: .8rem; margin-top: 12px; }
+  .warn { color: #ffb4a0; font-size: .8rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Spike animazioni · figura SVG parametrica</h1>
+  <p>Prototipo usa e getta (D-011). Ogni esercizio è definito da poche pose chiave; il motore interpola e calcola le articolazioni.</p>
+</header>
+<nav class="chips" id="chips" aria-label="Esercizi"></nav>
+<main>
+  <section class="stage">
+    <div class="overlay"><span class="ex-name" id="exName"></span><span class="reps" id="reps"></span></div>
+    <svg id="svg" viewBox="-130 -198 260 214" role="img" aria-label="Animazione esercizio"></svg>
+    <div class="phase" id="phase"></div>
+  </section>
+  <section class="panel">
+    <div class="controls">
+      <div class="row">
+        <button class="main-btn" id="play">Pausa</button>
+        <label><input type="checkbox" id="ghost" checked> Posizione iniziale</label>
+        <label><input type="checkbox" id="focus" checked> Muscoli</label>
+      </div>
+      <label>Ritmo <input type="range" id="tempo" min="0.4" max="5" step="0.1"><span class="val" id="tempoVal"></span></label>
+    </div>
+    <h2>Muscoli coinvolti</h2><div class="muscles" id="muscles"></div>
+    <h2>Esecuzione</h2><ul id="howto"></ul>
+    <h2>Errori comuni</h2><ul id="errors"></ul>
+    <div class="meta" id="meta"></div>
+    <div class="warn" id="warn"></div>
+  </section>
+</main>
+
+<script src="../shared/figure.js"></script>
+<script>
+"use strict";
+const svg = document.getElementById("svg");
+const { mat, shadow, makeFigure, drawFigure, frameView } = createRenderer(svg);
+const ghost = makeFigure(0.16);
+const fig = makeFigure(1);
+
+/* ------------------------------------------------------------------
+ * 5. UI + LOOP (tempo calcolato da timestamp, nessun contatore che deriva)
+ * ------------------------------------------------------------------ */
+const $ = id => document.getElementById(id);
+let ex = EXERCISES[0], playing = true, elapsed = 0, lastTs = null, tempo = ex.tempo;
+
+function select(e) {
+  ex = e; tempo = e.tempo; elapsed = 0;
+  $("tempo").value = tempo; $("tempoVal").textContent = `${tempo.toFixed(1)} s/ciclo`;
+  $("exName").textContent = e.name;
+  $("muscles").innerHTML = e.muscles.map(m => `<span class="tag">${m}</span>`).join("");
+  $("howto").innerHTML = e.howto.map(x => `<li>${x}</li>`).join("");
+  $("errors").innerHTML = e.errors.map(x => `<li>${x}</li>`).join("");
+  const bytes = new Blob([JSON.stringify({ poses: e.poses, cycle: e.cycle })]).size;
+  $("meta").textContent = `Dati animazione: ${Object.keys(e.poses).length} pose chiave · ${bytes} byte (JSON non compresso)`;
+  $("warn").textContent = validate(e).join(" · ");
+  mat.setAttribute("display", e.mat ? "inline" : "none");
+  document.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.id === e.id));
+  frameView(e);
+  drawGhost();
+}
+function drawGhost() {
+  ghost.g.setAttribute("display", $("ghost").checked ? "inline" : "none");
+  drawFigure(ghost, skeleton(ex.poses[ex.cycle[0].pose]), ex, false, true);
+}
+function frame(ts) {
+  if (lastTs !== null && playing) elapsed += (ts - lastTs) / 1000;
+  lastTs = ts;
+  const cycles = elapsed / tempo;
+  const { pose, label } = poseAt(ex, cycles % 1);
+  const s = skeleton(pose);
+  drawFigure(fig, s, ex, $("focus").checked, false);
+  const xs = [s.hip, s.shoulder, s.ankleN, s.wristN, s.toeN].map(p => p[0]);
+  shadow.setAttribute("cx", ((Math.min(...xs) + Math.max(...xs)) / 2).toFixed(1));
+  shadow.setAttribute("rx", ((Math.max(...xs) - Math.min(...xs)) / 2 + 12).toFixed(1));
+  $("phase").textContent = label;
+  $("reps").textContent = ex.repsLabel.endsWith("SEC")
+    ? `${Math.floor(elapsed)} s` : `${Math.floor(cycles * ex.repsPerCycle)} / ${parseInt(ex.repsLabel)}`;
+  requestAnimationFrame(frame);
+}
+
+for (const e of EXERCISES) {
+  const b = document.createElement("button");
+  b.className = "chip"; b.textContent = e.name; b.dataset.id = e.id;
+  b.onclick = () => select(e); $("chips").appendChild(b);
+}
+$("play").onclick = () => { playing = !playing; $("play").textContent = playing ? "Pausa" : "Riprendi"; };
+$("tempo").oninput = ev => {
+  const nt = parseFloat(ev.target.value);
+  elapsed = elapsed / tempo * nt;               // mantiene la fase corrente al cambio di ritmo
+  tempo = nt; $("tempoVal").textContent = `${tempo.toFixed(1)} s/ciclo`;
+};
+$("ghost").onchange = drawGhost;
+document.addEventListener("visibilitychange", () => { lastTs = null; });
+
+// Parametri URL per test automatici: ?ex=squat&u=0.5&still=1
+const qs = new URLSearchParams(location.search);
+select(EXERCISES.find(e => e.id === qs.get("ex")) || EXERCISES[0]);
+if (qs.get("still")) { playing = false; elapsed = parseFloat(qs.get("u") || "0") * tempo; $("play").textContent = "Riprendi"; }
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Laboratorio layout – schermata allenamento</title>
+<style>
+  :root {
+    --bg:#0e1116; --panel:#171b22; --line:#262c36; --text:#f2f4f8; --muted:#8b95a7; --accent:#ff7a3d;
+    --body:#f2f4f8; --body-far:#5b6577; --focus:#ff7a3d; --focus-far:#a4532d;
+    --work:#ff7a3d; --rest:#3d8bff; --prep:#ffc23d;
+  }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--text);
+    font-family:system-ui,-apple-system,Roboto,sans-serif; overflow:hidden; }
+  .num { font-variant-numeric:tabular-nums; font-weight:900; letter-spacing:-.02em; line-height:.9; }
+  .up { text-transform:uppercase; letter-spacing:.04em; font-weight:800; }
+
+  /* Barra del laboratorio (non fa parte del design) */
+  #lab { position:fixed; left:0; right:0; bottom:0; z-index:10; display:flex; gap:6px; padding:6px;
+    background:#000c; backdrop-filter:blur(6px); overflow-x:auto; }
+  #lab button { flex:none; background:#232934; color:#fff; border:1px solid #333b48; border-radius:999px;
+    padding:6px 12px; font-size:.8rem; }
+  #lab button[aria-pressed=true] { background:#fff; color:#111; }
+  body.shot #lab { display:none; }
+
+  #screen { position:fixed; inset:0; bottom:var(--labh, 46px); }
+  #screen:not(.land) { display:flex; flex-direction:column; }
+  body.shot #screen { bottom:0; }
+  .fig { width:100%; height:100%; display:block; }
+
+  /* Icone di controllo comuni */
+  .ctrls { display:flex; justify-content:center; gap:clamp(14px,5vw,36px); }
+  .ic { width:clamp(48px,13vmin,72px); height:clamp(48px,13vmin,72px); border-radius:50%; display:grid; place-items:center;
+    background:#ffffff14; border:1px solid #ffffff22; }
+  .ic.big { width:clamp(60px,17vmin,92px); height:clamp(60px,17vmin,92px); background:#fff; }
+  .ic svg { width:42%; height:42%; }
+  .close { position:absolute; top:12px; left:12px; width:40px; height:40px; border-radius:50%; display:grid; place-items:center;
+    background:#ffffff14; }
+  .close svg { width:16px; height:16px; }
+  .bar { height:6px; background:#ffffff1c; border-radius:3px; overflow:hidden; }
+  .bar > i { display:block; height:100%; background:currentColor; border-radius:3px; }
+
+  /* ---------- LAYOUT A · Animazione protagonista ---------- */
+  .A { padding:14px 16px 18px; gap:10px; }
+  .A .top { display:flex; justify-content:flex-end; gap:16px; align-items:baseline; padding-left:52px; color:var(--muted); font-weight:700; font-size:clamp(.95rem,3.6vmin,1.4rem); }
+  .A .top b { color:var(--text); }
+  .A .name { font-size:clamp(1.9rem,8.5vmin,4rem); text-align:center; margin-top:4px; }
+  .A .stage { flex:1; min-height:0; }
+  .A .count { text-align:center; font-size:clamp(4.5rem,24vmin,11rem); }
+  .A .count small { display:block; font-size:.22em; letter-spacing:.2em; color:var(--muted); font-weight:800; margin-top:.2em; }
+  .A .sub { text-align:center; color:var(--muted); font-size:clamp(1rem,4vmin,1.5rem); font-weight:700; }
+  .A.land { display:grid; grid-template-columns:1.35fr 1fr; grid-template-rows:auto 1fr auto; column-gap:24px; }
+  .A.land .top { grid-column:1 / -1; }
+  .A.land .stage { grid-row:2 / 4; }
+  .A.land .side { display:flex; flex-direction:column; justify-content:center; gap:10px; }
+  .A.land .ctrls { grid-column:2; grid-row:3; }
+  .A.land .side { grid-column:2; grid-row:2; }
+  .A.land .stage { grid-column:1; }
+
+  /* ---------- LAYOUT B · Numero gigante su colore di fase ---------- */
+  .B { padding:14px 16px 18px; gap:6px; color:#111; }
+  .B.work { background:var(--work); } .B.rest { background:var(--rest); color:#fff; } .B.prep { background:var(--prep); }
+  .B .close, .B .ic { background:#0000001a; border-color:#00000022; }
+  .B.rest .close, .B.rest .ic { background:#ffffff22; border-color:#ffffff33; }
+  .B .ic.big { background:#111; } .B .ic.big svg { fill:#fff; }
+  .B.rest .ic.big { background:#fff; } .B.rest .ic.big svg { fill:#111; }
+  .B .top { display:flex; justify-content:flex-end; gap:16px; padding-left:52px; font-weight:800; font-size:clamp(1rem,3.8vmin,1.5rem); opacity:.8; }
+  .B .name { font-size:clamp(2rem,9vmin,4.4rem); text-align:center; margin-top:6px; }
+  .B .count { text-align:center; font-size:clamp(7rem,40vmin,18rem); }
+  .B .count small { display:block; font-size:.14em; letter-spacing:.2em; font-weight:900; opacity:.75; }
+  .B .card { flex:1; min-height:0; background:#0e1116; border-radius:24px; padding:6px; margin:4px 0 10px; }
+  .B .sub { text-align:center; font-weight:800; font-size:clamp(1rem,4vmin,1.5rem); opacity:.85; }
+  .B .bar { color:inherit; background:#00000022; }
+  .B.land { display:grid; grid-template-columns:1fr 1.1fr; grid-template-rows:auto 1fr auto; column-gap:24px; }
+  .B.land .top { grid-column:1 / -1; }
+  .B.land .side { display:flex; flex-direction:column; justify-content:center; }
+  .B.land .card { grid-row:2 / 4; grid-column:2; margin:0; }
+  .B.land .ctrls { grid-column:1; grid-row:3; }
+  .B.land .side { grid-column:1; grid-row:2; }
+  .B.land .count { font-size:clamp(5rem,30vmin,14rem); }
+
+  /* ---------- LAYOUT C · Anello di avanzamento ---------- */
+  .C { padding:14px 16px 18px; gap:8px; align-items:center; }
+  .C .top { align-self:stretch; display:flex; justify-content:flex-end; padding-left:52px; color:var(--muted); font-weight:700; font-size:clamp(.95rem,3.6vmin,1.4rem); }
+  .C .top b { color:var(--text); }
+  .C .ringwrap { position:relative; width:min(86vw, 52vh); aspect-ratio:1; flex:none; }
+  .C .ringwrap svg.ring { position:absolute; inset:0; width:100%; height:100%; transform:rotate(-90deg); }
+  .C .ringwrap .inner { position:absolute; inset:9%; border-radius:50%; overflow:hidden; background:radial-gradient(circle at 50% 70%, #1d232d, #12161c); }
+  .C .name { font-size:clamp(1.8rem,8vmin,3.8rem); text-align:center; }
+  .C .count { font-size:clamp(4rem,18vmin,9rem); text-align:center; }
+  .C .count small { font-size:.28em; color:var(--muted); letter-spacing:.15em; margin-left:.2em; font-weight:800; }
+  .C .dots { display:flex; gap:8px; } .C .dots i { width:12px; height:12px; border-radius:50%; background:#ffffff26; }
+  .C .dots i.on { background:var(--accent); }
+  .C .sub { color:var(--muted); font-weight:700; font-size:clamp(1rem,4vmin,1.5rem); }
+  .C .spacer { flex:1; }
+  .C.land { display:grid; grid-template-columns:auto 1fr; grid-template-rows:auto 1fr auto; column-gap:32px; align-items:center; justify-items:center; }
+  .C.land .top { grid-column:1 / -1; justify-self:stretch; }
+  .C.land .ringwrap { grid-row:2 / 4; width:min(46vw, 78vh); }
+  .C.land .side { grid-column:2; grid-row:2 / 4; display:flex; flex-direction:column; align-items:center; gap:12px; }
+</style>
+</head>
+<body>
+<div id="screen"></div>
+<nav id="lab"></nav>
+
+<script src="../shared/figure.js"></script>
+<script>
+"use strict";
+const ICON = {
+  pause: '<svg viewBox="0 0 24 24" fill="#111"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg>',
+  restart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg>',
+  skip: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 5l9 7-9 7z"/><rect x="16" y="5" width="3" height="14" rx="1"/></svg>',
+  close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>',
+};
+const ctrls = (skipLabel) => `<div class="ctrls">
+  <div class="ic" title="Ricomincia">${ICON.restart}</div>
+  <div class="ic big" title="Pausa">${ICON.pause}</div>
+  <div class="ic" title="${skipLabel}">${ICON.skip}</div></div>`;
+const closeBtn = `<div class="close" title="Termina">${ICON.close}</div>`;
+
+/* Stato di esempio per le tre schermate */
+const SCREENS = {
+  work: { phase:"work", ex:"push-up", name:"Push-up", count:"10", unit:"REPS", round:2, rounds:5, time:"04:32", prog:.38, exProg:.45, sub:"" },
+  rest: { phase:"rest", ex:"squat",   name:"Riposo",  count:"0:24", unit:"", round:2, rounds:5, time:"05:10", prog:.43, exProg:.2, sub:"Recupera e preparati!" },
+  prep: { phase:"prep", ex:"squat",   name:"Squat",   count:"3", unit:"", round:2, rounds:5, time:"05:34", prog:.45, exProg:.4, sub:"Preparati" },
+};
+const LAYOUTS = { A:"A · Animazione protagonista", B:"B · Numero gigante", C:"C · Anello" };
+
+const qs = new URLSearchParams(location.search);
+let layout = qs.get("layout") || "A", screenId = qs.get("screen") || "work";
+if (qs.get("shot")) document.body.classList.add("shot");
+
+function render() {
+  const s = SCREENS[screenId], land = innerWidth > innerHeight * 1.15;
+  const root = document.getElementById("screen");
+  const top = `<div class="top"><span>ROUND <b>${s.round}/${s.rounds}</b></span><span><b>${s.time}</b></span></div>`;
+  const skipLbl = s.phase === "rest" ? "Salta riposo" : "Salta esercizio";
+  const countHtml = s.unit ? `${s.count}<small>${s.unit}</small>` : s.count;
+  let html = "";
+  if (layout === "A") {
+    const info = `<div class="name up">${s.name}</div>${s.sub ? `<div class="sub">${s.sub}</div>` : ""}
+      <div class="count num" style="color:${s.phase === "rest" ? "var(--rest)" : s.phase === "prep" ? "var(--prep)" : "var(--text)"}">${countHtml}</div>
+      <div class="bar" style="color:var(--accent)"><i style="width:${s.prog * 100}%"></i></div>`;
+    html = land
+      ? `${closeBtn}${top}<div class="stage"><svg class="fig"></svg></div><div class="side">${info}</div>${ctrls(skipLbl)}`
+      : `${closeBtn}${top}<div class="bar" style="color:var(--accent)"><i style="width:${s.prog * 100}%"></i></div>
+         <div class="name up">${s.name}</div>${s.sub ? `<div class="sub">${s.sub}</div>` : ""}
+         <div class="stage"><svg class="fig"></svg></div>
+         <div class="count num" style="color:${s.phase === "rest" ? "var(--rest)" : s.phase === "prep" ? "var(--prep)" : "var(--text)"}">${countHtml}</div>${ctrls(skipLbl)}`;
+  } else if (layout === "B") {
+    const info = `<div class="name up">${s.name}</div><div class="count num">${countHtml}</div>${s.sub ? `<div class="sub">${s.sub}</div>` : ""}`;
+    html = land
+      ? `${closeBtn}${top}<div class="side">${info}<div class="bar" style="margin-top:14px"><i style="width:${s.prog * 100}%"></i></div></div>
+         <div class="card"><svg class="fig"></svg></div>${ctrls(skipLbl)}`
+      : `${closeBtn}${top}<div class="bar"><i style="width:${s.prog * 100}%"></i></div>${info}
+         <div class="card"><svg class="fig"></svg></div>${ctrls(skipLbl)}`;
+  } else {
+    const color = s.phase === "rest" ? "var(--rest)" : s.phase === "prep" ? "var(--prep)" : "var(--accent)";
+    const C = 2 * Math.PI * 47;
+    const ring = `<div class="ringwrap"><svg class="ring" viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="47" fill="none" stroke="#ffffff1a" stroke-width="4"/>
+        <circle cx="50" cy="50" r="47" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round"
+          stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - s.exProg)}"/></svg>
+        <div class="inner"><svg class="fig"></svg></div></div>`;
+    const dots = `<div class="dots">${Array.from({ length: s.rounds }, (_, i) => `<i class="${i < s.round ? "on" : ""}"></i>`).join("")}</div>`;
+    const info = `<div class="name up">${s.name}</div>${s.sub ? `<div class="sub">${s.sub}</div>` : ""}
+      <div class="count num" style="color:${s.phase === "work" ? "var(--text)" : color}">${countHtml}</div>${dots}`;
+    const topC = `<div class="top"><b>${s.time}</b></div>`;
+    html = land
+      ? `${closeBtn}${topC}${ring}<div class="side">${info}${ctrls(skipLbl)}</div>`
+      : `${closeBtn}${topC}<div class="spacer"></div>${ring}${info}<div class="spacer"></div>${ctrls(skipLbl)}`;
+  }
+  root.className = `${layout} ${s.phase} ${land ? "land" : ""}`;
+  root.innerHTML = html;
+
+  // Figura animata (in riposo: anteprima del prossimo esercizio, attenuata)
+  const svg = root.querySelector("svg.fig");
+  const r = createRenderer(svg), ex = EXERCISES.find(e => e.id === s.ex);
+  r.frameView(ex); r.mat.setAttribute("display", ex.mat ? "inline" : "none");
+  const fig = r.makeFigure(s.phase === "rest" ? 0.55 : 1);
+  const still = qs.get("still");
+  const t0 = performance.now();
+  cancelAnimationFrame(render.raf);
+  (function loop(now) {
+    const u = still ? parseFloat(still) : ((now - t0) / 1000 / ex.tempo) % 1;
+    const sk = skeleton(poseAt(ex, u).pose);
+    r.drawFigure(fig, sk, ex, s.phase === "work", false);
+    if (!still) render.raf = requestAnimationFrame(loop);
+  })(t0);
+}
+
+// Barra del laboratorio
+const lab = document.getElementById("lab");
+const mk = (label, on, fn) => { const b = document.createElement("button"); b.textContent = label;
+  b.setAttribute("aria-pressed", on); b.onclick = fn; lab.appendChild(b); };
+function buildLab() {
+  lab.innerHTML = "";
+  for (const k in LAYOUTS) mk(LAYOUTS[k], k === layout, () => { layout = k; buildLab(); render(); });
+  for (const [k, n] of [["work", "Esercizio"], ["prep", "Transizione"], ["rest", "Riposo"]])
+    mk(n, k === screenId, () => { screenId = k; buildLab(); render(); });
+}
+buildLab(); render();
+addEventListener("resize", render);
+</script>
+</body>
+</html>

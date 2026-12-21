@@ -1,0 +1,164 @@
+# PRODUCT REQUIREMENTS – Home Workout v1
+
+Versione: **0.9 (CANDIDATA ALL'APPROVAZIONE)** · Data: 2026-12-21 · Stato: in attesa di approvazione dell'utente (fine Fase 2)
+
+Fonti: richiesta iniziale dell'utente, decisioni D-001…D-036 (`DECISIONS_LOG.md`), prototipi in `prototypes/`.
+
+## Convenzioni
+
+- **Priorità**: MUST (obbligatorio per la v1), SHOULD (atteso nella v1, rinviabile solo con approvazione dell'utente), LATER (dopo la v1).
+- **Verifica**: U = test unitario · C = test di componente · E = test end-to-end (Playwright, emulazione Android) · M = prova manuale su telefono Android reale · R = revisione del Requirements Reviewer.
+- I requisiti marcati **⚠** dipendono da una domanda aperta (sezione 13).
+- Un requisito cambia solo con approvazione dell'utente, registrata in `DECISIONS_LOG.md`.
+
+## Glossario
+
+| Termine | Significato |
+|---|---|
+| **Workout / allenamento** | Sequenza completa di esercizi, pause e giri. Nell'interfaccia si dice "allenamento" |
+| **Giro (round)** | Una ripetizione completa della lista di esercizi di un blocco |
+| **Esercizio** | Fase di lavoro: a ripetizioni o a tempo |
+| **Transizione** | Breve fase tra due esercizi: mostra il prossimo esercizio e un conto alla rovescia |
+| **Riposo** | Recupero programmato (es. 30 s tra un giro e l'altro). Parte del workout |
+| **Pausa** | Interruzione decisa dall'utente (pulsante Pausa o app in background). Ferma il tempo |
+
+---
+
+## 1. Home page
+
+| ID | Requisito | Priorità | Criteri di accettazione | Dipendenze | Verifica |
+|---|---|---|---|---|---|
+| REQ-HOME-01 | All'apertura l'app mostra subito l'elenco dei workout disponibili | MUST | Nessuna schermata intermedia (login, onboarding) prima dell'elenco | — | E |
+| REQ-HOME-02 | Categorie: Full Body, Parte alta, Parte bassa, Core, Cardio, Mobilità (D-018) | MUST | Ogni workout appartiene ad almeno una categoria; si può filtrare per categoria | REQ-WK-01 | C, E |
+| REQ-HOME-03 | Filtro per durata: 10–15 min e 20–30 min (D-018) | MUST | Il filtro mostra solo i workout la cui durata calcolata cade nell'intervallo | REQ-WK-05 | U, E |
+| REQ-HOME-04 | Ogni scheda workout mostra: nome, durata prevista, livello, gruppi muscolari, breve descrizione, numero di esercizi, attrezzatura | MUST | Tutti i 7 campi visibili; attrezzatura = "Nessuna" o "Tappetino" | REQ-WK-01 | C |
+| REQ-HOME-05 | Accesso alla funzione "Ho X minuti" | MUST | Vedi REQ-SUG-01 | REQ-SUG-01 | E |
+| REQ-HOME-06 | Accesso allo storico e alle impostazioni | MUST | Vedi REQ-HIST-01, REQ-SET-01 | — | E |
+
+## 2. Modello dei workout
+
+| ID | Requisito | Priorità | Criteri di accettazione | Dipendenze | Verifica |
+|---|---|---|---|---|---|
+| REQ-WK-01 | Un workout ha: nome, descrizione, categorie, livello, attrezzatura, uno o più blocchi | MUST | Dati tipizzati; un workout senza blocchi è rifiutato dal validatore | — | U |
+| REQ-WK-02 | Un blocco ha: numero di giri, lista ordinata di esercizi, riposo tra i giri | MUST | — | REQ-WK-01 | U |
+| REQ-WK-03 | Ogni esercizio nel blocco è **a ripetizioni** oppure **a tempo** (D-017) | MUST | I due tipi possono coesistere nello stesso workout | REQ-EX-01 | U |
+| REQ-WK-04 | Parametri configurabili con valori predefiniti: conto alla rovescia iniziale **3 s**, transizione **5 s**, riposo tra esercizi **0 s**, riposo tra giri **30 s** | MUST | Ogni parametro ha default e limiti min/max documentati | — | U |
+| REQ-WK-05 | La durata prevista è calcolata automaticamente | MUST | Durata = preparazione + esercizi (reps × secondi stimati per rep) + transizioni + riposi; scarto con un'esecuzione simulata senza interventi = 0 s | REQ-EX-01 | U |
+| REQ-WK-06 | Workout a intervalli (es. 40 s lavoro / 20 s riposo) | MUST | Configurabile con i parametri di REQ-WK-04 | REQ-WK-03 | U |
+| REQ-WK-07 | Il workout termina dopo l'ultimo giro (nessuna modalità "fino alla durata", D-025) | MUST | — | — | U |
+
+## 3. Catalogo esercizi
+
+| ID | Requisito | Priorità | Criteri di accettazione | Dipendenze | Verifica |
+|---|---|---|---|---|---|
+| REQ-EX-01 | Ogni esercizio ha: nome, nome parlato, descrizione, muscoli, istruzioni, errori comuni, livello, animazione, varianti più facili/difficili (se esistono), secondi stimati per ripetizione | MUST | Il validatore rifiuta esercizi con campi obbligatori mancanti | — | U |
+| REQ-EX-02 | Solo esercizi a corpo libero o con tappetino | MUST | Nessun esercizio richiede altra attrezzatura | — | R |
+| REQ-EX-03 | Ogni esercizio ha un'animazione con figura SVG parametrica (D-013) | MUST | Animazione in loop, mostra posizione iniziale e finale | REQ-ANI-01 | C, M |
+| REQ-EX-04 | Contenuti v1: circa 25 esercizi e 12 workout, 2 per categoria (D-024) | MUST | Elenco approvato dall'utente prima della realizzazione | REQ-EX-01 | R |
+| REQ-EX-05 | Nomi in italiano quando esiste un termine comune; altrimenti il termine usato in palestra, con nome parlato in grafia fonetica (D-028) | MUST | Ogni nome parlato verificato a orecchio su Android | — | U, M |
+
+## 4. Schermata prima della partenza
+
+| ID | Requisito | Priorità | Criteri di accettazione | Dipendenze | Verifica |
+|---|---|---|---|---|---|
+| REQ-PRE-01 | Mostra nome, durata prevista, elenco esercizi, numero di giri | MUST | — | REQ-WK-05 | C |
+| REQ-PRE-02 | Mostra **qui** (e solo qui) istruzioni ed errori comuni di ogni esercizio, con anteprima dell'animazione (D-014) | MUST | Consultabili per ogni esercizio | REQ-EX-01 | C |
+| REQ-PRE-03 | Modifica di ripetizioni, durate, giri e riposi prima di partire (D-019) | MUST | La durata prevista si aggiorna subito; il workout originale non cambia | REQ-WK-04 | C, E |
+| REQ-PRE-04 | Pulsante grande **Inizia**; alla pressione parte il conto alla rovescia 3-2-1 a schermo intero | MUST | — | REQ-RUN-01 | E |
+
+## 5. Modalità allenamento
+
+Principio (D-014): durante il workout **solo** le informazioni essenziali, leggibili a ~2 m con il telefono appoggiato.
+
+| ID | Requisito | Priorità | Criteri di accettazione | Dipendenze | Verifica |
+|---|---|---|---|---|---|
+| REQ-RUN-01 | La schermata esercizio mostra solo: numero (ripetizioni o secondi), nome, animazione, fascia di avanzamento, Pausa, Salta ⚠ (giro e tempo trascorso: vedi Q-01) | MUST | Nessun testo di istruzioni durante l'esercizio | REQ-ANI-01 | C, R |
+| REQ-RUN-02 | Leggibilità a distanza | MUST | Numero ≥ 18% dell'altezza dello schermo in verticale; nome ≥ 5%; contrasto testo ≥ 7:1, numeri colorati ≥ 6:1, in entrambi i temi | REQ-UI-01 | C, M |
+| REQ-RUN-03 | Esercizio a ripetizioni: avanza da solo dopo il tempo stimato; un tocco ovunque (fuori dai pulsanti) lo chiude prima (D-016) | MUST | Avanzamento al secondo previsto ± 100 ms; il tocco passa subito alla fase successiva | REQ-WK-05 | U, E |
+| REQ-RUN-04 | Esercizio a tempo: conto alla rovescia, avanzamento automatico allo zero | MUST | ± 100 ms rispetto all'orologio di sistema | — | U |
+| REQ-RUN-05 | Transizione: mostra il prossimo esercizio (nome, animazione) e il conto alla rovescia nel colore della transizione, poi avvia da solo | MUST | Durata = tempo di transizione configurato | REQ-WK-04 | U, E |
+| REQ-RUN-06 | Riposo: tempo residuo, "Riposo", "Dopo: *nome del prossimo esercizio*", avvio automatico al termine | MUST | — | REQ-WK-04 | U, E |
+| REQ-RUN-07 | Durante il riposo, visual **respiro guidato** (4 s inspira, 4 s espira, parola "Inspira"/"Espira"); negli **ultimi 5 s** la schermata diventa la transizione verso il prossimo esercizio (D-035) | MUST | Dopo un riposo non c'è una transizione separata; se il riposo dura ≤ 5 s si vede solo la transizione | REQ-RUN-05 | U, E |
+| REQ-RUN-08 | Durante esercizio, transizione e riposo sono visibili solo **Pausa** e **Salta** (D-030) | MUST | Nessun altro pulsante visibile | — | C |
+| REQ-RUN-09 | Schermata di pausa: **Riprendi**, **Ricomincia esercizio**, **Salta esercizio**, **Termina allenamento**, più esercizio, giro e tempo trascorso (D-030) | MUST | Termina chiede conferma; ogni azione in ogni fase produce lo stato atteso (tabella delle transizioni testata) | REQ-RUN-10 | U, E |
+| REQ-RUN-10 | Timer senza deriva, calcolati da timestamp assoluti | MUST | 30 min simulati con 50 pause/riprese casuali: scarto 0 ms (orologio finto); su telefono reale < 1 s in 30 min | — | U, M |
+| REQ-RUN-11 | Lo schermo resta acceso durante il workout (Wake Lock) | MUST | Lo schermo non si spegne in 30 min di workout | — | M |
+| REQ-RUN-12 | Schermo intero all'avvio del workout | SHOULD | Uscire dallo schermo intero non interrompe il workout | — | E, M |
+| REQ-RUN-13 | Layout verticale e orizzontale (telefono, tablet, monitor) | MUST | Nessun elemento tagliato o sovrapposto a 360×640, 640×360, 800×1280, 1920×1080 | — | E |
+| REQ-RUN-14 | Quando l'app va in background il workout va in pausa da solo (D-023) | MUST | Al ritorno: stato Pausa, tempo residuo uguale al momento dell'uscita ± 100 ms | REQ-RUN-10 | U, E, M |
+| REQ-RUN-15 | Schermata finale: riepilogo (durata reale, esercizi, giri completati) | MUST | Dati uguali a quelli salvati nello storico | REQ-HIST-01 | C, E |
+| REQ-RUN-16 | Layout "Tappetino" (D-031): numero gigante in alto, nome sotto, figura sulla fascia del tappetino, Pausa e Salta in basso | MUST | Corrisponde al prototipo `prototypes/layout-lab-3/` | REQ-RUN-01 | C, R |
+| REQ-RUN-17 | Numeri sempre pieni, senza tagli, sfumature o ombre (D-033) | MUST | Nessun effetto di riempimento sul testo | REQ-RUN-16 | C, R |
+| REQ-RUN-18 | La fascia del tappetino si riempie col colore della fase per mostrare l'avanzamento | MUST | Larghezza riempita = frazione di tempo trascorso ± 1% | REQ-RUN-16 | U, C |
+
+## 6. Interfaccia e impostazioni
+
+| ID | Requisito | Priorità | Criteri di accettazione | Dipendenze | Verifica |
+|---|---|---|---|---|---|
+| REQ-UI-01 | Tema **Scuro**, **Chiaro** e **Automatico** (segue il telefono) (D-032, D-036) | MUST | Tutti i colori passano da variabili di tema; scelta salvata | REQ-DATA-01 | C, E |
+| REQ-UI-02 | Home, schermata prima della partenza, storico e impostazioni usano lo stesso linguaggio visivo del Tappetino | MUST | Bozze approvate dall'utente in Fase 3, prima dello sviluppo | REQ-RUN-16 | R |
+| REQ-SET-01 | Impostazioni: tema, suoni, voce, vibrazione | MUST | Ogni impostazione si applica subito e resta dopo il riavvio | REQ-DATA-01 | C, E |
+
+## 7. Animazioni
+
+| ID | Requisito | Priorità | Criteri di accettazione | Dipendenze | Verifica |
+|---|---|---|---|---|---|
+| REQ-ANI-01 | Figura SVG parametrica: pose chiave, interpolazione, cinematica inversa per mani/piedi a terra (D-013) | MUST | Mani/piedi ancorati non si spostano più di 1 unità durante il ciclo | — | U |
+| REQ-ANI-02 | Stile "a gesso" del Tappetino, con arti lontani attenuati | MUST | Corrisponde al prototipo `prototypes/layout-lab-3/` | REQ-RUN-16 | R |
+| REQ-ANI-03 | Fluidità | MUST | ≥ 50 fps su telefono Android di fascia media | — | M |
+| REQ-ANI-04 | Ritmo dell'animazione = secondi stimati per ripetizione | SHOULD | Un ciclo di animazione = una ripetizione | REQ-EX-01 | U |
+| REQ-ANI-05 | Editor di pose (strumento di sviluppo, non incluso nell'app) | SHOULD | Permette di creare un esercizio senza calcoli manuali | — | R |
+
+## 8. Audio e feedback
+
+| ID | Requisito | Priorità | Criteri di accettazione | Dipendenze | Verifica |
+|---|---|---|---|---|---|
+| REQ-AUD-01 | Segnali sonori: ultimi 3 s di ogni fase, inizio esercizio, fine esercizio, inizio riposo, fine allenamento (D-021) | MUST | Ogni evento produce il suono previsto; latenza < 100 ms | — | U, M |
+| REQ-AUD-02 | Voce italiana: all'inizio di ogni transizione dice **solo il nome** dell'esercizio (D-022); all'inizio del riposo "Riposo"; alla fine "Allenamento completato" (D-028) | MUST | Nessun prefisso tipo "Prossimo:"; legge il nome parlato | REQ-EX-05 | U, M |
+| REQ-AUD-03 | Vibrazione sugli stessi eventi | SHOULD | — | — | M |
+| REQ-AUD-04 | Suoni, voce e vibrazione attivi di default e disattivabili singolarmente | MUST | Scelte salvate | REQ-SET-01 | U, E |
+| REQ-AUD-05 | Set di suoni A · Classico (D-027): beep generati, nessun file audio | MUST | Uguali al prototipo `prototypes/sound-lab/`, set A | — | M |
+
+## 9. Suggerimento "Ho X minuti"
+
+| ID | Requisito | Priorità | Criteri di accettazione | Dipendenze | Verifica |
+|---|---|---|---|---|---|
+| REQ-SUG-01 | L'utente indica i minuti (e se vuole una categoria); l'app propone il workout pronto più vicino, adattando i giri (D-026) | MUST | Durata proposta entro ± 2 min; almeno 1 giro | REQ-WK-05 | U, E |
+
+## 10. Storico
+
+| ID | Requisito | Priorità | Criteri di accettazione | Dipendenze | Verifica |
+|---|---|---|---|---|---|
+| REQ-HIST-01 | Storico semplice: data, workout, durata reale, completato / interrotto (D-020) | MUST | Ogni workout avviato crea una voce; i dati restano dopo la chiusura dell'app | REQ-DATA-01 | U, E |
+
+## 11. Dati e requisiti non funzionali
+
+| ID | Requisito | Priorità | Criteri di accettazione | Dipendenze | Verifica |
+|---|---|---|---|---|---|
+| REQ-DATA-01 | Dati solo locali (IndexedDB), nessun server (D-003) | MUST | Nessuna richiesta di rete dopo il primo caricamento | — | E |
+| REQ-DATA-02 | Esportazione e importazione in JSON di storico, impostazioni e workout modificati | SHOULD | L'import di un export produce dati identici | REQ-DATA-01 | U |
+| REQ-NFR-01 | PWA installabile su Android, funzionante offline | MUST | Installazione da Chrome; workout completo in modalità aereo | — | M |
+| REQ-NFR-02 | Interfaccia in italiano (D-004) | MUST | Nessun testo in altre lingue, salvo i nomi di esercizi ammessi da REQ-EX-05 | — | R |
+| REQ-NFR-03 | Avvio rapido | SHOULD | Home visibile in < 2 s su telefono di fascia media, dopo l'installazione | — | M |
+| REQ-NFR-04 | Test automatici in CI su ogni PR (lint, tipi, unit, E2E) | MUST | Pipeline verde richiesta per il merge | — | R |
+| REQ-NFR-05 | Accessibilità di base | MUST | Pulsanti ≥ 48×48 px con etichetta per lettori di schermo; rispetto di "riduci animazioni" del sistema | — | C |
+
+---
+
+## 12. Fuori scope v1 (LATER)
+
+| ID | Funzionalità | Origine |
+|---|---|---|
+| LATER-01 | Creazione di workout da zero (editor completo) | D-019 |
+| LATER-02 | Statistiche, calendario, streak, obiettivi settimanali | D-020 |
+| LATER-03 | Coach con fotocamera: stickman, conteggio ripetizioni, punteggio della forma, correzioni | D-015 |
+| LATER-04 | Progressione automatica, allenamenti adattivi, giorni di recupero | Richiesta iniziale §6 |
+| LATER-05 | Sostituzione di un esercizio durante il workout | Richiesta iniziale §6 |
+| LATER-06 | Modalità "ripeti fino alla durata stabilita" | D-025 |
+| LATER-07 | Generazione automatica di workout nuovi per "Ho X minuti" | D-026 |
+
+## 13. Domande aperte
+
+| ID | Domanda | Requisiti collegati |
+|---|---|---|
+| Q-01 | La richiesta iniziale chiedeva **giro corrente** e **tempo trascorso** sulla schermata esercizio; il layout Tappetino li mostra solo in pausa. Mostrarli in piccolo, o solo in pausa? | REQ-RUN-01, REQ-RUN-09 |
