@@ -698,14 +698,14 @@
     "deps": [
       "T-402"
     ],
-    "status": "CLAIMED",
+    "status": "IN_PROGRESS",
     "owner": "claude-dev-403-a",
     "developer": "claude-dev-403-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-21T21:51:25.588Z",
+    "updatedAt": "2026-12-21T21:51:28.388Z",
     "issue": null,
     "branch": "claude/t-403",
     "commit": null,
@@ -721,6 +721,13 @@
         "from": "TODO",
         "to": "CLAIMED",
         "branch": "claude/t-403"
+      },
+      {
+        "at": "2026-12-21T21:51:28.388Z",
+        "agent": "claude-dev-403-a",
+        "command": "start",
+        "from": "CLAIMED",
+        "to": "IN_PROGRESS"
       }
     ]
   },
