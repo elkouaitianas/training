@@ -1,0 +1,158 @@
+/* Pagine di prova per Playwright (`?fixture=<nome>`). Non fanno parte dell'app. */
+import { compile, type Segment } from '../../../domain/compiler';
+import { createEngine } from '../../../domain/engine';
+import type { AnimationClip, Exercise, Pose, Workout } from '../../../domain/model/types';
+import type { RunnerSnapshot } from '../../../runner';
+import { RunScreen } from './RunScreen';
+
+/* Due clip copiate da prototypes/shared/figure.js: il catalogo vero non esiste ancora. */
+const plankArms = {
+  armN: { ik: [41, 0], bend: -1 },
+  armF: { ik: [38, 0], bend: -1 },
+  legN: { ik: [-91, 14], bend: 1 },
+  legF: { ik: [-93, 14], bend: 1 },
+  footN: -70,
+  footF: -70,
+} as const;
+const pushUp: AnimationClip = {
+  poses: {
+    up: { label: 'Braccia distese', hip: [-8.6, 41.1], torso: 18.4, head: 22, ...plankArms },
+    down: { label: 'Petto vicino a terra', hip: [-4.4, 19], torso: 3.4, head: 8, ...plankArms },
+  },
+  cycle: [
+    { pose: 'up', hold: 0.18 },
+    { pose: 'down', hold: 0.08 },
+  ],
+  repsPerCycle: 1,
+  mat: true,
+  focus: [],
+};
+
+const feet = {
+  legN: { ik: [2, 5], bend: 1 },
+  legF: { ik: [-1, 5], bend: 1 },
+  footN: 0,
+  footF: 0,
+} as const;
+const standing: Pose = {
+  label: 'In piedi',
+  hip: [-2, 90.8],
+  torso: 89,
+  head: 90,
+  armN: { fk: [-92, -88] },
+  armF: { fk: [-96, -92] },
+  ...feet,
+};
+const squat: AnimationClip = {
+  poses: {
+    up: standing,
+    down: {
+      label: 'Cosce parallele',
+      hip: [-25, 51],
+      torso: 50,
+      head: 70,
+      armN: { fk: [8, 6] },
+      armF: { fk: [4, 2] },
+      ...feet,
+    },
+  },
+  cycle: [
+    { pose: 'up', hold: 0.15 },
+    { pose: 'down', hold: 0.12 },
+  ],
+  repsPerCycle: 1,
+  mat: false,
+  focus: [],
+};
+
+const exercise = (
+  id: string,
+  name: string,
+  secondsPerRep: number,
+  animation: AnimationClip,
+): Exercise => ({
+  id,
+  name,
+  spokenName: name,
+  description: name,
+  muscles: [],
+  instructions: [],
+  commonErrors: [],
+  level: 'principiante',
+  equipment: 'nessuna',
+  secondsPerRep,
+  animation,
+});
+
+export const catalog = {
+  flessioni: exercise('flessioni', 'Flessioni', 2.4, pushUp),
+  squat: exercise('squat', 'Squat', 2.6, squat),
+};
+
+export const exerciseOf = (id: string): Exercise => catalog[id as keyof typeof catalog];
+
+const workout: Workout = {
+  id: 'prova',
+  name: 'Prova',
+  description: 'Prova',
+  categories: ['full-body'],
+  level: 'principiante',
+  equipment: 'nessuna',
+  countdownSec: 3,
+  transitionSec: 5,
+  blocks: [
+    {
+      rounds: 5,
+      steps: [
+        { kind: 'reps', exerciseId: 'flessioni', reps: 10 },
+        { kind: 'time', exerciseId: 'squat', seconds: 40 },
+      ],
+      restBetweenStepsSec: 0,
+      restBetweenRoundsSec: 30,
+    },
+  ],
+};
+
+export const timeline = compile(workout, catalog);
+
+/** Snapshot fisso di un segmento della timeline, con la forma prodotta dal runner. */
+export function snapshotOf(segment: Segment, progress: number): RunnerSnapshot {
+  return {
+    state: { ...createEngine(timeline), status: 'running', index: timeline.indexOf(segment) },
+    segment,
+    remainingMs: segment.durationMs * (1 - progress),
+    segmentProgress: progress,
+    workoutElapsedMs: 272_000,
+    currentRound: segment.round,
+  };
+}
+
+/** Primo segmento del tipo richiesto nel secondo giro (il countdown è solo all'inizio). */
+function find(kind: Segment['kind'], exerciseId: string): Segment {
+  const round = kind === 'countdown' ? 1 : 2;
+  return timeline.find((s) => s.kind === kind && s.exerciseId === exerciseId && s.round === round)!;
+}
+
+export const fixtures = {
+  reps: snapshotOf(find('exercise', 'flessioni'), 0.45),
+  time: snapshotOf(find('exercise', 'squat'), 0.3),
+  transition: snapshotOf(find('transition', 'squat'), 0.4),
+  rest: snapshotOf(find('rest', 'flessioni'), 0.2),
+  countdown: snapshotOf(find('countdown', 'flessioni'), 0.2),
+};
+
+const nothing = () => undefined;
+
+export function FixturePage({ name }: { name: string }) {
+  if (!Object.hasOwn(fixtures, name)) return <p>Pagina di prova sconosciuta</p>;
+  return (
+    <RunScreen
+      snapshot={fixtures[name as keyof typeof fixtures]}
+      exerciseOf={exerciseOf}
+      onPause={nothing}
+      onSkip={nothing}
+      onCompleteReps={nothing}
+      reducedMotion={false}
+    />
+  );
+}
