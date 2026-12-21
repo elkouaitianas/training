@@ -32,24 +32,24 @@ Solo l'Opus PM aggiorna questo file, dopo ogni review approvata.
 | REQ-PRE-02 | T-503 | C, E | `PreWorkout.test.tsx`, `prestart.spec.ts` | NON INIZIATO |
 | REQ-PRE-03 | T-503 | C, E | `prestart.spec.ts` | NON INIZIATO |
 | REQ-PRE-04 | T-503 | E | `prestart.spec.ts` | NON INIZIATO |
-| REQ-RUN-01 | T-402 | C, V | `Run.test.tsx`, `run.visual.spec.ts` | NON INIZIATO |
-| REQ-RUN-02 | T-401, T-402 | U, V | `contrast.test.ts`, `run.visual.spec.ts` | IN SVILUPPO (T-401 APPROVATO; T-402 da fare) |
+| REQ-RUN-01 | T-402 | C, V | `RunScreen.test.tsx`, `run.visual.spec.ts` | APPROVATO (T-402) |
+| REQ-RUN-02 | T-401, T-402 | U, V | `contrast.test.ts`, `run.visual.spec.ts` | APPROVATO (T-401, T-402) |
 | REQ-RUN-03 | T-103, T-404 | U, E | `engine.test.ts`, `runner.test.ts`, `run.spec.ts` | IN SVILUPPO (T-103, T-404 APPROVATI; E in T-405) |
 | REQ-RUN-04 | T-103, T-404 | U, E | `engine.test.ts`, `runner.test.ts`, `run.spec.ts` | IN SVILUPPO (T-103, T-404 APPROVATI; E in T-405) |
-| REQ-RUN-05 | T-103, T-402 | U, C | `engine.test.ts`, `Run.test.tsx` | IN SVILUPPO (T-103 APPROVATO) |
-| REQ-RUN-06 | T-103, T-402 | U, C | `engine.test.ts`, `Run.test.tsx` | IN SVILUPPO (T-103 APPROVATO) |
-| REQ-RUN-07 | T-102, T-202, T-402 | U, C, V | `compile.test.ts`, `breath.test.ts`, `BreathCircle.test.tsx`, `Run.test.tsx` | IN SVILUPPO (T-102, T-202 APPROVATI; T-402 da fare) |
-| REQ-RUN-08 | T-402 | C, V | `Run.test.tsx` | NON INIZIATO |
+| REQ-RUN-05 | T-103, T-402 | U, C | `engine.test.ts`, `RunScreen.test.tsx` | APPROVATO (T-103, T-402) |
+| REQ-RUN-06 | T-103, T-402 | U, C | `engine.test.ts`, `RunScreen.test.tsx` | APPROVATO (T-103, T-402) |
+| REQ-RUN-07 | T-102, T-202, T-402 | U, C, V | `compile.test.ts`, `breath.test.ts`, `BreathCircle.test.tsx`, `RunScreen.test.tsx` | APPROVATO (T-102, T-202, T-402) |
+| REQ-RUN-08 | T-402 | C, V | `RunScreen.test.tsx` | APPROVATO (T-402) |
 | REQ-RUN-09 | T-103, T-403 | U, E | `engine.test.ts`, `pause.spec.ts` | IN SVILUPPO (T-103 APPROVATO) |
 | REQ-RUN-10 | T-103, T-104, T-404 | U | `engine.prop.test.ts`, `drift.test.ts`, `runner.test.ts` | APPROVATO (T-103, T-104, T-404) |
 | REQ-RUN-11 | T-302 | U, M | `wakeLock.test.ts` | IN REVISIONE (T-302 APPROVATO; M da fare) |
 | REQ-RUN-12 | T-302 | U, M | `fullscreen.test.ts` | IN REVISIONE (T-302 APPROVATO; M da fare) |
-| REQ-RUN-13 | T-402, T-802 | E, V | `viewports.spec.ts` | NON INIZIATO |
+| REQ-RUN-13 | T-402, T-802 | E, V | `run.visual.spec.ts`, `viewports.spec.ts` | IN SVILUPPO (T-402 APPROVATO; T-802 da fare) |
 | REQ-RUN-14 | T-302, T-404 | U, E | `visibility.test.ts`, `runner.test.ts`, `pause.spec.ts` | IN SVILUPPO (T-302, T-404 APPROVATI; E in T-405) |
 | REQ-RUN-15 | T-403 | C, E | `Summary.test.tsx`, `run.spec.ts` | NON INIZIATO |
-| REQ-RUN-16 | T-402 | C, V | `Run.test.tsx` | NON INIZIATO |
-| REQ-RUN-17 | T-402 | C, V | `Run.test.tsx` | NON INIZIATO |
-| REQ-RUN-18 | T-402 | C, V | `Run.test.tsx` | NON INIZIATO |
+| REQ-RUN-16 | T-402 | C, V | `RunScreen.test.tsx` | APPROVATO (T-402) |
+| REQ-RUN-17 | T-402 | C, V | `RunScreen.test.tsx` | APPROVATO (T-402) |
+| REQ-RUN-18 | T-402 | C, V | `RunScreen.test.tsx` | APPROVATO (T-402) |
 | REQ-UI-01 | T-401, T-504 | U, E, V | `contrast.test.ts`, `theme.test.ts`, `theme.spec.ts`, `settings.spec.ts` | IN SVILUPPO (T-401 APPROVATO; T-504 da fare) |
 | REQ-UI-02 | T-501 | R + tua approvazione | — | NON INIZIATO |
 | REQ-SET-01 | T-504, T-601 | C, E | `Settings.test.tsx`, `settings.spec.ts` | IN SVILUPPO (T-601 APPROVATO; T-504 da fare) |
