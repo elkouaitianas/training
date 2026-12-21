@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useReducer, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import {
   createRunner,
   type Runner,
@@ -12,11 +12,16 @@ type Actions = Pick<
   'start' | 'pause' | 'resume' | 'skip' | 'restartSegment' | 'completeReps' | 'end'
 >;
 
+interface Slot {
+  timeline: Timeline;
+  runner: Runner;
+}
+
 /** Runner già chiusi dall'effetto di pulizia (serve alla riattivazione di StrictMode). */
 const closed = new WeakSet<Runner>();
 
 /**
- * Un runner per ogni `timeline`. Le dipendenze `deps` valgono al momento della creazione.
+ * Un runner per ogni `timeline`, tenuto in `useState` (non in `useMemo`, la cui cache React può scartare). Le dipendenze `deps` valgono al momento della creazione.
  * In StrictMode la pulizia chiude il runner: alla riattivazione ne nasce uno nuovo.
  */
 export function useWorkoutRunner(
@@ -24,19 +29,27 @@ export function useWorkoutRunner(
   deps: RunnerDeps,
 ): { snapshot: RunnerSnapshot; actions: Actions } {
   const [initialDeps] = useState(deps);
-  const [generation, renew] = useReducer((n: number) => n + 1, 0);
-  const runner = useMemo(() => {
-    void generation; // un nuovo numero crea un nuovo runner
-    return createRunner(timeline, initialDeps);
-  }, [timeline, initialDeps, generation]);
+  const [slot, setSlot] = useState<Slot>(() => ({
+    timeline,
+    runner: createRunner(timeline, initialDeps),
+  }));
+  let current = slot;
+  if (slot.timeline !== timeline) {
+    // Nuovo timeline: nuovo runner (la pulizia dell'effetto chiude il vecchio).
+    current = { timeline, runner: createRunner(timeline, initialDeps) };
+    setSlot(current);
+  }
+  const runner = current.runner;
 
   useEffect(() => {
-    if (closed.has(runner)) renew();
+    // StrictMode ha chiuso il runner: ne serve uno nuovo.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (closed.has(runner)) setSlot({ timeline, runner: createRunner(timeline, initialDeps) });
     return () => {
       closed.add(runner);
       runner.dispose();
     };
-  }, [runner]);
+  }, [runner, timeline, initialDeps]);
 
   const snapshot = useSyncExternalStore(runner.subscribe, runner.getSnapshot);
   const actions = useMemo<Actions>(

@@ -219,6 +219,12 @@ import {
   type Result,
 } from '../domain/engine';
 
+/** Limite dei cicli dei test: un errore del runner fa fallire il test e non lo blocca. */
+const MAX_LOOPS = 500_000;
+function guardLoop(loops: number): void {
+  if (loops > MAX_LOOPS) throw new Error(`ciclo oltre ${MAX_LOOPS} iterazioni`);
+}
+
 /** Frame irregolari attorno a 16,67 ms (± 3 ms), deterministici. */
 function jitter(seed: number): () => number {
   let s = seed;
@@ -228,7 +234,7 @@ function jitter(seed: number): () => number {
   };
 }
 
-describe('REQ-RUN-03 passaggio al segmento successivo (esercizi a tempo)', () => {
+describe('REQ-RUN-04 passaggio al segmento successivo (esercizi a tempo)', () => {
   it('il segmento successivo è segnalato entro un frame dal limite (<= 100 ms)', () => {
     const timeline = timelineOf([time('plank', 20), time('squat', 15)]);
     const h = createHarness();
@@ -236,7 +242,10 @@ describe('REQ-RUN-03 passaggio al segmento successivo (esercizi a tempo)', () =>
     const t0 = h.time.now;
     runner.start();
     const next = jitter(3);
-    while (runner.getSnapshot().state.status !== 'finished') h.frame(next());
+    for (let loops = 0; runner.getSnapshot().state.status !== 'finished'; loops++) {
+      guardLoop(loops);
+      h.frame(next());
+    }
     let boundary = t0;
     const started = h.events.flatMap((e, i) =>
       e.type === 'SEGMENT_STARTED' ? [[e, i] as const] : [],
@@ -254,7 +263,7 @@ describe('REQ-RUN-03 passaggio al segmento successivo (esercizi a tempo)', () =>
   });
 });
 
-describe('REQ-RUN-04 passaggio al segmento successivo (esercizi a ripetizioni)', () => {
+describe('REQ-RUN-03 passaggio al segmento successivo (esercizi a ripetizioni)', () => {
   it('un esercizio a ripetizioni passa al successivo entro un frame dal limite', () => {
     const timeline = timelineOf([reps('squat', 6), reps('squat', 4)]);
     const h = createHarness();
@@ -262,7 +271,10 @@ describe('REQ-RUN-04 passaggio al segmento successivo (esercizi a ripetizioni)',
     const t0 = h.time.now;
     runner.start();
     const next = jitter(8);
-    while (runner.getSnapshot().state.status !== 'finished') h.frame(next());
+    for (let loops = 0; runner.getSnapshot().state.status !== 'finished'; loops++) {
+      guardLoop(loops);
+      h.frame(next());
+    }
     let boundary = t0;
     h.events.forEach((e, i) => {
       if (e.type !== 'SEGMENT_STARTED') return;
@@ -274,7 +286,7 @@ describe('REQ-RUN-04 passaggio al segmento successivo (esercizi a ripetizioni)',
     expect(boundary - t0).toBe(plannedDurationMs(timeline));
   });
 
-  it('REQ-RUN-04: completeReps chiude subito un esercizio a ripetizioni', () => {
+  it('REQ-RUN-03: completeReps chiude subito un esercizio a ripetizioni', () => {
     const timeline = timelineOf([reps('squat', 10), time('plank', 10)]);
     const h = createHarness();
     const runner = createRunner(timeline, h.deps);
@@ -296,7 +308,7 @@ describe('REQ-RUN-04 passaggio al segmento successivo (esercizi a ripetizioni)',
     expect(h.eventTimes[before]).toBe(h.time.now);
   });
 
-  it('REQ-RUN-04: completeReps non chiude un esercizio a tempo', () => {
+  it('REQ-RUN-03: completeReps non chiude un esercizio a tempo', () => {
     const timeline = timelineOf([time('plank', 10)]);
     const h = createHarness();
     const runner = createRunner(timeline, h.deps);
@@ -325,7 +337,8 @@ describe('REQ-RUN-10 tempo esatto', () => {
     };
     let pauses = 0;
     let frames = 0;
-    while (runner.getSnapshot().state.status !== 'finished') {
+    for (let loops = 0; runner.getSnapshot().state.status !== 'finished'; loops++) {
+      guardLoop(loops);
       h.frame(next());
       frames++;
       const state = runner.getSnapshot().state;
@@ -529,7 +542,8 @@ describe('Eventi verso feedback', () => {
     step(engineStart);
     const next = jitter(21);
     let n = 0;
-    while (runner.getSnapshot().state.status !== 'finished') {
+    for (let loops = 0; runner.getSnapshot().state.status !== 'finished'; loops++) {
+      guardLoop(loops);
       n++;
       if (n === 100) {
         runner.pause();
@@ -577,7 +591,7 @@ describe('Eventi verso feedback', () => {
   });
 });
 
-describe('REQ-RUN-03 ciclo dei frame', () => {
+describe('REQ-RUN-03 / REQ-RUN-04 ciclo dei frame', () => {
   it('nessun frame in idle; un frame in coda in running; nessuno in pausa e a fine', () => {
     const h = createHarness();
     const runner = createRunner(timelineOf([time('plank', 5)]), h.deps);
@@ -646,7 +660,8 @@ describe('Errori dei segnali (feedback) non fermano il workout', () => {
     const frames: number[] = [];
     const statuses: string[] = [];
     let n = 0;
-    while (runner.getSnapshot().state.status !== 'finished') {
+    for (let loops = 0; runner.getSnapshot().state.status !== 'finished'; loops++) {
+      guardLoop(loops);
       n++;
       h.frame(16.67);
       if (n === 50) runner.pause();
@@ -670,7 +685,7 @@ describe('Errori dei segnali (feedback) non fermano il workout', () => {
     };
   }
 
-  it('REQ-RUN-12: eccezioni sincrone di unlock, handle e stop: esito identico al caso senza errore', () => {
+  it('REQ-RUN-10 (T-404 istr. 6b): eccezioni sincrone di unlock, handle e stop: esito identico al caso senza errore', () => {
     const ok = scenario(false);
     const bad = scenario(true);
     expect(bad.final).toEqual(ok.final);
@@ -687,7 +702,7 @@ describe('Errori dei segnali (feedback) non fermano il workout', () => {
     expect(ok.handleCalls).toBeGreaterThan(5);
   });
 
-  it('REQ-RUN-12: se handle lancia, il motore, release ed exit proseguono comunque', () => {
+  it('REQ-RUN-10 (T-404 istr. 6b): se handle lancia, il motore, release ed exit proseguono comunque', () => {
     const h = createHarness();
     h.feedback.handle.mockImplementation(() => {
       throw new Error('voce');
@@ -702,7 +717,7 @@ describe('Errori dei segnali (feedback) non fermano il workout', () => {
     expect(h.fullscreen.exit).toHaveBeenCalledTimes(1);
   });
 
-  it('REQ-RUN-12: se stop lancia, dispose completa comunque (rilascio, iscrizione, frame)', () => {
+  it('REQ-RUN-10 (T-404 istr. 6b): se stop lancia, dispose completa comunque (rilascio, iscrizione, frame)', () => {
     const h = createHarness();
     h.feedback.stop.mockImplementation(() => {
       throw new Error('stop');

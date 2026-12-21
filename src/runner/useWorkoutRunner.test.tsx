@@ -148,6 +148,26 @@ describe('useWorkoutRunner', () => {
     expect(result.current.snapshot.state.timeline).toBe(second);
   });
 
+  it('REQ-RUN-09: con un nuovo timeline nessun render usa più il runner vecchio', () => {
+    const t = setup();
+    const first = compile(workout(10), catalog);
+    const second = compile(workout(20), catalog);
+    const seen: unknown[] = [];
+    const { rerender } = renderHook(
+      ({ tl }) => {
+        const result = useWorkoutRunner(tl, t.deps);
+        seen.push(result.snapshot.state.timeline);
+        return result;
+      },
+      { initialProps: { tl: first } },
+    );
+    const before = seen.length;
+    rerender({ tl: second });
+    const after = seen.slice(before);
+    expect(after.length).toBeGreaterThan(0);
+    for (const timeline of after) expect(timeline).toBe(second);
+  });
+
   it('REQ-RUN-09: in StrictMode il runner attivo non è chiuso', () => {
     const t = setup();
     const timeline = compile(workout(10), catalog);
