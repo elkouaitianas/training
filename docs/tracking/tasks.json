@@ -861,22 +861,31 @@
     "deps": [
       "T-401"
     ],
-    "status": "TODO",
-    "owner": null,
-    "developer": null,
+    "status": "CLAIMED",
+    "owner": "claude-dev-501-a",
+    "developer": "claude-dev-501-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": null,
+    "updatedAt": "2026-12-21T22:08:35.778Z",
     "issue": null,
-    "branch": null,
+    "branch": "claude/t-501",
     "commit": null,
     "pr": null,
     "checkpoint": null,
     "reason": null,
     "review": null,
-    "history": []
+    "history": [
+      {
+        "at": "2026-12-21T22:08:35.778Z",
+        "agent": "claude-dev-501-a",
+        "command": "claim",
+        "from": "TODO",
+        "to": "CLAIMED",
+        "branch": "claude/t-501"
+      }
+    ]
   },
   {
     "id": "T-502",
