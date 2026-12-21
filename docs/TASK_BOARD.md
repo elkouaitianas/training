@@ -26,7 +26,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M3 · T-301 | — | DONE | Claude | T-103 | CORE · Suoni set A, voce, vibrazione, tabella dei segnali |
 | M3 · T-302 | — | DONE | Claude | T-103 | CORE · Wake Lock, schermo intero, visibilità → pausa |
 | M4 · T-401 | [#6](https://github.com/elkouaitianas/training/issues/6) | DONE | codex-dev-401-a | T-001 | UI · Temi scuro/chiaro/automatico, token, font incluso |
-| M4 · T-402 | — | CLAIMED | claude-dev-402-a | T-202, T-401 | UI · Schermate esercizio, transizione, riposo (layout Tappetino, giro e tempo in piccolo, fascia, respiro), verticale e orizzontale |
+| M4 · T-402 | — | IN_PROGRESS | claude-dev-402-a | T-202, T-401 | UI · Schermate esercizio, transizione, riposo (layout Tappetino, giro e tempo in piccolo, fascia, respiro), verticale e orizzontale |
 | M4 · T-403 | — | TODO | — | T-402 | UI · Schermata di pausa, conferma Termina, riepilogo finale |
 | M4 · T-404 | [#8](https://github.com/elkouaitianas/training/issues/8) | DONE | claude-dev-404-a | T-103, T-301, T-302 | CORE · Runner&#58; ciclo rAF, motore, segnali, piattaforma |
 | M4 · T-405 | — | TODO | — | T-402, T-403, T-404 | TEST · E2E del primo workout completo con 3–4 esercizi di prova |
