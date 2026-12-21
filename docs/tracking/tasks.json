@@ -981,14 +981,14 @@
       "T-501",
       "T-102"
     ],
-    "status": "CLAIMED",
+    "status": "IN_PROGRESS",
     "owner": "claude-dev-502-a",
     "developer": "claude-dev-502-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-21T22:46:18.160Z",
+    "updatedAt": "2026-12-21T22:46:21.162Z",
     "issue": null,
     "branch": "claude/t-502",
     "commit": null,
@@ -1004,6 +1004,13 @@
         "from": "TODO",
         "to": "CLAIMED",
         "branch": "claude/t-502"
+      },
+      {
+        "at": "2026-12-21T22:46:21.162Z",
+        "agent": "claude-dev-502-a",
+        "command": "start",
+        "from": "CLAIMED",
+        "to": "IN_PROGRESS"
       }
     ]
   },
