@@ -872,14 +872,14 @@
       "T-403",
       "T-404"
     ],
-    "status": "CLAIMED",
+    "status": "IN_PROGRESS",
     "owner": "claude-dev-405-a",
     "developer": "claude-dev-405-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-21T22:42:16.314Z",
+    "updatedAt": "2026-12-21T22:42:19.103Z",
     "issue": null,
     "branch": "claude/t-405",
     "commit": null,
@@ -895,6 +895,13 @@
         "from": "TODO",
         "to": "CLAIMED",
         "branch": "claude/t-405"
+      },
+      {
+        "at": "2026-12-21T22:42:19.103Z",
+        "agent": "claude-dev-405-a",
+        "command": "start",
+        "from": "CLAIMED",
+        "to": "IN_PROGRESS"
       }
     ]
   },
