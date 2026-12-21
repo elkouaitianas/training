@@ -9,7 +9,20 @@ const LIMBS = ['armN', 'armF', 'legN', 'legF'] as const;
 type Range = { readonly min: number; readonly max: number };
 
 const isBlank = (v: unknown): boolean => typeof v !== 'string' || v.trim() === '';
-const isObj = (v: unknown): boolean => typeof v === 'object' && v !== null;
+const isObj = (v: unknown): boolean => typeof v === 'object' && v !== null && !Array.isArray(v);
+
+/** Rappresentazione sicura di un valore qualunque nei messaggi (mai eccezioni). */
+function show(v: unknown): string {
+  if (typeof v === 'string') return v;
+  try {
+    return JSON.stringify(v) ?? typeof v;
+  } catch {
+    return '<valore non stampabile>';
+  }
+}
+
+const hasKey = (obj: unknown, key: unknown): boolean =>
+  isObj(obj) && typeof key === 'string' && Object.hasOwn(obj as object, key);
 const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 const isVec = (v: unknown): boolean =>
   Array.isArray(v) && v.length === 2 && v.every((n) => isNum(n));
@@ -48,7 +61,7 @@ function limbMode(limb: LimbSpec | undefined): 'ik' | 'fk' | null {
 }
 
 function validatePose(out: string[], where: string, pose: Pose): void {
-  if (!pose || typeof pose !== 'object') {
+  if (!isObj(pose)) {
     out.push(`${where}: posa non valida`);
     return;
   }
@@ -74,15 +87,16 @@ function validatePose(out: string[], where: string, pose: Pose): void {
   }
 }
 
-function validateAnimation(out: string[], id: string, anim: AnimationClip): void {
-  const base = `esercizio "${id}", animazione`;
-  if (!anim || typeof anim !== 'object') {
+function validateAnimation(out: string[], id: unknown, anim: AnimationClip): void {
+  const base = `esercizio "${show(id)}", animazione`;
+  if (!isObj(anim)) {
     out.push(`${base}: mancante`);
     return;
   }
-  const names = Object.keys(anim.poses ?? {});
+  const poses: Record<string, Pose> = isObj(anim.poses) ? anim.poses : {};
+  const names = Object.keys(poses);
   if (names.length < 2) out.push(`${base}: servono almeno 2 pose`);
-  for (const n of names) validatePose(out, `${base}, posa "${n}"`, anim.poses[n] as Pose);
+  for (const n of names) validatePose(out, `${base}, posa "${n}"`, poses[n] as Pose);
   const cycle = Array.isArray(anim.cycle) ? anim.cycle : [];
   if (cycle.length < 2) out.push(`${base}: il ciclo deve avere almeno 2 passi`);
   cycle.forEach((c, i) => {
@@ -91,9 +105,9 @@ function validateAnimation(out: string[], id: string, anim: AnimationClip): void
       out.push(`${w}: passo non valido`);
       return;
     }
-    if (!Object.hasOwn(anim.poses ?? {}, c.pose)) out.push(`${w}: posa "${c.pose}" inesistente`);
+    if (!hasKey(poses, c.pose)) out.push(`${w}: posa "${show(c.pose)}" inesistente`);
     if (!isNum(c.hold) || c.hold < 0 || c.hold >= 1) {
-      out.push(`${w}: hold deve essere un numero in [0, 1) (valore ${String(c.hold)})`);
+      out.push(`${w}: hold deve essere un numero in [0, 1) (valore ${show(c.hold)})`);
     }
   });
   if (anim.repsPerCycle !== 1 && anim.repsPerCycle !== 2) {
@@ -101,18 +115,18 @@ function validateAnimation(out: string[], id: string, anim: AnimationClip): void
   }
   if (typeof anim.mat !== 'boolean') out.push(`${base}: mat deve essere vero o falso`);
   if (!Array.isArray(anim.focus)) out.push(`${base}: focus deve essere un elenco`);
+  else if (anim.focus.some(isBlank)) out.push(`${base}: focus contiene voci vuote o non testuali`);
   for (const limb of LIMBS) {
-    const modes = new Set(
-      names.map((n) => limbMode(anim.poses[n]?.[limb])).filter((m) => m !== null),
-    );
+    const modes = new Set(names.map((n) => limbMode(poses[n]?.[limb])).filter((m) => m !== null));
     if (modes.size > 1) out.push(`${base}: ${limb} mescola ik e fk tra le pose`);
   }
 }
 
 /** Valida un esercizio (REQ-EX-01). Restituisce messaggi in italiano, vuoto se valido. */
 export function validateExercise(ex: Exercise): string[] {
+  if (!isObj(ex)) return ['esercizio: dati non validi'];
   const out: string[] = [];
-  const where = `esercizio "${ex.id}"`;
+  const where = `esercizio "${show(ex.id)}"`;
   if (isBlank(ex.id)) out.push('esercizio: id vuoto');
   for (const f of ['name', 'spokenName', 'description'] as const) {
     if (isBlank(ex[f])) out.push(`${where}: ${f} vuoto`);
@@ -135,8 +149,9 @@ export function validateExercise(ex: Exercise): string[] {
 
 /** Valida un workout rispetto al catalogo (REQ-WK-01…04, REQ-WK-06). */
 export function validateWorkout(w: Workout, catalog: Catalog): string[] {
+  if (!isObj(w)) return ['workout: dati non validi'];
   const out: string[] = [];
-  const where = `workout "${w.id}"`;
+  const where = `workout "${show(w.id)}"`;
   if (isBlank(w.id)) out.push('workout: id vuoto');
   for (const f of ['name', 'description'] as const) {
     if (isBlank(w[f])) out.push(`${where}: ${f} vuoto`);
@@ -180,12 +195,12 @@ export function validateWorkout(w: Workout, catalog: Catalog): string[] {
       if (s.kind === 'reps') checkInt(out, sw, 'reps', s.reps, LIMITS.reps);
       else if (s.kind === 'time') checkInt(out, sw, 'seconds', s.seconds, LIMITS.seconds);
       else out.push(`${sw}: kind non valido (atteso "reps" o "time")`);
-      const ex = Object.hasOwn(catalog, s.exerciseId) ? catalog[s.exerciseId] : undefined;
-      if (!ex) {
-        out.push(`${sw}: esercizio "${s.exerciseId}" non presente nel catalogo`);
+      const ex = hasKey(catalog, s.exerciseId) ? catalog[s.exerciseId] : undefined;
+      if (!ex || !isObj(ex)) {
+        out.push(`${sw}: esercizio "${show(s.exerciseId)}" non presente nel catalogo`);
       } else if (ex.equipment === 'tappetino' && w.equipment !== 'tappetino') {
         out.push(
-          `${sw}: l'esercizio "${s.exerciseId}" richiede il tappetino ma il workout ha attrezzatura "${w.equipment}"`,
+          `${sw}: l'esercizio "${show(s.exerciseId)}" richiede il tappetino ma il workout ha attrezzatura "${show(w.equipment)}"`,
         );
       }
     });
@@ -195,6 +210,7 @@ export function validateWorkout(w: Workout, catalog: Catalog): string[] {
 
 /** Valida il catalogo: ogni esercizio, chiavi coerenti, varianti presenti, nomi parlati. */
 export function validateCatalog(c: Catalog): string[] {
+  if (!isObj(c)) return ['catalogo: dati non validi'];
   const out: string[] = [];
   for (const [key, ex] of Object.entries(c)) {
     if (!isObj(ex)) {
@@ -202,13 +218,15 @@ export function validateCatalog(c: Catalog): string[] {
       continue;
     }
     if (ex.id !== key) {
-      out.push(`catalogo: la chiave "${key}" non coincide con l'id dell'esercizio "${ex.id}"`);
+      out.push(
+        `catalogo: la chiave "${key}" non coincide con l'id dell'esercizio "${show(ex.id)}"`,
+      );
     }
     out.push(...validateExercise(ex));
     for (const f of ['easierId', 'harderId'] as const) {
       const ref = ex[f];
-      if (ref !== undefined && !Object.hasOwn(c, ref)) {
-        out.push(`esercizio "${ex.id}": ${f} "${ref}" non presente nel catalogo`);
+      if (ref !== undefined && !hasKey(c, ref)) {
+        out.push(`esercizio "${show(ex.id)}": ${f} "${show(ref)}" non presente nel catalogo`);
       }
     }
   }

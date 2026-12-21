@@ -1,3 +1,4 @@
+import * as fc from 'fast-check';
 import { DEFAULTS, LIMITS } from './limits';
 import type { Catalog, Exercise, Pose, Workout } from './types';
 import { validateCatalog, validateExercise, validateWorkout } from './validate';
@@ -509,5 +510,109 @@ describe('REQ-WK-01/EX-01: elementi null negli elenchi', () => {
     const e = ex('squat');
     const broken = { ...e, animation: { ...e.animation, cycle: 'xx' } } as unknown as Exercise;
     expect(has(validateExercise(broken), 'almeno 2 passi')).toBe(true);
+  });
+});
+
+describe('REQ-WK-01/EX-01: robustezza su qualunque dato JSON', () => {
+  const evil = () => JSON.parse('{"toString":1}') as never;
+
+  it('REQ-WK-01: radice nulla per le tre funzioni dà un solo messaggio', () => {
+    expect(validateWorkout(null as never, catalog)).toEqual(['workout: dati non validi']);
+    expect(validateExercise(null as never)).toEqual(['esercizio: dati non validi']);
+    expect(validateCatalog(null as never)).toEqual(['catalogo: dati non validi']);
+  });
+
+  it('REQ-WK-01: catalogo nullo in validateWorkout: ogni esercizio è assente', () => {
+    const msgs = validateWorkout(workout(), null as never);
+    expect(has(msgs, 'esercizio "squat" non presente nel catalogo')).toBe(true);
+  });
+
+  it('REQ-WK-01: id con toString proprio non lancia eccezioni', () => {
+    const w = workout({ id: evil(), blocks: [] });
+    expect(validateWorkout(w, catalog)).toContain(
+      'workout "{"toString":1}": serve almeno un blocco',
+    );
+    const e = ex('a', { id: evil(), muscles: [] });
+    expect(has(validateExercise(e), 'esercizio "{"toString":1}": muscles')).toBe(true);
+  });
+
+  it('REQ-WK-01: exerciseId con toString proprio è assente dal catalogo', () => {
+    const w = workout();
+    w.blocks = [{ ...w.blocks[0]!, steps: [{ kind: 'reps', exerciseId: evil(), reps: 5 }] }];
+    expect(has(validateWorkout(w, catalog), 'non presente nel catalogo')).toBe(true);
+  });
+
+  it('REQ-ANI-01: pose e hold con toString proprio non lanciano eccezioni', () => {
+    const e = ex('squat');
+    const broken = {
+      ...e,
+      animation: { ...e.animation, cycle: [{ pose: evil(), hold: evil() }, e.animation.cycle[1]] },
+    } as unknown as Exercise;
+    const msgs = validateExercise(broken);
+    expect(has(msgs, 'inesistente')).toBe(true);
+    expect(has(msgs, 'hold deve essere')).toBe(true);
+  });
+
+  it('REQ-WK-02: blocco [] è non valido', () => {
+    const w = workout({ blocks: [[] as never] });
+    expect(validateWorkout(w, catalog)).toContain('workout "w1", blocco 1: blocco non valido');
+  });
+
+  it('REQ-ANI-01: focus con null è rifiutato', () => {
+    const e = ex('squat');
+    const broken = { ...e, animation: { ...e.animation, focus: [null] } } as unknown as Exercise;
+    expect(has(validateExercise(broken), 'focus contiene voci vuote')).toBe(true);
+  });
+
+  // Fuzz deterministico: valori JSON arbitrari sostituiti in un punto casuale di un dato valido.
+  const jsonArb = fc.jsonValue();
+  const pick = (base: unknown, repl: unknown, path: number[]): unknown => {
+    if (path.length === 0 || typeof base !== 'object' || base === null) return repl;
+    const keys = Object.keys(base);
+    if (keys.length === 0) return repl;
+    const key = keys[path[0]! % keys.length]!;
+    const copy: Record<string, unknown> | unknown[] = Array.isArray(base) ? [...base] : { ...base };
+    (copy as Record<string, unknown>)[key] = pick(
+      (base as Record<string, unknown>)[key],
+      repl,
+      path.slice(1),
+    );
+    return copy;
+  };
+  const sub = fc.record({ repl: jsonArb, path: fc.array(fc.nat(50), { maxLength: 6 }) });
+  const run = (arb: fc.Arbitrary<unknown>, fn: (v: never) => string[]) =>
+    fc.assert(
+      fc.property(arb, (v) => {
+        const r = fn(v as never);
+        return Array.isArray(r) && r.every((m) => typeof m === 'string');
+      }),
+      { seed: 20261221, numRuns: 3000 },
+    );
+
+  it('REQ-WK-01: fuzz di validateWorkout, nessuna eccezione', () => {
+    const base = { ...workout(), blocks: workout().blocks };
+    run(
+      sub.map(({ repl, path }) => pick(base, repl, path)),
+      (v) => validateWorkout(v, catalog),
+    );
+    run(jsonArb, (v) => validateWorkout(v, catalog));
+    run(jsonArb, (v) => validateWorkout(workout(), v));
+  });
+
+  it('REQ-EX-01: fuzz di validateExercise, nessuna eccezione', () => {
+    const base = ex('squat', { easierId: 'a' });
+    run(
+      sub.map(({ repl, path }) => pick(base, repl, path)),
+      (v) => validateExercise(v),
+    );
+    run(jsonArb, (v) => validateExercise(v));
+  });
+
+  it('REQ-EX-01: fuzz di validateCatalog, nessuna eccezione', () => {
+    run(
+      sub.map(({ repl, path }) => pick(catalog, repl, path)),
+      (v) => validateCatalog(v),
+    );
+    run(jsonArb, (v) => validateCatalog(v));
   });
 });
