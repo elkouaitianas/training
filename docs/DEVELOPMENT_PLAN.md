@@ -107,7 +107,7 @@ Legenda agenti: CORE = DEV-CORE · UI = DEV-UI · ANIM = DEV-ANIM · TEST = Test
 | ID | Agente | Descrizione | Requisiti | Dipende da | File | Criteri di accettazione | Test |
 |---|---|---|---|---|---|---|---|
 | T-701 | Opus | Approvazione di `CONTENT_PLAN.md` | EX-04 | — | `docs/CONTENT_PLAN.md` | **Approvato da te** | — |
-| T-702 | ANIM | 27 esercizi: dati, pose, nomi parlati | EX-01…05, ANI-01 | T-203, T-701 | `content/exercises/` | Ogni esercizio validato; animazione rivista visivamente dal Reviewer | Validatore; ancoraggi; screenshot |
+| T-702 | ANIM | 27 esercizi: dati, pose, nomi parlati | EX-01…05, ANI-01 | T-203, T-701 | `content/exercises/` | Ogni esercizio validato; animazione rivista visivamente dal Reviewer; ogni clip di esercizio rispetta l'ancoraggio ≤ 1 unità, con un test che non ammette eccezioni (osservazione da T-201) | Validatore; ancoraggi; screenshot |
 | T-703 | CORE | 12 workout | EX-04, HOME-02, HOME-03 | T-702 | `content/workouts/` | ≥ 2 per categoria; durate nei filtri | Validatore; durata calcolata |
 | T-704 | Tu | Ascolto dei nomi parlati sul telefono | EX-05 | T-702 | checklist | Nessun nome pronunciato male | M |
 
