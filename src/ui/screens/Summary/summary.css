@@ -1,0 +1,74 @@
+/* Riepilogo nello stile "Tappetino". Colori solo dai token del tema. */
+.summary {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px max(22px, calc(50% - 20rem)) 22px;
+  overflow-y: auto;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+.summary-title {
+  margin: 0;
+  font-size: clamp(2.2rem, 10vmin, 4.2rem);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.summary-list {
+  margin: 0 0 auto;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  border-bottom: 2px solid var(--band);
+}
+
+.summary-row dt {
+  font-size: clamp(1.1rem, 4.8vmin, 1.6rem);
+  color: var(--muted);
+}
+
+.summary-row dd {
+  margin: 0;
+  font-size: clamp(2rem, 9vmin, 3.6rem);
+  font-weight: 800;
+  color: var(--work);
+  font-variant-numeric: tabular-nums;
+}
+
+.summary-button {
+  flex-shrink: 0;
+  min-height: 64px;
+  border: 0;
+  border-radius: 16px;
+  font: inherit;
+  font-size: clamp(1.2rem, 5vmin, 1.6rem);
+  font-weight: 700;
+  color: var(--onaccent);
+  background: var(--work);
+  cursor: pointer;
+}
+
+@media (max-height: 420px) {
+  .summary {
+    gap: 8px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+
+  .summary-title {
+    font-size: 2.2rem;
+  }
+
+  .summary-row dd {
+    font-size: 2rem;
+  }
+}

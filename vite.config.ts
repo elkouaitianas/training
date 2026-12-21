@@ -20,6 +20,7 @@ export default defineConfig({
         'src/platform/**',
         'src/runner/**',
         'src/ui/screens/Run/**',
+        'src/ui/screens/{Pause,Summary,Workout}/**',
       ],
       exclude: ['**/*.test.{ts,tsx}', '**/index.ts'],
       // Soglie per area (TEST_STRATEGY §3). Le cartelle ancora vuote non fanno fallire il comando.
@@ -32,6 +33,7 @@ export default defineConfig({
         'src/platform/**': { lines: 85, branches: 80 },
         'src/runner/**': { lines: 90, branches: 85 },
         'src/ui/screens/Run/**': { lines: 90, branches: 85 },
+        'src/ui/screens/{Pause,Summary,Workout}/**': { lines: 90, branches: 85 },
       },
     },
   },
