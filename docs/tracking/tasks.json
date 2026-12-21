@@ -335,14 +335,14 @@
       "T-201",
       "T-401"
     ],
-    "status": "CLAIMED",
+    "status": "IN_PROGRESS",
     "owner": "claude-dev-202-a",
     "developer": "claude-dev-202-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-21T21:12:00.818Z",
+    "updatedAt": "2026-12-21T21:12:03.174Z",
     "issue": null,
     "branch": "claude/t-202",
     "commit": null,
@@ -358,6 +358,13 @@
         "from": "TODO",
         "to": "CLAIMED",
         "branch": "claude/t-202"
+      },
+      {
+        "at": "2026-12-21T21:12:03.174Z",
+        "agent": "claude-dev-202-a",
+        "command": "start",
+        "from": "CLAIMED",
+        "to": "IN_PROGRESS"
       }
     ]
   },
