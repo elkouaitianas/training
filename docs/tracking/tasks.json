@@ -613,14 +613,14 @@
       "T-202",
       "T-401"
     ],
-    "status": "APPROVED",
+    "status": "DONE",
     "owner": "claude-dev-402-a",
     "developer": "claude-dev-402-a",
     "reviewer": "claude-review-402-b",
     "completedBy": "claude-dev-402-a",
-    "integratedBy": null,
+    "integratedBy": "claude-pm",
     "rounds": 2,
-    "updatedAt": "2026-12-21T21:43:13.337Z",
+    "updatedAt": "2026-12-21T21:48:21.805Z",
     "issue": 16,
     "branch": "claude/t-402",
     "commit": "b04c51d61c2c96530ec98bdfec2729767dd9ff81",
@@ -678,6 +678,14 @@
         "to": "APPROVED",
         "commit": "b04c51d61c2c96530ec98bdfec2729767dd9ff81",
         "review": "docs/reviews/T-402-r2.md"
+      },
+      {
+        "at": "2026-12-21T21:48:21.805Z",
+        "agent": "claude-pm",
+        "command": "done",
+        "from": "APPROVED",
+        "to": "DONE",
+        "commit": "b04c51d61c2c96530ec98bdfec2729767dd9ff81"
       }
     ],
     "rejections": 1
