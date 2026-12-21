@@ -1075,14 +1075,14 @@
       "T-501",
       "T-402"
     ],
-    "status": "APPROVED",
+    "status": "DONE",
     "owner": "claude-dev-503-a",
     "developer": "claude-dev-503-a",
     "reviewer": "claude-review-503-b",
     "completedBy": "claude-dev-503-a",
-    "integratedBy": null,
+    "integratedBy": "claude-pm",
     "rounds": 2,
-    "updatedAt": "2026-12-21T23:41:49.149Z",
+    "updatedAt": "2026-12-21T23:44:11.547Z",
     "issue": 22,
     "branch": "claude/t-503",
     "commit": "ec6e5aba4710ebdbe9bd2e4401bf6ed4528f28da",
@@ -1140,6 +1140,14 @@
         "to": "APPROVED",
         "commit": "ec6e5aba4710ebdbe9bd2e4401bf6ed4528f28da",
         "review": "docs/reviews/T-503-r2.md"
+      },
+      {
+        "at": "2026-12-21T23:44:11.547Z",
+        "agent": "claude-pm",
+        "command": "done",
+        "from": "APPROVED",
+        "to": "DONE",
+        "commit": "ec6e5aba4710ebdbe9bd2e4401bf6ed4528f28da"
       }
     ],
     "rejections": 1
