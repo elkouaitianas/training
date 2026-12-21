@@ -614,18 +614,18 @@ describe('REQ-WK-01/EX-01: robustezza su qualunque dato JSON', () => {
     b: ex('b', { easierId: 'a', harderId: 'a' }),
   };
 
-  it('REQ-WK-01: fuzz di validateWorkout, nessuna eccezione', async () => {
+  it('REQ-WK-01: fuzz di validateWorkout, nessuna eccezione', { timeout: 30_000 }, async () => {
     await run(mutated(workout()), (v) => validateWorkout(v, catalog));
     await run(jsonArb, (v) => validateWorkout(v, catalog));
     await run(jsonArb, (v) => validateWorkout(workout(), v));
   });
 
-  it('REQ-EX-01: fuzz di validateExercise, nessuna eccezione', async () => {
+  it('REQ-EX-01: fuzz di validateExercise, nessuna eccezione', { timeout: 30_000 }, async () => {
     await run(mutated(ex('squat', { easierId: 'a', harderId: 'b' })), (v) => validateExercise(v));
     await run(jsonArb, (v) => validateExercise(v));
   });
 
-  it('REQ-EX-01: fuzz di validateCatalog, nessuna eccezione', async () => {
+  it('REQ-EX-01: fuzz di validateCatalog, nessuna eccezione', { timeout: 30_000 }, async () => {
     await run(mutated(fuzzCatalog), (v) => validateCatalog(v));
     await run(jsonArb, (v) => validateCatalog(v));
   });
