@@ -1,14 +1,13 @@
 # PRODUCT REQUIREMENTS – Home Workout v1
 
-Versione: **0.9 (CANDIDATA ALL'APPROVAZIONE)** · Data: 2026-12-21 · Stato: in attesa di approvazione dell'utente (fine Fase 2)
+Versione: **1.1 (APPROVATA)** · Data: 2026-12-21 · Stato: approvata dall'utente (D-039; v1.1: CR-01 = D-044, CR-02 = D-045, LATER-08 = D-046). Modifiche solo con nuova approvazione.
 
-Fonti: richiesta iniziale dell'utente, decisioni D-001…D-036 (`DECISIONS_LOG.md`), prototipi in `prototypes/`.
+Fonti: richiesta iniziale dell'utente, decisioni D-001…D-039 (`DECISIONS_LOG.md`), prototipi in `prototypes/`.
 
 ## Convenzioni
 
 - **Priorità**: MUST (obbligatorio per la v1), SHOULD (atteso nella v1, rinviabile solo con approvazione dell'utente), LATER (dopo la v1).
 - **Verifica**: U = test unitario · C = test di componente · E = test end-to-end (Playwright, emulazione Android) · M = prova manuale su telefono Android reale · R = revisione del Requirements Reviewer.
-- I requisiti marcati **⚠** dipendono da una domanda aperta (sezione 13).
 - Un requisito cambia solo con approvazione dell'utente, registrata in `DECISIONS_LOG.md`.
 
 ## Glossario
@@ -72,7 +71,7 @@ Principio (D-014): durante il workout **solo** le informazioni essenziali, leggi
 
 | ID | Requisito | Priorità | Criteri di accettazione | Dipendenze | Verifica |
 |---|---|---|---|---|---|
-| REQ-RUN-01 | La schermata esercizio mostra solo: numero (ripetizioni o secondi), nome, animazione, fascia di avanzamento, Pausa, Salta ⚠ (giro e tempo trascorso: vedi Q-01) | MUST | Nessun testo di istruzioni durante l'esercizio | REQ-ANI-01 | C, R |
+| REQ-RUN-01 | La schermata esercizio mostra solo: numero (ripetizioni o secondi), nome, animazione, fascia di avanzamento, Pausa, Salta, e **in piccolo** giro corrente/totale e tempo trascorso (D-038) | MUST | Nessun testo di istruzioni durante l'esercizio; giro e tempo in colore attenuato, in alto | REQ-ANI-01 | C, R |
 | REQ-RUN-02 | Leggibilità a distanza | MUST | Numero ≥ 18% dell'altezza dello schermo in verticale; nome ≥ 5%; contrasto testo ≥ 7:1, numeri colorati ≥ 6:1, in entrambi i temi | REQ-UI-01 | C, M |
 | REQ-RUN-03 | Esercizio a ripetizioni: avanza da solo dopo il tempo stimato; un tocco ovunque (fuori dai pulsanti) lo chiude prima (D-016) | MUST | Avanzamento al secondo previsto ± 100 ms; il tocco passa subito alla fase successiva | REQ-WK-05 | U, E |
 | REQ-RUN-04 | Esercizio a tempo: conto alla rovescia, avanzamento automatico allo zero | MUST | ± 100 ms rispetto all'orologio di sistema | — | U |
@@ -96,7 +95,7 @@ Principio (D-014): durante il workout **solo** le informazioni essenziali, leggi
 | ID | Requisito | Priorità | Criteri di accettazione | Dipendenze | Verifica |
 |---|---|---|---|---|---|
 | REQ-UI-01 | Tema **Scuro**, **Chiaro** e **Automatico** (segue il telefono) (D-032, D-036) | MUST | Tutti i colori passano da variabili di tema; scelta salvata | REQ-DATA-01 | C, E |
-| REQ-UI-02 | Home, schermata prima della partenza, storico e impostazioni usano lo stesso linguaggio visivo del Tappetino | MUST | Bozze approvate dall'utente in Fase 3, prima dello sviluppo | REQ-RUN-16 | R |
+| REQ-UI-02 | Home, schermata prima della partenza, storico e impostazioni usano lo stesso linguaggio visivo del Tappetino | MUST | Bozze approvate dall'utente prima dello sviluppo di queste schermate (T-501) | REQ-RUN-16 | R |
 | REQ-SET-01 | Impostazioni: tema, suoni, voce, vibrazione | MUST | Ogni impostazione si applica subito e resta dopo il riavvio | REQ-DATA-01 | C, E |
 
 ## 7. Animazioni
@@ -136,7 +135,7 @@ Principio (D-014): durante il workout **solo** le informazioni essenziali, leggi
 | ID | Requisito | Priorità | Criteri di accettazione | Dipendenze | Verifica |
 |---|---|---|---|---|---|
 | REQ-DATA-01 | Dati solo locali (IndexedDB), nessun server (D-003) | MUST | Nessuna richiesta di rete dopo il primo caricamento | — | E |
-| REQ-DATA-02 | Esportazione e importazione in JSON di storico, impostazioni e workout modificati | SHOULD | L'import di un export produce dati identici | REQ-DATA-01 | U |
+| REQ-DATA-02 | Esportazione e importazione in JSON di storico e impostazioni | SHOULD | L'import di un export produce dati identici | REQ-DATA-01 | U |
 | REQ-NFR-01 | PWA installabile su Android, funzionante offline | MUST | Installazione da Chrome; workout completo in modalità aereo | — | M |
 | REQ-NFR-02 | Interfaccia in italiano (D-004) | MUST | Nessun testo in altre lingue, salvo i nomi di esercizi ammessi da REQ-EX-05 | — | R |
 | REQ-NFR-03 | Avvio rapido | SHOULD | Home visibile in < 2 s su telefono di fascia media, dopo l'installazione | — | M |
@@ -156,9 +155,4 @@ Principio (D-014): durante il workout **solo** le informazioni essenziali, leggi
 | LATER-05 | Sostituzione di un esercizio durante il workout | Richiesta iniziale §6 |
 | LATER-06 | Modalità "ripeti fino alla durata stabilita" | D-025 |
 | LATER-07 | Generazione automatica di workout nuovi per "Ho X minuti" | D-026 |
-
-## 13. Domande aperte
-
-| ID | Domanda | Requisiti collegati |
-|---|---|---|
-| Q-01 | La richiesta iniziale chiedeva **giro corrente** e **tempo trascorso** sulla schermata esercizio; il layout Tappetino li mostra solo in pausa. Mostrarli in piccolo, o solo in pausa? | REQ-RUN-01, REQ-RUN-09 |
+| LATER-08 | Vista frontale della figura ed esercizi visibili solo di fronte (jumping jack, torsioni russe…) | D-046 |

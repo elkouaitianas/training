@@ -42,3 +42,16 @@ Stati: **APPROVATA** (decisa dall'utente), **PROPOSTA** (in attesa dell'utente),
 | D-035 | 2026-12-21 | Riposo: respiro guidato nella prima parte, negli ultimi 5 s anteprima del prossimo esercizio (= transizione) | Utente | APPROVATA |
 | D-036 | 2026-12-21 | Tema con 3 opzioni: Scuro, Chiaro, Automatico | Utente | APPROVATA |
 | D-037 | 2026-12-21 | Colori del tema chiaro scuriti per un contrasto ≥ 6:1 dei numeri (esercizio `#08624C`, transizione `#97391A`, riposo `#5236C8`) | Opus (correzione tecnica) | APPROVATA |
+| D-038 | 2026-12-21 | Q-01: giro corrente e tempo trascorso visibili in piccolo durante esercizio, transizione e riposo (aggiunti al prototipo di riferimento `prototypes/layout-lab-3/`) | Utente | APPROVATA |
+| D-039 | 2026-12-21 | Requisiti v1.0 approvati (`PRODUCT_REQUIREMENTS.md`). Fine Fase 2 | Utente | APPROVATA |
+| D-040 | 2026-12-21 | Piano di sviluppo M0–M8 (`DEVELOPMENT_PLAN.md`) | Opus | APPROVATA |
+| D-041 | 2026-12-21 | TD-01…TD-05 (`TECHNICAL_ARCHITECTURE.md` §13): niente libreria di routing; fast-check per i test; screenshot Playwright; confini di import per `domain/`; app nella radice del repo | Opus | APPROVATA |
+| D-042 | 2026-12-21 | Una PR per milestone (precisa D-008); merge secondo D-047 | Opus | APPROVATA |
+| D-043 | 2026-12-21 | Modelli degli agenti: Opus per PM e Reviewer; Sonnet per DEV-CORE, DEV-UI, DEV-ANIM, TEST | Opus | APPROVATA |
+| D-044 | 2026-12-21 | CR-01: bozze delle altre schermate approvate prima di svilupparle (T-501), non in Fase 3 | Opus | APPROVATA |
+| D-045 | 2026-12-21 | CR-02: il backup JSON contiene storico e impostazioni, non "workout modificati" | Opus | APPROVATA |
+| D-046 | 2026-12-21 | Contenuti v1: 27 esercizi e 12 workout (`CONTENT_PLAN.md`); LATER-08 vista frontale | Opus | APPROVATA |
+| D-047 | 2026-12-21 | Le PR di milestone si uniscono dopo l'approvazione del Reviewer e con la CI verde, senza attendere l'utente; l'utente interviene solo se il Reviewer segnala problemi (modifica D-042) | Utente | APPROVATA |
+| D-048 | 2026-12-21 | `main` impostato come branch di default | Utente | APPROVATA |
+| D-049 | 2026-12-21 | Piano completo approvato (D-040…D-046). Fine Fase 3; inizio Fase 4 da M0 | Utente | APPROVATA |
+| D-050 | 2026-12-21 | Regola di escalation: dopo 2 respingimenti dello stesso task il PM avvisa subito l'utente; se il task poi passa e la CI è verde, il PM unisce senza attendere (opzione A) | Utente | APPROVATA |
