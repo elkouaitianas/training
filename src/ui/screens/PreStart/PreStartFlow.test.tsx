@@ -126,4 +126,28 @@ describe('PreStartFlow', () => {
     expect(screen.getByRole('img')).toBeInTheDocument();
     expect(request).not.toHaveBeenCalled();
   });
+
+  it('REQ-RUN-09: avvisa l’avvio nel tocco e consegna il tasto Indietro', async () => {
+    const onStart = vi.fn();
+    const backRef: { current: (() => boolean) | null } = { current: null };
+    render(
+      <PreStartFlow
+        workout={workout}
+        exerciseOf={exerciseOf}
+        history={{ add: () => Promise.resolve(1), finish: vi.fn(), list: vi.fn() }}
+        feedback={{ unlock: () => Promise.resolve(), handle: vi.fn(), stop: vi.fn() }}
+        onExit={vi.fn()}
+        onStart={onStart}
+        backRef={backRef}
+      />,
+    );
+    expect(onStart).not.toHaveBeenCalled();
+    expect(backRef.current).toBeNull();
+    await press('Inizia');
+    expect(onStart).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      expect(backRef.current!()).toBe(true);
+    });
+    expect(screen.getByRole('heading', { name: 'In pausa' })).toBeInTheDocument();
+  });
 });

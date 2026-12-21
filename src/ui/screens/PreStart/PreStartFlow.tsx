@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import { useState, type RefObject } from 'react';
 import { flushSync } from 'react-dom';
 import type { Exercise, Workout } from '../../../domain/model/types';
 import type { Feedback } from '../../../feedback';
 import type { HistoryRepo } from '../../../storage';
-import { prefersReducedMotion, WorkoutSession } from '../Workout';
+import { prefersReducedMotion, WorkoutSession, type BackHandler } from '../Workout';
 import { PreStartScreen } from './PreStartScreen';
 
 export interface PreStartFlowProps {
@@ -14,6 +14,10 @@ export interface PreStartFlowProps {
   feedback: Feedback;
   /** Ritorno alla home. */
   onExit: () => void;
+  /** Il workout è partito. Chiamata dentro il tocco su "Inizia". */
+  onStart?: () => void;
+  /** La sessione vi scrive che cosa fa il tasto Indietro. */
+  backRef?: RefObject<BackHandler | null>;
 }
 
 /** Prima della partenza, poi allenamento. Le modifiche valgono solo per questa volta. */
@@ -23,6 +27,8 @@ export function PreStartFlow({
   history,
   feedback,
   onExit,
+  onStart,
+  backRef,
 }: PreStartFlowProps) {
   const [edited, setEdited] = useState(workout);
   const [started, setStarted] = useState(false);
@@ -37,6 +43,7 @@ export function PreStartFlow({
         feedback={feedback}
         onExit={onExit}
         autoStart
+        backRef={backRef}
       />
     );
   }
@@ -47,7 +54,10 @@ export function PreStartFlow({
       onChange={setEdited}
       // `flushSync`: la sessione nasce e chiama `start` dentro il tocco su "Inizia",
       // prima che il gestore finisca (REQ-PRE-04, architettura §9).
-      onStart={() => flushSync(() => setStarted(true))}
+      onStart={() => {
+        flushSync(() => setStarted(true));
+        onStart?.();
+      }}
       onExit={onExit}
       reducedMotion={reducedMotion}
     />

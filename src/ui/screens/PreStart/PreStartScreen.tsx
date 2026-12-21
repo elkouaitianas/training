@@ -1,7 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { cycleSeconds, Figure } from '../../../animation';
-import { plannedDurationMs, type Segment } from '../../../domain/compiler';
+import { plannedDurationMs } from '../../../domain/compiler';
 import type { Exercise, Workout } from '../../../domain/model/types';
+import { WorkoutStrip } from '../../components';
 import { catalogOf, timelineOf } from '../Workout/session';
 import { pad } from '../Workout/summary';
 import { paramValue, stepParam, targetOf, type BlockField, type Param } from './params';
@@ -31,36 +32,6 @@ const ROUND_PARAMS: [BlockField, string][] = [
 function clock(ms: number): string {
   const s = Math.round(ms / 1000);
   return `${Math.floor(s / 60)}:${pad(s % 60)}`;
-}
-
-/** L'allenamento in una striscia: alto = lavoro, basso = cambio e riposo. */
-function Strip({ timeline }: { timeline: Segment[] }) {
-  const ends = timeline.reduce<number[]>(
-    (all, segment) => [...all, (all.at(-1) ?? 0) + segment.durationMs],
-    [],
-  );
-  return (
-    <svg
-      className="pre-strip"
-      viewBox={`0 0 ${ends.at(-1)} 12`}
-      preserveAspectRatio="none"
-      aria-hidden="true"
-    >
-      {timeline.map((segment, i) => {
-        const work = segment.kind === 'exercise';
-        return (
-          <rect
-            key={i}
-            className={`pre-strip-${segment.kind}`}
-            x={ends[i]! - segment.durationMs}
-            width={segment.durationMs}
-            y={work ? 0 : 7}
-            height={work ? 12 : 5}
-          />
-        );
-      })}
-    </svg>
-  );
 }
 
 /** Anteprima in movimento (REQ-PRE-02). Ferma con il movimento ridotto. */
@@ -195,7 +166,7 @@ export function PreStartScreen({
                 {exercises === 1 ? 'esercizio' : 'esercizi'}
               </span>
             </p>
-            <Strip timeline={timeline} />
+            <WorkoutStrip segments={timeline} />
             <div className="pre-legend">
               <span className="pre-legend-work">lavoro</span>
               <span className="pre-legend-change">cambio</span>

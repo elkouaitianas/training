@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import type { Exercise, Workout } from '../../../domain/model/types';
 import type { Feedback } from '../../../feedback';
 import { defaultRunnerDeps, useWorkoutRunner } from '../../../runner';
@@ -19,7 +19,12 @@ export interface WorkoutSessionProps {
   onExit: () => void;
   /** Il genitore monta la sessione nel tocco su "Inizia" (T-503): il workout parte subito. */
   autoStart: boolean;
+  /** Tasto Indietro di Android: la sessione scrive qui la sua risposta. */
+  backRef?: RefObject<BackHandler | null> | undefined;
 }
+
+/** Vero: l'allenamento è in corso e la schermata resta. Falso: si può uscire. */
+export type BackHandler = () => boolean;
 
 const ignore = () => undefined;
 
@@ -31,6 +36,7 @@ export function WorkoutSession({
   feedback,
   onExit,
   autoStart,
+  backRef,
 }: WorkoutSessionProps) {
   // Timeline e dipendenze nascono una volta sola per sessione (T-404, decisione 1).
   const [timeline] = useState(() => timelineOf(workout, exerciseOf));
@@ -50,6 +56,19 @@ export function WorkoutSession({
     // `start` non fa nulla se il runner è già partito.
     if (autoStart) actions.start();
   }, [autoStart, actions]);
+
+  // Indietro durante l'allenamento mette in pausa e non chiude (REQ-RUN-09, D-023).
+  useEffect(() => {
+    if (!backRef) return;
+    backRef.current = () => {
+      if (status === 'finished') return false;
+      actions.pause();
+      return true;
+    };
+    return () => {
+      backRef.current = null;
+    };
+  }, [backRef, status, actions]);
 
   // Gli errori dello storico non fermano l'allenamento (REQ-HIST-01).
   useEffect(() => {

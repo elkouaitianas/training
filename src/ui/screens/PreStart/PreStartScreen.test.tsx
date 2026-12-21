@@ -107,24 +107,19 @@ describe('PreStartScreen', () => {
     expect(rows).toEqual(['Giri e riposi', 'Flessioni10 volte', 'Squat40 s']);
   });
 
-  it('REQ-PRE-01: la striscia ha un tratto per segmento, lungo quanto dura', () => {
+  it('REQ-PRE-01: la striscia segue il workout, anche dopo una modifica', () => {
     mount();
-    const rects = [...document.querySelectorAll('.pre-strip rect')];
-    const shape = rects.slice(0, 6).map((r) => [r.getAttribute('class'), r.getAttribute('width')]);
-    expect(shape).toEqual([
-      ['pre-strip-countdown', '3000'],
-      ['pre-strip-exercise', '24000'],
-      ['pre-strip-transition', '5000'],
-      ['pre-strip-exercise', '40000'],
-      ['pre-strip-rest', '25000'],
-      ['pre-strip-transition', '5000'],
-    ]);
-    expect(document.querySelector('.pre-strip')).toHaveAttribute('viewBox', '0 0 369000 12');
-    expect(rects[1]).toHaveAttribute('x', '3000');
-    expect(rects[1]).toHaveAttribute('height', '12');
-    expect(rects[2]).toHaveAttribute('height', '5');
-    expect(rects[1]).toHaveAttribute('y', '0');
-    expect(rects[2]).toHaveAttribute('y', '7');
+    const widths = () =>
+      [...document.querySelectorAll('rect[data-kind="exercise"]')].map((r) =>
+        r.getAttribute('width'),
+      );
+    expect(widths()).toEqual(Array(4).fill(['24000', '40000']).flat());
+    // Tutti i segmenti: 3-2-1, 8 esercizi, 7 cambi e 3 riposi.
+    expect(document.querySelector('rect[data-kind]')).toHaveAttribute('data-kind', 'countdown');
+    expect(document.querySelectorAll('rect[data-kind]')).toHaveLength(1 + 8 + 7 + 3);
+    press(/Squat/);
+    press('Secondi: più');
+    expect(widths()).toEqual(Array(4).fill(['24000', '45000']).flat());
   });
 
   it('REQ-PRE-01: al singolare e con più blocchi', () => {

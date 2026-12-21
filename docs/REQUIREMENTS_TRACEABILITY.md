@@ -10,12 +10,12 @@ Solo l'Opus PM aggiorna questo file, dopo ogni review approvata.
 
 | Requisito | Task | Verifica | File di test previsti | Stato |
 |---|---|---|---|---|
-| REQ-HOME-01 | T-502 | C, E | `Home.test.tsx`, `home.spec.ts` | NON INIZIATO |
-| REQ-HOME-02 | T-502, T-703 | U, E | `workouts.test.ts`, `home.spec.ts` | NON INIZIATO |
-| REQ-HOME-03 | T-502, T-703 | C, E | `Home.test.tsx` | NON INIZIATO |
-| REQ-HOME-04 | T-502 | C, E | `Home.test.tsx`, `home.spec.ts` | NON INIZIATO |
+| REQ-HOME-01 | T-502 | C, E | `Home.test.tsx`, `home.spec.ts` | APPROVATO (T-502) |
+| REQ-HOME-02 | T-502, T-703 | U, E | `workouts.test.ts`, `home.spec.ts` | IN SVILUPPO (T-502, T-703 APPROVATI; E con il catalogo reale in T-503) |
+| REQ-HOME-03 | T-502, T-703 | C, E | `Home.test.tsx` | IN SVILUPPO (T-502, T-703 APPROVATI; E con il catalogo reale in T-503) |
+| REQ-HOME-04 | T-502 | C, E | `Home.test.tsx`, `home.spec.ts` | APPROVATO (T-502) |
 | REQ-HOME-05 | T-505 | E | `suggest.spec.ts` | NON INIZIATO |
-| REQ-HOME-06 | T-502 | C | `Home.test.tsx` | NON INIZIATO |
+| REQ-HOME-06 | T-502 | C | `Home.test.tsx` | APPROVATO (T-502) |
 | REQ-WK-01 | T-101 | U | `validate.test.ts` | APPROVATO |
 | REQ-WK-02 | T-101 | U | `validate.test.ts` | APPROVATO |
 | REQ-WK-03 | T-101 | U | `validate.test.ts` | APPROVATO |
@@ -26,7 +26,7 @@ Solo l'Opus PM aggiorna questo file, dopo ogni review approvata.
 | REQ-EX-01 | T-101, T-702 | U | `exercises.test.ts` | APPROVATO (T-101, T-702) |
 | REQ-EX-02 | T-701, T-702 | R | revisione dei contenuti | APPROVATO (T-701, T-702; revisione visiva T-702-r1/r2) |
 | REQ-EX-03 | T-702 | U | `exercises.test.ts` | APPROVATO (T-702) |
-| REQ-EX-04 | T-701, T-702, T-703 | U | `exercises.test.ts`, `workouts.test.ts` | IN SVILUPPO (T-701, T-702 APPROVATI; T-703 da fare) |
+| REQ-EX-04 | T-701, T-702, T-703 | U | `exercises.test.ts`, `workouts.test.ts` | APPROVATO (T-701, T-702, T-703) |
 | REQ-EX-05 | T-101, T-702, T-704 | U, M | `exercises.test.ts` | IN SVILUPPO (T-101, T-702 APPROVATI; M in T-704) |
 | REQ-PRE-01 | T-503 | C, E | `PreWorkout.test.tsx` | NON INIZIATO |
 | REQ-PRE-02 | T-503 | C, E | `PreWorkout.test.tsx`, `prestart.spec.ts` | NON INIZIATO |

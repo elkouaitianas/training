@@ -114,24 +114,6 @@
   font-size: 1.35rem;
 }
 
-.pre-strip {
-  width: 100%;
-  height: 12px;
-}
-
-.pre-strip-exercise {
-  fill: var(--work);
-}
-
-.pre-strip-countdown,
-.pre-strip-transition {
-  fill: var(--prep);
-}
-
-.pre-strip-rest {
-  fill: var(--rest);
-}
-
 .pre-legend {
   display: flex;
   flex-wrap: wrap;
