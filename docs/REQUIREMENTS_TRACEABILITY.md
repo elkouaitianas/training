@@ -10,12 +10,12 @@ Solo l'Opus PM aggiorna questo file, dopo ogni review approvata.
 
 | Requisito | Task | Verifica | File di test previsti | Stato |
 |---|---|---|---|---|
-| REQ-HOME-01 | T-502 | C, E | `Home.test.tsx`, `home.spec.ts` | NON INIZIATO |
-| REQ-HOME-02 | T-502, T-703 | U, E | `workouts.test.ts`, `home.spec.ts` | IN SVILUPPO (T-703 APPROVATO; T-502 da fare) |
-| REQ-HOME-03 | T-502, T-703 | C, E | `Home.test.tsx` | IN SVILUPPO (T-703 APPROVATO; T-502 da fare) |
-| REQ-HOME-04 | T-502 | C, E | `Home.test.tsx`, `home.spec.ts` | NON INIZIATO |
+| REQ-HOME-01 | T-502 | C, E | `Home.test.tsx`, `home.spec.ts` | APPROVATO (T-502) |
+| REQ-HOME-02 | T-502, T-703 | U, E | `workouts.test.ts`, `home.spec.ts` | IN SVILUPPO (T-502, T-703 APPROVATI; E con il catalogo reale in T-503) |
+| REQ-HOME-03 | T-502, T-703 | C, E | `Home.test.tsx` | IN SVILUPPO (T-502, T-703 APPROVATI; E con il catalogo reale in T-503) |
+| REQ-HOME-04 | T-502 | C, E | `Home.test.tsx`, `home.spec.ts` | APPROVATO (T-502) |
 | REQ-HOME-05 | T-505 | E | `suggest.spec.ts` | NON INIZIATO |
-| REQ-HOME-06 | T-502 | C | `Home.test.tsx` | NON INIZIATO |
+| REQ-HOME-06 | T-502 | C | `Home.test.tsx` | APPROVATO (T-502) |
 | REQ-WK-01 | T-101 | U | `validate.test.ts` | APPROVATO |
 | REQ-WK-02 | T-101 | U | `validate.test.ts` | APPROVATO |
 | REQ-WK-03 | T-101 | U | `validate.test.ts` | APPROVATO |
