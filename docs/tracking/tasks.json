@@ -897,17 +897,17 @@
     "deps": [
       "T-401"
     ],
-    "status": "IN_PROGRESS",
+    "status": "IN_REVIEW",
     "owner": "claude-dev-501-a",
     "developer": "claude-dev-501-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-21T22:08:38.372Z",
+    "updatedAt": "2026-12-21T22:41:50.487Z",
     "issue": 19,
     "branch": "claude/t-501",
-    "commit": null,
+    "commit": "885389d43b7d80f1e0496c11b5afc52c2b505c35",
     "pr": null,
     "checkpoint": null,
     "reason": null,
@@ -927,6 +927,14 @@
         "command": "start",
         "from": "CLAIMED",
         "to": "IN_PROGRESS"
+      },
+      {
+        "at": "2026-12-21T22:41:50.487Z",
+        "agent": "claude-dev-501-a",
+        "command": "review",
+        "from": "IN_PROGRESS",
+        "to": "IN_REVIEW",
+        "commit": "885389d43b7d80f1e0496c11b5afc52c2b505c35"
       }
     ]
   },
