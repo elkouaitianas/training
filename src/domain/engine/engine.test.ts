@@ -238,7 +238,7 @@ describe('REQ-RUN-09 tabella stato x azione', () => {
     });
   });
 
-  it('REQ-RUN-09 completeReps su esercizio a reps: come skip', () => {
+  it('REQ-RUN-03 / REQ-RUN-09 completeReps su esercizio a reps: come skip (il tocco passa subito alla fase successiva)', () => {
     const r = completeReps(running(), T0 + 4_000);
     expect(r).toEqual({
       state: base({ index: 1, segmentStartAt: T0 + 4_000, activeMsBeforeSegment: 4_000 }),
@@ -320,7 +320,7 @@ describe('REQ-RUN-09 tabella stato x azione', () => {
 });
 
 describe('REQ-RUN-10 avanzamento al ms esatto', () => {
-  it("REQ-RUN-10 il segmento successivo parte all'istante esatto, non a now", () => {
+  it("REQ-RUN-03 / REQ-RUN-04 / REQ-RUN-10 il segmento successivo parte all'istante esatto, non a now", () => {
     const s = running([reps(10_000), rest(5_000)]);
     const r = tick(s, T0 + 10_007);
     expect(r.state.index).toBe(1);
@@ -328,13 +328,13 @@ describe('REQ-RUN-10 avanzamento al ms esatto', () => {
     expect(r.state.activeMsBeforeSegment).toBe(10_000);
   });
 
-  it('REQ-RUN-10 tick esattamente al confine avanza', () => {
+  it('REQ-RUN-03 / REQ-RUN-04 tick esattamente al confine avanza', () => {
     const r = tick(running([A, B]), T0 + 10_000);
     expect(r.state.index).toBe(1);
     expect(r.state.segmentStartAt).toBe(T0 + 10_000);
   });
 
-  it('REQ-RUN-10 tick 1 ms prima del confine non avanza', () => {
+  it('REQ-RUN-03 / REQ-RUN-04 tick 1 ms prima del confine non avanza', () => {
     const r = tick(running([A, B]), T0 + 9_999);
     expect(r.state.index).toBe(0);
   });
@@ -424,6 +424,47 @@ describe('REQ-RUN-10 avanzamento al ms esatto', () => {
     expect(s.status).toBe('finished');
     expect(workoutElapsedMs(s, 10_000_000)).toBe(plannedDurationMs(tl));
     expect(s.endedEarly).toBe(false);
+  });
+});
+
+describe('REQ-RUN-05 / REQ-RUN-06 avanzamento automatico tra fasi', () => {
+  const TRANSITION = seg({ kind: 'transition', durationMs: 5_000, exerciseId: 'e' });
+  const EXERCISE = reps(10_000);
+  const REST = rest(30_000);
+  const NEXT = seg({ kind: 'transition', durationMs: 5_000, exerciseId: 'e' });
+
+  it('REQ-RUN-05 transizione -> esercizio: avanza da sola dopo il tempo configurato', () => {
+    const tl = [TRANSITION, EXERCISE];
+    const s = running(tl);
+    expect(tick(s, T0 + 4_999).state.index).toBe(0);
+    const r = tick(s, T0 + 5_003);
+    expect(r).toEqual({
+      state: base({
+        timeline: tl,
+        index: 1,
+        segmentStartAt: T0 + 5_000,
+        activeMsBeforeSegment: 5_000,
+        lastCountdownSecond: null,
+      }),
+      events: [cd(3), cd(2), cd(1), started(1, EXERCISE)],
+    });
+  });
+
+  it('REQ-RUN-06 riposo -> transizione: avanza da solo al termine del riposo', () => {
+    const tl = [REST, NEXT];
+    const s = running(tl);
+    expect(tick(s, T0 + 29_999).state.index).toBe(0);
+    const r = tick(s, T0 + 30_002);
+    expect(r).toEqual({
+      state: base({
+        timeline: tl,
+        index: 1,
+        segmentStartAt: T0 + 30_000,
+        activeMsBeforeSegment: 30_000,
+        lastCountdownSecond: null,
+      }),
+      events: [cd(3), cd(2), cd(1), started(1, NEXT)],
+    });
   });
 });
 
@@ -520,6 +561,24 @@ describe('REQ-AUD-01 conto alla rovescia 3-2-1', () => {
     const r = start(createEngine([rest(3_000)]), T0);
     expect(r.events).toEqual([started(0, rest(3_000)), cd(3)]);
     expect(tick(r.state, T0 + 3_000).events).toEqual([cd(2), cd(1), finished(true)]);
+  });
+
+  it('REQ-AUD-01 segmento di 2300 ms (ceil = 3): "3" subito, "2" a residuo 2000, "1" a 1000', () => {
+    const tl = [rest(2_300)];
+    const r = start(createEngine(tl), T0);
+    expect(r.events).toEqual([started(0, tl[0] as Segment), cd(3)]);
+    expect(r.state.lastCountdownSecond).toBe(3);
+    const a = tick(r.state, T0 + 300);
+    expect(a.events).toEqual([cd(2)]);
+    const b = tick(a.state, T0 + 1_300);
+    expect(b.events).toEqual([cd(1)]);
+  });
+
+  it('REQ-AUD-01 segmento di 1200 ms (ceil = 2): "2" subito, "1" a residuo 1000', () => {
+    const tl = [rest(1_200)];
+    const r = start(createEngine(tl), T0);
+    expect(r.events).toEqual([started(0, tl[0] as Segment), cd(2)]);
+    expect(tick(r.state, T0 + 200).events).toEqual([cd(1)]);
   });
 
   it('REQ-AUD-01 segmento di 3001 ms: parte senza countdown, "3" dopo 1 ms', () => {
