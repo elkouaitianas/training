@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-21 21:52 UTC · **18/33 integrati** · 1 disponibili · 0 inattivi
+Aggiornamento del 2026-12-21 22:03 UTC · **18/33 integrati** · 1 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -26,7 +26,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M3 · T-302 | — | DONE | Claude | T-103 | CORE · Wake Lock, schermo intero, visibilità → pausa |
 | M4 · T-401 | [#6](https://github.com/elkouaitianas/training/issues/6) | DONE | codex-dev-401-a | T-001 | UI · Temi scuro/chiaro/automatico, token, font incluso |
 | M4 · T-402 | [#16](https://github.com/elkouaitianas/training/issues/16) | DONE | claude-dev-402-a | T-202, T-401 | UI · Schermate esercizio, transizione, riposo (layout Tappetino, giro e tempo in piccolo, fascia, respiro), verticale e orizzontale |
-| M4 · T-403 | [#18](https://github.com/elkouaitianas/training/issues/18) | IN_PROGRESS | claude-dev-403-a | T-402 | UI · Schermata di pausa, conferma Termina, riepilogo finale |
+| M4 · T-403 | [#18](https://github.com/elkouaitianas/training/issues/18) | IN_REVIEW | claude-dev-403-a | T-402 | UI · Schermata di pausa, conferma Termina, riepilogo finale |
 | M4 · T-404 | [#8](https://github.com/elkouaitianas/training/issues/8) | DONE | claude-dev-404-a | T-103, T-301, T-302 | CORE · Runner&#58; ciclo rAF, motore, segnali, piattaforma |
 | M4 · T-405 | — | TODO | — | T-402, T-403, T-404 | TEST · E2E del primo workout completo con 3–4 esercizi di prova |
 | M5 · T-501 | — | TODO | — | T-401 | UI · &#42;&#42;Bozze&#42;&#42; di home, prima della partenza, impostazioni, storico, "Ho X minuti" nello stile Tappetino (skill frontend-design) |
@@ -64,7 +64,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-302 | Claude | Claude | Claude | 2 | 0 | Claude | Claude | — | 2026-12-21 11:04 |
 | T-401 | codex-dev-401-a | codex-dev-401-a | claude-review-401-b | 2 | 1 | codex-dev-401-a | claude-pm | — | 2026-12-21 21:03 |
 | T-402 | claude-dev-402-a | claude-dev-402-a | claude-review-402-b | 2 | 1 | claude-dev-402-a | claude-pm | — | 2026-12-21 21:48 |
-| T-403 | claude-dev-403-a | claude-dev-403-a | — | — | 0 | — | — | — | 2026-12-21 21:51 |
+| T-403 | claude-dev-403-a | claude-dev-403-a | — | — | 0 | — | — | — | 2026-12-21 22:03 |
 | T-404 | claude-dev-404-a | claude-dev-404-a | claude-review-404-b | 2 | 1 | claude-dev-404-a | claude-pm | — | 2026-12-21 19:58 |
 | T-601 | claude-dev-601-a | claude-dev-601-a | claude-review-601-a | 1 | 0 | claude-dev-601-a | claude-pm | — | 2026-12-21 19:12 |
 | T-602 | claude-dev-602-a | claude-dev-602-a | claude-review-602-a | 1 | 0 | claude-dev-602-a | claude-pm | — | 2026-12-21 21:03 |
