@@ -19,10 +19,10 @@ Solo l'Opus PM aggiorna questo file, dopo ogni review approvata.
 | REQ-WK-01 | T-101 | U | `validate.test.ts` | IN SVILUPPO (T-101 APPROVATO) |
 | REQ-WK-02 | T-101 | U | `validate.test.ts` | IN SVILUPPO (T-101 APPROVATO) |
 | REQ-WK-03 | T-101 | U | `validate.test.ts` | IN SVILUPPO (T-101 APPROVATO) |
-| REQ-WK-04 | T-102 | U | `compile.test.ts` | NON INIZIATO |
-| REQ-WK-05 | T-102 | U | `compile.test.ts` | NON INIZIATO |
-| REQ-WK-06 | T-102 | U | `compile.test.ts` | NON INIZIATO |
-| REQ-WK-07 | T-102 | U | `duration.test.ts` | NON INIZIATO |
+| REQ-WK-04 | T-102 | U | `compile.test.ts` | IN SVILUPPO (T-102 APPROVATO) |
+| REQ-WK-05 | T-102 | U | `compile.test.ts` | IN SVILUPPO (T-102 APPROVATO) |
+| REQ-WK-06 | T-102 | U | `compile.test.ts` | IN SVILUPPO (T-102 APPROVATO) |
+| REQ-WK-07 | T-102 | U | `duration.test.ts` | IN SVILUPPO (T-102 APPROVATO) |
 | REQ-EX-01 | T-101, T-702 | U | `exercises.test.ts` | IN SVILUPPO (T-101 APPROVATO) |
 | REQ-EX-02 | T-701, T-702 | R | revisione dei contenuti | NON INIZIATO |
 | REQ-EX-03 | T-702 | U | `exercises.test.ts` | NON INIZIATO |

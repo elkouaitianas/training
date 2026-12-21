@@ -134,7 +134,7 @@ Trasforma un `Workout` in una **timeline**: un array piatto di segmenti con dura
 type SegmentKind = "countdown" | "exercise" | "transition" | "rest";
 interface Segment {
   kind: SegmentKind;
-  durationMs: number;         // per esercizi a reps: reps × secondsPerRep × 1000
+  durationMs: number;         // per esercizi a reps: reps × Math.round(secondsPerRep × 1000)
   exerciseId?: string;        // esercizio corrente (exercise) o successivo (countdown, transition, rest)
   target?: { reps: number } | { seconds: number };
   round: number; roundsTotal: number; blockIndex: number; stepIndex: number;
