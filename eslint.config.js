@@ -10,6 +10,7 @@ const DOMAIN_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 's
 const MSG_OUT =
   'TD-04: il dominio non può importare moduli fuori da src/domain/ (import "{{spec}}").';
 const MSG_REACT = 'TD-04: il dominio non può importare React ("{{spec}}").';
+const MSG_TSX = 'TD-04: il dominio contiene solo file .ts: i file .tsx non sono ammessi.';
 const MSG_ALIAS =
   'TD-04: il dominio non può usare alias o percorsi assoluti verso altre cartelle ("{{spec}}").';
 
@@ -18,7 +19,7 @@ const domainBoundary = {
   meta: {
     type: 'problem',
     schema: [],
-    messages: { out: MSG_OUT, react: MSG_REACT, alias: MSG_ALIAS },
+    messages: { out: MSG_OUT, react: MSG_REACT, alias: MSG_ALIAS, tsx: MSG_TSX },
   },
   create(context) {
     function check(node, spec) {
@@ -39,11 +40,18 @@ const domainBoundary = {
       if (node.source) check(node.source, node.source.value);
     };
     return {
+      Program(node) {
+        if (context.filename.endsWith('.tsx')) context.report({ node, messageId: 'tsx' });
+      },
       ImportDeclaration: fromSource,
       ExportNamedDeclaration: fromSource,
       ExportAllDeclaration: fromSource,
       ImportExpression(node) {
-        if (node.source.type === 'Literal') check(node.source, node.source.value);
+        const src = node.source;
+        if (src.type === 'Literal') check(src, src.value);
+        else if (src.type === 'TemplateLiteral' && src.expressions.length === 0) {
+          check(src, src.quasis[0]?.value.cooked);
+        }
       },
     };
   },
@@ -69,7 +77,8 @@ export default tseslint.config(
   // ogni file in src/domain/** a qualunque profondità. Controlla import statici, export con
   // sorgente (export ... from) e import() con stringa letterale. Un import relativo viene
   // risolto e deve restare dentro src/domain/. Sono vietati react, react-dom (e sottopercorsi),
-  // gli alias '@/...', 'src/...' e i percorsi assoluti. Gli altri pacchetti npm sono ammessi.
+  // gli alias '@/...', 'src/...' e i percorsi assoluti. Il dominio contiene solo file .ts:
+  // un file .tsx in src/domain/ è un errore. Gli altri pacchetti npm sono ammessi.
   // Le API del browser non si vietano via import: la regola riguarda solo gli import.
   {
     files: ['src/domain/**/*.{ts,tsx}'],
