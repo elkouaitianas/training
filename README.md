@@ -25,3 +25,9 @@ App web (PWA) per allenarsi a casa, con interfaccia in italiano. Costruita con R
 ## Documentazione
 
 Tutta la documentazione è in [`docs/`](docs/): requisiti, architettura, strategia di test, piano di sviluppo.
+
+## Coordinamento degli agenti
+
+[Dashboard condivisa](https://github.com/elkouaitianas/training/blob/coordination/state/docs/TASK_BOARD.md) · [Protocollo e comandi](docs/AGENT_COORDINATION.md)
+
+Esegui `npm run agent -- list` prima di prendere in carico un task.

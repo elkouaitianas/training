@@ -1,0 +1,69 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { board } from './board.mjs';
+
+const now = '2026-12-21T14:00:00Z';
+const task = {
+  id: 'T-001',
+  role: 'TEST',
+  milestone: 'M0',
+  title: 'Esempio',
+  status: 'TODO',
+  deps: [],
+  history: [],
+};
+
+test('Separa i task disponibili da quelli inattivi o con dipendenze aperte', () => {
+  const tasks = [
+    { ...task, status: 'CLAIMED', owner: 'claude', updatedAt: '2026-12-21T13:00:00Z' },
+    { ...task, id: 'T-002', deps: ['T-001'] },
+    { ...task, id: 'T-003' },
+  ];
+  const result = board(tasks, now);
+  const ready = result.split('## Piano')[0];
+  assert.match(ready, /2026-12-21 14:00 UTC/);
+  assert.match(ready, /T-003/);
+  assert.doesNotMatch(ready, /T-00[12]/);
+  assert.match(result, /CLAIMED · \*\*STALE\*\*/);
+});
+
+test('Riporta gli autori, la revisione e le consegne senza confondere approvazione e integrazione', () => {
+  const tasks = [
+    {
+      ...task,
+      status: 'PR_OPEN',
+      issue: 7,
+      pr: 3,
+      developer: 'codex',
+      reviewer: 'review',
+      completedBy: 'codex',
+      history: [
+        { command: 'claim', agent: 'claude' },
+        { command: 'heartbeat', agent: 'claude' },
+        { command: 'reassign', agent: 'codex' },
+      ],
+    },
+  ];
+  const result = board(tasks, now, 'org/app');
+  assert.match(result, /0\/1 integrati/);
+  assert.ok(result.includes('claude → codex | codex | review | — | codex | — |'));
+  assert.ok(result.includes('[#7](https://github.com/org/app/issues/7)'));
+  assert.ok(result.includes('[#3](https://github.com/org/app/pull/3)'));
+  assert.ok(result.includes('| codex | 0 | 1 | 0 | 1 | 0 |'));
+});
+
+test('Le note non creano colonne, link o intestazioni', () => {
+  const result = board(
+    [
+      {
+        ...task,
+        title: '<img> | foo\n# Test',
+        checkpoint: '[link](https://bad) @everyone',
+        issue: '7)',
+      },
+    ],
+    now,
+  );
+  assert.doesNotMatch(result, /<img>|\| foo|\n# Test|\[link\]|@everyone|issues\/7/);
+  assert.throws(() => board([], now, 'org/app)fake'));
+});
