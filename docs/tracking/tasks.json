@@ -170,21 +170,21 @@
     "deps": [
       "T-103"
     ],
-    "status": "PR_OPEN",
-    "owner": "Codex",
-    "developer": "Codex",
-    "reviewer": "Codex-review",
-    "completedBy": "Codex",
+    "status": "CLAIMED",
+    "owner": "claude-dev-104-a",
+    "developer": "claude-dev-104-a",
+    "reviewer": null,
+    "completedBy": null,
     "integratedBy": null,
     "rounds": 2,
-    "updatedAt": "2026-12-21T15:34:03+01:00",
+    "updatedAt": "2026-12-21T18:26:32.575Z",
     "issue": 4,
-    "branch": "codex/t-104",
+    "branch": "claude/friendly-keller-nxpyzc",
     "commit": "a13889aeda4b2378a1e56c94309d7ecae1073216",
-    "pr": 3,
+    "pr": null,
     "checkpoint": "Revisione superata. Verificare PR #3 prima di integrare.",
     "reason": null,
-    "review": "docs/reports/T-104.md",
+    "review": null,
     "history": [
       {
         "command": "claim",
@@ -212,6 +212,18 @@
         "commit": "a13889aeda4b2378a1e56c94309d7ecae1073216",
         "pr": 3,
         "to": "PR_OPEN"
+      },
+      {
+        "at": "2026-12-21T18:26:32.575Z",
+        "agent": "claude-pm",
+        "command": "reassign",
+        "from": "PR_OPEN",
+        "approval": "D-055 in docs/DECISIONS_LOG.md",
+        "reason": "FAIL del Reviewer (docs/reviews/T-104-r1.md); correzione affidata a Claude",
+        "assignee": "claude-dev-104-a",
+        "to": "CLAIMED",
+        "branch": "claude/friendly-keller-nxpyzc",
+        "commit": "a13889aeda4b2378a1e56c94309d7ecae1073216"
       }
     ]
   },

@@ -19,7 +19,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M1 · T-101 | — | DONE | Claude | T-001 | CORE · Tipi del modello e validatore |
 | M1 · T-102 | — | DONE | Claude | T-101 | CORE · Compilatore della timeline e durata prevista |
 | M1 · T-103 | — | DONE | Claude | T-102 | CORE · Motore a stati, eventi, selettori |
-| M1 · T-104 | [#4](https://github.com/elkouaitianas/training/issues/4) | PR_OPEN | Codex | T-103 | TEST · Test di proprietà e test di deriva del motore |
+| M1 · T-104 | [#4](https://github.com/elkouaitianas/training/issues/4) | CLAIMED | claude-dev-104-a | T-103 | TEST · Test di proprietà e test di deriva del motore |
 | M1 · T-105 | — | DONE | Claude | T-102 | CORE · Algoritmo "Ho X minuti" |
 | M2 · T-201 | — | DONE | Claude | T-001 | ANIM · Porta in TypeScript rig, IK, pose, &#96;arc&#96;, bounds dal prototipo |
 | M2 · T-202 | — | TODO | — | T-201, T-401 | ANIM · Componenti &#96;Figure&#96; (gesso, temi) e &#96;BreathCircle&#96; |
@@ -57,7 +57,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-101 | Claude | Claude | Claude | 4 | 0 | Claude | Claude | — | 2026-12-21 11:13 |
 | T-102 | Claude | Claude | Claude | 2 | 0 | Claude | Claude | — | 2026-12-21 12:46 |
 | T-103 | Claude | Claude | Claude | 5 | 0 | Claude | Claude | — | 2026-12-21 13:53 |
-| T-104 | Claude → Codex | Codex | Codex-review | 2 | 0 | Codex | — | [#3](https://github.com/elkouaitianas/training/pull/3) | 2026-12-21 14:34 |
+| T-104 | Claude → Codex → claude-dev-104-a | claude-dev-104-a | — | 2 | 0 | — | — | — | 2026-12-21 18:26 |
 | T-105 | Claude | Claude | Claude | 2 | 0 | Claude | Claude | — | 2026-12-21 12:59 |
 | T-201 | Claude | Claude | Claude | 2 | 0 | Claude | Claude | — | 2026-12-21 12:48 |
 | T-203 | Claude | Claude | Claude | 2 | 0 | Claude | Claude | — | 2026-12-21 13:07 |
@@ -74,7 +74,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-101 | claude/friendly-keller-nxpyzc | — | — |
 | T-102 | claude/friendly-keller-nxpyzc | — | — |
 | T-103 | claude/friendly-keller-nxpyzc | — | — |
-| T-104 | codex/t-104 | Revisione superata. Verificare PR &#35;3 prima di integrare. | — |
+| T-104 | claude/friendly-keller-nxpyzc | Revisione superata. Verificare PR &#35;3 prima di integrare. | — |
 | T-105 | claude/friendly-keller-nxpyzc | — | — |
 | T-201 | claude/friendly-keller-nxpyzc | — | — |
 | T-203 | claude/friendly-keller-nxpyzc | — | — |
@@ -87,6 +87,5 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | Agente | In carico | Sviluppatore | Revisore | Completati | Integrati |
 | --- | --- | --- | --- | --- | --- |
 | Claude | 0 | 10 | 10 | 10 | 10 |
-| Codex | 1 | 1 | 0 | 1 | 0 |
-| Codex-review | 0 | 0 | 1 | 0 | 0 |
+| claude-dev-104-a | 1 | 1 | 0 | 0 | 0 |
 | codex-dev-401-a | 1 | 1 | 0 | 0 | 0 |
