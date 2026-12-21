@@ -613,17 +613,17 @@
       "T-202",
       "T-401"
     ],
-    "status": "IN_PROGRESS",
+    "status": "IN_REVIEW",
     "owner": "claude-dev-402-a",
     "developer": "claude-dev-402-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-21T21:22:38.359Z",
+    "updatedAt": "2026-12-21T21:32:30.632Z",
     "issue": 16,
     "branch": "claude/t-402",
-    "commit": null,
+    "commit": "f32979f8dac1a73a41e434e980c6f9d075d24ddc",
     "pr": null,
     "checkpoint": null,
     "reason": null,
@@ -643,6 +643,14 @@
         "command": "start",
         "from": "CLAIMED",
         "to": "IN_PROGRESS"
+      },
+      {
+        "at": "2026-12-21T21:32:30.632Z",
+        "agent": "claude-dev-402-a",
+        "command": "review",
+        "from": "IN_PROGRESS",
+        "to": "IN_REVIEW",
+        "commit": "f32979f8dac1a73a41e434e980c6f9d075d24ddc"
       }
     ]
   },
