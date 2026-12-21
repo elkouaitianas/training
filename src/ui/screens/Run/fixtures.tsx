@@ -4,6 +4,7 @@ import { createEngine } from '../../../domain/engine';
 import type { AnimationClip, Exercise, Pose, Workout } from '../../../domain/model/types';
 import type { RunnerSnapshot } from '../../../runner';
 import { PauseScreen } from '../Pause';
+import { PreStartFlow } from '../PreStart';
 import { SummaryScreen } from '../Summary';
 import { RunScreen } from './RunScreen';
 
@@ -145,6 +146,20 @@ export const fixtures = {
 
 const nothing = () => undefined;
 
+/** "Prima della partenza": testi di prova, nome lungo, storico e segnali muti. */
+const described = (id: string): Exercise => ({
+  ...exerciseOf(id),
+  name: id === 'flessioni' ? 'Flessioni sulle ginocchia' : 'Squat',
+  instructions: ['Piedi larghi come le spalle', 'Scendi piano', 'Spingi sui talloni'],
+  commonErrors: ['Talloni sollevati', 'Schiena curva'],
+});
+const silent = { unlock: () => Promise.resolve(), handle: nothing, stop: nothing };
+const noHistory = {
+  add: () => Promise.resolve(1),
+  finish: () => Promise.resolve(),
+  list: () => Promise.resolve([]),
+};
+
 /** Riepiloghi di prova: allenamento completato e interrotto con "Termina". */
 const summaries = {
   summary: { durationMs: 754_000, exercisesCompleted: 10, roundsCompleted: 5, completed: true },
@@ -167,6 +182,17 @@ export function FixturePage({ name }: { name: string }) {
         onRestart={nothing}
         onSkip={nothing}
         onEnd={nothing}
+      />
+    );
+  }
+  if (name === 'prestart') {
+    return (
+      <PreStartFlow
+        workout={workout}
+        exerciseOf={described}
+        history={noHistory}
+        feedback={silent}
+        onExit={nothing}
       />
     );
   }
