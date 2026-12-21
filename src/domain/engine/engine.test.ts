@@ -931,3 +931,48 @@ describe('T-103 regola 1 segmentElapsed e stati incoerenti (difesa)', () => {
     });
   });
 });
+
+describe("REQ-RUN-09 chiusura dell'ultimo segmento dopo un tick interno", () => {
+  const tl = [reps(10_000), reps(5_000)];
+  const expectedEvents: EngineEvent[] = [
+    cd(3),
+    cd(2),
+    cd(1),
+    started(1, tl[1] as Segment),
+    cd(3),
+    finished(true),
+  ];
+  const expectedState = (): EngineState =>
+    base({
+      timeline: tl,
+      status: 'finished',
+      index: 1,
+      segmentStartAt: T0 + 10_000,
+      activeMsBeforeSegment: 12_000,
+    });
+
+  it('REQ-RUN-09 skip dopo 12 s: eventi del tick interno e FINISHED completed true', () => {
+    expect(skip(running(tl), T0 + 12_000)).toEqual({
+      state: expectedState(),
+      events: expectedEvents,
+    });
+  });
+
+  it('REQ-RUN-03 / REQ-RUN-09 completeReps dopo 12 s: eventi del tick interno e FINISHED completed true', () => {
+    expect(completeReps(running(tl), T0 + 12_000)).toEqual({
+      state: expectedState(),
+      events: expectedEvents,
+    });
+  });
+});
+
+describe("REQ-RUN-10 pausa all'istante 0", () => {
+  it('REQ-RUN-10 start, pause e resume con orologio che parte da 0: segmentStartAt si sposta', () => {
+    const p = pause(start(createEngine(TL), 0).state, 0);
+    expect(p.state.pausedAt).toBe(0);
+    expect(resume(p.state, 5_000)).toEqual({
+      state: base({ segmentStartAt: 5_000 }),
+      events: [{ type: 'RESUMED' }],
+    });
+  });
+});
