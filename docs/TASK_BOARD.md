@@ -1,12 +1,11 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-21 14:44 UTC · **10/33 integrati** · 4 disponibili · 0 inattivi
+Aggiornamento del 2026-12-21 14:51 UTC · **10/33 integrati** · 3 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
 ## Disponibili
 
-- **T-401** · UI · Temi scuro/chiaro/automatico, token, font incluso
 - **T-404** · CORE · Runner&#58; ciclo rAF, motore, segnali, piattaforma
 - **T-601** · CORE · Database Dexie, repository impostazioni e storico, storage persistente
 - **T-701** · Opus · Approvazione di &#96;CONTENT&#95;PLAN.md&#96;
@@ -27,7 +26,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M2 · T-203 | — | DONE | Claude | T-201 | ANIM · Editor di pose (solo sviluppo) |
 | M3 · T-301 | — | DONE | Claude | T-103 | CORE · Suoni set A, voce, vibrazione, tabella dei segnali |
 | M3 · T-302 | — | DONE | Claude | T-103 | CORE · Wake Lock, schermo intero, visibilità → pausa |
-| M4 · T-401 | — | TODO | — | T-001 | UI · Temi scuro/chiaro/automatico, token, font incluso |
+| M4 · T-401 | — | IN_PROGRESS | codex-dev-401-a | T-001 | UI · Temi scuro/chiaro/automatico, token, font incluso |
 | M4 · T-402 | — | TODO | — | T-202, T-401 | UI · Schermate esercizio, transizione, riposo (layout Tappetino, giro e tempo in piccolo, fascia, respiro), verticale e orizzontale |
 | M4 · T-403 | — | TODO | — | T-402 | UI · Schermata di pausa, conferma Termina, riepilogo finale |
 | M4 · T-404 | — | TODO | — | T-103, T-301, T-302 | CORE · Runner&#58; ciclo rAF, motore, segnali, piattaforma |
@@ -64,6 +63,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-203 | Claude | Claude | Claude | 2 | Claude | Claude | — | 2026-12-21 13:07 |
 | T-301 | Claude | Claude | Claude | 2 | Claude | Claude | — | 2026-12-21 12:49 |
 | T-302 | Claude | Claude | Claude | 2 | Claude | Claude | — | 2026-12-21 11:04 |
+| T-401 | codex-dev-401-a | codex-dev-401-a | — | — | — | — | — | 2026-12-21 14:51 |
 
 ## Passaggi di consegne
 
@@ -80,6 +80,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-203 | claude/friendly-keller-nxpyzc | — | — |
 | T-301 | claude/friendly-keller-nxpyzc | — | — |
 | T-302 | claude/friendly-keller-nxpyzc | — | — |
+| T-401 | codex/t-401 | — | — |
 
 ## Attività per agente
 
@@ -88,3 +89,4 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | Claude | 0 | 10 | 10 | 10 | 10 |
 | Codex | 1 | 1 | 0 | 1 | 0 |
 | Codex-review | 0 | 0 | 1 | 0 | 0 |
+| codex-dev-401-a | 1 | 1 | 0 | 0 | 0 |
