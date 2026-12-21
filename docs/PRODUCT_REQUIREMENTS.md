@@ -1,6 +1,6 @@
 # PRODUCT REQUIREMENTS – Home Workout v1
 
-Versione: **1.1 (APPROVATA)** · Data: 2026-12-21 · Stato: approvata dall'utente (D-039; v1.1: CR-01 = D-044, CR-02 = D-045, LATER-08 = D-046). Modifiche solo con nuova approvazione.
+Versione: **1.2 (APPROVATA)** · Data: 2026-12-21 · Stato: approvata dall'utente (D-039; v1.1: CR-01 = D-044, CR-02 = D-045, LATER-08 = D-046; v1.2: D-051). Modifiche solo con nuova approvazione.
 
 Fonti: richiesta iniziale dell'utente, decisioni D-001…D-039 (`DECISIONS_LOG.md`), prototipi in `prototypes/`.
 
@@ -113,7 +113,7 @@ Principio (D-014): durante il workout **solo** le informazioni essenziali, leggi
 | ID | Requisito | Priorità | Criteri di accettazione | Dipendenze | Verifica |
 |---|---|---|---|---|---|
 | REQ-AUD-01 | Segnali sonori: ultimi 3 s di ogni fase, inizio esercizio, fine esercizio, inizio riposo, fine allenamento (D-021) | MUST | Ogni evento produce il suono previsto; latenza < 100 ms | — | U, M |
-| REQ-AUD-02 | Voce italiana: all'inizio di ogni transizione dice **solo il nome** dell'esercizio (D-022); all'inizio del riposo "Riposo"; alla fine "Allenamento completato" (D-028) | MUST | Nessun prefisso tipo "Prossimo:"; legge il nome parlato | REQ-EX-05 | U, M |
+| REQ-AUD-02 | Voce italiana: all'inizio di ogni transizione e del conto alla rovescia iniziale dice **solo il nome** dell'esercizio (D-022, D-051); all'inizio del riposo "Riposo"; alla fine "Allenamento completato" (D-028) | MUST | Nessun prefisso tipo "Prossimo:"; legge il nome parlato | REQ-EX-05 | U, M |
 | REQ-AUD-03 | Vibrazione sugli stessi eventi | SHOULD | — | — | M |
 | REQ-AUD-04 | Suoni, voce e vibrazione attivi di default e disattivabili singolarmente | MUST | Scelte salvate | REQ-SET-01 | U, E |
 | REQ-AUD-05 | Set di suoni A · Classico (D-027): beep generati, nessun file audio | MUST | Uguali al prototipo `prototypes/sound-lab/`, set A | — | M |

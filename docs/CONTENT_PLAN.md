@@ -61,6 +61,8 @@ Legenda: R = a ripetizioni (secondi stimati per ripetizione) · T = a tempo · L
 | 26 | Affondo basso (allungamento anca, lati alternati) | Affondo basso | T | — | B | Tappetino |
 | 27 | Cerchi con le braccia | Cerchi con le braccia | T | — | B | Nessuna |
 
+Gli esercizi a tempo (s/rep "—") hanno comunque un `secondsPerRep` nei dati: è la durata di un ciclo di animazione (REQ-ANI-04), non entra nel calcolo della durata. Il valore si sceglie in T-702.
+
 Gli esercizi a tempo di sola tenuta (plank, barchetta, posizione del bambino, cobra) hanno un'animazione lenta di respiro sulla posa, così la figura non sembra ferma per errore.
 
 Ogni esercizio avrà anche descrizione, muscoli, istruzioni, errori comuni e varianti (REQ-EX-01). Questi testi saranno scritti in T-702 e mostrati solo prima della partenza. Il Reviewer li controlla.

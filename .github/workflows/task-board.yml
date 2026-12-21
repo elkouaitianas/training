@@ -1,0 +1,31 @@
+name: Coordinamento agenti
+on:
+  push:
+    branches: [coordination/state]
+    paths: [docs/tracking/tasks.json]
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: task-issues
+  cancel-in-progress: false
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/coordination/state'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: coordination/state
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Sincronizza le Issue dal registro corrente
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          node scripts/issues.mjs

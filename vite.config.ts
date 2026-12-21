@@ -9,17 +9,25 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./src/test/setup.ts'],
-    include: ['src/**/*.test.{ts,tsx}'],
+    include: ['src/**/*.test.{ts,tsx}', 'tools/**/*.test.{ts,tsx}'],
     coverage: {
       provider: 'v8',
-      include: ['src/domain/**', 'src/animation/**', 'src/feedback/cues.ts', 'src/storage/**'],
+      include: [
+        'src/domain/**',
+        'src/animation/**',
+        'src/feedback/**',
+        'src/storage/**',
+        'src/platform/**',
+      ],
       exclude: ['**/*.test.{ts,tsx}', '**/index.ts'],
       // Soglie per area (TEST_STRATEGY §3). Le cartelle ancora vuote non fanno fallire il comando.
       thresholds: {
         'src/domain/**': { lines: 95, branches: 90 },
         'src/animation/**': { lines: 85, branches: 80 },
         'src/feedback/cues.ts': { lines: 85, branches: 80 },
+        'src/feedback/**': { lines: 85, branches: 80 },
         'src/storage/**': { lines: 85, branches: 80 },
+        'src/platform/**': { lines: 85, branches: 80 },
       },
     },
   },

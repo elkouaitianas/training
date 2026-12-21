@@ -1,0 +1,212 @@
+// La prenotazione scade solo per segnalazione. Il PM decide se riassegnare.
+const active = ['CLAIMED', 'IN_PROGRESS', 'IN_REVIEW'];
+const manual = ['T-501', 'T-701', 'T-704', 'T-803'];
+// D-053: solo la sessione principale del PM può usare --pm.
+export const pmAgent = 'claude-pm';
+
+// Chi ha preso in carico il task: per reassign è il nuovo titolare, non il PM.
+export const assignee = (e) => e.assignee ?? e.agent;
+
+export function stale(t, now = new Date().toISOString()) {
+  return active.includes(t.status) && Date.parse(now) - Date.parse(t.updatedAt) >= 60 * 60 * 1000;
+}
+
+export function available(tasks, t) {
+  return (
+    t.status === 'TODO' &&
+    t.deps.every((id) => tasks.some((dep) => dep.id === id && dep.status === 'DONE'))
+  );
+}
+
+function check(condition, message) {
+  if (!condition) throw new Error(message);
+}
+
+function required(options, key) {
+  const value = options[key];
+  check(typeof value === 'string' && value.trim() && !/[\r\n]/.test(value), 'Specifica --' + key);
+  return value.trim();
+}
+
+function revision(options) {
+  const sha = required(options, 'commit');
+  check(/^[0-9a-f]{40}$/i.test(sha), 'Usa lo SHA completo di 40 cifre esadecimali.');
+  return sha.toLowerCase();
+}
+
+function branch(options) {
+  const name = required(options, 'branch');
+  check(
+    /^[a-zA-Z0-9_][a-zA-Z0-9_./-]*$/.test(name) &&
+      !/(\.\.|\/\.|\/\/|\.lock(?:\/|$)|[./]$)/.test(name),
+    'Branch non valido.',
+  );
+  return name;
+}
+
+// Applica tutte le modifiche insieme. Un errore non lascia uno stato parziale.
+export function transition(tasks, command, id, options, now = new Date().toISOString()) {
+  const t = tasks.find((task) => task.id === id);
+  check(t, 'Task sconosciuto: ' + id);
+  const agent = required(options, 'agent');
+  check(/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}$/.test(agent), 'Identificativo agente non valido.');
+  const next = { ...t };
+  const event = { at: now, agent, command, from: t.status };
+  const inState = (...states) =>
+    check(states.includes(t.status), command + ' non ammesso da ' + t.status);
+  const owner = () => check(t.owner === agent, 'Task riservato a ' + t.owner);
+  const reason = () => (event.reason = required(options, 'reason'));
+  const approval = () => (event.approval = required(options, 'approval'));
+  const pm = () =>
+    check(
+      options.pm === true && agent === pmAgent,
+      'Serve la conferma del PM (--pm, solo ' + pmAgent + ').',
+    );
+  function checkpoint() {
+    if (options.checkpoint != null) next.checkpoint = required(options, 'checkpoint');
+    if (options.commit != null) next.commit = revision(options);
+  }
+  switch (command) {
+    case 'claim':
+      check(available(tasks, t), 'Task occupato o dipendenze aperte: ' + id);
+      next.status = 'CLAIMED';
+      next.owner = next.developer = agent;
+      next.branch = options.branch != null ? branch(options) : null;
+      next.reason = null;
+      break;
+    case 'start':
+      inState('CLAIMED');
+      owner();
+      next.branch = options.branch != null || !t.branch ? branch(options) : t.branch;
+      next.status = 'IN_PROGRESS';
+      break;
+    case 'heartbeat':
+      inState(...active);
+      owner();
+      check(
+        t.status !== 'IN_REVIEW' || options.commit == null || revision(options) === t.commit,
+        'Commit in revisione bloccato.',
+      );
+      checkpoint();
+      break;
+    case 'block':
+    case 'pause':
+      inState('CLAIMED', 'IN_PROGRESS');
+      owner();
+      next.reason = reason();
+      checkpoint();
+      next.status = command === 'pause' ? 'PAUSED' : 'BLOCKED';
+      break;
+    case 'resume':
+      inState('BLOCKED', 'PAUSED');
+      owner();
+      next.status = t.history.at(-1)?.from === 'IN_PROGRESS' ? 'IN_PROGRESS' : 'CLAIMED';
+      next.reason = null;
+      break;
+    case 'release':
+      inState('CLAIMED', 'IN_PROGRESS', 'BLOCKED', 'PAUSED');
+      owner();
+      next.reason = reason();
+      checkpoint();
+      next.status = 'TODO';
+      next.owner = next.developer = null;
+      break;
+    case 'reassign': {
+      pm();
+      const to = required(options, 'to');
+      check(/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}$/.test(to), 'Identificativo agente non valido.');
+      const delivered = ['APPROVED', 'PR_OPEN'].includes(t.status);
+      check(
+        delivered || stale(t, now) || ['PAUSED', 'BLOCKED'].includes(t.status),
+        'Il task non è sospeso, bloccato, inattivo o consegnato.',
+      );
+      check(to.toLowerCase() !== t.owner.toLowerCase(), 'Scegli un altro agente.');
+      approval();
+      reason();
+      event.assignee = to;
+      next.status = 'CLAIMED';
+      next.owner = next.developer = to;
+      next.reason = null;
+      next.branch = branch(options);
+      // Il lavoro consegnato perde esito, revisore e PR: serve una nuova revisione.
+      if (delivered) next.reviewer = next.review = next.completedBy = next.pr = null;
+      break;
+    }
+    case 'rework':
+      inState('APPROVED', 'PR_OPEN');
+      owner();
+      next.reason = reason();
+      next.status = 'IN_PROGRESS';
+      next.reviewer = next.review = next.completedBy = next.pr = null;
+      break;
+    case 'review':
+      inState('IN_PROGRESS');
+      owner();
+      next.commit = revision(options);
+      next.status = 'IN_REVIEW';
+      next.reason = next.reviewer = next.review = null;
+      break;
+    case 'approve':
+    case 'reject':
+      inState('IN_REVIEW');
+      check(
+        agent.toLowerCase() !== t.developer.toLowerCase() &&
+          !t.history.some(
+            (e) =>
+              ['claim', 'reassign'].includes(e.command) &&
+              assignee(e).toLowerCase() === agent.toLowerCase(),
+          ),
+        'Serve un revisore indipendente.',
+      );
+      check(
+        revision(options) === t.commit,
+        'Il commit non corrisponde alla richiesta di revisione.',
+      );
+      next.review = required(options, 'review');
+      next.reviewer = agent;
+      next.rounds = (t.rounds ?? 0) + 1;
+      if (command === 'reject') next.rejections = (t.rejections ?? 0) + 1;
+      if (command === 'approve') {
+        next.status = 'APPROVED';
+        next.completedBy = t.developer;
+      } else {
+        next.status = 'IN_PROGRESS';
+        next.reason = reason();
+      }
+      break;
+    case 'pr': {
+      inState('APPROVED');
+      if (agent !== t.owner) pm();
+      const number = Number(options.pr);
+      check(
+        /^[1-9]\d*$/.test(String(options.pr)) && Number.isSafeInteger(number),
+        'Specifica --pr con il numero della pull request.',
+      );
+      next.pr = number;
+      next.status = 'PR_OPEN';
+      break;
+    }
+    case 'done':
+      inState('APPROVED', 'PR_OPEN');
+      pm();
+      check(options.verified === true, 'Manca la verifica di integrazione del commit approvato.');
+      if (manual.includes(id)) approval();
+      next.status = 'DONE';
+      next.completedBy = t.developer;
+      next.integratedBy = agent;
+      break;
+    default:
+      throw new Error('Comando sconosciuto: ' + command);
+  }
+  if (['approve', 'reject', 'pr', 'done'].includes(command) && options.commit != null) {
+    check(revision(options) === t.commit, 'Il commit approvato non può cambiare.');
+  }
+  next.updatedAt = now;
+  event.to = next.status;
+  for (const key of ['branch', 'commit', 'checkpoint', 'pr', 'review']) {
+    if (next[key] != null && (next[key] !== t[key] || key === 'commit')) event[key] = next[key];
+  }
+  next.history = [...t.history, event];
+  Object.assign(t, next);
+  return t;
+}

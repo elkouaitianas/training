@@ -2,7 +2,7 @@
 
 Versione: **1.0 (APPROVATO)** · Data: 2026-12-21 · Stato: approvato dall'utente (D-040).
 
-Riferimenti: `PRODUCT_REQUIREMENTS.md` v1.1 · `TECHNICAL_ARCHITECTURE.md` · `AGENT_WORKFLOW.md` · `TEST_STRATEGY.md` · `CONTENT_PLAN.md`.
+Riferimenti: `PRODUCT_REQUIREMENTS.md` v1.2 · `TECHNICAL_ARCHITECTURE.md` · `AGENT_WORKFLOW.md` · `TEST_STRATEGY.md` · `CONTENT_PLAN.md`.
 
 ## 1. Milestone
 
@@ -35,6 +35,8 @@ flowchart LR
 | **M8** PWA e validazione | App installabile e offline; validazione finale | Checklist manuale (T-803) |
 
 M1, M2 e M3 sono indipendenti: possono procedere in parallelo, in worktree separati.
+
+Ordine reale di esecuzione (Fase 4): T-101 e T-302 → T-102, T-201, T-301 → T-103, T-105, T-203 → T-104. T-202 dipende dal tema (T-401): si esegue all'inizio di M4, insieme a T-401.
 
 ## 2. Task
 
@@ -105,7 +107,7 @@ Legenda agenti: CORE = DEV-CORE · UI = DEV-UI · ANIM = DEV-ANIM · TEST = Test
 | ID | Agente | Descrizione | Requisiti | Dipende da | File | Criteri di accettazione | Test |
 |---|---|---|---|---|---|---|---|
 | T-701 | Opus | Approvazione di `CONTENT_PLAN.md` | EX-04 | — | `docs/CONTENT_PLAN.md` | **Approvato da te** | — |
-| T-702 | ANIM | 27 esercizi: dati, pose, nomi parlati | EX-01…05, ANI-01 | T-203, T-701 | `content/exercises/` | Ogni esercizio validato; animazione rivista visivamente dal Reviewer | Validatore; ancoraggi; screenshot |
+| T-702 | ANIM | 27 esercizi: dati, pose, nomi parlati | EX-01…05, ANI-01 | T-203, T-701 | `content/exercises/` | Ogni esercizio validato; animazione rivista visivamente dal Reviewer; ogni clip di esercizio rispetta l'ancoraggio ≤ 1 unità, con un test che non ammette eccezioni (osservazione da T-201) | Validatore; ancoraggi; screenshot |
 | T-703 | CORE | 12 workout | EX-04, HOME-02, HOME-03 | T-702 | `content/workouts/` | ≥ 2 per categoria; durate nei filtri | Validatore; durata calcolata |
 | T-704 | Tu | Ascolto dei nomi parlati sul telefono | EX-05 | T-702 | checklist | Nessun nome pronunciato male | M |
 

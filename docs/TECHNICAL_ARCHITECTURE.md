@@ -120,6 +120,12 @@ interface Workout {
 
 `validate(workout, catalog)` restituisce una lista di errori leggibili. Un workout non valido non entra mai nel motore.
 
+Precisazioni della Fase 4 (task T-101): la forma esatta dei tipi è in `docs/tasks/T-101.md`. Rispetto a questo schema:
+- `Exercise` ha anche `equipment` (serve per l'attrezzatura del workout, REQ-HOME-04).
+- `AnimationClip` è un tipo di soli dati in `domain/model` (pose, ciclo, `repsPerCycle`, `mat`, `focus`), così il dominio non dipende da `animation/` (TD-04).
+- Default e limiti min/max dei parametri (REQ-WK-04) sono in `domain/model/limits.ts`.
+- Lo spazio tra due esercizi dura max(R, T): se R > T, riposo (R − T) + transizione T; altrimenti solo transizione T (T = `transitionSec`, 5 s di default).
+
 ## 5. Compilatore (`domain/compiler`)
 
 Trasforma un `Workout` in una **timeline**: un array piatto di segmenti con durata fissa. Tutta la logica "cosa viene dopo" vive qui, non nel motore e non nell'interfaccia.
@@ -128,7 +134,7 @@ Trasforma un `Workout` in una **timeline**: un array piatto di segmenti con dura
 type SegmentKind = "countdown" | "exercise" | "transition" | "rest";
 interface Segment {
   kind: SegmentKind;
-  durationMs: number;         // per esercizi a reps: reps × secondsPerRep × 1000
+  durationMs: number;         // per esercizi a reps: reps × Math.round(secondsPerRep × 1000)
   exerciseId?: string;        // esercizio corrente (exercise) o successivo (countdown, transition, rest)
   target?: { reps: number } | { seconds: number };
   round: number; roundsTotal: number; blockIndex: number; stepIndex: number;
@@ -244,6 +250,7 @@ Porting in TypeScript del prototipo approvato (`prototypes/shared/figure.js`):
 |---|---|---|---|
 | `COUNTDOWN_SECOND` (3, 2, 1) | tick | — | breve |
 | `SEGMENT_STARTED` exercise | go | — | lunga |
+| `SEGMENT_STARTED` countdown | — | nome del primo esercizio (D-051) | — |
 | `SEGMENT_STARTED` transition | end | nome dell'esercizio successivo | media |
 | `SEGMENT_STARTED` rest | rest | "Riposo" | media |
 | `FINISHED` completed | finish | "Allenamento completato" | lunga |
