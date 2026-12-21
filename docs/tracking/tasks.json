@@ -459,21 +459,21 @@
     "deps": [
       "T-001"
     ],
-    "status": "IN_REVIEW",
+    "status": "APPROVED",
     "owner": "codex-dev-401-a",
     "developer": "codex-dev-401-a",
-    "reviewer": null,
-    "completedBy": null,
+    "reviewer": "claude-review-401-b",
+    "completedBy": "codex-dev-401-a",
     "integratedBy": null,
-    "rounds": 1,
-    "updatedAt": "2026-12-21T20:53:36.964Z",
+    "rounds": 2,
+    "updatedAt": "2026-12-21T20:58:48.781Z",
     "issue": 6,
     "branch": "codex/t-401",
     "commit": "fb79db279d5378e643a8cd1bd953ee754a459553",
     "pr": null,
     "checkpoint": "Round 2 consegnato in PR #11. Verifica delle correzioni e regressioni.",
     "reason": null,
-    "review": null,
+    "review": "docs/reviews/T-401-r2.md",
     "history": [
       {
         "at": "2026-12-21T14:51:01.449Z",
@@ -542,6 +542,15 @@
         "from": "IN_PROGRESS",
         "to": "IN_REVIEW",
         "commit": "fb79db279d5378e643a8cd1bd953ee754a459553"
+      },
+      {
+        "at": "2026-12-21T20:58:48.781Z",
+        "agent": "claude-review-401-b",
+        "command": "approve",
+        "from": "IN_REVIEW",
+        "to": "APPROVED",
+        "commit": "fb79db279d5378e643a8cd1bd953ee754a459553",
+        "review": "docs/reviews/T-401-r2.md"
       }
     ],
     "rejections": 1
