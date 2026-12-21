@@ -1,9 +1,90 @@
-# Stato dei task
+# Home Workout · Coordinamento
 
-[Apri la dashboard aggiornata su GitHub](https://github.com/elkouaitianas/training/blob/coordination/state/docs/TASK_BOARD.md)
+Aggiornamento del 2026-12-21 14:44 UTC · **10/33 integrati** · 4 disponibili · 0 inattivi
 
-Il registro condiviso è sul branch dedicato `coordination/state`.
-Esegui `npm run agent -- list` per i task disponibili.
-Esegui `npm run agent -- status T-104` per la cronologia di un task.
+Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
-[Protocollo di coordinamento](AGENT_COORDINATION.md)
+## Disponibili
+
+- **T-401** · UI · Temi scuro/chiaro/automatico, token, font incluso
+- **T-404** · CORE · Runner&#58; ciclo rAF, motore, segnali, piattaforma
+- **T-601** · CORE · Database Dexie, repository impostazioni e storico, storage persistente
+- **T-701** · Opus · Approvazione di &#96;CONTENT&#95;PLAN.md&#96;
+
+## Piano
+
+| Task | Issue | Stato | Responsabile | Dipendenze | Attività |
+| --- | --- | --- | --- | --- | --- |
+| M0 · T-001 | — | DONE | Claude | — | CORE · Crea il progetto Vite + React + TypeScript strict. Configura ESLint (con TD-04), Prettier, Vitest, RTL, Playwright. Crea la struttura delle cartelle |
+| M0 · T-002 | — | DONE | Claude | T-001 | TEST · Crea la CI (lint, typecheck, unit con soglie, E2E, build) e il deploy su GitHub Pages |
+| M1 · T-101 | — | DONE | Claude | T-001 | CORE · Tipi del modello e validatore |
+| M1 · T-102 | — | DONE | Claude | T-101 | CORE · Compilatore della timeline e durata prevista |
+| M1 · T-103 | — | DONE | Claude | T-102 | CORE · Motore a stati, eventi, selettori |
+| M1 · T-104 | [#4](https://github.com/elkouaitianas/training/issues/4) | PR_OPEN | Codex | T-103 | TEST · Test di proprietà e test di deriva del motore |
+| M1 · T-105 | — | DONE | Claude | T-102 | CORE · Algoritmo "Ho X minuti" |
+| M2 · T-201 | — | DONE | Claude | T-001 | ANIM · Porta in TypeScript rig, IK, pose, &#96;arc&#96;, bounds dal prototipo |
+| M2 · T-202 | — | TODO | — | T-201, T-401 | ANIM · Componenti &#96;Figure&#96; (gesso, temi) e &#96;BreathCircle&#96; |
+| M2 · T-203 | — | DONE | Claude | T-201 | ANIM · Editor di pose (solo sviluppo) |
+| M3 · T-301 | — | DONE | Claude | T-103 | CORE · Suoni set A, voce, vibrazione, tabella dei segnali |
+| M3 · T-302 | — | DONE | Claude | T-103 | CORE · Wake Lock, schermo intero, visibilità → pausa |
+| M4 · T-401 | — | TODO | — | T-001 | UI · Temi scuro/chiaro/automatico, token, font incluso |
+| M4 · T-402 | — | TODO | — | T-202, T-401 | UI · Schermate esercizio, transizione, riposo (layout Tappetino, giro e tempo in piccolo, fascia, respiro), verticale e orizzontale |
+| M4 · T-403 | — | TODO | — | T-402 | UI · Schermata di pausa, conferma Termina, riepilogo finale |
+| M4 · T-404 | — | TODO | — | T-103, T-301, T-302 | CORE · Runner&#58; ciclo rAF, motore, segnali, piattaforma |
+| M4 · T-405 | — | TODO | — | T-402, T-403, T-404 | TEST · E2E del primo workout completo con 3–4 esercizi di prova |
+| M5 · T-501 | — | TODO | — | T-401 | UI · &#42;&#42;Bozze&#42;&#42; di home, prima della partenza, impostazioni, storico, "Ho X minuti" nello stile Tappetino (skill frontend-design) |
+| M5 · T-502 | — | TODO | — | T-501, T-102 | UI · Home con categorie e filtro durata |
+| M5 · T-503 | — | TODO | — | T-501, T-402 | UI · Prima della partenza&#58; dettagli, istruzioni, modifica parametri, Inizia + 3-2-1 |
+| M5 · T-504 | — | TODO | — | T-501, T-601 | UI · Impostazioni&#58; tema, suoni, voce, vibrazione |
+| M5 · T-505 | — | TODO | — | T-501, T-105 | UI · "Ho X minuti" |
+| M5 · T-506 | — | TODO | — | T-501, T-601 | UI · Storico |
+| M6 · T-601 | — | TODO | — | T-101 | CORE · Database Dexie, repository impostazioni e storico, storage persistente |
+| M6 · T-602 | — | TODO | — | T-601 | CORE · Esportazione e importazione JSON |
+| M7 · T-701 | — | TODO | — | — | Opus · Approvazione di &#96;CONTENT&#95;PLAN.md&#96; |
+| M7 · T-702 | — | TODO | — | T-203, T-701 | ANIM · 27 esercizi&#58; dati, pose, nomi parlati |
+| M7 · T-703 | — | TODO | — | T-702 | CORE · 12 workout |
+| M7 · T-704 | — | TODO | — | T-702 | Tu · Ascolto dei nomi parlati sul telefono |
+| M8 · T-801 | — | TODO | — | T-502 | CORE · PWA&#58; manifest, icone, service worker, offline |
+| M8 · T-802 | — | TODO | — | T-001, T-002, T-101, T-102, T-103, T-104, T-105, T-201, T-202, T-203, T-301, T-302, T-401, T-402, T-403, T-404, T-405, T-501, T-502, T-503, T-504, T-505, T-506, T-601, T-602, T-701, T-702, T-703, T-704, T-801 | TEST · Suite E2E completa, viewport, visivi, accessibilità di base |
+| M8 · T-803 | — | TODO | — | T-801 | Tu + Opus · Checklist manuale su Android |
+| M8 · T-804 | — | TODO | — | T-001, T-002, T-101, T-102, T-103, T-104, T-105, T-201, T-202, T-203, T-301, T-302, T-401, T-402, T-403, T-404, T-405, T-501, T-502, T-503, T-504, T-505, T-506, T-601, T-602, T-701, T-702, T-703, T-704, T-801, T-802, T-803 | REVIEWER · Validazione finale |
+
+## Consegne
+
+| Task | Prese in carico | Sviluppatore | Revisore | Round | Completato da | Integrato da | PR | Aggiornato (UTC) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T-001 | Claude | Claude | Claude | 4 | Claude | Claude | — | 2026-12-21 10:05 |
+| T-002 | Claude | Claude | Claude | 1 | Claude | Claude | — | 2026-12-21 10:09 |
+| T-101 | Claude | Claude | Claude | 4 | Claude | Claude | — | 2026-12-21 11:13 |
+| T-102 | Claude | Claude | Claude | 2 | Claude | Claude | — | 2026-12-21 12:46 |
+| T-103 | Claude | Claude | Claude | 5 | Claude | Claude | — | 2026-12-21 13:53 |
+| T-104 | Claude → Codex | Codex | Codex-review | 2 | Codex | — | [#3](https://github.com/elkouaitianas/training/pull/3) | 2026-12-21 14:34 |
+| T-105 | Claude | Claude | Claude | 2 | Claude | Claude | — | 2026-12-21 12:59 |
+| T-201 | Claude | Claude | Claude | 2 | Claude | Claude | — | 2026-12-21 12:48 |
+| T-203 | Claude | Claude | Claude | 2 | Claude | Claude | — | 2026-12-21 13:07 |
+| T-301 | Claude | Claude | Claude | 2 | Claude | Claude | — | 2026-12-21 12:49 |
+| T-302 | Claude | Claude | Claude | 2 | Claude | Claude | — | 2026-12-21 11:04 |
+
+## Passaggi di consegne
+
+| Task | Branch | Checkpoint | Motivo |
+| --- | --- | --- | --- |
+| T-001 | claude/friendly-keller-nxpyzc | — | — |
+| T-002 | claude/friendly-keller-nxpyzc | — | — |
+| T-101 | claude/friendly-keller-nxpyzc | — | — |
+| T-102 | claude/friendly-keller-nxpyzc | — | — |
+| T-103 | claude/friendly-keller-nxpyzc | — | — |
+| T-104 | codex/t-104 | Revisione superata. Verificare PR &#35;3 prima di integrare. | — |
+| T-105 | claude/friendly-keller-nxpyzc | — | — |
+| T-201 | claude/friendly-keller-nxpyzc | — | — |
+| T-203 | claude/friendly-keller-nxpyzc | — | — |
+| T-301 | claude/friendly-keller-nxpyzc | — | — |
+| T-302 | claude/friendly-keller-nxpyzc | — | — |
+
+## Attività per agente
+
+| Agente | In carico | Sviluppatore | Revisore | Completati | Integrati |
+| --- | --- | --- | --- | --- | --- |
+| Claude | 0 | 10 | 10 | 10 | 10 |
+| Codex | 1 | 1 | 0 | 1 | 0 |
+| Codex-review | 0 | 0 | 1 | 0 | 0 |
