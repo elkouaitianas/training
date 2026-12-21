@@ -46,8 +46,10 @@ Stati: **APPROVATA** (decisa dall'utente), **PROPOSTA** (in attesa dell'utente),
 | D-039 | 2026-12-21 | Requisiti v1.0 approvati (`PRODUCT_REQUIREMENTS.md`). Fine Fase 2 | Utente | APPROVATA |
 | D-040 | 2026-12-21 | Piano di sviluppo M0–M8 (`DEVELOPMENT_PLAN.md`) | Opus | PROPOSTA |
 | D-041 | 2026-12-21 | TD-01…TD-05 (`TECHNICAL_ARCHITECTURE.md` §13): niente libreria di routing; fast-check per i test; screenshot Playwright; confini di import per `domain/`; app nella radice del repo | Opus | PROPOSTA |
-| D-042 | 2026-12-21 | Una PR per milestone (precisa D-008); il merge lo fai tu | Opus | PROPOSTA |
+| D-042 | 2026-12-21 | Una PR per milestone (precisa D-008); merge secondo D-047 | Opus | PROPOSTA |
 | D-043 | 2026-12-21 | Modelli degli agenti: Opus per PM e Reviewer; Sonnet per DEV-CORE, DEV-UI, DEV-ANIM, TEST | Opus | PROPOSTA |
 | D-044 | 2026-12-21 | CR-01: bozze delle altre schermate approvate prima di svilupparle (T-501), non in Fase 3 | Opus | PROPOSTA |
 | D-045 | 2026-12-21 | CR-02: il backup JSON contiene storico e impostazioni, non "workout modificati" | Opus | PROPOSTA |
 | D-046 | 2026-12-21 | Contenuti v1: 27 esercizi e 12 workout (`CONTENT_PLAN.md`); LATER-08 vista frontale | Opus | PROPOSTA |
+| D-047 | 2026-12-21 | Le PR di milestone si uniscono dopo l'approvazione del Reviewer e con la CI verde, senza attendere l'utente; l'utente interviene solo se il Reviewer segnala problemi (modifica D-042) | Utente | APPROVATA |
+| D-048 | 2026-12-21 | `main` impostato come branch di default | Utente | APPROVATA |

@@ -88,7 +88,13 @@ Agente: DEV-CORE | Requisiti: REQ-… | Dipende da: T-…
 
 - Branch di sviluppo: `claude/friendly-keller-nxpyzc`.
 - Proposta: **una PR verso `main` per ogni milestone** (M0…M8) invece che una per fase, perché la Fase 4 è lunga. Ogni PR contiene solo task con PASS del Reviewer, CI verde.
-- Tu unisci la PR. Nessun agente unisce PR.
+- **Merge della PR (richiesta utente del 2026-12-21, D-047):** il Reviewer fa la revisione finale della PR di milestone. Se il suo esito è APPROVATO e la CI è verde, l'Opus PM unisce la PR (squash) senza aspettarti. Se GitHub lo permette, il PM attiva l'auto-merge: GitHub unisce da solo quando la CI diventa verde.
+- Il Reviewer non può usare il pulsante "Approve" di GitHub: tutti gli agenti usano il tuo account, e GitHub non permette di approvare una PR propria. La sua approvazione è il file `docs/reviews/M<n>-pr.md` più un commento nella PR.
+- **Il PM non unisce e ti scrive** se:
+  - il Reviewer respinge lo stesso task 2 volte;
+  - serve cambiare un requisito o una decisione approvata;
+  - la CI resta rossa e la causa non è nel codice del task;
+  - serve una tua approvazione già prevista dal piano (bozze T-501, contenuti T-701, prove sul telefono).
 
 ## 7. Comunicazione con te
 
