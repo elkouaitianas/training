@@ -55,3 +55,4 @@ Stati: **APPROVATA** (decisa dall'utente), **PROPOSTA** (in attesa dell'utente),
 | D-048 | 2026-12-21 | `main` impostato come branch di default | Utente | APPROVATA |
 | D-049 | 2026-12-21 | Piano completo approvato (D-040…D-046). Fine Fase 3; inizio Fase 4 da M0 | Utente | APPROVATA |
 | D-050 | 2026-12-21 | Regola di escalation: dopo 2 respingimenti dello stesso task il PM avvisa subito l'utente; se il task poi passa e la CI è verde, il PM unisce senza attendere (opzione A) | Utente | APPROVATA |
+| D-051 | 2026-12-21 | La voce dice il nome del primo esercizio anche all'inizio del conto alla rovescia iniziale (REQ-AUD-02, requisiti v1.2) | Utente | APPROVATA |

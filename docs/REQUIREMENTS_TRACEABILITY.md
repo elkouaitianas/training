@@ -1,6 +1,6 @@
 # REQUIREMENTS TRACEABILITY
 
-Versione requisiti: **PRODUCT_REQUIREMENTS v1.1** · Piano: `DEVELOPMENT_PLAN.md` v1.0 · Data: 2026-12-21
+Versione requisiti: **PRODUCT_REQUIREMENTS v1.2** · Piano: `DEVELOPMENT_PLAN.md` v1.0 · Data: 2026-12-21
 
 Ogni requisito ha almeno un task e almeno una verifica. Livelli di verifica (`TEST_STRATEGY.md`): U = unitario, C = componente, E = end-to-end, V = visivo (screenshot), M = manuale sul telefono, R = revisione del Requirements Reviewer.
 

@@ -250,6 +250,7 @@ Porting in TypeScript del prototipo approvato (`prototypes/shared/figure.js`):
 |---|---|---|---|
 | `COUNTDOWN_SECOND` (3, 2, 1) | tick | — | breve |
 | `SEGMENT_STARTED` exercise | go | — | lunga |
+| `SEGMENT_STARTED` countdown | — | nome del primo esercizio (D-051) | — |
 | `SEGMENT_STARTED` transition | end | nome dell'esercizio successivo | media |
 | `SEGMENT_STARTED` rest | rest | "Riposo" | media |
 | `FINISHED` completed | finish | "Allenamento completato" | lunga |
