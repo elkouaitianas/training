@@ -16,12 +16,15 @@ export function createFakeClock(
   return {
     now: () => current,
     advance(ms: number) {
-      if (ms < 0) {
+      if (!(ms >= 0)) {
         throw new Error('Orologio monotono: advance non accetta valori negativi');
       }
       current += ms;
     },
     set(ms: number) {
+      if (!Number.isFinite(ms) || ms < current) {
+        throw new Error('Orologio monotono: set non può andare indietro');
+      }
       current = ms;
     },
   };

@@ -83,6 +83,18 @@ describe('wakeLock', () => {
     await flush();
     expect(s.request).toHaveBeenCalledTimes(1);
   });
+  it('REQ-RUN-11: il listener visibilitychange viene rimosso dopo release', async () => {
+    const s = setup();
+    const add = vi.spyOn(s.doc, 'addEventListener');
+    const remove = vi.spyOn(s.doc, 'removeEventListener');
+    const w = createWakeLock({ navigator: s.nav, document: s.doc });
+    await w.acquire();
+    await w.acquire();
+    expect(add).toHaveBeenCalledTimes(1);
+    await w.release();
+    expect(remove).toHaveBeenCalledTimes(1);
+    expect(remove.mock.calls[0]?.[0]).toBe('visibilitychange');
+  });
   it('REQ-RUN-11: chiamate ripetute senza errori né lock doppi', async () => {
     const s = setup();
     const w = createWakeLock({ navigator: s.nav, document: s.doc });

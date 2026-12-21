@@ -53,4 +53,9 @@ describe('fullscreen', () => {
     await expect(fs.enter()).resolves.toBeUndefined();
     await expect(fs.exit()).resolves.toBeUndefined();
   });
+  it('REQ-RUN-12: exit con exitFullscreen assente non lancia', async () => {
+    const f = fakeDoc({ active: true });
+    (f.doc as unknown as { exitFullscreen?: unknown }).exitFullscreen = undefined;
+    await expect(createFullscreen({ document: f.doc }).exit()).resolves.toBeUndefined();
+  });
 });
