@@ -246,12 +246,29 @@ describe('REQ-SUG-01: almeno 1 giro e limiti dei giri', () => {
     expect(s?.plannedMs).toBe(93_000);
   });
 
-  it('REQ-SUG-01: arrotondamento al giro intero più vicino (blocchi [1,3] a 2 giri totali dà [1,1])', () => {
-    // Solo le varianti della griglia: f=0.1..0.15 -> [1,1]; la somma 2 dà 3+30+30+30 = 93 s.
-    const w = wk([1, 3]);
-    const s = suggest(1, [w], catalog);
-    expect(s?.workout.blocks.map((b) => b.rounds)).toEqual([1, 1]);
-    expect(s?.plannedMs).toBe(93_000);
+  it('REQ-SUG-01: arrotondamento al giro più vicino, non per difetto ([1,2] a 5 minuti -> [2,3])', () => {
+    // f=1.5 dà round(1.5)=2 e round(3)=3 -> [2,3]: 270 s, scarto -30 s, somma differenze 2.
+    // Con floor [2,3] non esiste: resterebbe [2,4] (330 s, +30 s, somma 3), cioè un altro risultato.
+    const w = wk([1, 2], { countdownSec: 0 });
+    expect(suggest(5, [w], catalog)).toEqual({
+      workout: withRounds(w, [2, 3]),
+      base: w,
+      plannedMs: 270_000,
+      deltaMs: -30_000,
+      withinTolerance: true,
+    });
+  });
+});
+
+it('REQ-SUG-01: arrotondamento al giro più vicino, non per eccesso (11 giri a 1 minuto -> 1 giro)', () => {
+  // Con f=0.1 round(1.1)=1 (ceil darebbe 2 e il giro singolo da 60 s non sarebbe raggiungibile).
+  const w = wk([11], { countdownSec: 0, stepSec: 60 });
+  expect(suggest(1, [w], catalog)).toEqual({
+    workout: withRounds(w, [1]),
+    base: w,
+    plannedMs: 60_000,
+    deltaMs: 0,
+    withinTolerance: true,
   });
 });
 
@@ -375,12 +392,28 @@ describe('REQ-SUG-01: spareggi', () => {
     expect(s?.workout.id).toBe('a');
   });
 
-  it('REQ-SUG-01: la somma delle differenze conta tutti i blocchi', () => {
-    // Due blocchi, durata = 60T − 30 s con T = giri totali; 6 minuti: T=6 o T=7.
-    // [3,3] -> [3,3] (gap 0) con T=6 batte [4,3] (gap 1) con T=7.
-    const w = wk([3, 3], o);
-    const s = suggest(6, [w], catalog);
-    expect(s?.workout.blocks.map((b) => b.rounds)).toEqual([3, 3]);
+  it('REQ-SUG-01: la somma delle differenze conta tutti i blocchi (solo primo blocco darebbe [1,1])', () => {
+    // [1,3], 2 minuti: [1,1] (90 s) e [1,2] (150 s) distano 30 s. Somme: 2 e 1 -> [1,2].
+    const w = wk([1, 3], o);
+    expect(suggest(2, [w], catalog)).toEqual({
+      workout: withRounds(w, [1, 2]),
+      base: w,
+      plannedMs: 150_000,
+      deltaMs: 30_000,
+      withinTolerance: true,
+    });
+  });
+
+  it('REQ-SUG-01: lo spareggio usa la somma e non il massimo delle differenze', () => {
+    // [2,3], 3 minuti: [1,2] (150 s) e [2,2] (210 s) distano 30 s. Somme: 2 e 1 (massimi: 1 e 1) -> [2,2].
+    const w = wk([2, 3], o);
+    expect(suggest(3, [w], catalog)).toEqual({
+      workout: withRounds(w, [2, 2]),
+      base: w,
+      plannedMs: 210_000,
+      deltaMs: 30_000,
+      withinTolerance: true,
+    });
   });
 });
 
