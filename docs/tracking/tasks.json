@@ -785,17 +785,17 @@
     "deps": [
       "T-101"
     ],
-    "status": "IN_PROGRESS",
+    "status": "IN_REVIEW",
     "owner": "claude-dev-601-a",
     "developer": "claude-dev-601-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-21T19:02:58.152Z",
+    "updatedAt": "2026-12-21T19:08:33.253Z",
     "issue": 9,
     "branch": "claude/friendly-keller-nxpyzc",
-    "commit": null,
+    "commit": "925a98e82dd8fcc194e40474eee32c53ea8563d9",
     "pr": null,
     "checkpoint": null,
     "reason": null,
@@ -815,6 +815,14 @@
         "command": "start",
         "from": "CLAIMED",
         "to": "IN_PROGRESS"
+      },
+      {
+        "at": "2026-12-21T19:08:33.253Z",
+        "agent": "claude-dev-601-a",
+        "command": "review",
+        "from": "IN_PROGRESS",
+        "to": "IN_REVIEW",
+        "commit": "925a98e82dd8fcc194e40474eee32c53ea8563d9"
       }
     ]
   },
