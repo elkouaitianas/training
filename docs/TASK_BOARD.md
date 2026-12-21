@@ -19,7 +19,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M1 · T-101 | — | DONE | Claude | T-001 | CORE · Tipi del modello e validatore |
 | M1 · T-102 | — | DONE | Claude | T-101 | CORE · Compilatore della timeline e durata prevista |
 | M1 · T-103 | — | DONE | Claude | T-102 | CORE · Motore a stati, eventi, selettori |
-| M1 · T-104 | [#4](https://github.com/elkouaitianas/training/issues/4) | CLAIMED | claude-dev-104-a | T-103 | TEST · Test di proprietà e test di deriva del motore |
+| M1 · T-104 | [#4](https://github.com/elkouaitianas/training/issues/4) | IN_PROGRESS | claude-dev-104-a | T-103 | TEST · Test di proprietà e test di deriva del motore |
 | M1 · T-105 | — | DONE | Claude | T-102 | CORE · Algoritmo "Ho X minuti" |
 | M2 · T-201 | — | DONE | Claude | T-001 | ANIM · Porta in TypeScript rig, IK, pose, &#96;arc&#96;, bounds dal prototipo |
 | M2 · T-202 | — | TODO | — | T-201, T-401 | ANIM · Componenti &#96;Figure&#96; (gesso, temi) e &#96;BreathCircle&#96; |
