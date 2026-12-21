@@ -949,14 +949,14 @@
     "deps": [
       "T-601"
     ],
-    "status": "APPROVED",
+    "status": "DONE",
     "owner": "claude-dev-602-a",
     "developer": "claude-dev-602-a",
     "reviewer": "claude-review-602-a",
     "completedBy": "claude-dev-602-a",
-    "integratedBy": null,
+    "integratedBy": "claude-pm",
     "rounds": 1,
-    "updatedAt": "2026-12-21T20:58:38.562Z",
+    "updatedAt": "2026-12-21T21:03:39.230Z",
     "issue": 12,
     "branch": "claude/t-602",
     "commit": "a09a884358284ce7d32d6fcb56592022f6252a46",
@@ -996,6 +996,14 @@
         "to": "APPROVED",
         "commit": "a09a884358284ce7d32d6fcb56592022f6252a46",
         "review": "docs/reviews/T-602-r1.md"
+      },
+      {
+        "at": "2026-12-21T21:03:39.230Z",
+        "agent": "claude-pm",
+        "command": "done",
+        "from": "APPROVED",
+        "to": "DONE",
+        "commit": "a09a884358284ce7d32d6fcb56592022f6252a46"
       }
     ]
   },
