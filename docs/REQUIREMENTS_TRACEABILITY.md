@@ -40,13 +40,13 @@ Solo l'Opus PM aggiorna questo file, dopo ogni review approvata.
 | REQ-RUN-06 | T-103, T-402 | U, C | `engine.test.ts`, `RunScreen.test.tsx` | APPROVATO (T-103, T-402) |
 | REQ-RUN-07 | T-102, T-202, T-402 | U, C, V | `compile.test.ts`, `breath.test.ts`, `BreathCircle.test.tsx`, `RunScreen.test.tsx` | APPROVATO (T-102, T-202, T-402) |
 | REQ-RUN-08 | T-402 | C, V | `RunScreen.test.tsx` | APPROVATO (T-402) |
-| REQ-RUN-09 | T-103, T-403 | U, E | `engine.test.ts`, `pause.spec.ts` | IN SVILUPPO (T-103 APPROVATO) |
+| REQ-RUN-09 | T-103, T-403 | U, E | `engine.test.ts`, `PauseScreen.test.tsx`, `WorkoutSession.test.tsx`, `pause.spec.ts` | IN SVILUPPO (T-103, T-403 APPROVATI; E in T-405) |
 | REQ-RUN-10 | T-103, T-104, T-404 | U | `engine.prop.test.ts`, `drift.test.ts`, `runner.test.ts` | APPROVATO (T-103, T-104, T-404) |
 | REQ-RUN-11 | T-302 | U, M | `wakeLock.test.ts` | IN REVISIONE (T-302 APPROVATO; M da fare) |
 | REQ-RUN-12 | T-302 | U, M | `fullscreen.test.ts` | IN REVISIONE (T-302 APPROVATO; M da fare) |
 | REQ-RUN-13 | T-402, T-802 | E, V | `run.visual.spec.ts`, `viewports.spec.ts` | IN SVILUPPO (T-402 APPROVATO; T-802 da fare) |
 | REQ-RUN-14 | T-302, T-404 | U, E | `visibility.test.ts`, `runner.test.ts`, `pause.spec.ts` | IN SVILUPPO (T-302, T-404 APPROVATI; E in T-405) |
-| REQ-RUN-15 | T-403 | C, E | `Summary.test.tsx`, `run.spec.ts` | NON INIZIATO |
+| REQ-RUN-15 | T-403 | C, E | `SummaryScreen.test.tsx`, `summary.test.ts`, `run.spec.ts` | IN SVILUPPO (T-403 APPROVATO; E in T-405) |
 | REQ-RUN-16 | T-402 | C, V | `RunScreen.test.tsx` | APPROVATO (T-402) |
 | REQ-RUN-17 | T-402 | C, V | `RunScreen.test.tsx` | APPROVATO (T-402) |
 | REQ-RUN-18 | T-402 | C, V | `RunScreen.test.tsx` | APPROVATO (T-402) |
@@ -64,7 +64,7 @@ Solo l'Opus PM aggiorna questo file, dopo ogni review approvata.
 | REQ-AUD-04 | T-301, T-504 | U, E | `cues.test.ts`, `settings.spec.ts` | IN SVILUPPO (T-301 APPROVATO; T-504 da fare) |
 | REQ-AUD-05 | T-301 | U, M | `cues.test.ts` | IN REVISIONE (T-301 APPROVATO; M da fare) |
 | REQ-SUG-01 | T-105, T-505 | U, E | `suggest.test.ts`, `suggest.spec.ts` | IN SVILUPPO (T-105 APPROVATO; T-505 da fare) |
-| REQ-HIST-01 | T-506, T-601 | U, E | `history.test.ts`, `history.spec.ts` | IN SVILUPPO (T-601 APPROVATO; T-506 da fare) |
+| REQ-HIST-01 | T-403, T-506, T-601 | U, E | `history.test.ts`, `history.spec.ts` | IN SVILUPPO (T-601, T-403 APPROVATI; T-506 da fare) |
 | REQ-DATA-01 | T-601, T-801 | U, E | `db.test.ts`, `offline.spec.ts` | IN SVILUPPO (T-601 APPROVATO; T-801 da fare) |
 | REQ-DATA-02 | T-602 | U, E | `backup.test.ts` | IN SVILUPPO (T-602 APPROVATO; E in T-504) |
 | REQ-NFR-01 | T-801 | E, M | `offline.spec.ts`, `pwa.spec.ts` | NON INIZIATO |
