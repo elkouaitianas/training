@@ -1023,22 +1023,31 @@
       "T-501",
       "T-402"
     ],
-    "status": "TODO",
-    "owner": null,
-    "developer": null,
+    "status": "CLAIMED",
+    "owner": "claude-dev-503-a",
+    "developer": "claude-dev-503-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": null,
+    "updatedAt": "2026-12-21T22:46:24.089Z",
     "issue": null,
-    "branch": null,
+    "branch": "claude/t-503",
     "commit": null,
     "pr": null,
     "checkpoint": null,
     "reason": null,
     "review": null,
-    "history": []
+    "history": [
+      {
+        "at": "2026-12-21T22:46:24.089Z",
+        "agent": "claude-dev-503-a",
+        "command": "claim",
+        "from": "TODO",
+        "to": "CLAIMED",
+        "branch": "claude/t-503"
+      }
+    ]
   },
   {
     "id": "T-504",
