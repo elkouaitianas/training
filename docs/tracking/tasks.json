@@ -459,19 +459,19 @@
     "deps": [
       "T-001"
     ],
-    "status": "IN_PROGRESS",
+    "status": "IN_REVIEW",
     "owner": "codex-dev-401-a",
     "developer": "codex-dev-401-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-21T14:55:14.908Z",
+    "updatedAt": "2026-12-21T20:01:22.431Z",
     "issue": 6,
     "branch": "codex/t-401",
-    "commit": "b3beeb88edf0353c276841b07d3aa3b65bf3e31c",
+    "commit": "738f35a941afa8c76243d95747a8f9d7dbb53539",
     "pr": null,
-    "checkpoint": "Tema e font pronti. Test Playwright 9/9. In verifica finale.",
+    "checkpoint": "Consegnato nella PR #11. Revisione incrociata Claude richiesta anche sulla specifica (D-056).",
     "reason": null,
     "review": null,
     "history": [
@@ -498,6 +498,23 @@
         "to": "IN_PROGRESS",
         "commit": "b3beeb88edf0353c276841b07d3aa3b65bf3e31c",
         "checkpoint": "Tema e font pronti. Test Playwright 9/9. In verifica finale."
+      },
+      {
+        "at": "2026-12-21T20:01:22.423Z",
+        "agent": "codex-dev-401-a",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "commit": "b3beeb88edf0353c276841b07d3aa3b65bf3e31c",
+        "checkpoint": "Consegnato nella PR #11. Revisione incrociata Claude richiesta anche sulla specifica (D-056)."
+      },
+      {
+        "at": "2026-12-21T20:01:22.431Z",
+        "agent": "codex-dev-401-a",
+        "command": "review",
+        "from": "IN_PROGRESS",
+        "to": "IN_REVIEW",
+        "commit": "738f35a941afa8c76243d95747a8f9d7dbb53539"
       }
     ]
   },
