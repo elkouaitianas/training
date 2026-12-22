@@ -2217,22 +2217,31 @@
       "T-901",
       "T-902"
     ],
-    "status": "TODO",
-    "owner": null,
-    "developer": null,
+    "status": "CLAIMED",
+    "owner": "claude-dev-903-a",
+    "developer": "claude-dev-903-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": null,
+    "updatedAt": "2026-12-22T11:56:32.654Z",
     "issue": null,
-    "branch": null,
+    "branch": "claude/t-903",
     "commit": null,
     "pr": null,
     "checkpoint": null,
     "reason": null,
     "review": null,
-    "history": []
+    "history": [
+      {
+        "at": "2026-12-22T11:56:32.654Z",
+        "agent": "claude-dev-903-a",
+        "command": "claim",
+        "from": "TODO",
+        "to": "CLAIMED",
+        "branch": "claude/t-903"
+      }
+    ]
   },
   {
     "id": "T-904",
