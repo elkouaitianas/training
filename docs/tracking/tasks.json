@@ -1264,14 +1264,14 @@
       "T-501",
       "T-105"
     ],
-    "status": "APPROVED",
+    "status": "DONE",
     "owner": "claude-dev-505-a",
     "developer": "claude-dev-505-a",
     "reviewer": "claude-review-505-a",
     "completedBy": "claude-dev-505-a",
-    "integratedBy": null,
+    "integratedBy": "claude-pm",
     "rounds": 1,
-    "updatedAt": "2026-12-22T05:45:56.998Z",
+    "updatedAt": "2026-12-22T05:51:35.415Z",
     "issue": 25,
     "branch": "claude/t-505",
     "commit": "c383279c8019bcca0cbe3423b59fa3d4d9175004",
@@ -1311,6 +1311,14 @@
         "to": "APPROVED",
         "commit": "c383279c8019bcca0cbe3423b59fa3d4d9175004",
         "review": "docs/reviews/T-505-r1.md"
+      },
+      {
+        "at": "2026-12-22T05:51:35.415Z",
+        "agent": "claude-pm",
+        "command": "done",
+        "from": "APPROVED",
+        "to": "DONE",
+        "commit": "c383279c8019bcca0cbe3423b59fa3d4d9175004"
       }
     ]
   },
