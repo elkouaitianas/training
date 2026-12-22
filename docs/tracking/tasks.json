@@ -2098,12 +2098,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-22T09:42:50.641Z",
+    "updatedAt": "2026-12-22T09:47:16.671Z",
     "issue": 31,
     "branch": "claude/t-902",
     "commit": null,
     "pr": null,
-    "checkpoint": null,
+    "checkpoint": "Figura a capsule, test e immagini fatti; verifica per mutazione in corso, poi suite completa, report e commit",
     "reason": null,
     "review": null,
     "history": [
@@ -2121,6 +2121,14 @@
         "command": "start",
         "from": "CLAIMED",
         "to": "IN_PROGRESS"
+      },
+      {
+        "at": "2026-12-22T09:47:16.671Z",
+        "agent": "claude-dev-902-a",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "checkpoint": "Figura a capsule, test e immagini fatti; verifica per mutazione in corso, poi suite completa, report e commit"
       }
     ]
   },
