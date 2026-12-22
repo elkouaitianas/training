@@ -38,20 +38,20 @@ export function useNavigation(sessionBack?: RefObject<BackHandler | null>) {
   }, []);
   /**
    * Chiusura del pannello in corso: il passo indietro è chiesto e `popstate` non è arrivato.
-   * `reopen`: intanto il pannello è stato riaperto.
+   * `next`: la voce da aggiungere dopo, se intanto si è andati altrove o il pannello è riaperto.
    */
-  const closing = useRef<{ reopen: boolean } | null>(null);
+  const closing = useRef<{ next: Route | null } | null>(null);
 
   useEffect(() => {
     // Dopo un ricaricamento la voce corrente ha ancora la vecchia schermata: diventa la home.
     window.history.replaceState(HOME, '');
     const onPop = (event: PopStateEvent) => {
-      const reopen = closing.current?.reopen;
+      const queued = closing.current?.next;
       closing.current = null;
-      // La voce del pannello si toglie e si rimette: la cronologia resta lunga uguale.
-      if (reopen) {
-        window.history.pushState(SHEET, '');
-        return show(SHEET);
+      // Il passo indietro del pannello è fatto: ora si può aggiungere la voce in attesa.
+      if (queued) {
+        window.history.pushState(queued, '');
+        return show(queued);
       }
       const next = routeOf(event.state);
       if (current.current.screen === 'session') {
@@ -74,7 +74,10 @@ export function useNavigation(sessionBack?: RefObject<BackHandler | null>) {
 
   const go = useCallback(
     (next: Route) => {
-      window.history.pushState(next, '');
+      // La schermata cambia subito, dentro il tocco. La cronologia aspetta `popstate`.
+      if (closing.current) closing.current.next = next;
+      // Sulla voce del pannello (evento `close` non ancora arrivato) la voce si sostituisce.
+      else window.history['sheet' in current.current ? 'replaceState' : 'pushState'](next, '');
       show(next);
     },
     [show],
@@ -82,17 +85,14 @@ export function useNavigation(sessionBack?: RefObject<BackHandler | null>) {
   const back = useCallback(() => window.history.back(), []);
 
   // Aprire e chiudere il pannello non aggiunge e non toglie voci in più, anche in rapida successione.
-  const openSheet = useCallback(() => {
-    if (closing.current) closing.current.reopen = true;
-    // Già sulla sua voce (chiuso da Esc, evento `close` non ancora arrivato): niente da fare.
-    else if (!('sheet' in current.current)) go(SHEET);
-  }, [go]);
+  // Se la sua voce c'è già (chiuso da Esc, evento `close` in ritardo), `go` la sostituisce.
+  const openSheet = useCallback(() => go(SHEET), [go]);
   const closeSheet = useCallback(() => {
     if (closing.current) {
-      closing.current.reopen = false;
+      closing.current.next = null;
       return;
     }
-    closing.current = { reopen: false };
+    closing.current = { next: null };
     back();
   }, [back]);
 

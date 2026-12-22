@@ -522,6 +522,37 @@ for (const [width, height] of [
   });
 }
 
+for (const moment of ['prima dell’evento close', 'dopo close, prima di popstate']) {
+  test(`REQ-SUG-01 / REQ-HOME-06: un’altra schermata da tastiera ${moment}`, async ({ page }) => {
+    await page.goto('./');
+    const where = () =>
+      page.evaluate(() => [
+        (window as unknown as { navigation: { currentEntry: { index: number } } }).navigation
+          .currentEntry.index,
+        (history.state as { screen: string; sheet?: boolean }).screen,
+      ]);
+    const [index] = (await where()) as [number, string];
+    await word(page).click();
+    await page.getByRole('dialog').evaluate((node, late) => {
+      // Clic senza puntatore, come da tastiera.
+      const list = [...document.querySelectorAll<HTMLElement>('.l-empty button')].find(
+        (el) => el.textContent === 'Tutti gli allenamenti',
+      )!;
+      if (late) node.addEventListener('close', () => list.click(), { once: true });
+      (node as HTMLDialogElement).close();
+      if (!late) list.click();
+    }, moment.startsWith('dopo'));
+    await expect(title(page)).toHaveText('Tutti gli allenamenti');
+    await page.waitForTimeout(300);
+    await expect(title(page)).toHaveText('Tutti gli allenamenti');
+    expect(await where()).toEqual([index + 1, 'list']);
+    await page.goBack();
+    await expect(minutes(page)).toHaveText('20');
+    await expect(page.getByRole('dialog')).toBeHidden();
+    await expect.poll(where).toEqual([index, 'home']);
+  });
+}
+
 test('REQ-HOME-03: al ritorno la pastiglia scelta dell’elenco è visibile', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 640 });
   await page.goto('./');

@@ -191,6 +191,34 @@ describe('navigation', () => {
     expect(push).toHaveBeenCalledTimes(2);
   });
 
+  it('REQ-SUG-01 / REQ-HOME-06: un’altra schermata aperta durante la chiusura', () => {
+    const { result, push, open, close } = withSheet();
+    const replace = vi.spyOn(window.history, 'replaceState');
+    open();
+    close();
+    replace.mockClear();
+    act(() => result.current.go({ screen: 'list' }));
+    // La schermata c'è subito; la voce si aggiunge dopo il passo indietro.
+    expect(result.current.route).toEqual({ screen: 'list' });
+    expect(push).toHaveBeenCalledOnce();
+    expect(replace).not.toHaveBeenCalled();
+    pop(null);
+    expect(push).toHaveBeenLastCalledWith({ screen: 'list' }, '');
+    expect(push).toHaveBeenCalledTimes(2);
+    expect(window.history.state).toEqual({ screen: 'list' });
+    expect(result.current.route).toEqual({ screen: 'list' });
+  });
+
+  it('REQ-SUG-01 / REQ-HOME-06: prima dell’evento `close`, la nuova voce sostituisce il pannello', () => {
+    const { result, push, back, open } = withSheet();
+    open();
+    act(() => result.current.go({ screen: 'history' }));
+    expect(window.history.state).toEqual({ screen: 'history' });
+    expect(result.current.route).toEqual({ screen: 'history' });
+    expect(push).toHaveBeenCalledOnce();
+    expect(back).not.toHaveBeenCalled();
+  });
+
   it('REQ-SUG-01: riaperto e richiuso durante la chiusura, resta chiuso', () => {
     const { result, push, back, open, close } = withSheet();
     open();
