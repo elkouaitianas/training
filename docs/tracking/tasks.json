@@ -1929,14 +1929,14 @@
       "T-918",
       "T-919"
     ],
-    "status": "APPROVED",
+    "status": "DONE",
     "owner": "claude-dev-802-a",
     "developer": "claude-dev-802-a",
     "reviewer": "claude-review-802-a",
     "completedBy": "claude-dev-802-a",
-    "integratedBy": null,
+    "integratedBy": "claude-pm",
     "rounds": 2,
-    "updatedAt": "2026-12-22T23:25:50.563Z",
+    "updatedAt": "2026-12-22T23:26:08.115Z",
     "issue": 56,
     "branch": "claude/t-802",
     "commit": "0feadbd722bdb8889ea15f226fe8c39da59e1dd3",
@@ -2021,6 +2021,14 @@
         "to": "APPROVED",
         "commit": "0feadbd722bdb8889ea15f226fe8c39da59e1dd3",
         "review": "docs/reviews/T-802-r2.md"
+      },
+      {
+        "at": "2026-12-22T23:26:08.115Z",
+        "agent": "claude-pm",
+        "command": "done",
+        "from": "APPROVED",
+        "to": "DONE",
+        "commit": "0feadbd722bdb8889ea15f226fe8c39da59e1dd3"
       }
     ],
     "rejections": 1
