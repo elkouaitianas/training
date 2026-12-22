@@ -73,6 +73,17 @@ describe('PauseScreen', () => {
     expect(calls(props)).toEqual([0, 0, 0, 0]);
   });
 
+  it('REQ-RUN-09 / REQ-NFR-05: dopo "Annulla" il fuoco torna su "Termina allenamento"', () => {
+    show();
+    // All'apertura della pausa nessun pulsante prende il fuoco.
+    expect(document.body).toHaveFocus();
+    for (let i = 0; i < 2; i++) {
+      press('Termina allenamento');
+      press('Annulla');
+      expect(screen.getByRole('button', { name: 'Termina allenamento' })).toHaveFocus();
+    }
+  });
+
   it('REQ-RUN-09: "Sì, termina" chiama solo onEnd', () => {
     const props = show();
     press('Termina allenamento');

@@ -24,7 +24,7 @@ export function PauseScreen({
   onSkip,
   onEnd,
 }: PauseScreenProps) {
-  const [confirming, setConfirming] = useState(false);
+  const [confirm, setConfirm] = useState<'no' | 'asking' | 'cancelled'>('no');
   const { segment, currentRound, workoutElapsedMs } = snapshot;
   if (!segment) return null;
 
@@ -40,7 +40,7 @@ export function PauseScreen({
         <br />
         Tempo trascorso {formatDuration(workoutElapsedMs)}
       </p>
-      {confirming ? (
+      {confirm === 'asking' ? (
         <div className="pause-confirm l-empty" role="alertdialog" aria-labelledby="pause-question">
           <h2 id="pause-question">Terminare l’allenamento?</h2>
           <button type="button" className="pause-button pause-primary" onClick={onEnd}>
@@ -50,7 +50,7 @@ export function PauseScreen({
             type="button"
             className="pause-button"
             autoFocus
-            onClick={() => setConfirming(false)}
+            onClick={() => setConfirm('cancelled')}
           >
             Annulla
           </button>
@@ -66,7 +66,13 @@ export function PauseScreen({
           <button type="button" className="pause-button" onClick={onSkip}>
             Salta esercizio
           </button>
-          <button type="button" className="pause-button" onClick={() => setConfirming(true)}>
+          <button
+            type="button"
+            className="pause-button"
+            // Dopo "Annulla" il fuoco torna qui (T-917).
+            autoFocus={confirm === 'cancelled'}
+            onClick={() => setConfirm('asking')}
+          >
             Termina allenamento
           </button>
         </>

@@ -191,7 +191,13 @@ export function HomeScreen({
   const [drag, setDrag] = useState<number | null>(null);
   /** Pulsante premuto: `:active` non si vede sotto il colore. */
   const [pressed, setPressed] = useState<string | null>(null);
-  const gesture = useRef<{ id: number; y: number; level: number; moved: boolean } | null>(null);
+  const gesture = useRef<{
+    id: number;
+    y: number;
+    level: number;
+    minutes: number;
+    moved: boolean;
+  } | null>(null);
   /** Il tocco in corso è un trascinamento o è da ignorare: il suo clic non vale. */
   const ignored = useRef(false);
   /** Ultima chiusura del pannello, sull'orologio di `performance.now()`. */
@@ -247,15 +253,29 @@ export function HomeScreen({
     'data-pressed': pressed === key || undefined,
   });
 
+  const release = () => {
+    gesture.current = null;
+    setDrag(null);
+    setPressed(null);
+  };
   const down = (event: PointerEvent) => {
-    // Un solo dito alla volta: il secondo non è `isPrimary`.
-    if (!event.isPrimary || event.button !== 0) return;
+    // Il secondo dito (non `isPrimary`) ingrandisce la pagina: il gesto del primo non vale.
+    if (!event.isPrimary) {
+      ignored.current = true;
+      const from = gesture.current;
+      if (!from) return;
+      if (from.minutes !== minutes) onChoose({ minutes: from.minutes });
+      release();
+      return;
+    }
+    if (event.button !== 0) return;
     ignored.current = performance.now() - closedAt.current < GUARD_MS;
     if (ignored.current) return;
     gesture.current = {
       id: event.pointerId,
       y: event.clientY,
       level: levelOf(minutes),
+      minutes,
       moved: false,
     };
     setPressed((event.target as Element).closest('button')?.dataset['key'] ?? null);
@@ -277,10 +297,7 @@ export function HomeScreen({
     if (next !== minutes) onChoose({ minutes: next });
   };
   const end = (event: PointerEvent) => {
-    if (event.pointerId !== gesture.current?.id) return;
-    gesture.current = null;
-    setDrag(null);
-    setPressed(null);
+    if (event.pointerId === gesture.current?.id) release();
   };
   const swallow = (event: MouseEvent) => {
     // `detail` è 0 per i clic da tastiera: quelli valgono sempre.

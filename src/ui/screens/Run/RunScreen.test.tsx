@@ -32,6 +32,8 @@ const tone = () => layer('full').dataset['tone'];
 const filled = () => 100 - parseFloat(layer('full').style.clipPath.slice('inset('.length));
 const buttonNames = () => screen.getAllByRole('button').map((b) => b.getAttribute('aria-label'));
 const figure = () => screen.getByRole('img').innerHTML;
+const FINISH = '10 ripetizioni, completa la serie';
+const finish = () => screen.queryByRole('button', { name: /completa la serie/ });
 
 /** Disegno atteso della figura a una fase data. */
 function figureAt(id: string, phase: number, reducedMotion = false): string {
@@ -248,8 +250,8 @@ describe('REQ-PRE-04 conto alla rovescia', () => {
     'REQ-RUN-08: all’inizio di %s Pausa e Salta rispondono subito',
     (name) => {
       const { props } = show({ snapshot: snapshotOf(fixtures[name].segment!, 0) });
-      fireEvent.click(screen.getAllByRole('button')[0]!);
-      fireEvent.click(screen.getAllByRole('button')[1]!);
+      fireEvent.click(screen.getByRole('button', { name: 'Pausa' }));
+      fireEvent.click(screen.getByRole('button', { name: /^Salta/ }));
       expect(props.onPause).toHaveBeenCalledTimes(1);
       expect(props.onSkip).toHaveBeenCalledTimes(1);
     },
@@ -276,7 +278,9 @@ describe('REQ-RUN-08 / REQ-NFR-05 pulsanti', () => {
     ['countdown', 'Salta preparazione'],
   ] as const)('REQ-RUN-08: %s mostra solo Pausa e %s', (name, skip) => {
     const { props } = show({ snapshot: fixtures[name] });
-    expect(buttonNames()).toEqual(['Pausa', skip]);
+    // Il comando di fine serie ha l'aspetto del numero (T-917): i pulsanti visibili sono due.
+    expect(buttonNames()).toEqual([...(name === 'reps' ? [FINISH] : []), 'Pausa', skip]);
+    expect(document.querySelectorAll('.l-empty .run-button')).toHaveLength(2);
     fireEvent.click(screen.getByRole('button', { name: 'Pausa' }));
     expect(props.onPause).toHaveBeenCalledTimes(1);
     expect(props.onSkip).not.toHaveBeenCalled();
@@ -330,7 +334,96 @@ describe('REQ-RUN-18 il colore è il tempo', () => {
     expect(layer('full').innerHTML).toBe(layer('empty').innerHTML);
     expect(layer('full')).toHaveAttribute('inert');
     expect(screen.getAllByRole('img')).toHaveLength(1);
-    expect(screen.getAllByRole('button')).toHaveLength(2);
+    // Un solo comando di fine serie, con Pausa e Salta: lo strato sopra non ne espone.
+    expect(screen.getAllByRole('button')).toHaveLength(3);
+    expect(layer('empty')).toContainElement(finish());
+  });
+});
+
+describe('REQ-RUN-03 / REQ-NFR-05 fine serie da tastiera', () => {
+  const series = (reps: number, index = fixtures.reps.state.index) => ({
+    ...fixtures.reps,
+    state: { ...fixtures.reps.state, index },
+    segment: { ...fixtures.reps.segment!, target: { reps } },
+  });
+  const main = () => document.querySelector('main')!;
+
+  it.each([
+    [1, '1 ripetizione, completa la serie'],
+    [2, '2 ripetizioni, completa la serie'],
+    [20, '20 ripetizioni, completa la serie'],
+  ])('REQ-NFR-05 / REQ-RUN-03: con %i il nome è "%s"', (reps, name) => {
+    show({ snapshot: series(reps) });
+    const button = screen.getByRole('button', { name });
+    expect(button).toHaveClass('run-count');
+    expect(button).toHaveTextContent(String(reps));
+    expect(button).toHaveAttribute('type', 'button');
+  });
+
+  it('REQ-RUN-03: il numero completa la serie una volta sola', () => {
+    const { props } = show();
+    fireEvent.click(finish()!);
+    expect(props.onCompleteReps).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(['time', 'transition', 'rest', 'countdown'] as const)(
+    'REQ-RUN-03 / REQ-RUN-08: in %s il comando non esiste',
+    (name) => {
+      show({ snapshot: fixtures[name] });
+      expect(finish()).toBeNull();
+      expect(document.querySelector('.run-count')!.tagName).toBe('DIV');
+    },
+  );
+
+  it.each(['transition', 'countdown', 'rest'] as const)(
+    'REQ-RUN-03 / REQ-RUN-08: in %s verso una serie a ripetizioni il comando non esiste',
+    (kind) => {
+      show({ snapshot: snapshotOf(byKind(kind, 'flessioni'), 0.5) });
+      expect(finish()).toBeNull();
+    },
+  );
+
+  it('REQ-RUN-03: il tasto tenuto premuto non ripete l’azione', () => {
+    show();
+    // `false`: l'azione predefinita (il clic) è annullata.
+    expect(fireEvent.keyDown(finish()!, { key: 'Enter', repeat: true })).toBe(false);
+    expect(fireEvent.keyDown(finish()!, { key: 'Enter' })).toBe(true);
+  });
+
+  it.each([
+    ['una fase a tempo', fixtures.transition],
+    ['un’altra serie', series(12, fixtures.reps.state.index + 2)],
+  ])('REQ-NFR-05: il fuoco passa alla schermata quando arriva %s', (_, next) => {
+    const { props, rerender } = show();
+    const before = finish()!;
+    before.focus();
+    rerender(<RunScreen {...props} snapshot={next} />);
+    expect(before).not.toBeInTheDocument();
+    expect(main()).toHaveFocus();
+    expect(main()).toHaveAttribute('tabindex', '-1');
+  });
+
+  it('REQ-NFR-05: nella stessa serie il fuoco resta sul numero', () => {
+    const { props, rerender } = show();
+    finish()!.focus();
+    const before = finish();
+    rerender(<RunScreen {...props} snapshot={{ ...fixtures.reps, remainingMs: 1000 }} />);
+    expect(finish()).toBe(before);
+    expect(before).toHaveFocus();
+  });
+
+  it('REQ-NFR-05: senza un fuoco sul numero la schermata non ne prende', () => {
+    const { props, rerender } = show();
+    rerender(<RunScreen {...props} snapshot={fixtures.transition} />);
+    expect(document.body).toHaveFocus();
+  });
+
+  it('REQ-NFR-05: un fuoco che sta altrove non si sposta', () => {
+    const { props, rerender } = show();
+    const pause = screen.getByRole('button', { name: 'Pausa' });
+    pause.focus();
+    rerender(<RunScreen {...props} snapshot={fixtures.transition} />);
+    expect(pause).toHaveFocus();
   });
 });
 

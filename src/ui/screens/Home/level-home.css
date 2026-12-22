@@ -5,8 +5,11 @@
   overflow: hidden;
   font-size: 17px;
   line-height: 1.35;
-  /* Il trascinamento è della Home: niente scorrimento né selezione del testo. */
-  touch-action: none;
+  /*
+   * Un dito trascina i minuti: niente scorrimento né selezione del testo.
+   * Due dita ingrandiscono la pagina (T-917).
+   */
+  touch-action: pinch-zoom;
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
@@ -222,6 +225,34 @@
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 10px;
+}
+
+/*
+ * Verticale basso (es. 360x560, 320x568): il numero e gli spazi si riducono, così la figura
+ * resta alta almeno 72 px. I pulsanti restano 48 px. Da 640 px di altezza non cambia nulla.
+ */
+@media (orientation: portrait) and (max-height: 639px) {
+  .home-page {
+    padding-block: 10px 6px;
+  }
+
+  .home-minutes {
+    margin-block: 2px 4px;
+    font-size: min(58vw, 20dvh);
+  }
+
+  .home-steps {
+    margin-top: 4px;
+  }
+
+  .home-page .home-stage {
+    margin-block: 4px;
+  }
+
+  .home-page .home-start {
+    height: 52px;
+    margin-top: 6px;
+  }
 }
 
 /* Orizzontale basso (es. 640x360): due colonne. */

@@ -600,7 +600,7 @@ test('REQ-SUG-01 / REQ-UI-02: un tocco doppio nel pannello non avvia', async ({
 test('REQ-HOME-05: il livello si misura sullo schermo anche se il contenuto è più alto', async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 360, height: 420 });
+  await page.setViewportSize({ width: 360, height: 360 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('./');
   const content = await page
@@ -608,6 +608,128 @@ test('REQ-HOME-05: il livello si misura sullo schermo anche se il contenuto è p
     .evaluate((el) => [el.scrollHeight, el.clientHeight]);
   expect(content[0]).toBeGreaterThan(content[1]!);
   for (const layer of ['.level > .l-empty', '.level > .l-full']) {
-    expect((await page.locator(layer).boundingBox())!.height).toBe(420);
+    expect((await page.locator(layer).boundingBox())!.height).toBe(360);
+  }
+});
+
+/** Figura più bassa e pulsanti fuori posto, con ogni categoria e ogni scelta di minuti. */
+function figureAndButtons(page: Page) {
+  return page.evaluate(async () => {
+    const q = (selector: string) => document.querySelector<HTMLElement>(`.l-empty ${selector}`)!;
+    // Un giro di eventi: React ridisegna prima della misura.
+    const settle = () => new Promise((done) => setTimeout(done));
+    let figure = Infinity;
+    const bad = new Set<string>();
+    const names = new Set<string>();
+    for (let category = 0; category < 7; category++) {
+      q('.home-word').click();
+      document.querySelectorAll<HTMLElement>('.home-sheet .level-chip')[category]!.click();
+      for (const key of ['less', 'less', 'less', 'less', 'more', 'more', 'more', 'more']) {
+        q(`[data-key=${key}]`).click();
+        await settle();
+        figure = Math.min(figure, q('.home-stage svg').getBoundingClientRect().height);
+        names.add(q('h2').textContent!);
+        for (const button of document.querySelectorAll<HTMLElement>('.level > .l-empty button')) {
+          const r = button.getBoundingClientRect();
+          const inside = r.left >= 0 && r.top >= 0 && r.right <= innerWidth;
+          if (!inside || r.bottom > innerHeight || r.width < 48 || r.height < 48)
+            bad.add(button.dataset['key']!);
+        }
+      }
+    }
+    return { figure, bad: [...bad], names: names.size };
+  });
+}
+
+for (const [width, height, least] of [
+  [320, 568, 72],
+  [360, 560, 72],
+  // Come prima di T-917: l'aspetto non peggiora.
+  [360, 640, 59],
+  [390, 780, 160],
+  [560, 320, 72],
+  [640, 300, 72],
+  [640, 360, 72],
+  [800, 1280, 600],
+  [1920, 1080, 400],
+] as const) {
+  for (const theme of ['light', 'dark'] as const) {
+    test(`REQ-HOME-05 / REQ-UI-02 / REQ-NFR-05: figura e pulsanti a ${width}x${height}, ${theme}`, async ({
+      page,
+    }, info) => {
+      test.skip(info.project.name !== 'Desktop Chrome', 'dimensioni impostate dal test');
+      await page.setViewportSize({ width, height });
+      await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
+      await page.goto('./');
+      await page.locator('.l-empty .home-start').waitFor();
+      await page.evaluate(() => document.fonts.ready);
+      const result = await figureAndButtons(page);
+      info.annotations.push({ type: 'figura', description: result.figure.toFixed(1) });
+      expect(result.figure).toBeGreaterThanOrEqual(least);
+      expect(result.bad).toEqual([]);
+      expect(result.names).toBeGreaterThanOrEqual(10);
+      // La riduzione vale solo in verticale sotto i 640 px: qui il numero è quello di prima.
+      if (width === 360 && height === 640)
+        await expect(minutes(page)).toHaveCSS('font-size', '179.2px');
+      if (width === 640 && height === 360)
+        await expect(minutes(page)).toHaveCSS('margin-top', '8px');
+      if (height > 600) return;
+      // I nomi di `LONGEST` sono quelli di 20 minuti.
+      await page.reload();
+      for (const [category, name] of LONGEST) {
+        await chooseCategory(page, category);
+        await expect(proposal(page)).toHaveText(name);
+        expect(await problems(page), category).toEqual([]);
+      }
+    });
+  }
+}
+
+test.describe('due dita', () => {
+  test.skip(({ hasTouch }) => !hasTouch, 'serve lo schermo tattile');
+
+  /** Due tocchi veri del browser. Il primo parte da "Inizia" e può trascinare prima. */
+  async function pinch(page: Page, drag: number) {
+    const start = (await button(page, 'Inizia').boundingBox())!;
+    const [x, y] = [start.x + start.width / 2, start.y + start.height / 2];
+    const cdp = await page.context().newCDPSession(page);
+    const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', ...points: number[][]) =>
+      cdp.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: points.map(([px, py, id]) => ({ x: px!, y: py!, id: id! })),
+      });
+    const first = [x, y - drag, 0];
+    const second = [x, y - drag - 120, 1];
+    await send('touchStart', [x, y, 0]);
+    if (drag) {
+      for (let i = 1; i <= 6; i++) await send('touchMove', [x, y - (drag * i) / 6, 0]);
+      await expect(minutes(page)).not.toHaveText('20');
+    }
+    await send('touchStart', first, second);
+    for (let i = 1; i <= 8; i++) {
+      await send('touchMove', [x, first[1]! + i * 8, 0], [x, second[1]! - i * 12, 1]);
+    }
+    await send('touchEnd');
+    await cdp.detach();
+  }
+
+  for (const [name, drag] of [
+    ['da fermo', 0],
+    ['dopo aver trascinato i minuti', 120],
+  ] as const) {
+    test(`REQ-HOME-05 / REQ-NFR-05: due dita ${name}: ingrandisce, minuti e Home restano`, async ({
+      page,
+    }) => {
+      await page.goto('./');
+      await button(page, 'Inizia').waitFor();
+      await pinch(page, drag);
+      await expect.poll(() => page.evaluate(() => visualViewport!.scale)).toBeGreaterThan(1.2);
+      await expect(minutes(page)).toHaveText('20');
+      // Il clic fantasma, se arrivasse, arriverebbe subito.
+      await page.waitForTimeout(400);
+      await expect(page.locator('main.level-home')).toBeVisible();
+      await expect(minutes(page)).toHaveText('20');
+      expect(await entry(page)).toBe('home');
+    });
   }
 });
