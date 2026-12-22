@@ -3700,17 +3700,17 @@
     "deps": [
       "T-913"
     ],
-    "status": "IN_PROGRESS",
+    "status": "IN_REVIEW",
     "owner": "claude-dev-919-a",
     "developer": "claude-dev-919-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-22T20:40:23.049Z",
+    "updatedAt": "2026-12-22T20:41:33.970Z",
     "issue": 54,
     "branch": "claude/t-919",
-    "commit": "40e08ae3c433233a70ad94c0ebbbc43ce2809f20",
+    "commit": "08aab1497f2bb300a05fb5bfd3b408d50356e21b",
     "pr": null,
     "checkpoint": "Bloccato: serve ammettere PreStart/params.test.ts (2 test della regola vecchia). Correzione in docs/reports/T-919.md",
     "reason": null,
@@ -3748,6 +3748,14 @@
         "to": "IN_PROGRESS",
         "commit": "40e08ae3c433233a70ad94c0ebbbc43ce2809f20",
         "checkpoint": "Bloccato: serve ammettere PreStart/params.test.ts (2 test della regola vecchia). Correzione in docs/reports/T-919.md"
+      },
+      {
+        "at": "2026-12-22T20:41:33.970Z",
+        "agent": "claude-dev-919-a",
+        "command": "review",
+        "from": "IN_PROGRESS",
+        "to": "IN_REVIEW",
+        "commit": "08aab1497f2bb300a05fb5bfd3b408d50356e21b"
       }
     ]
   }
