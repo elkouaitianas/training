@@ -3273,12 +3273,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-22T17:28:13.575Z",
+    "updatedAt": "2026-12-22T17:36:14.129Z",
     "issue": 49,
     "branch": "claude/t-916",
     "commit": null,
     "pr": null,
-    "checkpoint": "Test e mutazioni completati (53 uccise); eseguo suite completa, build ed E2E",
+    "checkpoint": "Commit locale pronto ab95fe2: suite, build ed E2E verdi; in attesa di revisione",
     "reason": null,
     "review": null,
     "history": [
@@ -3312,6 +3312,14 @@
         "from": "IN_PROGRESS",
         "to": "IN_PROGRESS",
         "checkpoint": "Test e mutazioni completati (53 uccise); eseguo suite completa, build ed E2E"
+      },
+      {
+        "at": "2026-12-22T17:36:14.129Z",
+        "agent": "claude-dev-916-a",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "checkpoint": "Commit locale pronto ab95fe2: suite, build ed E2E verdi; in attesa di revisione"
       }
     ]
   },
