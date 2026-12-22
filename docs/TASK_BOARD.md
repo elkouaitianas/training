@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-22 10:48 UTC · **31/48 integrati** · 3 disponibili · 0 inattivi
+Aggiornamento del 2026-12-22 10:48 UTC · **32/48 integrati** · 6 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -8,6 +8,9 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 
 - **T-704** · Tu · Ascolto dei nomi parlati sul telefono
 - **T-803** · Tu + Opus · Checklist manuale su Android
+- **T-903** · UI · Nuova grafica&#58; allenamento, pausa, riepilogo
+- **T-904** · UI · Nuova Home Ho X minuti ed elenco
+- **T-905** · UI · Nuova grafica&#58; dettagli dell'allenamento
 - **T-906** · UI · Nuova grafica&#58; storico e impostazioni
 
 ## Piano
@@ -48,7 +51,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M8 · T-803 | — | TODO | — | T-801 | Tu + Opus · Checklist manuale su Android |
 | M8 · T-804 | — | TODO | — | T-001, T-002, T-101, T-102, T-103, T-104, T-105, T-201, T-202, T-203, T-301, T-302, T-401, T-402, T-403, T-404, T-405, T-501, T-502, T-503, T-504, T-505, T-506, T-601, T-602, T-701, T-702, T-703, T-704, T-801, T-802, T-803, T-901, T-902, T-903, T-904, T-905, T-906, T-907, T-908, T-909, T-910, T-911, T-912, T-913, T-914, T-915 | REVIEWER · Validazione finale |
 | M9 · T-901 | [#30](https://github.com/elkouaitianas/training/issues/30) | DONE | claude-dev-901-a | — | UI · Token blu, carattere e componente Livello |
-| M9 · T-902 | [#31](https://github.com/elkouaitianas/training/issues/31) | APPROVED | claude-dev-902-a | — | ANIM · Figura a capsule con zona accesa |
+| M9 · T-902 | [#31](https://github.com/elkouaitianas/training/issues/31) | DONE | claude-dev-902-a | — | ANIM · Figura a capsule con zona accesa |
 | M9 · T-903 | — | TODO | — | T-901, T-902 | UI · Nuova grafica&#58; allenamento, pausa, riepilogo |
 | M9 · T-904 | — | TODO | — | T-901, T-902 | UI · Nuova Home Ho X minuti ed elenco |
 | M9 · T-905 | — | TODO | — | T-901, T-902 | UI · Nuova grafica&#58; dettagli dell'allenamento |
@@ -97,7 +100,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-703 | claude-dev-703-a | claude-dev-703-a | claude-review-703-a | 1 | 0 | claude-dev-703-a | claude-pm | — | 2026-12-21 23:08 |
 | T-801 | claude-dev-801-a | claude-dev-801-a | claude-review-801-b | 2 | 1 | claude-dev-801-a | claude-pm | — | 2026-12-22 07:44 |
 | T-901 | claude-dev-901-a | claude-dev-901-a | claude-review-901-a | 1 | 0 | claude-dev-901-a | claude-pm | — | 2026-12-22 10:48 |
-| T-902 | claude-dev-902-a | claude-dev-902-a | claude-review-902-a | 1 | 0 | claude-dev-902-a | — | — | 2026-12-22 10:01 |
+| T-902 | claude-dev-902-a | claude-dev-902-a | claude-review-902-a | 1 | 0 | claude-dev-902-a | claude-pm | — | 2026-12-22 10:48 |
 | T-908 | claude-dev-908-a | claude-dev-908-a | claude-review-908-a | 1 | 0 | claude-dev-908-a | — | — | 2026-12-22 10:26 |
 | T-915 | claude-dev-915-a | claude-dev-915-a | claude-review-915-a | 1 | 0 | claude-dev-915-a | claude-pm | — | 2026-12-22 10:47 |
 
@@ -162,10 +165,10 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | claude-dev-703-a | 0 | 1 | 0 | 1 | 0 |
 | claude-dev-801-a | 0 | 1 | 0 | 1 | 0 |
 | claude-dev-901-a | 0 | 1 | 0 | 1 | 0 |
-| claude-dev-902-a | 1 | 1 | 0 | 1 | 0 |
+| claude-dev-902-a | 0 | 1 | 0 | 1 | 0 |
 | claude-dev-908-a | 1 | 1 | 0 | 1 | 0 |
 | claude-dev-915-a | 0 | 1 | 0 | 1 | 0 |
-| claude-pm | 0 | 0 | 1 | 0 | 21 |
+| claude-pm | 0 | 0 | 1 | 0 | 22 |
 | claude-review-104-b | 0 | 0 | 1 | 0 | 0 |
 | claude-review-202-a | 0 | 0 | 1 | 0 | 0 |
 | claude-review-401-b | 0 | 0 | 1 | 0 | 0 |
