@@ -3235,22 +3235,31 @@
       "T-917",
       "T-918"
     ],
-    "status": "TODO",
-    "owner": null,
-    "developer": null,
+    "status": "CLAIMED",
+    "owner": "claude-dev-913-a",
+    "developer": "claude-dev-913-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": null,
+    "updatedAt": "2026-12-22T18:52:08.762Z",
     "issue": null,
-    "branch": null,
+    "branch": "claude/t-913",
     "commit": null,
     "pr": null,
     "checkpoint": null,
     "reason": null,
     "review": null,
-    "history": []
+    "history": [
+      {
+        "at": "2026-12-22T18:52:08.762Z",
+        "agent": "claude-dev-913-a",
+        "command": "claim",
+        "from": "TODO",
+        "to": "CLAIMED",
+        "branch": "claude/t-913"
+      }
+    ]
   },
   {
     "id": "T-914",
