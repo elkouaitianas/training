@@ -3307,14 +3307,14 @@
     "deps": [
       "T-907"
     ],
-    "status": "CLAIMED",
+    "status": "IN_PROGRESS",
     "owner": "claude-dev-917-a",
     "developer": "claude-dev-917-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-22T17:16:30.328Z",
+    "updatedAt": "2026-12-22T17:16:32.704Z",
     "issue": null,
     "branch": "claude/t-917",
     "commit": null,
@@ -3330,6 +3330,13 @@
         "from": "TODO",
         "to": "CLAIMED",
         "branch": "claude/t-917"
+      },
+      {
+        "at": "2026-12-22T17:16:32.704Z",
+        "agent": "claude-dev-917-a",
+        "command": "start",
+        "from": "CLAIMED",
+        "to": "IN_PROGRESS"
       }
     ]
   },
