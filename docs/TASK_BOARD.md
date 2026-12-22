@@ -51,7 +51,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M9 · T-902 | [#31](https://github.com/elkouaitianas/training/issues/31) | DONE | claude-dev-902-a | — | ANIM · Figura a capsule con zona accesa |
 | M9 · T-903 | [#36](https://github.com/elkouaitianas/training/issues/36) | DONE | claude-dev-903-a | T-901, T-902 | UI · Nuova grafica&#58; allenamento, pausa, riepilogo |
 | M9 · T-904 | [#37](https://github.com/elkouaitianas/training/issues/37) | DONE | claude-dev-904-a | T-901, T-902 | UI · Nuova Home Ho X minuti ed elenco |
-| M9 · T-905 | [#38](https://github.com/elkouaitianas/training/issues/38) | IN_PROGRESS | claude-dev-905-a | T-901, T-902 | UI · Nuova grafica&#58; dettagli dell'allenamento |
+| M9 · T-905 | [#38](https://github.com/elkouaitianas/training/issues/38) | IN_REVIEW | claude-dev-905-a | T-901, T-902 | UI · Nuova grafica&#58; dettagli dell'allenamento |
 | M9 · T-906 | [#39](https://github.com/elkouaitianas/training/issues/39) | APPROVED | claude-dev-906-a | T-901 | UI · Nuova grafica&#58; storico e impostazioni |
 | M9 · T-907 | — | TODO | — | T-903, T-904, T-905, T-906 | CORE · Icona blu e pulizia del vecchio stile |
 | M9 · T-908 | [#32](https://github.com/elkouaitianas/training/issues/32) | DONE | claude-dev-908-a | — | CORE · Scale, livello e scelta della variante |
@@ -100,7 +100,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-902 | claude-dev-902-a | claude-dev-902-a | claude-review-902-a | 1 | 0 | claude-dev-902-a | claude-pm | — | 2026-12-22 10:48 |
 | T-903 | claude-dev-903-a | claude-dev-903-a | claude-review-903-a | 2 | 1 | claude-dev-903-a | claude-pm | — | 2026-12-22 13:04 |
 | T-904 | claude-dev-904-a | claude-dev-904-a | claude-review-904-a | 1 | 0 | claude-dev-904-a | claude-pm | — | 2026-12-22 12:47 |
-| T-905 | claude-dev-905-a | claude-dev-905-a | claude-review-905-a | 1 | 1 | — | — | — | 2026-12-22 14:28 |
+| T-905 | claude-dev-905-a | claude-dev-905-a | — | 1 | 1 | — | — | — | 2026-12-22 14:28 |
 | T-906 | claude-dev-906-a | claude-dev-906-a | claude-review-906-a | 1 | 0 | claude-dev-906-a | — | — | 2026-12-22 14:20 |
 | T-908 | claude-dev-908-a | claude-dev-908-a | claude-review-908-a | 1 | 0 | claude-dev-908-a | claude-pm | — | 2026-12-22 10:48 |
 | T-910 | codex-dev-910-a | codex-dev-910-a | codex-review-910-b | 1 | 0 | codex-dev-910-a | — | [#42](https://github.com/elkouaitianas/training/pull/42) | 2026-12-22 14:20 |
@@ -144,7 +144,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-902 | claude/t-902 | Commit locale pronto e report scritto; in attesa di consegna dal PM | — |
 | T-903 | claude/t-903 | Round 2 pronto per la revisione&#58; 552238f711ef04a842069f1cf5f2a71f0a24381c | — |
 | T-904 | claude/t-904 | Commit 617142a pronto, controlli verdi. Attende revisione e consegna del PM. | — |
-| T-905 | claude/t-905 | Round 2&#58; commit locale pronto, suite verde, nessun push | Fuoco perso quando un pulsante si disattiva; test mancanti con due blocchi |
+| T-905 | claude/t-905 | Round 2&#58; commit locale pronto, suite verde, nessun push | — |
 | T-906 | claude/t-906 | Commit locale 0af843f, verifiche verdi, in attesa di consegna dal PM | — |
 | T-908 | claude/t-908 | Commit locale 77451bd, controlli verdi; pronto per la consegna | — |
 | T-910 | codex/t-910 | — | — |
@@ -203,7 +203,6 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | claude-review-902-a | 0 | 0 | 1 | 0 | 0 |
 | claude-review-903-a | 0 | 0 | 1 | 0 | 0 |
 | claude-review-904-a | 0 | 0 | 1 | 0 | 0 |
-| claude-review-905-a | 0 | 0 | 1 | 0 | 0 |
 | claude-review-906-a | 0 | 0 | 1 | 0 | 0 |
 | claude-review-908-a | 0 | 0 | 1 | 0 | 0 |
 | claude-review-915-a | 0 | 0 | 1 | 0 | 0 |
