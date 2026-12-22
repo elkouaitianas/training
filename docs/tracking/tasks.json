@@ -3266,22 +3266,31 @@
       "T-910",
       "T-911"
     ],
-    "status": "TODO",
-    "owner": null,
-    "developer": null,
+    "status": "CLAIMED",
+    "owner": "claude-dev-916-a",
+    "developer": "claude-dev-916-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": null,
+    "updatedAt": "2026-12-22T17:16:25.110Z",
     "issue": null,
-    "branch": null,
+    "branch": "claude/t-916",
     "commit": null,
     "pr": null,
     "checkpoint": null,
     "reason": null,
     "review": null,
-    "history": []
+    "history": [
+      {
+        "at": "2026-12-22T17:16:25.110Z",
+        "agent": "claude-dev-916-a",
+        "command": "claim",
+        "from": "TODO",
+        "to": "CLAIMED",
+        "branch": "claude/t-916"
+      }
+    ]
   },
   {
     "id": "T-917",
