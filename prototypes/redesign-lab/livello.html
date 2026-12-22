@@ -8,14 +8,11 @@
 html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:#0b0f1c}
 #app{color-scheme:light;position:relative;height:100dvh;max-width:460px;margin:auto;overflow:hidden;font:17px/1.35 Schibsted,system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;
 --ub:#dfe7fb;--ui:#0d1b4c;--uf:#97a6d6;--uh:#c43e00;--db:#1d3fbf;--df:#8ea2ea;--dh:#ffd23f;--da:#ffd23f;--do:#0d1b4c}
-#app.petrolio{--ub:#d8f1ec;--ui:#063b46;--uf:#86b5b2;--uh:#b93a10;--db:#00566b;--df:#6fabb8;--dh:#ffb596;--da:#ffc9b3;--do:#063b46}
 #app.cool{--ub:#ffe3d8;--ui:#5a1d0a;--uf:#d9a594;--uh:#a83200;--db:#8f3313;--df:#cf8a70;--dh:#ffd9a8;--da:#ffe3d8;--do:#5a1d0a}
 #app[data-mode=dark]{color-scheme:dark;--ub:#0a1230;--ui:#e8edff;--uf:#4c5d9c;--uh:#ffd23f}
-#app.petrolio[data-mode=dark]{--ub:#04222a;--ui:#dff5f1;--uf:#3f7480;--uh:#ffb596}
 #app.cool[data-mode=dark]{--ub:#2a0f06;--ui:#ffe3d8;--uf:#8a4b36;--uh:#ffd9a8}
 @media(prefers-color-scheme:dark){
 #app:not([data-mode]){color-scheme:dark;--ub:#0a1230;--ui:#e8edff;--uf:#4c5d9c;--uh:#ffd23f}
-#app.petrolio:not([data-mode]){--ub:#04222a;--ui:#dff5f1;--uf:#3f7480;--uh:#ffb596}
 #app.cool:not([data-mode]){--ub:#2a0f06;--ui:#ffe3d8;--uf:#8a4b36;--uh:#ffd9a8}}
 .ly{position:absolute;inset:0;background:var(--bg);color:var(--ink)}
 .up{--bg:var(--ub);--ink:var(--ui);--far:var(--uf);--hot:var(--uh);--act:var(--ui);--on:var(--ub)}
@@ -39,10 +36,19 @@ h1{font-size:40px;line-height:1.08;font-weight:750}h2{font-size:25px;line-height
 .ctl{display:flex;justify-content:space-between;flex:none}.ctl .ic{width:66px;height:66px;padding:20px}
 .orb{width:min(52vw,26dvh,230px);aspect-ratio:1;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:28px;font-weight:750}
 .flat{text-align:center;padding-top:10dvh!important}.flat h1{font-size:54px;margin-bottom:10px}.flat p{font-size:20px}.flat .small{font-size:min(30vw,130px);margin:26px 0 18px}.grow{flex:1}
-.list{overflow-y:auto}.chips{display:flex;gap:8px;overflow-x:auto;flex:none;margin:12px -16px;padding:0 16px;scrollbar-width:none}
+.thin{font-weight:650;text-decoration-thickness:2px;text-underline-offset:4px;min-height:32px}
+.two{display:flex;justify-content:space-between;gap:12px;flex:none}.left{text-align:left}
+.page .bar{justify-content:flex-start;margin:-6px -6px 6px}.page .bar .ic{padding:10px}.scroll{flex:1;min-height:0;overflow-y:auto;margin:0 -16px;padding:0 16px 12px}
+h3{font-size:19px;margin:20px 0 6px}.sum{font-size:18px}.sum b{font-size:46px;font-weight:800;letter-spacing:-.02em;margin-right:8px}
+.st{display:flex;align-items:center;gap:8px;min-height:60px}.st span{flex:1;font-size:18px}.st b{width:44px;text-align:center;font-size:21px}
+.more{padding:4px 0 16px;border-bottom:1px solid color-mix(in srgb,currentColor 22%,transparent)}.more .opts{margin:4px 0 8px}.more ol,.more ul{padding-left:22px;list-style:revert}.more li{margin:4px 0}.big{width:100%;height:190px;display:block}
+.ex [aria-expanded=true]{border:0}
+.hi li{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid color-mix(in srgb,currentColor 22%,transparent)}.hi span{flex:1}.hi strong{font-size:25px;font-weight:750}
+.sw{display:flex;align-items:center;width:100%;min-height:56px;font-size:19px;font-weight:650;text-align:left}.sw span{flex:1}.sw i{width:58px;height:34px;border-radius:17px;padding:4px;background:color-mix(in srgb,currentColor 25%,transparent)}.sw i::after{content:"";display:block;width:26px;height:26px;border-radius:50%;background:var(--bg)}.sw[aria-checked=true] i{background:var(--ink)}.sw[aria-checked=true] i::after{margin-left:24px}
+.list{overflow-y:auto}.chips{display:flex;gap:8px;overflow-x:auto;flex:none;margin:10px -16px 0;padding:0 16px;scrollbar-width:none}
 .chip{min-height:48px;padding:0 18px;border-radius:24px;background:color-mix(in srgb,currentColor 12%,transparent);font-weight:650;white-space:nowrap;flex:none}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-ul{list-style:none;padding:0}li button{display:flex;align-items:center;gap:16px;width:100%;text-align:left;padding:12px 0;border-bottom:1px solid color-mix(in srgb,currentColor 22%,transparent)}li b{display:block;font-size:20px;line-height:1.2}.mini{width:84px;height:64px;flex:none}
+ul{list-style:none;padding:0}.list li>button,.ex>li>button{display:flex;align-items:center;gap:16px;width:100%;text-align:left;padding:12px 0;border-bottom:1px solid color-mix(in srgb,currentColor 22%,transparent)}li span>b{display:block;font-size:20px;line-height:1.2}.mini{width:84px;height:64px;flex:none}
 .veil{position:absolute;inset:0;background:#0009;display:flex;align-items:flex-end}.sheet{--bg:var(--ub);--ink:var(--ui);--act:var(--ui);--on:var(--ub);width:100%;max-height:92%;overflow:auto;background:var(--bg);color:var(--ink);padding:22px 16px 18px;border-radius:20px 20px 0 0;text-align:center}.sheet p{text-align:left;margin:14px 0 6px;font-weight:650}.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.sheet h2{text-align:left}.sheet .link{width:100%}
 @media(orientation:landscape) and (max-height:520px){#app{max-width:none}.n{font-size:min(56dvh,26vw)}
 .run{display:grid!important;grid-template:auto 1fr auto auto/1fr 1fr;column-gap:20px}.run .top{grid-column:1/3}.run .n{align-self:center;margin:0}.run .stage{grid-area:2/2/4/3}.run .tx{grid-area:3/1}.run h1,.run h1.long{font-size:28px;margin:0}.run .ctl{grid-column:1/3}.run .ctl .ic{width:54px;height:54px;padding:15px}.orb{width:46dvh}
@@ -3383,18 +3389,38 @@ ul{list-style:none;padding:0}li button{display:flex;align-items:center;gap:16px;
 	];
 	var MIN = 10;
 	var MAX = 30;
+	var LEVELS = [
+		"principiante",
+		"intermedio",
+		"avanzato"
+	];
+	/** Scale di prova con i soli esercizi già animati (D-070 ne prevede di più). */
+	var SCALES = [
+		["flessioni-sulle-ginocchia", "flessioni"],
+		["squat", "squat-con-salto"],
+		["ponte-glutei", "ponte-su-una-gamba"],
+		["crunch", "bicicletta"],
+		["dead-bug", "barchetta"],
+		["bruco", "burpee"]
+	];
 	var st = {
 		screen: "home",
 		minutes: 20,
 		cat: "",
 		picked: null,
+		draft: null,
+		open: "",
+		len: "",
+		back: "home",
 		sheet: "",
-		color: "blu",
 		theme: "",
-		hot: true
+		lev: "principiante",
+		swaps: {},
+		off: [],
+		done: []
 	};
 	try {
-		Object.assign(st, JSON.parse(localStorage.getItem("livello") ?? "{}"));
+		Object.assign(st, JSON.parse(localStorage.getItem("livello2") ?? "{}"));
 	} catch {}
 	var run = null;
 	var level = 0;
@@ -3405,25 +3431,60 @@ ul{list-style:none;padding:0}li button{display:flex;align-items:center;gap:16px;
 		const s = Math.floor(ms / 1e3);
 		return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 	};
-	var proposal = () => suggest(st.minutes, st.picked ? [st.picked] : CATALOG.workouts, CATALOG.exercises, st.picked ? void 0 : st.cat || void 0);
+	var near = (id, step) => {
+		const scale = SCALES.find((x) => x.includes(id));
+		return scale?.[scale.indexOf(id) + step];
+	};
+	/** Variante adatta al livello generale, salvo la scelta ricordata per quell'esercizio. */
+	function variant(id) {
+		const saved = st.swaps[id];
+		if (saved) return saved;
+		const scale = SCALES.find((x) => x.includes(id));
+		if (!scale) return id;
+		const max = LEVELS.indexOf(st.lev);
+		const fit = scale.filter((x) => LEVELS.indexOf(ex(x).level) <= max);
+		return fit[fit.length - 1] ?? scale[0];
+	}
+	/** Adatta gli esercizi al livello senza creare doppioni nello stesso blocco. */
+	var adapt = (w) => ({
+		...w,
+		blocks: w.blocks.map((b) => {
+			const used = new Set(b.steps.map((x) => x.exerciseId));
+			return {
+				...b,
+				steps: b.steps.map((x) => {
+					const to = variant(x.exerciseId);
+					if (used.has(to)) return { ...x };
+					used.add(to);
+					return {
+						...x,
+						exerciseId: to
+					};
+				})
+			};
+		})
+	});
+	var proposal = () => suggest(st.minutes, (st.picked ? [st.picked] : CATALOG.workouts).map(adapt), CATALOG.exercises, st.picked ? void 0 : st.cat || void 0);
 	var levelOf = (minutes) => 42 + (minutes - MIN) / 20 * 47;
 	var I = {
 		pause: "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><rect x=\"5.5\" y=\"4\" width=\"4.5\" height=\"16\" rx=\"1.2\"/><rect x=\"14\" y=\"4\" width=\"4.5\" height=\"16\" rx=\"1.2\"/></svg>",
 		skip: "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M5 5v14l10-6v6h3V5h-3v6z\"/></svg>",
-		look: "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M12 3a9 9 0 1 0 0 18z\" fill=\"currentColor\"/><circle cx=\"12\" cy=\"12\" r=\"9\"/></svg>"
+		hist: "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3.5 2\"/></svg>",
+		set: "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\"><path d=\"M4 7h8M18 7h2M4 17h2M12 17h8\"/><circle cx=\"15\" cy=\"7\" r=\"3\"/><circle cx=\"9\" cy=\"17\" r=\"3\"/></svg>",
+		back: "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M15 5l-7 7 7 7\"/></svg>"
 	};
 	var fig = (e) => `<svg class="fig" data-fig viewBox="${viewBoxOf(e)}" aria-hidden="true"></svg>`;
 	var btn = (act, label, cls = "", v = "") => `<button class="${cls}" data-act="${act}" data-v="${v}">${label}</button>`;
 	function home() {
 		const p = proposal();
 		const word = FOR.find((f) => f[0] === st.cat)[1];
-		return `<div class="home"><div class="bar"><button class="ic" data-act="look" aria-label="Cambia aspetto">${I.look}</button></div>
+		return `<div class="home"><div class="bar"><button class="ic" data-act="history" aria-label="Storico">${I.hist}</button><button class="ic" data-act="settings" aria-label="Impostazioni">${I.set}</button></div>
   <div class="l"><p class="say">Ho</p><div class="n" data-min>${st.minutes}</div>
   <p class="say">minuti per ${btn("cat", word, "word")}</p>
   <div class="pm">${btn("less", "−", "ic round")}${btn("more", "+", "ic round")}<span>o trascina il colore</span></div></div>
   <div class="r"><div class="stage">${fig(ex(p.workout.blocks[0].steps[0].exerciseId))}</div>
-  <h2>${p.workout.name}</h2><p>${clock(p.plannedMs)}, livello ${p.workout.level}</p>
-  ${btn("start", "Inizia", "go")}${btn("list", "Mostra tutti gli allenamenti", "link")}</div></div>`;
+  <h2>${p.workout.name}</h2><p>${clock(p.plannedMs)}, livello ${btn("level", st.lev, "word thin")}</p>
+  ${btn("start", "Inizia", "go")}<div class="two">${btn("detail", "Vedi esercizi", "link")}${btn("list", "Tutti gli allenamenti", "link")}</div></div></div>`;
 	}
 	function runView() {
 		const seg = currentSegment(run);
@@ -3449,39 +3510,117 @@ ul{list-style:none;padding:0}li button{display:flex;align-items:center;gap:16px;
 		return `<div class="flat"><h1>${run.endedEarly ? "Terminato" : "Finito"}</h1><div class="n small">${clock(run.activeMsBeforeSegment)}</div><p>di allenamento, ${done} esercizi completati</p><div class="grow"></div>${btn("home", "Chiudi", "go")}</div>`;
 	}
 	function listView() {
-		const rows = CATALOG.workouts.filter((w) => !st.cat || w.categories.includes(st.cat));
+		const mins = (w) => plannedDurationMs(compile(adapt(w), CATALOG.exercises)) / 6e4;
+		const [lo, hi] = st.len ? st.len.split("-").map(Number) : [0, 1e400];
+		const rows = CATALOG.workouts.filter((w) => (!st.cat || w.categories.includes(st.cat)) && mins(w) >= lo && mins(w) <= hi);
 		return `<div class="list"><div class="bar"><h1>Tutti gli allenamenti</h1>${btn("home", "Chiudi", "link")}</div>
   <div class="chips">${FOR.map((f) => `<button class="chip" data-act="filter" data-v="${f[0]}" aria-pressed="${st.cat === f[0]}">${f[2]}</button>`).join("")}</div>
-  <ul>${rows.map((w) => {
+  <div class="chips">${[
+			["", "Ogni durata"],
+			["10-15", "10–15 min"],
+			["20-30", "20–30 min"]
+		].map(([v, l]) => `<button class="chip" data-act="len" data-v="${v}" aria-pressed="${st.len === v}">${l}</button>`).join("")}</div>
+  ${rows.length ? "" : "<p>Nessun allenamento con questi filtri. Cambia durata o categoria.</p>"}<ul>${rows.map((w) => {
 			const e = ex(w.blocks[0].steps[0].exerciseId);
-			const t = plannedDurationMs(compile(w, CATALOG.exercises));
-			return `<li><button data-act="pick" data-v="${w.id}"><svg class="mini" viewBox="${viewBoxOf(e)}" aria-hidden="true">${figure(e, e.secondsPerRep * 480, false)}</svg><span><b>${w.name}</b>${Math.round(t / 6e4)} minuti, ${w.level}</span></button></li>`;
+			const t = plannedDurationMs(compile(adapt(w), CATALOG.exercises));
+			return `<li><button data-act="pick" data-v="${w.id}"><svg class="mini" viewBox="${viewBoxOf(e)}" aria-hidden="true">${figure(e, e.secondsPerRep * 480, false)}</svg><span><b>${w.name}</b>${Math.round(t / 6e4)} minuti</span></button></li>`;
 		}).join("")}</ul></div>`;
+	}
+	var head = (title, act = "home") => `<div class="bar"><button class="ic" data-act="${act}" aria-label="Indietro">${I.back}</button><h1>${title}</h1></div>`;
+	var step = (label, v, value) => `<div class="st"><span>${label}</span><button class="ic round" data-act="edit" data-v="${v}:-1" aria-label="${label}: meno">−</button><b>${value}</b><button class="ic round" data-act="edit" data-v="${v}:1" aria-label="${label}: più">+</button></div>`;
+	function detailView() {
+		const w = st.draft;
+		const line = compile(w, CATALOG.exercises);
+		const rows = w.blocks.map((b, bi) => b.steps.map((x, i) => {
+			const e = ex(x.exerciseId);
+			const k = `${bi}-${i}`;
+			const open = st.open === k;
+			const qty = x.kind === "reps" ? `${x.reps} volte` : `${x.seconds} s`;
+			const free = (id) => id && !b.steps.some((y) => y.exerciseId === id);
+			const easy = near(e.id, -1);
+			const hard = near(e.id, 1);
+			return `<li><button data-act="open" data-v="${k}" aria-expanded="${open}"><svg class="mini" viewBox="${viewBoxOf(e)}" aria-hidden="true">${figure(e, e.secondsPerRep * 480, false)}</svg><span><b>${e.name}</b>${qty}, ${e.level}</span></button>${open ? `<div class="more"><svg class="big" data-prev="${e.id}" viewBox="${viewBoxOf(e)}" aria-hidden="true"></svg>${step(x.kind === "reps" ? "Volte" : "Secondi", `q:${k}`, x.kind === "reps" ? x.reps : x.seconds)}<div class="opts">${free(easy) ? btn("swap", "Più facile", "chip", `${k}:${easy}`) : ""}${free(hard) ? btn("swap", "Più difficile", "chip", `${k}:${hard}`) : ""}</div><h3>Come si fa</h3><ol>${e.instructions.map((t) => `<li>${t}</li>`).join("")}</ol><h3>Errori comuni</h3><ul>${e.commonErrors.map((t) => `<li>${t}</li>`).join("")}</ul></div>` : ""}</li>`;
+		}).join("")).join("");
+		return `<div class="page">${head(w.name, "leave")}<div class="scroll"><p class="sum"><b>${clock(plannedDurationMs(line))}</b> livello ${btn("level", st.lev, "word thin")}</p>
+  ${w.blocks.map((b, bi) => `${w.blocks.length > 1 ? `<h3>Blocco ${bi + 1}</h3>` : ""}${step("Giri", `r:${bi}`, b.rounds)}${step("Riposo tra giri, secondi", `s:${bi}`, b.restBetweenRoundsSec)}`).join("")}
+  <ul class="ex">${rows}</ul></div>${btn("start", "Inizia", "go")}</div>`;
+	}
+	function historyView() {
+		const old = [
+			[
+				"Ieri",
+				"Core breve",
+				"12:31",
+				true
+			],
+			[
+				"Sabato 19 dicembre",
+				"Gambe base",
+				"13:20",
+				true
+			],
+			[
+				"Giovedì 17 dicembre",
+				"Cardio base",
+				"06:48",
+				false
+			],
+			[
+				"Martedì 15 dicembre",
+				"Braccia e spalle base",
+				"20:05",
+				true
+			]
+		];
+		const mine = st.done.map((d) => [
+			"Oggi",
+			d.name,
+			clock(d.ms),
+			d.ok
+		]);
+		return `<div class="page">${head("Storico")}<div class="scroll"><p>Le voci prima di oggi sono di esempio.</p><ul class="hi">${[...mine, ...old].map((x) => `<li><span><b>${x[1]}</b>${x[0]}${x[3] ? "" : ", interrotto"}</span><strong>${x[2]}</strong></li>`).join("")}</ul></div></div>`;
+	}
+	function settingsView() {
+		const pick = (act, items, now) => `<div class="opts">${items.map(([v, l]) => `<button class="chip" data-act="${act}" data-v="${v}" aria-pressed="${now === v}">${l}</button>`).join("")}</div>`;
+		const sw = (v, l) => `<button class="sw" role="switch" data-act="toggle" data-v="${v}" aria-checked="${!st.off.includes(v)}"><span>${l}</span><i></i></button>`;
+		return `<div class="page">${head("Impostazioni")}<div class="scroll"><h3>Il tuo livello</h3>${pick("setlev", LEVELS.map((l) => [l, l[0].toUpperCase() + l.slice(1)]), st.lev)}<p>Ogni allenamento usa gli esercizi adatti. Puoi cambiarne uno alla volta prima di partire.</p>
+  ${Object.keys(st.swaps).length ? btn("reset", "Annulla i cambi dei singoli esercizi", "link left") : ""}
+  <h3>Tema</h3>${pick("theme", [
+			["", "Automatico"],
+			["light", "Chiaro"],
+			["dark", "Scuro"]
+		], st.theme)}<h3>Durante l’allenamento</h3>${sw("suoni", "Suoni")}${sw("voce", "Voce")}${sw("vibrazione", "Vibrazione")}<p>Nel prototipo suoni, voce e vibrazione non sono attivi.</p></div></div>`;
 	}
 	function sheet() {
 		const opt = (act, v, label, on) => `<button class="chip" data-act="${act}" data-v="${v}" aria-pressed="${on}">${label}</button>`;
 		let body = "";
 		if (st.sheet === "cat") body = `<h2>Per cosa ti alleni?</h2><div class="opts">${FOR.map((f) => opt("setcat", f[0], f[0] ? f[2] : "Qualsiasi", st.cat === f[0])).join("")}</div>`;
-		if (st.sheet === "look") body = `<h2>Prova l’aspetto</h2><p>Colore</p><div class="opts">${opt("color", "blu", "Blu", st.color === "blu")}${opt("color", "petrolio", "Verde petrolio", st.color === "petrolio")}</div><p>Sfondo</p><div class="opts">${opt("theme", "", "Come il telefono", !st.theme)}${opt("theme", "light", "Chiaro", st.theme === "light")}${opt("theme", "dark", "Scuro", st.theme === "dark")}</div><p>Zona che lavora</p><div class="opts">${opt("hot", "1", "Accesa", st.hot)}${opt("hot", "", "Spenta", !st.hot)}</div>${btn("shut", "Fatto", "go")}`;
+		if (st.sheet === "level") body = `<h2>Il tuo livello</h2><div class="opts">${LEVELS.map((l) => opt("setlev", l, l[0].toUpperCase() + l.slice(1), st.lev === l)).join("")}</div>`;
 		if (st.sheet === "stop") body = `<h2>Terminare l’allenamento?</h2>${btn("end", "Termina", "go")}${btn("shut", "Continua", "link")}`;
 		return body && `<div class="veil" data-act="shut"><div class="sheet" role="dialog" aria-modal="true" data-act="">${body}</div></div>`;
 	}
 	/** Ricostruisce la schermata. I due strati sono uguali: quello pieno è ritagliato sul livello. */
 	function draw() {
 		const seg = run && currentSegment(run);
-		const cool = st.screen === "run" && seg && seg.kind !== "exercise";
-		app.className = `${st.color} ${cool ? "cool" : ""}`;
+		app.className = st.screen === "run" && seg && seg.kind !== "exercise" ? "cool" : "";
 		if (st.theme) app.dataset.mode = st.theme;
 		else delete app.dataset.mode;
 		const view = {
 			home,
 			list: listView,
+			detail: detailView,
+			history: historyView,
+			settings: settingsView,
 			run: runView,
 			pause: pauseView,
 			end: endView
 		}[st.screen]();
-		app.innerHTML = st.screen === "home" || st.screen === "run" ? `<div class="ly up">${view}</div><div class="ly dn" aria-hidden="true">${view}</div>${sheet()}` : `<div class="ly ${st.screen === "list" ? "up" : "dn"}" style="clip-path:none">${view}</div>${sheet()}`;
+		const two = st.screen === "home" || st.screen === "run";
+		const at = app.querySelector(".scroll")?.scrollTop ?? 0;
+		const same = shown.split("/")[0] === st.screen;
+		app.innerHTML = two ? `<div class="ly up">${view}</div><div class="ly dn" aria-hidden="true">${view}</div>${sheet()}` : `<div class="ly ${["pause", "end"].includes(st.screen) ? "dn" : "up"}" style="clip-path:none">${view}</div>${sheet()}`;
 		app.querySelectorAll(".up+.dn button").forEach((b) => b.setAttribute("tabindex", "-1"));
+		if (same) app.querySelector(".scroll")?.scrollTo(0, at);
 		shown = key();
 		frame();
 	}
@@ -3491,7 +3630,7 @@ ul{list-style:none;padding:0}li button{display:flex;align-items:center;gap:16px;
 		const now = performance.now();
 		if (st.screen === "run" && run) {
 			run = tick(run, now).state;
-			if (run.status === "finished") st.screen = "end";
+			if (run.status === "finished") finish();
 			if (key() !== shown) return draw();
 			const seg = currentSegment(run);
 			const left = remainingMs(run, now);
@@ -3509,7 +3648,7 @@ ul{list-style:none;padding:0}li button{display:flex;align-items:center;gap:16px;
 			each("[data-num]", (el) => el.textContent !== num && (el.textContent = num));
 			const c = clock(workoutElapsedMs(run, now));
 			each("[data-clock]", (el) => el.textContent !== c && (el.textContent = c));
-			const f = figure(ex(seg.exerciseId), calm ? 0 : gone, st.hot);
+			const f = figure(ex(seg.exerciseId), calm ? 0 : gone, true);
 			each("[data-fig]", (el) => el.innerHTML = f);
 			const b = breathAt(gone);
 			each("[data-orb]", (el) => {
@@ -3521,9 +3660,10 @@ ul{list-style:none;padding:0}li button{display:flex;align-items:center;gap:16px;
 				const to = levelOf(st.minutes);
 				level = calm ? to : level + (to - level) * .16;
 			}
-			const f = figure(ex(proposalCache().workout.blocks[0].steps[0].exerciseId), calm ? 0 : now - bornAt, st.hot);
+			const f = figure(ex(proposalCache().workout.blocks[0].steps[0].exerciseId), calm ? 0 : now - bornAt, true);
 			each("[data-fig]", (el) => el.innerHTML = f);
 		}
+		each("[data-prev]", (el) => el.innerHTML = figure(ex(el.dataset.prev), calm ? 0 : now - bornAt, true));
 		app.style.setProperty("--level", `${level.toFixed(2)}%`);
 	}
 	var cache = {
@@ -3531,7 +3671,7 @@ ul{list-style:none;padding:0}li button{display:flex;align-items:center;gap:16px;
 		p: null
 	};
 	function proposalCache() {
-		const k = `${st.minutes}/${st.cat}/${st.picked?.id}`;
+		const k = `${st.minutes}/${st.cat}/${st.picked?.id}/${st.lev}/${JSON.stringify(st.swaps)}`;
 		if (cache.k !== k) cache = {
 			k,
 			p: proposal()
@@ -3544,12 +3684,14 @@ ul{list-style:none;padding:0}li button{display:flex;align-items:center;gap:16px;
 	})();
 	var save = () => {
 		try {
-			const { color, theme, hot, minutes } = st;
-			localStorage.setItem("livello", JSON.stringify({
-				color,
+			const { theme, minutes, lev, swaps, off, done } = st;
+			localStorage.setItem("livello2", JSON.stringify({
 				theme,
-				hot,
-				minutes
+				minutes,
+				lev,
+				swaps,
+				off,
+				done
 			}));
 		} catch {}
 	};
@@ -3567,11 +3709,46 @@ ul{list-style:none;padding:0}li button{display:flex;align-items:center;gap:16px;
 			else await lock?.release();
 		} catch {}
 	};
+	var title = "";
+	function finish() {
+		st.screen = "end";
+		st.done.unshift({
+			name: title,
+			ms: run.activeMsBeforeSegment,
+			ok: !run.endedEarly
+		});
+		save();
+	}
+	/** Modifiche dei dettagli: valgono solo per questa partenza. */
+	function edit(v) {
+		const [what, at, by] = v.split(":");
+		const [bi, i] = at.split("-").map(Number);
+		const w = structuredClone(st.draft);
+		const b = w.blocks[bi];
+		const d = Number(by);
+		const lim = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
+		if (what === "r") b.rounds = lim(b.rounds + d, 1, 20);
+		if (what === "s") b.restBetweenRoundsSec = lim(b.restBetweenRoundsSec + d * 5, 5, 300);
+		if (what === "q") {
+			const x = b.steps[i];
+			if (x.kind === "reps") x.reps = lim(x.reps + d, 1, 100);
+			else x.seconds = lim(x.seconds + d * 5, 5, 600);
+		}
+		st.draft = w;
+	}
+	/** Cambia un esercizio e ricorda la scelta per ogni variante della stessa scala. */
+	function swap(v) {
+		const [at, id] = v.split(":");
+		const [bi, i] = at.split("-").map(Number);
+		st.draft = structuredClone(st.draft);
+		st.draft.blocks[bi].steps[i].exerciseId = id;
+		for (const x of SCALES.find((c) => c.includes(id)) ?? []) st.swaps[x] = id;
+	}
 	function act(a, v) {
 		const now = performance.now();
 		if (a === "less") return setMinutes(st.minutes - 5);
 		if (a === "more") return setMinutes(st.minutes + 5);
-		if (a === "cat" || a === "look" || a === "stop") st.sheet = a;
+		if (a === "cat" || a === "level" || a === "stop") st.sheet = a;
 		if (a === "shut") st.sheet = "";
 		if (a === "setcat") {
 			st.cat = v;
@@ -3579,21 +3756,49 @@ ul{list-style:none;padding:0}li button{display:flex;align-items:center;gap:16px;
 			st.sheet = "";
 		}
 		if (a === "filter") st.cat = v;
-		if (a === "color") st.color = v;
+		if (a === "len") st.len = v;
 		if (a === "theme") st.theme = v;
-		if (a === "hot") st.hot = !!v;
+		if (a === "setlev") {
+			st.lev = v;
+			st.sheet = "";
+			if (st.screen === "detail") st.draft = st.back === "list" ? adapt(st.picked) : proposal().workout;
+		}
+		if (a === "toggle") st.off = st.off.includes(v) ? st.off.filter((x) => x !== v) : [...st.off, v];
+		if (a === "reset") st.swaps = {};
+		if (a === "history" || a === "settings") st.screen = a;
+		if (a === "detail") {
+			st.draft = proposal().workout;
+			st.open = "";
+			st.back = "home";
+			st.screen = "detail";
+		}
+		if (a === "open") {
+			st.open = st.open === v ? "" : v;
+			bornAt = now;
+		}
+		if (a === "edit") edit(v);
+		if (a === "swap") swap(v);
+		if (a === "leave") {
+			st.screen = st.back;
+			if (st.back === "list") st.picked = null;
+		}
 		if (a === "list") st.screen = "list";
 		if (a === "pick") {
 			st.picked = CATALOG.workouts.find((w) => w.id === v);
-			st.cat = "";
-			st.screen = "home";
+			st.draft = adapt(st.picked);
+			st.open = "";
+			st.back = "list";
+			st.screen = "detail";
 		}
 		if (a === "home") {
 			st.screen = "home";
 			run = null;
+			st.picked = null;
 		}
 		if (a === "start") {
-			run = start(createEngine(compile(proposal().workout, CATALOG.exercises)), now).state;
+			const w = st.screen === "detail" ? st.draft : proposal().workout;
+			title = w.name;
+			run = start(createEngine(compile(w, CATALOG.exercises)), now).state;
 			st.screen = "run";
 			wake(true);
 		}
@@ -3615,12 +3820,13 @@ ul{list-style:none;padding:0}li button{display:flex;align-items:center;gap:16px;
 			if (a === "skip") {
 				if (run.status === "paused") run = resume(run, now).state;
 				run = skip(run, now).state;
-				st.screen = run.status === "finished" ? "end" : "run";
+				st.screen = "run";
+				if (run.status === "finished") finish();
 			}
 			if (a === "end") {
 				run = end(run, now).state;
 				st.sheet = "";
-				st.screen = "end";
+				finish();
 			}
 			if (st.screen === "end") wake(false);
 		}

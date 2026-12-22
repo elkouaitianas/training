@@ -1,6 +1,6 @@
 # Proposta: esercizi su tre livelli
 
-Stato: **PROPOSTA, da approvare dall'utente** (D-069). Data: 2026-12-22. Ricerche complete: `docs/research/es-*.md`.
+Stato: **APPROVATA** (D-070). Data: 2026-12-22. Ricerche complete: `docs/research/es-*.md`.
 
 ## 1. Situazione attuale
 27 esercizi: 17 principiante (P), 8 intermedio (I), 2 avanzato (A). I due avanzati sono con salto. I campi `easierId` e `harderId` esistono nel modello, ma nessun esercizio li usa.
