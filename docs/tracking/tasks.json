@@ -2435,17 +2435,17 @@
       "T-901",
       "T-902"
     ],
-    "status": "IN_PROGRESS",
+    "status": "IN_REVIEW",
     "owner": "claude-dev-905-a",
     "developer": "claude-dev-905-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-22T14:09:00.756Z",
+    "updatedAt": "2026-12-22T14:09:12.209Z",
     "issue": 38,
     "branch": "claude/t-905",
-    "commit": null,
+    "commit": "4f31ccd42421f03827dcfa885daec95a80c921c7",
     "pr": null,
     "checkpoint": "Commit locale pronto, non pushato; suite verde",
     "reason": null,
@@ -2489,6 +2489,14 @@
         "from": "IN_PROGRESS",
         "to": "IN_PROGRESS",
         "checkpoint": "Commit locale pronto, non pushato; suite verde"
+      },
+      {
+        "at": "2026-12-22T14:09:12.209Z",
+        "agent": "claude-dev-905-a",
+        "command": "review",
+        "from": "IN_PROGRESS",
+        "to": "IN_REVIEW",
+        "commit": "4f31ccd42421f03827dcfa885daec95a80c921c7"
       }
     ]
   },
