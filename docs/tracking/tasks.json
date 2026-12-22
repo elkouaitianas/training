@@ -3112,14 +3112,14 @@
       "T-911",
       "T-916"
     ],
-    "status": "CLAIMED",
+    "status": "IN_PROGRESS",
     "owner": "claude-dev-912-a",
     "developer": "claude-dev-912-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-22T17:47:43.670Z",
+    "updatedAt": "2026-12-22T17:47:45.999Z",
     "issue": null,
     "branch": "claude/t-912",
     "commit": null,
@@ -3135,6 +3135,13 @@
         "from": "TODO",
         "to": "CLAIMED",
         "branch": "claude/t-912"
+      },
+      {
+        "at": "2026-12-22T17:47:45.999Z",
+        "agent": "claude-dev-912-a",
+        "command": "start",
+        "from": "CLAIMED",
+        "to": "IN_PROGRESS"
       }
     ]
   },
