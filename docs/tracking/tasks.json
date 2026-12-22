@@ -2320,17 +2320,17 @@
     "role": "CORE",
     "milestone": "M9",
     "deps": [],
-    "status": "IN_PROGRESS",
+    "status": "IN_REVIEW",
     "owner": "claude-dev-908-a",
     "developer": "claude-dev-908-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-22T10:05:07.861Z",
+    "updatedAt": "2026-12-22T10:05:26.274Z",
     "issue": 32,
     "branch": "claude/t-908",
-    "commit": null,
+    "commit": "77451bdf4a8c89cba6a1fed547351cd1cf05f512",
     "pr": null,
     "checkpoint": "Commit locale 77451bd, controlli verdi; pronto per la consegna",
     "reason": null,
@@ -2382,6 +2382,14 @@
         "from": "IN_PROGRESS",
         "to": "IN_PROGRESS",
         "checkpoint": "Commit locale 77451bd, controlli verdi; pronto per la consegna"
+      },
+      {
+        "at": "2026-12-22T10:05:26.274Z",
+        "agent": "claude-dev-908-a",
+        "command": "review",
+        "from": "IN_PROGRESS",
+        "to": "IN_REVIEW",
+        "commit": "77451bdf4a8c89cba6a1fed547351cd1cf05f512"
       }
     ]
   },
