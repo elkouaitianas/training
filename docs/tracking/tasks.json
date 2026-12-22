@@ -1916,7 +1916,8 @@
       "T-903",
       "T-904",
       "T-905",
-      "T-906"
+      "T-906",
+      "T-907"
     ],
     "status": "TODO",
     "owner": null,
@@ -2003,7 +2004,8 @@
       "T-903",
       "T-904",
       "T-905",
-      "T-906"
+      "T-906",
+      "T-907"
     ],
     "status": "TODO",
     "owner": null,
@@ -2153,6 +2155,34 @@
     "milestone": "M9",
     "deps": [
       "T-901"
+    ],
+    "status": "TODO",
+    "owner": null,
+    "developer": null,
+    "reviewer": null,
+    "completedBy": null,
+    "integratedBy": null,
+    "rounds": 0,
+    "updatedAt": null,
+    "issue": null,
+    "branch": null,
+    "commit": null,
+    "pr": null,
+    "checkpoint": null,
+    "reason": null,
+    "review": null,
+    "history": []
+  },
+  {
+    "id": "T-907",
+    "title": "Icona blu e pulizia del vecchio stile",
+    "role": "CORE",
+    "milestone": "M9",
+    "deps": [
+      "T-903",
+      "T-904",
+      "T-905",
+      "T-906"
     ],
     "status": "TODO",
     "owner": null,
