@@ -2442,12 +2442,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-22T13:53:27.514Z",
+    "updatedAt": "2026-12-22T13:56:59.167Z",
     "issue": 38,
     "branch": "claude/t-905",
     "commit": null,
     "pr": null,
-    "checkpoint": null,
+    "checkpoint": "Schermata e test unitari scritti; ora screenshot, mutazioni, suite",
     "reason": null,
     "review": null,
     "history": [
@@ -2465,6 +2465,14 @@
         "command": "start",
         "from": "CLAIMED",
         "to": "IN_PROGRESS"
+      },
+      {
+        "at": "2026-12-22T13:56:59.167Z",
+        "agent": "claude-dev-905-a",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "checkpoint": "Schermata e test unitari scritti; ora screenshot, mutazioni, suite"
       }
     ]
   },
