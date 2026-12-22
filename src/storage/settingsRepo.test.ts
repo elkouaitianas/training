@@ -25,7 +25,14 @@ afterEach(async () => {
 describe('settingsRepo', () => {
   it('REQ-AUD-04 REQ-UI-01: database vuoto → default (tutto attivo, tema auto)', async () => {
     const repo = createSettingsRepo(open(freshName()));
-    expect(await repo.get()).toEqual({ theme: 'auto', sound: true, voice: true, vibration: true });
+    expect(await repo.get()).toEqual({
+      level: 'principiante',
+      chosen: [],
+      theme: 'auto',
+      sound: true,
+      voice: true,
+      vibration: true,
+    });
   });
 
   it('REQ-SET-01: update ritorna le impostazioni complete e le salva', async () => {
@@ -39,7 +46,14 @@ describe('settingsRepo', () => {
     const repo = createSettingsRepo(open(freshName()));
     await repo.update({ voice: false });
     const result = await repo.update({ theme: 'dark', vibration: false });
-    expect(result).toEqual({ theme: 'dark', sound: true, voice: false, vibration: false });
+    expect(result).toEqual({
+      level: 'principiante',
+      chosen: [],
+      theme: 'dark',
+      sound: true,
+      voice: false,
+      vibration: false,
+    });
   });
 
   it('REQ-SET-01: update con patch vuoto ritorna le impostazioni correnti', async () => {
@@ -73,6 +87,8 @@ describe('settingsRepo', () => {
     first.close();
     const second = open(name);
     expect(await createSettingsRepo(second).get()).toEqual({
+      level: 'principiante',
+      chosen: [],
       theme: 'light',
       sound: false,
       voice: false,
@@ -139,6 +155,8 @@ describe('settingsRepo', () => {
       { key: 'toString', value: true },
     ]);
     expect(await createSettingsRepo(db).get()).toEqual({
+      level: 'principiante',
+      chosen: [],
       theme: 'auto',
       sound: true,
       voice: false,
@@ -155,12 +173,81 @@ describe('settingsRepo', () => {
     expect(await createSettingsRepo(db).get()).toEqual({ ...DEFAULT_SETTINGS, theme: 'dark' });
   });
 
+  it('REQ-LEV-01 REQ-LEV-02 REQ-SET-01 REQ-DATA-01: riapertura, cambio di livello e azzeramento delle sole scelte', async () => {
+    const name = freshName();
+    const db = open(name);
+    await db.settings.bulkPut([
+      { key: 'voice', value: false },
+      { key: 'theme', value: 'dark' },
+    ]);
+    const repo = createSettingsRepo(db);
+    const previous = { ...DEFAULT_SETTINGS, voice: false, theme: 'dark' };
+    expect(await repo.get()).toEqual(previous);
+    const chosen = ['squat', 'flessioni', 'id-futuro', 'id-storico'];
+    const saved = repo.update({ level: 'intermedio', chosen });
+    const expected = { ...previous, level: 'intermedio', chosen: [...chosen] };
+    chosen.push('squat-con-salto');
+    expect(await saved).toEqual(expected);
+    db.close();
+    const next = createSettingsRepo(open(name));
+    expect(await next.get()).toEqual(expected);
+    await next.update({ level: 'avanzato' });
+    await next.update({ sound: false });
+    expect(await next.get()).toEqual({ ...expected, level: 'avanzato', sound: false });
+    await next.update({ chosen: [] });
+    expect(await next.get()).toEqual({ ...previous, level: 'avanzato', sound: false });
+  });
+
+  it('REQ-LEV-02: ogni lettura ha scelte indipendenti dai valori iniziali', async () => {
+    const repo = createSettingsRepo(open(freshName()));
+    const first = await repo.get();
+    expect(first.chosen).not.toBe(DEFAULT_SETTINGS.chosen);
+    (first.chosen as string[]).push('plank');
+    expect((await repo.get()).chosen).toEqual([]);
+    expect(Object.isFrozen(DEFAULT_SETTINGS.chosen)).toBe(true);
+    expect(Object.isFrozen(DEFAULT_SETTINGS)).toBe(true);
+  });
+
+  it.each([
+    { level: 'facile' },
+    { level: true },
+    { level: null },
+    { chosen: 'plank' },
+    { chosen: true },
+    { chosen: [null] },
+    { chosen: [''] },
+    { chosen: [' squat'] },
+    { chosen: ['plank', 3] },
+    { chosen: Array<string>(2) },
+    { chosen: ['x', 'x'] },
+    { chosen: ['squat-con-salto', 'squat'] },
+  ])('REQ-LEV-01 REQ-LEV-02: rifiuta %j senza scritture parziali', async (patch) => {
+    const db = open(freshName());
+    const repo = createSettingsRepo(db);
+    const saved = await repo.update({ level: 'avanzato', chosen: ['plank'] });
+    await expect(
+      repo.update({ sound: false, ...patch } as Partial<typeof DEFAULT_SETTINGS>),
+    ).rejects.toThrow(/non valido/);
+    expect(await repo.get()).toEqual(saved);
+    expect(await db.settings.count()).toBe(2);
+  });
+
+  it('REQ-LEV-01 REQ-LEV-02: ignora righe locali corrotte mantenendo le altre preferenze', async () => {
+    const db = open(freshName());
+    await db.settings.bulkPut([
+      { key: 'level', value: 'x' },
+      { key: 'chosen', value: [null] },
+      { key: 'sound', value: false },
+    ]);
+    expect(await createSettingsRepo(db).get()).toEqual({ ...DEFAULT_SETTINGS, sound: false });
+  });
+
   it('REQ-DATA-01: nessuna richiesta di rete durante le operazioni', async () => {
     const fetchSpy = vi.fn();
     vi.stubGlobal('fetch', fetchSpy);
     const repo = createSettingsRepo(open(freshName()));
     await repo.get();
-    await repo.update({ theme: 'dark' });
+    await repo.update({ theme: 'dark', level: 'avanzato', chosen: ['squat'] });
     await repo
       .update({ sound: 'x' } as unknown as Partial<typeof DEFAULT_SETTINGS>)
       .catch(() => {});

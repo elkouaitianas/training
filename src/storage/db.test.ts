@@ -18,8 +18,20 @@ afterEach(async () => {
 
 describe('db', () => {
   it('REQ-AUD-04 REQ-UI-01: DEFAULT_SETTINGS = tutto attivo, tema automatico', () => {
-    expect(DEFAULT_SETTINGS).toEqual({ theme: 'auto', sound: true, voice: true, vibration: true });
-    expect(DEFAULT_SETTINGS).toEqual({ theme: 'auto', ...DEFAULT_FEEDBACK_SETTINGS });
+    expect(DEFAULT_SETTINGS).toEqual({
+      level: 'principiante',
+      chosen: [],
+      theme: 'auto',
+      sound: true,
+      voice: true,
+      vibration: true,
+    });
+    expect(DEFAULT_SETTINGS).toEqual({
+      level: 'principiante',
+      chosen: [],
+      theme: 'auto',
+      ...DEFAULT_FEEDBACK_SETTINGS,
+    });
   });
 
   it('REQ-DATA-01: lo schema v1 ha le tabelle settings (key) e history (++id, startedAt)', async () => {

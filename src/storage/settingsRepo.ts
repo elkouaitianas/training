@@ -1,3 +1,6 @@
+import { CATALOG } from '../content';
+import { scaleOf } from '../domain/levels';
+import { LEVELS } from '../domain/model';
 import { DEFAULT_SETTINGS, THEME_CHOICES, type HomeWorkoutDb, type Settings } from './db';
 
 export interface SettingsRepo {
@@ -12,8 +15,23 @@ function isKey(key: string): key is SettingKey {
   return (KEYS as string[]).includes(key);
 }
 
+function isChosen(value: unknown): boolean {
+  if (!Array.isArray(value)) return false;
+  const scales = new Set<string>();
+  for (const id of value as unknown[]) {
+    if (typeof id !== 'string' || !id || id.trim() !== id) return false;
+    // Conserva gli id di altre versioni del catalogo. Il dominio li ignora.
+    const first = scaleOf(id, CATALOG.exercises)[0] ?? id;
+    if (scales.has(first)) return false;
+    scales.add(first);
+  }
+  return true;
+}
+
 /** Un valore è valido se ha il tipo e il valore ammessi per la sua chiave. */
 function isValidValue(key: SettingKey, value: unknown): boolean {
+  if (key === 'level') return (LEVELS as readonly unknown[]).includes(value);
+  if (key === 'chosen') return isChosen(value);
   if (key === 'theme') return (THEME_CHOICES as readonly unknown[]).includes(value);
   return typeof value === 'boolean';
 }
@@ -31,7 +49,7 @@ export function isSettings(value: unknown): value is Settings {
 export function createSettingsRepo(db: HomeWorkoutDb): SettingsRepo {
   async function read(): Promise<Settings> {
     const rows = await db.settings.toArray();
-    const result: Record<string, unknown> = { ...DEFAULT_SETTINGS };
+    const result: Record<string, unknown> = { ...DEFAULT_SETTINGS, chosen: [] };
     for (const row of rows) {
       if (isKey(row.key) && isValidValue(row.key, row.value)) result[row.key] = row.value;
     }
@@ -41,7 +59,10 @@ export function createSettingsRepo(db: HomeWorkoutDb): SettingsRepo {
   return {
     get: read,
     async update(patch) {
-      const entries = Object.entries(patch);
+      // Copia le scelte prima di attendere la transazione.
+      const entries = Object.entries(patch).map(
+        ([key, value]) => [key, Array.isArray(value) ? [...value] : value] as const,
+      );
       for (const [key, value] of entries) {
         if (!isKey(key)) throw new Error(`Impostazione sconosciuta: "${key}".`);
         if (!isValidValue(key, value)) {
