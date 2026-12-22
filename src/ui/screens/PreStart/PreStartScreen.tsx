@@ -63,6 +63,16 @@ function Preview({ exercise, reducedMotion }: { exercise: Exercise; reducedMotio
   );
 }
 
+/** "Muscoli: petto, tricipiti. Con tappetino." I muscoli vengono dagli esercizi, senza doppioni. */
+function factsOf(workout: Workout, exerciseOf: PreStartScreenProps['exerciseOf']): string {
+  const names = workout.blocks.flatMap(({ steps }) =>
+    steps.flatMap((step) => exerciseOf(step.exerciseId).muscles),
+  );
+  const muscles = [...new Set(names.map((name) => name.toLowerCase()))].join(', ');
+  const equipment = workout.equipment === 'nessuna' ? 'Senza attrezzatura' : 'Con tappetino';
+  return `Muscoli: ${muscles}. ${equipment}.`;
+}
+
 /** Schermata "Prima della partenza", stile "Il livello" (D-068). Solo presentazione. */
 export function PreStartScreen({
   workout,
@@ -129,6 +139,7 @@ export function PreStartScreen({
               {exercises === 1 ? 'esercizio' : 'esercizi'}
             </span>
           </p>
+          <p className="pre-about">{workout.description}</p>
           {workout.blocks.map((_, block) => (
             <div
               key={block}
@@ -192,6 +203,7 @@ export function PreStartScreen({
               }),
             )}
           </ul>
+          <p className="pre-facts">{factsOf(workout, exerciseOf)}</p>
         </div>
       </div>
       <div className="pre-dock">

@@ -13,7 +13,7 @@ Solo l'Opus PM aggiorna questo file, dopo ogni review approvata.
 | REQ-HOME-01 | T-502 | C, E | `HomeScreen.test.tsx`, `ListScreen.test.tsx`, `home.spec.ts` | APPROVATO (T-502) · v1.3 APPROVATO (T-904, `docs/reviews/T-904-r1.md`) |
 | REQ-HOME-02 | T-502, T-703 | U, E | `workouts.test.ts`, `home.spec.ts` | APPROVATO (T-502, T-503, T-703) · v1.3 APPROVATO (T-904, `docs/reviews/T-904-r1.md`) |
 | REQ-HOME-03 | T-502, T-703 | C, E | `HomeScreen.test.tsx`, `ListScreen.test.tsx` | APPROVATO (T-502, T-503, T-703) · v1.3 APPROVATO (T-904, `docs/reviews/T-904-r1.md`) |
-| REQ-HOME-04 | T-502 | C, E | `HomeScreen.test.tsx`, `ListScreen.test.tsx`, `home.spec.ts` | APPROVATO (T-502) · v1.3 APPROVATO (T-904, `docs/reviews/T-904-r1.md`) |
+| REQ-HOME-04 | T-502 | C, E | `HomeScreen.test.tsx`, `ListScreen.test.tsx`, `PreStartScreen.test.tsx`, `home.spec.ts` | APPROVATO (T-502) · v1.3 APPROVATO (T-904, `docs/reviews/T-904-r1.md`) · dettagli in T-918 |
 | REQ-HOME-05 | T-505 | E | `suggest.spec.ts` | APPROVATO (T-502, T-505) · v1.3 APPROVATO (T-904, `docs/reviews/T-904-r1.md`) |
 | REQ-HOME-06 | T-502 | C | `HomeScreen.test.tsx`, `ListScreen.test.tsx` | APPROVATO (T-502) · v1.3 APPROVATO (T-904, `docs/reviews/T-904-r1.md`) |
 | REQ-WK-01 | T-101 | U | `validate.test.ts` | APPROVATO |

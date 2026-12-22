@@ -77,6 +77,15 @@
   font-weight: 750;
 }
 
+.prestart :is(.pre-about, .pre-facts) {
+  margin: 0;
+  padding: 4px 0 8px;
+  font-size: 17px;
+  line-height: 1.35;
+}
+.prestart .pre-facts {
+  padding-top: 14px;
+}
 .pre-stepper {
   display: flex;
   align-items: center;
