@@ -32,11 +32,11 @@ async function chooseCategory(page: Page, name: string) {
 test("REQ-HOME-01: all'apertura c'è la proposta, senza schermate intermedie", async ({ page }) => {
   await page.goto('./');
   await expect(minutes(page)).toHaveText('20');
-  await expect(proposal(page)).toHaveText('Core avanzato');
+  await expect(proposal(page)).toHaveText('Gambe e glutei');
   await expect(button(page, 'Inizia')).toBeEnabled();
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  // Il livello arriva con T-913: nessun controllo finto.
-  await expect(page.locator('main')).not.toContainText(/livello|principiante/i);
+  // Il livello iniziale, in alto a sinistra (REQ-LEV-01).
+  await expect(button(page, 'Livello: Principiante')).toBeVisible();
 });
 
 test('REQ-HOME-02 / REQ-HOME-03 / REQ-HOME-04: i filtri sui 12 workout veri', async ({ page }) => {
@@ -45,17 +45,17 @@ test('REQ-HOME-02 / REQ-HOME-03 / REQ-HOME-04: i filtri sui 12 workout veri', as
   const names = page.locator('.all-row b');
   await expect(names).toHaveCount(12);
   await expect(page.locator('.all-row svg')).toHaveCount(12);
-  await expect(page.locator('.all-row').first()).toHaveText('Corpo intero rapido 12 minuti');
+  await expect(page.locator('.all-row').first()).toHaveText('Corpo intero rapido 11 minuti');
   const category = page.getByRole('group', { name: 'Categoria' });
   const duration = page.getByRole('group', { name: 'Durata' });
 
   for (const [value, expected] of [
     ['Full Body', ['Corpo intero rapido', 'Corpo intero completo']],
-    ['Parte alta', ['Braccia e spalle base', 'Parte alta forza']],
-    ['Parte bassa', ['Gambe base', 'Gambe di fuoco']],
-    ['Core', ['Core breve', 'Core avanzato']],
-    ['Cardio', ['Cardio base', 'Cardio HIIT']],
-    ['Mobilità', ['Risveglio mobilità', 'Allungamento completo']],
+    ['Parte alta', ['Braccia e spalle', 'Petto, spalle e schiena']],
+    ['Parte bassa', ['Gambe e glutei', 'Gambe forti e stabili']],
+    ['Core', ['Addome in azione', 'Core e controllo']],
+    ['Cardio', ['Cardio rapido', 'Cardio a intervalli']],
+    ['Mobilità', ['Risveglio in movimento', 'Mobilità e allungamento']],
   ] as const) {
     await category.getByRole('button', { name: value }).click();
     await expect(names).toHaveText([...expected]);
@@ -65,23 +65,23 @@ test('REQ-HOME-02 / REQ-HOME-03 / REQ-HOME-04: i filtri sui 12 workout veri', as
   await duration.getByRole('button', { name: '10–15 min' }).click();
   await expect(names).toHaveText([
     'Corpo intero rapido',
-    'Braccia e spalle base',
-    'Gambe base',
-    'Core breve',
-    'Cardio base',
-    'Risveglio mobilità',
+    'Braccia e spalle',
+    'Gambe e glutei',
+    'Addome in azione',
+    'Cardio rapido',
+    'Risveglio in movimento',
   ]);
   await duration.getByRole('button', { name: '20–30 min' }).click();
   await expect(names).toHaveText([
     'Corpo intero completo',
-    'Parte alta forza',
-    'Gambe di fuoco',
-    'Core avanzato',
-    'Cardio HIIT',
-    'Allungamento completo',
+    'Petto, spalle e schiena',
+    'Gambe forti e stabili',
+    'Core e controllo',
+    'Cardio a intervalli',
+    'Mobilità e allungamento',
   ]);
   await category.getByRole('button', { name: 'Core' }).click();
-  await expect(names).toHaveText(['Core avanzato']);
+  await expect(names).toHaveText(['Core e controllo']);
 });
 
 test('REQ-HOME-06: il tasto Indietro del telefono torna alla home da ogni schermata', async ({
@@ -92,7 +92,7 @@ test('REQ-HOME-06: il tasto Indietro del telefono torna alla home da ogni scherm
     ['Storico', 'Storico'],
     ['Impostazioni', 'Impostazioni'],
     ['Tutti gli allenamenti', 'Tutti gli allenamenti'],
-    ['Vedi esercizi', 'Core avanzato'],
+    ['Vedi esercizi', 'Gambe e glutei'],
   ] as const) {
     await button(page, name).click();
     await expect(title(page)).toHaveText(heading);
@@ -117,7 +117,7 @@ test('REQ-HOME-01: elenco, dettagli, Indietro ritrova filtri e scorrimento; rica
   const top = await list.evaluate((el) => el.scrollTop);
   expect(top).toBeGreaterThan(0);
   await page.locator('.all-row').last().click();
-  await expect(title(page)).toHaveText('Allungamento completo');
+  await expect(title(page)).toHaveText('Mobilità e allungamento');
   await page.goBack();
   await expect(list).toHaveJSProperty('scrollTop', top);
   await expect(button(page, '20–30 min')).toHaveAttribute('aria-pressed', 'true');
@@ -150,7 +150,7 @@ test('REQ-RUN-09 / REQ-PRE-04: Inizia dalla Home, Indietro, pausa, fine, Home, A
   await expect.poll(() => entry(page)).toBe('home');
   // "Avanti" non riapre l'allenamento: mostra i dettagli.
   await page.goForward();
-  await expect(title(page)).toHaveText('Core avanzato');
+  await expect(title(page)).toHaveText('Gambe e glutei');
   await expect.poll(() => entry(page)).toBe('prestart');
   await page.goBack();
   await expect(minutes(page)).toHaveText('20');
@@ -159,7 +159,7 @@ test('REQ-RUN-09 / REQ-PRE-04: Inizia dalla Home, Indietro, pausa, fine, Home, A
 test('REQ-RUN-09: elenco, dettagli, Inizia, fine: sempre alla Home', async ({ page }) => {
   await page.goto('./');
   await button(page, 'Tutti gli allenamenti').click();
-  await page.locator('.all-row', { hasText: 'Gambe base' }).click();
+  await page.locator('.all-row', { hasText: 'Gambe e glutei' }).click();
   await button(page, 'Inizia').click();
   await expect(page.locator('main.run')).toBeVisible();
   await page.goBack();
@@ -180,6 +180,7 @@ test('REQ-SUG-01 / REQ-UI-02: il pannello è modale, si chiude e rende il fuoco'
   const dialog = page.getByRole('dialog', { name: 'Per cosa ti alleni?' });
   // Ordine del fuoco.
   for (const name of [
+    'Livello: Principiante',
     'Storico',
     'Impostazioni',
     'allenarmi: cambia categoria',
@@ -452,9 +453,9 @@ function contrasts(page: Page) {
 
 /** Nomi di allenamento e di categoria più lunghi. */
 const LONGEST = [
-  ['Parte alta', 'Braccia e spalle base'],
-  ['Mobilità', 'Allungamento completo'],
-  ['Parte bassa', 'Gambe base'],
+  ['Parte alta', 'Braccia e spalle'],
+  ['Mobilità', 'Mobilità e allungamento'],
+  ['Parte bassa', 'Gambe e glutei'],
   ['Full Body', 'Corpo intero rapido'],
 ] as const;
 
@@ -483,9 +484,11 @@ for (const theme of ['dark', 'light'] as const) {
         await expect(proposal(page)).toHaveText(name);
         expect(await problems(page), category).toEqual([]);
       }
-      // 15 minuti, Full Body: il nome più lungo della categoria.
-      await button(page, '5 minuti in meno').click();
-      await expect(proposal(page)).toHaveText('Corpo intero completo');
+      // 30 minuti, Parte alta: il nome più lungo della categoria.
+      await chooseCategory(page, 'Parte alta');
+      await button(page, '5 minuti in più').click();
+      await button(page, '5 minuti in più').click();
+      await expect(proposal(page)).toHaveText('Petto, spalle e schiena');
       expect(await problems(page)).toEqual([]);
 
       await button(page, 'Tutti gli allenamenti').click();
@@ -598,7 +601,7 @@ test('REQ-SUG-01 / REQ-UI-02: un tocco doppio nel pannello non avvia', async ({
 test('REQ-HOME-05: il livello si misura sullo schermo anche se il contenuto è più alto', async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 360, height: 420 });
+  await page.setViewportSize({ width: 360, height: 360 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('./');
   const content = await page
@@ -606,6 +609,133 @@ test('REQ-HOME-05: il livello si misura sullo schermo anche se il contenuto è p
     .evaluate((el) => [el.scrollHeight, el.clientHeight]);
   expect(content[0]).toBeGreaterThan(content[1]!);
   for (const layer of ['.level > .l-empty', '.level > .l-full']) {
-    expect((await page.locator(layer).boundingBox())!.height).toBe(420);
+    expect((await page.locator(layer).boundingBox())!.height).toBe(360);
+  }
+});
+
+/** Figura più bassa e pulsanti fuori posto, con ogni categoria e ogni scelta di minuti. */
+function figureAndButtons(page: Page) {
+  return page.evaluate(async () => {
+    const q = (selector: string) => document.querySelector<HTMLElement>(`.l-empty ${selector}`)!;
+    // Un giro di eventi: React ridisegna prima della misura.
+    const settle = () => new Promise((done) => setTimeout(done));
+    let figure = Infinity;
+    const bad = new Set<string>();
+    const names = new Set<string>();
+    for (let category = 0; category < 7; category++) {
+      q('.home-word').click();
+      document.querySelectorAll<HTMLElement>('.sheet .level-chip')[category]!.click();
+      for (const key of ['less', 'less', 'less', 'less', 'more', 'more', 'more', 'more']) {
+        q(`[data-key=${key}]`).click();
+        await settle();
+        figure = Math.min(figure, q('.home-stage svg').getBoundingClientRect().height);
+        names.add(q('h2').textContent!);
+        for (const button of document.querySelectorAll<HTMLElement>('.level > .l-empty button')) {
+          const r = button.getBoundingClientRect();
+          const inside = r.left >= 0 && r.top >= 0 && r.right <= innerWidth;
+          if (!inside || r.bottom > innerHeight || r.width < 48 || r.height < 48)
+            bad.add(button.dataset['key']!);
+        }
+      }
+    }
+    return { figure, bad: [...bad], names: names.size };
+  });
+}
+
+for (const [width, height, least] of [
+  [320, 568, 72],
+  [360, 560, 72],
+  // Come prima di T-917: l'aspetto non peggiora.
+  [360, 640, 59],
+  [390, 780, 160],
+  [560, 320, 72],
+  [640, 300, 72],
+  [640, 360, 72],
+  [800, 1280, 600],
+  [915, 412, 72],
+  [1920, 1080, 400],
+] as const) {
+  for (const theme of ['light', 'dark'] as const) {
+    test(`REQ-HOME-05 / REQ-UI-02 / REQ-NFR-05: figura e pulsanti a ${width}x${height}, ${theme}`, async ({
+      page,
+    }, info) => {
+      test.skip(info.project.name !== 'Desktop Chrome', 'dimensioni impostate dal test');
+      await page.setViewportSize({ width, height });
+      await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
+      await page.goto('./');
+      await page.locator('.l-empty .home-start').waitFor();
+      await page.evaluate(() => document.fonts.ready);
+      const result = await figureAndButtons(page);
+      info.annotations.push({ type: 'figura', description: result.figure.toFixed(1) });
+      expect(result.figure).toBeGreaterThanOrEqual(least);
+      expect(result.bad).toEqual([]);
+      expect(result.names).toBeGreaterThanOrEqual(10);
+      // La riduzione vale solo in verticale sotto i 640 px: qui il numero è quello di prima.
+      if (width === 360 && height === 640)
+        await expect(minutes(page)).toHaveCSS('font-size', '179.2px');
+      if (width === 640 && height === 360)
+        await expect(minutes(page)).toHaveCSS('margin-top', '8px');
+      // In orizzontale il numero si riduce solo quanto serve.
+      if (width === 640 && height === 300)
+        await expect(minutes(page)).toHaveCSS('font-size', '90px');
+      if (width === 915) await expect(minutes(page)).toHaveCSS('font-size', '157px');
+      if (height > 600) return;
+      // I nomi di `LONGEST` sono quelli di 20 minuti.
+      await page.reload();
+      for (const [category, name] of LONGEST) {
+        await chooseCategory(page, category);
+        await expect(proposal(page)).toHaveText(name);
+        expect(await problems(page), category).toEqual([]);
+      }
+    });
+  }
+}
+
+test.describe('due dita', () => {
+  test.skip(({ hasTouch }) => !hasTouch, 'serve lo schermo tattile');
+
+  /** Due tocchi veri del browser. Il primo parte da "Inizia" e può trascinare prima. */
+  async function pinch(page: Page, drag: number) {
+    const start = (await button(page, 'Inizia').boundingBox())!;
+    const [x, y] = [start.x + start.width / 2, start.y + start.height / 2];
+    const cdp = await page.context().newCDPSession(page);
+    const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', ...points: number[][]) =>
+      cdp.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: points.map(([px, py, id]) => ({ x: px!, y: py!, id: id! })),
+      });
+    const first = [x, y - drag, 0];
+    const second = [x, y - drag - 120, 1];
+    await send('touchStart', [x, y, 0]);
+    if (drag) {
+      for (let i = 1; i <= 6; i++) await send('touchMove', [x, y - (drag * i) / 6, 0]);
+      await expect(minutes(page)).not.toHaveText('20');
+    }
+    await send('touchStart', first, second);
+    for (let i = 1; i <= 8; i++) {
+      await send('touchMove', [x, first[1]! + i * 8, 0], [x, second[1]! - i * 12, 1]);
+    }
+    await send('touchEnd');
+    await cdp.detach();
+  }
+
+  for (const [name, drag] of [
+    ['da fermo', 0],
+    ['dopo aver trascinato i minuti', 120],
+  ] as const) {
+    test(`REQ-HOME-05 / REQ-NFR-05: due dita ${name}: ingrandisce, minuti e Home restano`, async ({
+      page,
+    }) => {
+      await page.goto('./');
+      await button(page, 'Inizia').waitFor();
+      await pinch(page, drag);
+      await expect.poll(() => page.evaluate(() => visualViewport!.scale)).toBeGreaterThan(1.2);
+      await expect(minutes(page)).toHaveText('20');
+      // Il clic fantasma, se arrivasse, arriverebbe subito.
+      await page.waitForTimeout(400);
+      await expect(page.locator('main.level-home')).toBeVisible();
+      await expect(minutes(page)).toHaveText('20');
+      expect(await entry(page)).toBe('home');
+    });
   }
 });

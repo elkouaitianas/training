@@ -1,0 +1,113 @@
+import type { Exercise, Pose } from '../../domain/model/types';
+import { affondoBasso } from './affondo-basso';
+
+const lunge = affondoBasso.animation.poses;
+const stretch: Pose = {
+  ...lunge.leftSide!,
+  label: 'Gamba destra avanti',
+  hip: [-30, 50],
+  torso: 6,
+  head: 5,
+  armN: { ik: [26, 2], bend: -1 },
+  armF: { ik: [20, 2], bend: -1 },
+  legN: { ik: [40, 5], bend: 1 },
+  footN: 72,
+};
+const right: Pose = {
+  ...lunge.leftSide!,
+  label: 'Affondo destro',
+  armN: { ik: [6, 60], bend: -1 },
+  armF: { ik: [4, 59], bend: -1 },
+};
+const left: Pose = {
+  ...lunge.rightSide!,
+  label: 'Affondo sinistro',
+  armN: right.armN,
+  armF: right.armF,
+};
+const arms = { armN: right.armN, armF: right.armF };
+
+export const mezzaSpaccata: Exercise = {
+  id: 'mezza-spaccata',
+  name: 'Mezza spaccata',
+  spokenName: 'Mezza spaccata',
+  description: 'Allungamento della parte posteriore della coscia. Un lato ogni dieci secondi.',
+  muscles: ['Muscoli posteriori della coscia', 'Polpacci'],
+  instructions: [
+    'Parti in affondo basso con il piede destro avanti.',
+    'Appoggia il ginocchio sinistro a terra.',
+    'Sposta indietro il bacino.',
+    'Distendi la gamba davanti senza forzare.',
+    'Tieni il tallone a terra con la punta in alto.',
+    'Inclina il busto dai fianchi.',
+    'Appoggia le dita a terra se ci arrivi senza forzare.',
+    'Respira durante la tenuta.',
+    'Torna in ginocchio prima di cambiare lato.',
+  ],
+  commonErrors: ['Schiena curva.', 'Ginocchio bloccato.', 'Allungamento doloroso.'],
+  level: 'principiante',
+  equipment: 'tappetino',
+  secondsPerRep: 10,
+  measure: 'time',
+  animation: {
+    poses: {
+      right,
+      shiftR: {
+        ...right,
+        hip: [-16, 47.7],
+        torso: 47,
+        head: 40,
+        armN: { ik: [18, 33], bend: -1 },
+        armF: { ik: [15, 33], bend: -1 },
+        footN: 35,
+      },
+      shiftL: {
+        ...left,
+        hip: [-16, 47.7],
+        torso: 47,
+        head: 40,
+        armN: { ik: [18, 33], bend: -1 },
+        armF: { ik: [15, 33], bend: -1 },
+        footF: 35,
+      },
+      left,
+      stretch,
+      mirror: {
+        ...stretch,
+        label: 'Gamba sinistra avanti',
+        legN: stretch.legF,
+        legF: stretch.legN,
+        footN: 180,
+        footF: 72,
+      },
+      kneel: { ...lunge.kneel!, ...arms },
+      liftRight: { ...lunge.liftRight!, ...arms },
+      liftLeft: { ...lunge.liftLeft!, ...arms },
+    },
+    cycle: [
+      { pose: 'right', hold: 0.1 },
+      { pose: 'shiftR', hold: 0.1 },
+      { pose: 'stretch', hold: 0.1 },
+      { pose: 'stretch', hold: 0.1 },
+      { pose: 'stretch', hold: 0.1 },
+      { pose: 'shiftR', hold: 0.1 },
+      { pose: 'right', hold: 0.1 },
+      { pose: 'liftRight', hold: 0.1 },
+      { pose: 'kneel', hold: 0.1 },
+      { pose: 'liftLeft', hold: 0.1 },
+      { pose: 'left', hold: 0.1 },
+      { pose: 'shiftL', hold: 0.1 },
+      { pose: 'mirror', hold: 0.1 },
+      { pose: 'mirror', hold: 0.1 },
+      { pose: 'mirror', hold: 0.1 },
+      { pose: 'shiftL', hold: 0.1 },
+      { pose: 'left', hold: 0.1 },
+      { pose: 'liftLeft', hold: 0.1 },
+      { pose: 'kneel', hold: 0.1 },
+      { pose: 'liftRight', hold: 0.1 },
+    ],
+    repsPerCycle: 2,
+    mat: true,
+    focus: ['thigh'],
+  },
+};

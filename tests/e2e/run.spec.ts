@@ -1,5 +1,5 @@
 /// <reference lib="dom" />
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type BrowserContextOptions, type Page } from '@playwright/test';
 
 /* Pagina di prova `session`: 3 s di avvio, poi flessioni (10 rip., 24 s) e squat (20 s) per 2 giri,
  * transizione 5 s, riposo tra i giri 20 s (15 s di riposo e 5 s di transizione). */
@@ -306,4 +306,83 @@ test.describe('doppio tocco su "Inizia"', () => {
     await page.clock.runFor(100);
     await expect(ui(page, '.run-name')).not.toHaveText('Preparati');
   });
+});
+
+const FINISH = '10 ripetizioni, completa la serie';
+
+/** Allenamento completo; le due serie di flessioni si chiudono con `complete`. */
+async function workoutWith(page: Page, complete: () => Promise<void>) {
+  const at = await startSession(page);
+  for (const ms of [10_000, 64_000]) {
+    await at(ms);
+    await expectScreen(page, '10', 'Flessioni');
+    await complete();
+    await expectScreen(page, '5', 'Squat', 'Preparati');
+  }
+  await at(89_100);
+  await expect(page.locator('h1')).toHaveText('Allenamento completato');
+  await expect.poll(async () => (await readHistory(page))[0]?.completed).toBe(true);
+  const [entry] = await readHistory(page);
+  return {
+    rows: await page.locator('.summary-row').allTextContents(),
+    entry: { ...entry, id: undefined },
+  };
+}
+
+test('REQ-RUN-03 / REQ-HIST-01 / REQ-NFR-05: serie chiusa da tastiera e col tocco: stesso riepilogo', async ({
+  browser,
+}, info) => {
+  test.slow();
+  const results = [];
+  for (const key of [null, 'Enter', 'Space']) {
+    const context = await browser.newContext(info.project.use as BrowserContextOptions);
+    const page = await context.newPage();
+    results.push(
+      await workoutWith(page, async () => {
+        if (!key) return ui(page, '.run-meta').click();
+        // Tab arriva al numero: è il primo comando della schermata.
+        await page.keyboard.press('Tab');
+        await expect(page.getByRole('button', { name: FINISH })).toBeFocused();
+        await page.keyboard.press(key);
+        // Nella transizione il comando non c'è e il fuoco non va su BODY.
+        await expect(page.locator('main.run')).toBeFocused();
+      }),
+    );
+    await context.close();
+  }
+  expect(results[0]!.entry).toMatchObject({ exercisesCompleted: 4, completed: true });
+  expect(results[1]).toEqual(results[0]);
+  expect(results[2]).toEqual(results[0]);
+});
+
+test('REQ-RUN-03 / REQ-RUN-08: il tasto tenuto premuto chiude una serie sola; a tempo nessun comando', async ({
+  page,
+}) => {
+  const at = await startSession(page);
+  await at(3100);
+  const finish = page.getByRole('button', { name: FINISH });
+  // Uno solo, anche se lo schermo è disegnato due volte; l'aspetto è quello del numero.
+  await expect(page.getByRole('button', { name: /completa la serie/ })).toHaveCount(1);
+  await expect(finish).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(finish).toHaveCSS('border-top-width', '0px');
+  await page.keyboard.press('Tab');
+  await expect(finish).toBeFocused();
+  await expect(finish).toHaveCSS('outline-style', 'solid');
+  await expect(page.locator('.l-full .run-count')).toHaveCSS('outline-style', 'solid');
+  // Il secondo e il terzo `down` sono ripetizioni del tasto.
+  for (let i = 0; i < 3; i++) await page.keyboard.down('Enter');
+  await page.keyboard.up('Enter');
+  await expectScreen(page, '5', 'Squat', 'Preparati');
+  await expect(page.locator('main.run')).toBeFocused();
+  await expect(page.getByRole('button')).toHaveCount(2);
+  await at(8200);
+  await expectScreen(page, '20', 'Squat');
+  await expect(page.getByRole('button')).toHaveCount(2);
+});
+
+test('REQ-RUN-03 / REQ-RUN-08: il tocco sul numero chiude la serie una volta', async ({ page }) => {
+  const at = await startSession(page);
+  await at(3100);
+  await page.getByRole('button', { name: FINISH }).click();
+  await expectScreen(page, '5', 'Squat', 'Preparati');
 });

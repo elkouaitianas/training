@@ -5,7 +5,15 @@ export type Vec2 = readonly [number, number];
 
 /** Arto: estremità ancorata (ik) oppure angoli assoluti (fk). */
 export type LimbSpec =
-  { readonly ik: Vec2; readonly bend: 1 | -1; readonly arc?: number } | { readonly fk: Vec2 };
+  | {
+      readonly ik: Vec2;
+      readonly bend: 1 | -1;
+      /** Sollevamento del bersaglio a metà traiettoria. */
+      readonly arc?: number;
+      /** Spinta in avanti (+x, ≥ 0) del bersaglio a metà traiettoria. */
+      readonly arcX?: number;
+    }
+  | { readonly fk: Vec2 };
 
 export interface Pose {
   label: string;
@@ -18,12 +26,22 @@ export interface Pose {
   legF: LimbSpec;
   footN: number;
   footF: number;
+  /**
+   * Curvatura del dorso: scostamento del centro del tronco dalla retta bacino–spalle.
+   * Positivo = a sinistra del verso bacino → spalle (in quadrupedia: schiena in alto).
+   * Assente = 0, tronco diritto.
+   */
+  spine?: number;
 }
 
 /** `hold` in [0, 1). */
 export interface CycleStep {
   pose: string;
   hold: number;
+  /** Andatura del passo: solo accelerazione o solo frenata. Assente = entrambe. */
+  ease?: 'in' | 'out';
+  /** Tratto del passo (0..1) in cui un arto si muove. Assente = per tutto il passo. */
+  moves?: Partial<Record<'armN' | 'armF' | 'legN' | 'legF', readonly [number, number]>>;
 }
 
 export interface AnimationClip {

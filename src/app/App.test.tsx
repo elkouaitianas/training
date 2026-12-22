@@ -1,5 +1,6 @@
+import type { ReactElement } from 'react';
 import 'fake-indexeddb/auto';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CATALOG } from '../content';
 import type { Catalog, Workout } from '../domain/model';
@@ -8,6 +9,7 @@ import {
   createHistoryRepo,
   createSettingsRepo,
   DEFAULT_SETTINGS,
+  exportBackup,
   openDatabase,
   type HistoryRepo,
 } from '../storage';
@@ -62,8 +64,18 @@ const workout: Workout = {
   ],
 };
 
-const show = () =>
-  render(<App workouts={[workout]} catalog={catalog} history={history} feedback={feedback} />);
+/** La Home compare dopo la lettura delle impostazioni. */
+const ready = () => waitFor(() => expect(document.querySelector('[aria-busy]')).toBeNull());
+const levelWorkouts = () => [workout];
+async function show(element?: ReactElement) {
+  const view = render(
+    element ?? (
+      <App levelWorkouts={levelWorkouts} catalog={catalog} history={history} feedback={feedback} />
+    ),
+  );
+  await ready();
+  return view;
+}
 const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
 const title = () => screen.getByRole('heading', { level: 1 }).textContent;
 /** `history.back` è asincrono: aspetta l'evento. */
@@ -84,21 +96,21 @@ describe('App', () => {
     click(name);
   };
 
-  it("REQ-HOME-01: all'apertura mostra subito la proposta, senza schermate intermedie", () => {
-    show();
+  it("REQ-HOME-01: all'apertura mostra subito la proposta, senza schermate intermedie", async () => {
+    await show();
     expect(title()).toBe('Home Workout');
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Core breve');
     expect(screen.getByRole('button', { name: 'Inizia' })).toBeEnabled();
   });
 
-  it('REQ-HOME-01: senza dati mostra lo stato vuoto', () => {
-    render(<App workouts={[]} />);
+  it('REQ-HOME-01: senza dati mostra lo stato vuoto', async () => {
+    await show(<App levelWorkouts={() => []} />);
     expect(title()).toBe('Home Workout');
     expect(screen.getByText(/Nessun allenamento disponibile/)).toBeInTheDocument();
   });
 
   it('REQ-PRE-01: "Vedi esercizi" apre i dettagli della proposta e Indietro torna alla home', async () => {
-    show();
+    await show();
     click('Vedi esercizi');
     expect(title()).toBe('Core breve');
     expect(screen.getByRole('button', { name: /Plank/ })).toHaveTextContent('30 s');
@@ -107,7 +119,7 @@ describe('App', () => {
   });
 
   it('REQ-HOME-01 / REQ-PRE-01: elenco, dettagli, Indietro torna all’elenco e poi alla home', async () => {
-    show();
+    await show();
     openRow(/Core breve/);
     expect(title()).toBe('Core breve');
     await androidBack();
@@ -119,7 +131,7 @@ describe('App', () => {
   it.each(['Storico', 'Impostazioni'])(
     'REQ-HOME-06: %s si apre e il tasto Indietro di Android torna alla home',
     async (name) => {
-      show();
+      await show();
       click(name);
       expect(title()).toBe(name);
       await androidBack();
@@ -132,7 +144,7 @@ describe('App', () => {
   );
 
   it('REQ-HOME-02 / REQ-HOME-05: scelte, filtri e scorrimento restano dopo Indietro', async () => {
-    show();
+    await show();
     click('5 minuti in più');
     click(/cambia categoria/);
     await act(async () => {
@@ -160,7 +172,7 @@ describe('App', () => {
   it.each(['scelta', 'Indietro di Android'])(
     'REQ-HOME-06 / REQ-SUG-01: pannello della categoria, chiusura con %s',
     async (how) => {
-      show();
+      await show();
       const dialog = () => document.querySelector('dialog')!;
       click(/cambia categoria/);
       expect(dialog().open).toBe(true);
@@ -194,7 +206,7 @@ describe('App', () => {
   };
   /** Parte dalla Home, senza passare dai dettagli. */
   const start = async () => {
-    show();
+    await show();
     click('Inizia');
     await act(async () => {});
   };
@@ -248,7 +260,7 @@ describe('App', () => {
   it.each(['Fine', 'Indietro di Android'])(
     'REQ-HOME-01 / REQ-RUN-09: partenza dall’elenco, pausa e %s porta sempre alla home',
     async (exit) => {
-      show();
+      await show();
       openRow(/Core breve/);
       click('Inizia');
       await act(async () => {});
@@ -266,8 +278,8 @@ describe('App', () => {
     },
   );
 
-  it('REQ-PRE-04: Inizia dalla Home avvia dentro il tocco', () => {
-    show();
+  it('REQ-PRE-04: Inizia dalla Home avvia dentro il tocco', async () => {
+    await show();
     // Senza `act`: conta solo ciò che React esegue durante l'evento stesso.
     vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', false);
     screen.getByRole('button', { name: 'Inizia' }).click();
@@ -275,7 +287,7 @@ describe('App', () => {
   });
 
   it('REQ-HIST-01 / REQ-HOME-01: senza proprietà usa il catalogo e lo storico veri', async () => {
-    render(<App />);
+    await show(<App />);
     openList();
     expect(document.querySelectorAll('.all-row')).toHaveLength(12);
     click(/Corpo intero rapido/);
@@ -340,7 +352,7 @@ describe('App', () => {
       cancel: vi.fn(),
       speak: (utterance: { text: string }) => spoken.push(utterance.text),
     });
-    render(<App history={history} />);
+    await show(<App history={history} />);
     const workout = CATALOG.workouts[0]!;
     const first = CATALOG.exercises[workout.blocks[0]!.steps[0]!.exerciseId]!;
     openRow(new RegExp(workout.name));
@@ -370,7 +382,7 @@ describe('App', () => {
   it('REQ-AUD-04: con la voce disattivata, Inizia non chiama speechSynthesis', async () => {
     await settingsRepo().update({ voice: false });
     const speak = stubSpeech();
-    render(<App history={history} />);
+    await show(<App history={history} />);
     await settled();
     openRow(new RegExp(CATALOG.workouts[0]!.name));
     click('Inizia');
@@ -381,7 +393,7 @@ describe('App', () => {
 
   it('REQ-SET-01 / REQ-AUD-04: la voce spenta nelle impostazioni vale subito', async () => {
     const speak = stubSpeech();
-    render(<App history={history} />);
+    await show(<App history={history} />);
     click('Impostazioni');
     await settled();
     fireEvent.click(screen.getByRole('switch', { name: 'Voce' }));
@@ -396,7 +408,7 @@ describe('App', () => {
 
   it("REQ-UI-01 / REQ-SET-01: applica il tema salvato all'avvio e quello scelto subito", async () => {
     await settingsRepo().update({ theme: 'light' });
-    show();
+    await show();
     await settled();
     expect(theme()).toBe('light');
     click('Impostazioni');
@@ -404,7 +416,7 @@ describe('App', () => {
     expect(theme()).toBe('dark');
     await settled();
     cleanup();
-    show();
+    await show();
     await settled();
     expect(theme()).toBe('dark');
   });
@@ -415,7 +427,7 @@ describe('App', () => {
     const table = Object.getPrototypeOf(Object.getPrototypeOf(db.settings)) as typeof db.settings;
     const read = vi.spyOn(table, 'toArray').mockRejectedValue(new Error('no'));
     const write = vi.spyOn(table, 'bulkPut').mockRejectedValue(new Error('no'));
-    show();
+    await show();
     click('Impostazioni');
     await settled();
     const sound = () => screen.getByRole('switch', { name: 'Suoni' });
@@ -434,7 +446,7 @@ describe('App', () => {
     URL.revokeObjectURL = vi.fn();
     const anchor = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
     await settingsRepo().update({ theme: 'light', sound: false });
-    show();
+    await show();
     click('Impostazioni');
     await settled();
     click('Esporta backup');
@@ -459,5 +471,329 @@ describe('App', () => {
     expect(theme()).toBe('light');
     expect(screen.getByRole('switch', { name: 'Suoni' })).toHaveAttribute('aria-checked', 'false');
     anchor.mockRestore();
+  });
+
+  const stored = () => createSettingsRepo(openDatabase()).get();
+  const real = async () => {
+    await show(<App history={history} feedback={feedback} />);
+  };
+  const rowTimes = () => [...document.querySelectorAll('.all-row')].map((r) => r.textContent);
+  const pickLevel = async (name: string) => {
+    click(/^Livello:/);
+    await act(async () => {
+      fireEvent.click(
+        [...document.querySelectorAll('dialog button')].find((b) =>
+          b.textContent!.startsWith(name),
+        )!,
+      );
+      await vi.waitFor(() => expect(window.history.state).not.toHaveProperty('sheet'));
+    });
+  };
+
+  it('REQ-LEV-01: prima della lettura non propone nulla, poi il livello salvato', async () => {
+    await settingsRepo().update({ level: 'avanzato' });
+    render(<App history={history} />);
+    expect(document.querySelector('[aria-busy]')).not.toBeNull();
+    expect(screen.queryByRole('button')).toBeNull();
+    await ready();
+    expect(screen.getByRole('button', { name: 'Livello: Avanzato' })).toBeInTheDocument();
+  });
+
+  it('REQ-LEV-01 / REQ-HOME-04: il livello scelto dalla Home vale in elenco e dettagli, e resta', async () => {
+    await real();
+    openList();
+    const before = rowTimes();
+    await androidBack();
+    await pickLevel('Intermedio');
+    expect((await stored()).level).toBe('intermedio');
+    openList();
+    expect(rowTimes()).not.toEqual(before);
+    expect(document.querySelector('.all-list')).not.toHaveTextContent(/intermedio/i);
+    click(/Corpo intero rapido/);
+    expect(screen.getByRole('button', { name: 'Livello: Intermedio' })).toBeInTheDocument();
+    cleanup();
+    await real();
+    expect(screen.getByRole('button', { name: 'Livello: Intermedio' })).toBeInTheDocument();
+  });
+
+  it('REQ-LEV-01 / REQ-PRE-01: nei dettagli il livello cambia; Indietro chiude il pannello', async () => {
+    await real();
+    click('Vedi esercizi');
+    click('Giri: più');
+    const rounds = document.querySelector('.pre-sum span')!.textContent;
+    click('Livello: Principiante');
+    expect(window.history.state).toMatchObject({ screen: 'prestart', sheet: true });
+    await androidBack();
+    expect(document.querySelector('dialog')!.open).toBe(false);
+    expect(window.history.state).not.toHaveProperty('sheet');
+    expect(document.querySelector('main.prestart')).not.toBeNull();
+    expect(document.querySelector('.pre-list')).not.toHaveTextContent('avanzato');
+    await pickLevel('Avanzato');
+    expect(document.querySelector('.pre-list')).toHaveTextContent('avanzato');
+    expect((await stored()).level).toBe('avanzato');
+    expect(document.querySelector('.pre-sum span')!.textContent).toBe(rounds);
+  });
+
+  it('REQ-SUG-01 / REQ-PRE-01: i giri adattati ai minuti restano al cambio di livello', async () => {
+    await real();
+    click('5 minuti in più');
+    click('5 minuti in più');
+    const name = document.querySelector('.l-empty .home-proposal h2')!.textContent!;
+    click('Vedi esercizi');
+    const summary = () => document.querySelector('.pre-sum span')!.textContent;
+    const rounds = summary();
+    await pickLevel('Avanzato');
+    expect(summary()).toBe(rounds);
+    // Sono quelli dei minuti, non quelli del workout nell'elenco.
+    await androidBack();
+    openList();
+    click(new RegExp(`^ ?${name} `));
+    expect(summary()).not.toBe(rounds);
+  });
+
+  it('REQ-LEV-02: la variante scelta nei dettagli si salva e cambia la proposta', async () => {
+    await real();
+    openRow(/Corpo intero rapido/);
+    fireEvent.click(document.querySelector('.pre-head')!);
+    click(/^Più difficile/);
+    await act(async () => {
+      await vi.waitFor(async () => expect((await stored()).chosen).toEqual(['squat-del-gambero']));
+    });
+    await androidBack();
+    await androidBack();
+    click('Vedi esercizi');
+    expect(document.querySelector('.pre-list')).toHaveTextContent('Squat del gambero');
+  });
+
+  describe('lettura delle impostazioni lenta', () => {
+    const SAVED = { level: 'avanzato', chosen: ['squat-con-salto', 'sconosciuto'] } as const;
+    /**
+     * La prima lettura (con `all`, ogni lettura) resta in attesa finché non si chiama `answer`;
+     * le altre sono vere.
+     */
+    async function hold({ all = false } = {}) {
+      await settingsRepo().update({ level: SAVED.level, chosen: [...SAVED.chosen] });
+      const db = openDatabase();
+      const table = Object.getPrototypeOf(Object.getPrototypeOf(db.settings)) as typeof db.settings;
+      const real = table.toArray as (this: unknown) => Promise<unknown[]>;
+      let release!: () => void;
+      let refuse!: (error: Error) => void;
+      const gate = new Promise<void>((resolve, reject) => {
+        release = resolve;
+        refuse = reject;
+      });
+      let calls = 0;
+      const spy = vi.spyOn(table, 'toArray').mockImplementation(function (this: typeof table) {
+        const rows = () => real.call(this);
+        if (calls++ && !all) return rows() as ReturnType<typeof table.toArray>;
+        // La risposta in ritardo ha i dati di quando è stata chiesta.
+        const early = rows();
+        return gate.then(() => early) as ReturnType<typeof table.toArray>;
+      });
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      render(<App history={history} feedback={feedback} />);
+      return {
+        spy,
+        answer: async () => {
+          vi.useRealTimers();
+          await act(async () => release());
+          await settled();
+        },
+        fail: async () => {
+          vi.useRealTimers();
+          await act(async () => refuse(new Error('no')));
+          await settled();
+        },
+      };
+    }
+    const wait = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
+    const busy = () => document.querySelector('[aria-busy]') !== null;
+    const levelButton = () => screen.getByRole('button', { name: /^Livello:/ }).ariaLabel;
+    afterEach(() => {
+      vi.useRealTimers();
+      vi.restoreAllMocks();
+    });
+
+    it('REQ-HOME-01 / REQ-LEV-01: mai risolta: dopo 2 secondi valori iniziali e Inizia', async () => {
+      await hold();
+      await wait(1999);
+      expect(busy()).toBe(true);
+      await wait(1);
+      expect(busy()).toBe(false);
+      expect(levelButton()).toBe('Livello: Principiante');
+      expect(screen.getByRole('button', { name: 'Inizia' })).toBeEnabled();
+    });
+
+    it('REQ-LEV-01: lenta ma entro 2 secondi: solo il livello salvato', async () => {
+      const read = await hold();
+      await wait(1500);
+      expect(busy()).toBe(true);
+      await read.answer();
+      expect(levelButton()).toBe('Livello: Avanzato');
+    });
+
+    it('REQ-LEV-01: in ritardo, senza cambi: si applicano i valori salvati', async () => {
+      const read = await hold();
+      await wait(2000);
+      await read.answer();
+      expect(levelButton()).toBe('Livello: Avanzato');
+    });
+
+    it('REQ-LEV-01 / REQ-SET-01: in ritardo, dopo un cambio: non si applica nulla', async () => {
+      const read = await hold();
+      await wait(2000);
+      click('Impostazioni');
+      fireEvent.click(screen.getByRole('switch', { name: 'Suoni' }));
+      await read.answer();
+      expect(screen.getByRole('button', { name: 'Principiante' })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+      expect(screen.getByRole('switch', { name: 'Suoni' })).toHaveAttribute(
+        'aria-checked',
+        'false',
+      );
+      expect(await settingsRepo().get()).toMatchObject({ ...SAVED, sound: false });
+    });
+
+    it('REQ-PRE-04: in ritardo, durante un allenamento: non si applica', async () => {
+      const read = await hold();
+      await wait(2000);
+      click('Inizia');
+      await read.answer();
+      expect(running()).toBe(true);
+      await backInSession();
+      click('Termina allenamento');
+      click('Sì, termina');
+      await act(async () => {});
+      await act(async () => {
+        click('Fine');
+        await vi.waitFor(() => expect(entry()).toBe('home'));
+      });
+      expect(levelButton()).toBe('Livello: Principiante');
+    });
+
+    it.each(['in ritardo', 'mai'])(
+      'REQ-LEV-02: scelte fatte senza lettura, risposta %s: quelle salvate restano',
+      async (when) => {
+        const read = await hold();
+        await wait(2000);
+        openList();
+        click(/Corpo intero rapido/);
+        const rows = () => document.querySelectorAll('.pre-head');
+        // Due scelte di seguito su scale diverse: ponte, poi plank.
+        fireEvent.click(rows()[2]!);
+        click(/^Più difficile/);
+        fireEvent.click(rows()[4]!);
+        click(/^Più difficile/);
+        expect(rows()[4]).toHaveTextContent('Scelta personale');
+        if (when === 'in ritardo') await read.answer();
+        else vi.useRealTimers();
+        await settled();
+        expect((await settingsRepo().get()).chosen).toEqual([
+          ...SAVED.chosen,
+          'camminata-dei-talloni',
+          'plank-tocco-spalle',
+        ]);
+      },
+    );
+
+    it('REQ-LEV-02: nella stessa scala vale la scelta nuova; le altre restano', async () => {
+      const read = await hold();
+      await wait(2000);
+      openList();
+      click(/Corpo intero rapido/);
+      fireEvent.click(document.querySelector('.pre-head')!);
+      click(/^Più difficile/);
+      await read.answer();
+      expect((await settingsRepo().get()).chosen).toEqual(['sconosciuto', 'squat-del-gambero']);
+    });
+
+    it('REQ-SET-01: se la lettura fallisce in ritardo, il cambio fatto resta', async () => {
+      const read = await hold();
+      await wait(2000);
+      await pickLevel('Intermedio');
+      await read.fail();
+      expect(levelButton()).toBe('Livello: Intermedio');
+    });
+
+    it('REQ-LEV-02: senza lettura, annullare una scelta nuova la toglie anche dal salvato', async () => {
+      await hold();
+      await wait(2000);
+      openList();
+      click(/Corpo intero rapido/);
+      fireEvent.click(document.querySelectorAll('.pre-head')[4]!);
+      click(/^Più difficile/);
+      vi.useRealTimers();
+      await androidBack();
+      await androidBack();
+      click('Impostazioni');
+      click('Annulla Plank con tocco spalle');
+      await settled();
+      expect((await settingsRepo().get()).chosen).toEqual(SAVED.chosen);
+    });
+
+    it('REQ-LEV-02: archivio fermo e poi sbloccato: le scritture seguono l’ordine dei cambi', async () => {
+      const read = await hold({ all: true });
+      await wait(2000);
+      openList();
+      click(/Corpo intero rapido/);
+      fireEvent.click(document.querySelector('.pre-head')!);
+      click(/^Più difficile/);
+      vi.useRealTimers();
+      await androidBack();
+      await androidBack();
+      click('Impostazioni');
+      click('Annulla Squat del gambero');
+      await read.answer();
+      read.spy.mockRestore();
+      // La scelta ha sostituito quella salvata della stessa scala, poi è stata annullata.
+      expect((await settingsRepo().get()).chosen).toEqual(['sconosciuto']);
+    });
+
+    it('REQ-DATA-02: dopo un’importazione, la lettura in ritardo non si applica', async () => {
+      const read = await hold();
+      await wait(2000);
+      vi.useRealTimers();
+      click('Impostazioni');
+      const backup = await exportBackup(openDatabase(), Date.now());
+      const data = JSON.parse(backup) as { settings: { level: string } };
+      data.settings.level = 'intermedio';
+      fireEvent.change(screen.getByLabelText('File di backup'), {
+        target: { files: [new File([JSON.stringify(data)], 'b.json')] },
+      });
+      click('Sì, importa');
+      await waitFor(() => expect(document.body).toHaveTextContent('Backup importato.'));
+      await read.answer();
+      expect(screen.getByRole('button', { name: 'Intermedio' })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+    });
+
+    it('REQ-LEV-02: letti i valori salvati, la scelta si scrive senza rileggerli', async () => {
+      const read = await hold();
+      await read.answer();
+      openList();
+      click(/Corpo intero rapido/);
+      fireEvent.click(document.querySelectorAll('.pre-head')[2]!);
+      read.spy.mockRejectedValueOnce(new Error('no'));
+      click(/^Più difficile/);
+      await settled();
+      expect((await settingsRepo().get()).chosen).toContain('ponte-su-una-gamba');
+    });
+
+    it('REQ-LEV-02: se la rilettura fallisce, le scelte salvate non si toccano', async () => {
+      const read = await hold();
+      await wait(2000);
+      openList();
+      click(/Corpo intero rapido/);
+      fireEvent.click(document.querySelector('.pre-head')!);
+      read.spy.mockRejectedValueOnce(new Error('no'));
+      click(/^Più difficile/);
+      vi.useRealTimers();
+      await settled();
+      expect((await settingsRepo().get()).chosen).toEqual(SAVED.chosen);
+    });
   });
 });

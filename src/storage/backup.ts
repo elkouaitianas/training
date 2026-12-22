@@ -1,4 +1,4 @@
-import type { HistoryEntry, HomeWorkoutDb, Settings } from './db';
+import { DEFAULT_SETTINGS, type HistoryEntry, type HomeWorkoutDb, type Settings } from './db';
 import {
   createHistoryRepo,
   hasShape,
@@ -63,6 +63,15 @@ export function parseBackup(json: string): ParseResult {
     return fail('Il file non è un backup di Home Workout.');
   }
   if (data.version !== BACKUP_VERSION) return fail('La versione del backup non è supportata.');
+  // Solo i backup precedenti a M9b omettono entrambi i campi.
+  const settings = data.settings;
+  if (
+    isObject(settings) &&
+    !Object.hasOwn(settings, 'level') &&
+    !Object.hasOwn(settings, 'chosen')
+  ) {
+    data.settings = { ...settings, level: DEFAULT_SETTINGS.level, chosen: [] };
+  }
   if (!hasShape(data, BACKUP_SHAPE)) {
     return fail('Il backup è danneggiato: campi mancanti, non previsti o non validi.');
   }

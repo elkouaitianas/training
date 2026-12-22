@@ -199,3 +199,20 @@ test('REQ-RUN-14: pausa automatica anche in avvio, transizione e riposo', async 
   }
   await expect(name(page)).toHaveText('Riposo');
 });
+
+test('REQ-RUN-09 / REQ-NFR-05: da tastiera, dopo "Annulla" il fuoco torna su "Termina allenamento"', async ({
+  page,
+}) => {
+  await startSession(page);
+  await run(page, 3100);
+  await button(page, 'Pausa').press('Enter');
+  const end = button(page, 'Termina allenamento');
+  await end.press('Enter');
+  await expect(button(page, 'Annulla')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(end).toBeFocused();
+  await expect(end).toHaveCSS('outline-style', 'solid');
+  // Il Tab successivo non ricomincia da "Riprendi".
+  await page.keyboard.press('Shift+Tab');
+  await expect(button(page, 'Salta esercizio')).toBeFocused();
+});

@@ -6,17 +6,16 @@ import {
   type MouseEvent,
   type PointerEvent,
   type ReactNode,
-  type RefObject,
 } from 'react';
+import { flushSync } from 'react-dom';
 import { BodyFigure, cycleSeconds } from '../../../animation';
-import type { Catalog, Category, Workout } from '../../../domain/model';
+import type { Catalog, Category, Level as UserLevel, Workout } from '../../../domain/model';
 import { suggest } from '../../../domain/suggest';
-import { Level } from '../../components';
+import { Level, LevelButton, LevelOptions, Sheet, useSheet } from '../../components';
 import { prefersReducedMotion } from '../Workout/session';
 import { formatDuration } from '../Workout/summary';
 import { CATEGORIES } from './categories';
 import './home.css';
-import './chips.css';
 import './level-home.css';
 
 export interface HomeChoices {
@@ -33,10 +32,13 @@ export interface HomeScreenProps {
   catalog: Catalog;
   choices: HomeChoices;
   onChoose: (change: Partial<HomeChoices>) => void;
-  /** Il pannello della categoria è aperto: è una voce di cronologia, gestita da fuori. */
-  categoryOpen: boolean;
-  onOpenCategory: () => void;
-  onCloseCategory: () => void;
+  /** Il livello salvato (REQ-LEV-01). `workouts` è già adattato. */
+  level: UserLevel;
+  onLevel: (level: UserLevel) => void;
+  /** Un pannello (categoria o livello) è aperto: è una voce di cronologia, gestita da fuori. */
+  sheetOpen: boolean;
+  onOpenSheet: () => void;
+  onCloseSheet: () => void;
   /** Avvia subito. Chiamata dentro il tocco su "Inizia". */
   onStart: (workout: Workout) => void;
   onDetails: (workout: Workout) => void;
@@ -56,8 +58,6 @@ const DRAG_LOW = 0.3;
 const DRAG_HIGH = 0.94;
 /** Sotto questa distanza in verticale il gesto è un tocco. */
 const SLOP_PX = 8;
-/** Dopo la chiusura del pannello i tocchi sulla Home non valgono: è il resto di un doppio tocco. */
-const GUARD_MS = 500;
 
 const clamp = (n: number, low: number, high: number) => Math.min(Math.max(n, low), high);
 
@@ -109,76 +109,17 @@ function LiveLevel({
   );
 }
 
-/** Pannello modale della categoria, fuori da `Level`. */
-function CategorySheet({
-  dialog,
-  open,
-  value,
-  onSelect,
-  onClosing,
-  onClosed,
-}: {
-  dialog: RefObject<HTMLDialogElement | null>;
-  open: boolean;
-  value: HomeChoices['category'];
-  onSelect: (value: HomeChoices['category']) => void;
-  /** Chiamata dentro il tocco che chiude: l'evento `close` arriva dopo. */
-  onClosing: () => void;
-  /** Chiamata a pannello chiuso, in qualunque modo. */
-  onClosed: () => void;
-}) {
-  useEffect(() => {
-    const node = dialog.current!;
-    if (open && !node.open) node.showModal();
-    if (!open && node.open) node.close();
-  }, [open, dialog]);
-  const close = () => {
-    onClosing();
-    dialog.current!.close();
-  };
-  return (
-    // Esc e Indietro di Android chiudono un <dialog> modale da soli: basta `onClose`.
-    <dialog
-      ref={dialog}
-      className="home-sheet l-empty"
-      aria-labelledby="home-sheet-title"
-      // Se nel frattempo è riaperto, l'evento è di una chiusura superata.
-      onClose={() => dialog.current!.open || onClosed()}
-      // Un tocco sullo sfondo scuro arriva al <dialog>, uno sul pannello ai suoi figli.
-      onClick={(event) => event.target === event.currentTarget && close()}
-    >
-      <div className="home-sheet-body">
-        <h2 id="home-sheet-title">Per cosa ti alleni?</h2>
-        <div className="home-sheet-options">
-          {CATEGORIES.map(([key, name]) => (
-            <button
-              key={key}
-              type="button"
-              className="level-chip"
-              aria-pressed={key === value}
-              onClick={() => {
-                onSelect(key);
-                close();
-              }}
-            >
-              {key === 'all' ? 'Qualsiasi' : name}
-            </button>
-          ))}
-        </div>
-      </div>
-    </dialog>
-  );
-}
-
 /** Home "Ho X minuti" (D-067, D-068): il colore è il tempo e si trascina. */
 export function HomeScreen({
   workouts,
   catalog,
   choices,
   onChoose,
-  categoryOpen,
-  onOpenCategory,
-  onCloseCategory,
+  level,
+  onLevel,
+  sheetOpen,
+  onOpenSheet,
+  onCloseSheet,
   onStart,
   onDetails,
   onList,
@@ -191,16 +132,28 @@ export function HomeScreen({
   const [drag, setDrag] = useState<number | null>(null);
   /** Pulsante premuto: `:active` non si vede sotto il colore. */
   const [pressed, setPressed] = useState<string | null>(null);
-  const gesture = useRef<{ id: number; y: number; level: number; moved: boolean } | null>(null);
+  const gesture = useRef<{
+    id: number;
+    y: number;
+    level: number;
+    minutes: number;
+    moved: boolean;
+  } | null>(null);
   /** Il tocco in corso è un trascinamento o è da ignorare: il suo clic non vale. */
   const ignored = useRef(false);
-  /** Ultima chiusura del pannello, sull'orologio di `performance.now()`. */
-  const closedAt = useRef(-Infinity);
-  const sheet = useRef<HTMLDialogElement>(null);
-  const markClosed = () => {
-    closedAt.current = performance.now();
-  };
   const root = useRef<HTMLElement>(null);
+  /** Che cosa mostra il pannello. */
+  const [panel, setPanel] = useState<'category' | 'level'>('category');
+  const sheet = useSheet(sheetOpen, onOpenSheet, onCloseSheet, () =>
+    root.current!.querySelector<HTMLElement>(
+      `.l-empty ${panel === 'level' ? '.home-level' : '.home-word'}`,
+    )!,
+  );
+  const openPanel = (next: typeof panel) => {
+    // Prima del pannello: il fuoco va sul primo comando giusto.
+    flushSync(() => setPanel(next));
+    sheet.show();
+  };
   const proposal = useMemo(
     () => suggest(minutes, workouts, catalog, category === 'all' ? undefined : category),
     [minutes, workouts, catalog, category],
@@ -208,6 +161,13 @@ export function HomeScreen({
 
   const bar = (
     <div className="home-bar">
+      <LevelButton
+        level={level}
+        className="home-level"
+        data-key="level"
+        data-pressed={pressed === 'level' || undefined}
+        onClick={() => openPanel('level')}
+      />
       <button type="button" aria-label="Storico" data-key="history" onClick={onHistory}>
         <Icon>
           <circle cx="12" cy="12" r="9" />
@@ -224,15 +184,45 @@ export function HomeScreen({
     </div>
   );
 
+  const sheetNode = (
+    <Sheet
+      {...sheet.props}
+      title={panel === 'level' ? 'Livello generale' : 'Per cosa ti alleni?'}
+      closable={panel === 'level'}
+    >
+      {panel === 'level' ? (
+        <LevelOptions value={level} onSelect={(value) => value !== level && onLevel(value)} />
+      ) : (
+        <div className="sheet-options">
+          {CATEGORIES.map(([key, name]) => (
+            <button
+              key={key}
+              type="button"
+              className="level-chip"
+              aria-pressed={key === category}
+              data-close
+              onClick={() => onChoose({ category: key })}
+            >
+              {key === 'all' ? 'Qualsiasi' : name}
+            </button>
+          ))}
+        </div>
+      )}
+    </Sheet>
+  );
+
   if (workouts.length === 0) {
     return (
-      <main className="level-home l-empty">
-        <h1 className="sr-only">Home Workout</h1>
-        <div className="home-page">
-          {bar}
-          <p>Nessun allenamento disponibile. Il catalogo è in costruzione.</p>
-        </div>
-      </main>
+      <>
+        <main className="level-home l-empty" ref={root}>
+          <h1 className="sr-only">Home Workout</h1>
+          <div className="home-page">
+            {bar}
+            <p>Nessun allenamento disponibile. Il catalogo è in costruzione.</p>
+          </div>
+        </main>
+        {sheetNode}
+      </>
     );
   }
 
@@ -247,15 +237,29 @@ export function HomeScreen({
     'data-pressed': pressed === key || undefined,
   });
 
+  const release = () => {
+    gesture.current = null;
+    setDrag(null);
+    setPressed(null);
+  };
   const down = (event: PointerEvent) => {
-    // Un solo dito alla volta: il secondo non è `isPrimary`.
-    if (!event.isPrimary || event.button !== 0) return;
-    ignored.current = performance.now() - closedAt.current < GUARD_MS;
+    // Il secondo dito (non `isPrimary`) ingrandisce la pagina: il gesto del primo non vale.
+    if (!event.isPrimary) {
+      ignored.current = true;
+      const from = gesture.current;
+      if (!from) return;
+      if (from.minutes !== minutes) onChoose({ minutes: from.minutes });
+      release();
+      return;
+    }
+    if (event.button !== 0) return;
+    ignored.current = sheet.justClosed();
     if (ignored.current) return;
     gesture.current = {
       id: event.pointerId,
       y: event.clientY,
       level: levelOf(minutes),
+      minutes,
       moved: false,
     };
     setPressed((event.target as Element).closest('button')?.dataset['key'] ?? null);
@@ -277,10 +281,7 @@ export function HomeScreen({
     if (next !== minutes) onChoose({ minutes: next });
   };
   const end = (event: PointerEvent) => {
-    if (event.pointerId !== gesture.current?.id) return;
-    gesture.current = null;
-    setDrag(null);
-    setPressed(null);
+    if (event.pointerId === gesture.current?.id) release();
   };
   const swallow = (event: MouseEvent) => {
     // `detail` è 0 per i clic da tastiera: quelli valgono sempre.
@@ -325,11 +326,7 @@ export function HomeScreen({
                     aria-haspopup="dialog"
                     aria-label={`${word}: cambia categoria`}
                     {...press('category')}
-                    onClick={() => {
-                      // Subito: la rotta può restare uguale, e l'effetto non ripartire.
-                      sheet.current!.showModal();
-                      onOpenCategory();
-                    }}
+                    onClick={() => openPanel('category')}
                   >
                     {word}
                   </button>
@@ -403,19 +400,7 @@ export function HomeScreen({
           )}
         </LiveLevel>
       </main>
-      <CategorySheet
-        dialog={sheet}
-        open={categoryOpen}
-        value={category}
-        onSelect={(value) => onChoose({ category: value })}
-        onClosing={markClosed}
-        onClosed={() => {
-          markClosed();
-          // Ancora aperto per la cronologia: chiuso da Esc, sfondo o scelta.
-          if (categoryOpen) onCloseCategory();
-          root.current!.querySelector<HTMLElement>('.l-empty .home-word')!.focus();
-        }}
-      />
+      {sheetNode}
     </>
   );
 }

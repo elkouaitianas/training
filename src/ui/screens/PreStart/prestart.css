@@ -160,6 +160,59 @@
   line-height: 1.2;
 }
 
+.pre-level {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0 4px;
+  font-size: 18px;
+  font-weight: 750;
+}
+
+.prestart .pre-notice:not(:empty) {
+  padding: 6px 0;
+  font-weight: 650;
+}
+
+.pre-text em {
+  display: block;
+  font-size: 15px;
+  font-style: normal;
+  font-weight: 750;
+  /* Un poco verso il testo: il solo arancio sul chiaro ha contrasto 4,2. */
+  color: color-mix(in srgb, var(--l-hot) 85%, var(--l-ink));
+}
+
+.pre-variants {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  align-items: start;
+  gap: 8px;
+  margin-bottom: 10px;
+  overflow-wrap: anywhere;
+}
+
+.prestart .pre-variants button {
+  width: 100%;
+  min-height: 64px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  text-align: left;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.pre-variants b,
+.pre-variants span {
+  display: block;
+}
+
+.prestart .pre-variants p {
+  margin-top: 4px;
+  font-size: 15px;
+}
+
 .pre-body {
   padding: 4px 0 16px;
 }

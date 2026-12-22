@@ -268,7 +268,7 @@ Dexie (IndexedDB), schema v1:
 
 | Tabella | Chiave | Contenuto |
 |---|---|---|
-| `settings` | `key` | tema, suoni, voce, vibrazione |
+| `settings` | `key` | tema, suoni, voce, vibrazione, livello, varianti scelte |
 | `history` | `++id`, indice `startedAt` | workoutId, nome, startedAt, durationMs, completed, giri completati |
 
 All'avvio: `navigator.storage.persist()`. `backup.ts` esporta e importa JSON (REQ-DATA-02).

@@ -26,15 +26,15 @@ Solo l'Opus PM aggiorna questo file, dopo ogni review approvata.
 | REQ-EX-01 | T-101, T-702 | U | `exercises.test.ts` | APPROVATO (T-101, T-702) |
 | REQ-EX-02 | T-701, T-702 | R | revisione dei contenuti | APPROVATO (T-701, T-702; revisione visiva T-702-r1/r2) |
 | REQ-EX-03 | T-702 | U | `exercises.test.ts` | APPROVATO (T-702) |
-| REQ-EX-04 | T-701, T-702, T-703 | U | `exercises.test.ts`, `workouts.test.ts` | APPROVATO (T-701, T-702, T-703) |
+| REQ-EX-04 | T-701, T-702, T-703, T-910, T-911, T-912 | U | `exercises.test.ts`, `workouts.test.ts` | APPROVATO (T-701, T-702, T-703) · v1.3 APPROVATO (T-910, T-911, T-912) |
 | REQ-EX-05 | T-101, T-702, T-704 | U, M | `exercises.test.ts` | IN SVILUPPO (T-101, T-702 APPROVATI; M in T-704) |
-| REQ-PRE-01 | T-503 | C, E | `PreWorkout.test.tsx` | APPROVATO (T-503) · v1.3 PARZIALE (T-905 fatto, manca T-913) |
-| REQ-PRE-02 | T-503 | C, E | `PreWorkout.test.tsx`, `prestart.spec.ts` | APPROVATO (T-503) · v1.3 PARZIALE (T-905 fatto, manca T-913) |
+| REQ-PRE-01 | T-503 | C, E | `PreWorkout.test.tsx` | APPROVATO (T-503) · v1.3 APPROVATO (T-905, T-913) |
+| REQ-PRE-02 | T-503 | C, E | `PreWorkout.test.tsx`, `prestart.spec.ts` | APPROVATO (T-503) · v1.3 APPROVATO (T-905, T-913) |
 | REQ-PRE-03 | T-503 | C, E | `prestart.spec.ts` | APPROVATO (T-503) · v1.3 VERIFICATO (T-905) |
 | REQ-PRE-04 | T-503 | E | `prestart.spec.ts` | APPROVATO (T-503) · T-915 PASS (`docs/reviews/T-915-r1.md`) |
 | REQ-RUN-01 | T-402 | C, V | `RunScreen.test.tsx`, `run.visual.spec.ts` | APPROVATO (T-402) · v1.3 APPROVATO (T-903, `docs/reviews/T-903-r2.md`) |
 | REQ-RUN-02 | T-401, T-402 | U, V | `level.test.ts`, `run.visual.spec.ts` | APPROVATO (T-401, T-402) · v1.3 APPROVATO (T-903, `docs/reviews/T-903-r2.md`) |
-| REQ-RUN-03 | T-103, T-404 | U, E | `engine.test.ts`, `runner.test.ts`, `run.spec.ts` | APPROVATO (T-103, T-404, T-405) |
+| REQ-RUN-03 | T-103, T-404 | U, E | `engine.test.ts`, `runner.test.ts`, `run.spec.ts` | APPROVATO (T-103, T-404, T-405) · T-917 |
 | REQ-RUN-04 | T-103, T-404 | U, E | `engine.test.ts`, `runner.test.ts`, `run.spec.ts` | APPROVATO (T-103, T-404, T-405) |
 | REQ-RUN-05 | T-103, T-402 | U, C | `engine.test.ts`, `RunScreen.test.tsx` | APPROVATO (T-103, T-402) · v1.3 APPROVATO (T-903, `docs/reviews/T-903-r2.md`) |
 | REQ-RUN-06 | T-103, T-402 | U, C | `engine.test.ts`, `RunScreen.test.tsx` | APPROVATO (T-103, T-402) · v1.3 APPROVATO (T-903, `docs/reviews/T-903-r2.md`) |
@@ -52,7 +52,7 @@ Solo l'Opus PM aggiorna questo file, dopo ogni review approvata.
 | REQ-RUN-18 | T-402 | C, V | `RunScreen.test.tsx` | APPROVATO (T-402) · v1.3 APPROVATO (T-903, `docs/reviews/T-903-r2.md`) |
 | REQ-UI-01 | T-401, T-504 | U, E, V | `level.test.ts`, `theme.test.ts`, `theme.spec.ts`, `settings.spec.ts` | APPROVATO (T-401, T-504) |
 | REQ-UI-02 | T-501 | R + tua approvazione | — | APPROVATO (T-501 bozze D-062; T-502…T-506 fedeli, revisioni) |
-| REQ-SET-01 | T-504, T-601 | C, E | `Settings.test.tsx`, `settings.spec.ts` | APPROVATO (T-601, T-504) · v1.3 PARZIALE (T-906 fatto, manca T-913) |
+| REQ-SET-01 | T-504, T-601 | C, E | `Settings.test.tsx`, `settings.spec.ts` | APPROVATO (T-601, T-504) · v1.3 APPROVATO (T-906, T-913) |
 | REQ-ANI-01 | T-201, T-702 | U, V | `ik.test.ts`, `exercises.visual.spec.ts` | APPROVATO (T-201, T-702) |
 | REQ-ANI-02 | T-202 | C, V, R | `BodyFigure.test.tsx` | IN SVILUPPO (T-202 APPROVATO; V e R in T-402) |
 | REQ-ANI-03 | T-202 | E, M | `BodyFigure.test.tsx` (misura indicativa) | IN SVILUPPO (T-202 APPROVATO; M su telefono da fare) |
@@ -66,12 +66,12 @@ Solo l'Opus PM aggiorna questo file, dopo ogni review approvata.
 | REQ-SUG-01 | T-105, T-505 | U, E | `suggest.test.ts`, `suggest.spec.ts` | APPROVATO (T-105, T-502, T-505; D-064) |
 | REQ-HIST-01 | T-403, T-506, T-601 | U, E | `history.test.ts`, `history.spec.ts` | APPROVATO (T-601, T-403, T-405, T-506) · v1.3 VERIFICATO (T-906) |
 | REQ-DATA-01 | T-601, T-801 | U, E | `db.test.ts`, `offline.spec.ts` | APPROVATO (T-601, T-801) |
-| REQ-DATA-02 | T-602 | U, E | `backup.test.ts` | APPROVATO (T-602, T-504) |
+| REQ-DATA-02 | T-602, T-909 | U, E | `backup.test.ts` | APPROVATO (T-602, T-504, T-909) |
 | REQ-NFR-01 | T-801 | E, M | `offline.spec.ts` | IN SVILUPPO (T-801 APPROVATO; M in T-803) |
 | REQ-NFR-02 | T-402, T-502…T-506 | R | revisione dei testi | NON INIZIATO |
 | REQ-NFR-03 | T-801 | M | checklist manuale | IN SVILUPPO (T-801 APPROVATO; M in T-803) |
 | REQ-NFR-04 | T-001, T-002 | R | workflow CI | IN REVISIONE (T-001, T-002 APPROVATI; CI reale da verificare sulla PR M0) |
-| REQ-NFR-05 | T-202, T-802 | C, E | `a11y.spec.ts` | IN SVILUPPO (T-202 APPROVATO per riduci animazioni; T-802 da fare) |
+| REQ-NFR-05 | T-202, T-802 | C, E | `a11y.spec.ts` | IN SVILUPPO (T-202 APPROVATO per riduci animazioni; T-802 da fare) · T-917 |
 
 Requisiti futuri (LATER-01…07): nessun task in questa versione.
 
@@ -83,5 +83,5 @@ Requisiti futuri (LATER-01…07): nessun task in questa versione.
 
 | ID | Task | Verifica | Test | Stato |
 |---|---|---|---|---|
-| REQ-LEV-01 | T-908, T-909, T-912, T-913 | U, E | `levels.test.ts` | IN SVILUPPO (T-908 APPROVATO) |
-| REQ-LEV-02 | T-908, T-909, T-913 | U, C, E | `levels.test.ts` | IN SVILUPPO (T-908 APPROVATO) |
+| REQ-LEV-01 | T-908, T-909, T-912, T-913 | U, E | `levels.test.ts`, `settingsRepo.test.ts`, `personal.spec.ts`, `workouts.test.ts` | APPROVATO (T-908, T-909, T-912, T-913) |
+| REQ-LEV-02 | T-908, T-909, T-913 | U, C, E | `levels.test.ts`, `settingsRepo.test.ts`, `personal.spec.ts` | APPROVATO (T-908, T-909, T-913) |

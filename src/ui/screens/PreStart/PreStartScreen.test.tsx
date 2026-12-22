@@ -380,7 +380,7 @@ describe('PreStartScreen', () => {
   });
 });
 
-describe('REQ-HOME-04 / REQ-WK-05: nei dettagli i dati che la scheda non mostra', () => {
+describe('REQ-HOME-04 / REQ-WK-01: nei dettagli i dati che la scheda non mostra', () => {
   const about = () =>
     ['.pre-about', '.pre-facts'].map((name) => document.querySelector(name)!.textContent);
 

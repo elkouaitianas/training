@@ -49,7 +49,14 @@ const valid: BackupFile = {
   format: BACKUP_FORMAT,
   version: BACKUP_VERSION,
   exportedAt: 5_000,
-  settings: { theme: 'dark', sound: false, voice: true, vibration: false },
+  settings: {
+    level: 'avanzato',
+    chosen: ['squat-con-salto', 'flessioni'],
+    theme: 'dark',
+    sound: false,
+    voice: true,
+    vibration: false,
+  },
   history: [entry, { ...entry, id: 7, startedAt: 2_000, completed: false }],
 };
 
@@ -63,7 +70,12 @@ const ERR_WRITE = 'Importazione non riuscita. I dati esistenti non sono cambiati
 /** Database con dati diversi da quelli del backup valido. */
 async function seeded(): Promise<HomeWorkoutDb> {
   const db = open();
-  await createSettingsRepo(db).update({ theme: 'light', voice: false });
+  await createSettingsRepo(db).update({
+    theme: 'light',
+    voice: false,
+    level: 'intermedio',
+    chosen: ['plank'],
+  });
   await db.history.add({ ...entry, id: 99, workoutName: 'Sera' });
   return db;
 }
@@ -106,6 +118,19 @@ const rejected: [string, string, string][] = [
   ['voce null', top({ history: [null] }), ERR_FIELDS],
   ['voce testo', top({ history: ['x'] }), ERR_FIELDS],
   ['impostazione in più', settings({ extra: true }), ERR_FIELDS],
+  ['livello non valido', settings({ level: 'esperto' }), ERR_FIELDS],
+  ['scelte non valide', settings({ chosen: null }), ERR_FIELDS],
+  ['scelta vuota', settings({ chosen: ['plank', ''] }), ERR_FIELDS],
+  [
+    'scelte della stessa scala',
+    settings({ chosen: ['flessioni', 'plank', 'flessioni-sulle-ginocchia'] }),
+    ERR_FIELDS,
+  ],
+  [
+    'vecchio backup incompleto',
+    top({ settings: { theme: 'dark', sound: true, voice: false } }),
+    ERR_FIELDS,
+  ],
   ['theme sconosciuto', settings({ theme: 'blu' }), ERR_FIELDS],
   ...Object.keys(DEFAULT_SETTINGS).map((k): [string, string, string] => [
     `impostazione ${k} mancante`,
@@ -185,6 +210,17 @@ describe('parseBackup', () => {
 });
 
 describe('importBackup', () => {
+  it('REQ-DATA-02 REQ-LEV-01 REQ-LEV-02: importa la versione 1 precedente con valori iniziali', async () => {
+    const db = await seeded();
+    const old = { theme: 'auto', sound: false, voice: true, vibration: false };
+    const text = top({ version: 1, settings: old });
+    const expected = { ...old, level: 'principiante', chosen: [] };
+    expect(parseBackup(text)).toEqual({ ok: true, backup: { ...valid, settings: expected } });
+    expect(await importBackup(db, text)).toEqual({ ok: true, historyCount: 2 });
+    expect(await createSettingsRepo(db).get()).toEqual(expected);
+    expect(await db.history.toArray()).toEqual(valid.history);
+  });
+
   it.each(rejected)('REQ-DATA-02: rifiuta %s e non cambia i dati', async (_, text, error) => {
     const db = await seeded();
     const before = await snapshot(db);
@@ -198,7 +234,7 @@ describe('importBackup', () => {
     await db.settings.put({ key: 'vecchia', value: 1 });
     expect(await importBackup(db, json(valid))).toEqual({ ok: true, historyCount: 2 });
     expect(await createSettingsRepo(db).get()).toEqual(valid.settings);
-    expect(await db.settings.count()).toBe(4);
+    expect(await db.settings.count()).toBe(6);
     expect(await db.history.toArray()).toEqual(valid.history);
   });
 
@@ -251,6 +287,8 @@ describe('exportBackup', () => {
   it('REQ-DATA-02: andata e ritorno identica su impostazioni e storici casuali', async () => {
     const time = fc.double({ min: 0, max: 1e13, noNaN: true }).map((n) => n + 0);
     const settingsArb: fc.Arbitrary<Settings> = fc.record({
+      level: fc.constantFrom('principiante', 'intermedio', 'avanzato'),
+      chosen: fc.shuffledSubarray(['flessioni', 'squat', 'plank', 'id-futuro']),
       theme: fc.constantFrom(...THEME_CHOICES),
       sound: fc.boolean(),
       voice: fc.boolean(),

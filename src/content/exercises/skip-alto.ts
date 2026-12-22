@@ -21,6 +21,7 @@ export const skipAlto: Exercise = {
   level: 'principiante',
   equipment: 'nessuna',
   secondsPerRep: 0.6,
+  easierId: 'marcia-ginocchia-alte',
   animation: {
     poses: {
       kneeN: {

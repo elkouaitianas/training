@@ -23,6 +23,7 @@ export const burpee: Exercise = {
   level: 'avanzato',
   equipment: 'nessuna',
   secondsPerRep: 4,
+  easierId: 'burpee-a-passi',
   animation: {
     poses: {
       crouch: {
@@ -33,8 +34,8 @@ export const burpee: Exercise = {
         head: 18,
         armN: HIGH_PLANK.armN,
         armF: HIGH_PLANK.armF,
-        legN: { ik: [2, 5], bend: 1, arc: 12 },
-        legF: { ik: [-1, 5], bend: 1, arc: 12 },
+        legN: { ik: [2, 5], bend: 1, arc: 19 },
+        legF: { ik: [-1, 5], bend: 1, arc: 19 },
       },
       plank: {
         ...HIGH_PLANK,
@@ -48,8 +49,9 @@ export const burpee: Exercise = {
         ...STANDING,
         label: 'Salto',
         hip: [-1, 114],
-        armN: { ik: [12, 221], bend: -1 },
-        armF: { ik: [7, 221], bend: -1 },
+        // `arcX`: nel salto e nel rientro i polsi girano davanti alle spalle.
+        armN: { ik: [12, 221], bend: -1, arcX: 40 },
+        armF: { ik: [7, 221], bend: -1, arcX: 40 },
         legN: { ik: [2, 29], bend: 1 },
         legF: { ik: [-3, 30], bend: 1 },
         footN: -55,

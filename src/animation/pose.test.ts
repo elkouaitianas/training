@@ -179,3 +179,74 @@ describe('cycleSeconds', () => {
     expect(cycleSeconds(3, c2)).toBe(6);
   });
 });
+
+describe('campi facoltativi del movimento (REQ-ANI-01)', () => {
+  const wrist = (p: Pose): readonly [number, number] => {
+    if (!('ik' in p.armN)) throw new Error('atteso ik');
+    return p.armN.ik;
+  };
+  const arm = (x: number, extra: { arc?: number; arcX?: number } = {}): Partial<Pose> => ({
+    armN: { ik: [x, 0], bend: 1, ...extra },
+    armF: { ik: [x, 0], bend: 1 },
+  });
+
+  it('REQ-ANI-01: arcX spinge il bersaglio in avanti, max(A, B) × sin(πt)', () => {
+    const lo = pose(arm(0, { arcX: 10 }));
+    const hi = pose(arm(100, { arcX: 24 }));
+    for (const [a, b] of [
+      [lo, hi],
+      [hi, lo],
+    ] as const) {
+      expect(wrist(lerpPose(a, b, 0.5))[0]).toBeCloseTo(74, 9);
+      expect(wrist(lerpPose(a, b, 0.5))[1]).toBe(0);
+    }
+    expect(wrist(lerpPose(lo, hi, 0.25))[0]).toBeCloseTo(25 + 24 * Math.SQRT1_2, 9);
+    expect(wrist(lerpPose(lo, pose(arm(100)), 0.5))[0]).toBeCloseTo(60, 9);
+    expect(wrist(lerpPose(pose(arm(0)), pose(arm(100)), 0.25))[0]).toBe(25);
+  });
+
+  it('REQ-ANI-01: spine si interpola da 0 e resta assente se nessuna posa lo ha', () => {
+    const a = pose({ spine: 12 });
+    const b = pose();
+    expect(lerpPose(a, b, 0.25).spine).toBe(9);
+    expect(lerpPose(b, a, 0.25).spine).toBe(3);
+    expect(lerpPose(a, pose({ spine: -4 }), 0.5).spine).toBe(4);
+    expect('spine' in lerpPose(b, b, 0.5)).toBe(false);
+  });
+
+  it('REQ-ANI-01: moves muove un arto solo nel suo tratto, con partenza e arrivo dolci', () => {
+    const a = pose(arm(0, { arc: 8 }));
+    const b = pose(arm(100, { arc: 8 }));
+    const x = (t: number) => wrist(lerpPose(a, b, t, { armN: [0.2, 0.6] }))[0];
+    expect([x(0), x(0.2), x(0.6), x(1)]).toEqual([0, 0, 100, 100]);
+    expect(x(0.4)).toBeCloseTo(50, 9);
+    expect(x(0.3)).toBeCloseTo(50 - 50 * Math.SQRT1_2, 9);
+    expect(wrist(lerpPose(a, b, 0.4, { armN: [0.2, 0.6] }))[1]).toBeCloseTo(8, 9);
+    expect(wrist(lerpPose(a, b, 0.8, { armN: [0.2, 0.6] }))[1]).toBeCloseTo(0, 9);
+    // L'altro arto segue il passo intero.
+    const other = lerpPose(a, b, 0.25, { armN: [0.5, 1] }).armF;
+    expect(other).toEqual({ ik: [25, 0], bend: 1 });
+  });
+
+  it.each([
+    ['in', 1 - Math.cos(Math.PI / 4)],
+    ['out', Math.sin(Math.PI / 4)],
+    [undefined, 0.5],
+  ] as const)('REQ-ANI-01: ease %s a metà passo, anche con moves', (mode, t) => {
+    const base = twoPoseClip(arm(0), arm(100));
+    const clip: AnimationClip = {
+      ...base,
+      cycle: [
+        { pose: 'a', hold: 0.2, ...(mode && { ease: mode }) },
+        { pose: 'b', hold: 0 },
+      ],
+    };
+    // Metà della corsa del primo passo.
+    expect(wrist(poseAt(clip, 0.3).pose)[0]).toBeCloseTo(100 * t, 9);
+    const moved: AnimationClip = {
+      ...clip,
+      cycle: [{ ...clip.cycle[0]!, moves: { armN: [0, t] } }, clip.cycle[1]!],
+    };
+    expect(wrist(poseAt(moved, 0.3).pose)[0]).toBeCloseTo(100, 6);
+  });
+});
