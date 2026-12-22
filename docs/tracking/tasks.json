@@ -2574,17 +2574,17 @@
     "role": "CORE",
     "milestone": "M9",
     "deps": [],
-    "status": "IN_PROGRESS",
+    "status": "IN_REVIEW",
     "owner": "claude-dev-915-a",
     "developer": "claude-dev-915-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-22T10:05:01.480Z",
+    "updatedAt": "2026-12-22T10:32:25.870Z",
     "issue": 33,
     "branch": "claude/t-915",
-    "commit": null,
+    "commit": "830daaf71d4f6ca089cd698bc050aa14986b66ac",
     "pr": null,
     "checkpoint": "Codice e unit verdi; E2E in corso",
     "reason": null,
@@ -2612,6 +2612,14 @@
         "from": "IN_PROGRESS",
         "to": "IN_PROGRESS",
         "checkpoint": "Codice e unit verdi; E2E in corso"
+      },
+      {
+        "at": "2026-12-22T10:32:25.870Z",
+        "agent": "claude-dev-915-a",
+        "command": "review",
+        "from": "IN_PROGRESS",
+        "to": "IN_REVIEW",
+        "commit": "830daaf71d4f6ca089cd698bc050aa14986b66ac"
       }
     ]
   }

@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-22 10:26 UTC · **29/48 integrati** · 2 disponibili · 0 inattivi
+Aggiornamento del 2026-12-22 10:32 UTC · **29/48 integrati** · 2 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -60,7 +60,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M9 · T-912 | — | TODO | — | T-910, T-911 | CORE · 12 allenamenti ai tre livelli |
 | M9 · T-913 | — | TODO | — | T-904, T-905, T-906, T-909 | UI · Livello e varianti nelle schermate |
 | M9 · T-914 | — | TODO | — | T-910, T-911 | Tu · Ascolto dei nomi nuovi sul telefono |
-| M9 · T-915 | [#33](https://github.com/elkouaitianas/training/issues/33) | IN_PROGRESS | claude-dev-915-a | — | CORE · Conto iniziale di 10 s e niente schermo intero nell'app installata |
+| M9 · T-915 | [#33](https://github.com/elkouaitianas/training/issues/33) | IN_REVIEW | claude-dev-915-a | — | CORE · Conto iniziale di 10 s e niente schermo intero nell'app installata |
 
 ## Consegne
 
@@ -98,7 +98,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-901 | claude-dev-901-a | claude-dev-901-a | claude-review-901-a | 1 | 0 | claude-dev-901-a | — | — | 2026-12-22 10:20 |
 | T-902 | claude-dev-902-a | claude-dev-902-a | claude-review-902-a | 1 | 0 | claude-dev-902-a | — | — | 2026-12-22 10:01 |
 | T-908 | claude-dev-908-a | claude-dev-908-a | claude-review-908-a | 1 | 0 | claude-dev-908-a | — | — | 2026-12-22 10:26 |
-| T-915 | claude-dev-915-a | claude-dev-915-a | — | — | 0 | — | — | — | 2026-12-22 10:05 |
+| T-915 | claude-dev-915-a | claude-dev-915-a | — | — | 0 | — | — | — | 2026-12-22 10:32 |
 
 ## Passaggi di consegne
 
