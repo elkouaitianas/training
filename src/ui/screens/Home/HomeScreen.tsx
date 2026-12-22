@@ -75,16 +75,6 @@ function Icon({ children }: { children: ReactNode }) {
   );
 }
 
-export function BackButton({ onClick }: { onClick: () => void }) {
-  return (
-    <button type="button" className="icon-button back" aria-label="Indietro" onClick={onClick}>
-      <Icon>
-        <path d="M15 5l-7 7 7 7" />
-      </Icon>
-    </button>
-  );
-}
-
 /**
  * `Level` con il tempo dell'animazione. Solo questa parte si ridisegna a ogni fotogramma.
  * Il tempo arriva ai figli come proprietà: è uguale nei due strati.
