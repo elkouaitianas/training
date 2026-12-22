@@ -3395,12 +3395,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-22T17:52:30.976Z",
+    "updatedAt": "2026-12-22T18:03:09.175Z",
     "issue": 50,
     "branch": "claude/t-917",
     "commit": null,
     "pr": null,
-    "checkpoint": "Mutazioni uccise; suite completa in corso, poi report e commit",
+    "checkpoint": "E2E completo in corso; restano report e commit",
     "reason": null,
     "review": null,
     "history": [
@@ -3434,6 +3434,14 @@
         "from": "IN_PROGRESS",
         "to": "IN_PROGRESS",
         "checkpoint": "Mutazioni uccise; suite completa in corso, poi report e commit"
+      },
+      {
+        "at": "2026-12-22T18:03:09.175Z",
+        "agent": "claude-dev-917-a",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "checkpoint": "E2E completo in corso; restano report e commit"
       }
     ]
   },
