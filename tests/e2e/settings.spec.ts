@@ -58,8 +58,11 @@ test('REQ-SET-01 / REQ-UI-01 / REQ-AUD-04: le scelte restano dopo il ricaricamen
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('./');
   await open(page);
+  const screenColor = page.locator('main');
+  await expect(screenColor).toHaveCSS('background-color', 'rgb(10, 18, 48)');
   await button(page, 'Chiaro').click();
   await expect(page.locator('html')).toHaveCSS('color-scheme', 'light');
+  await expect(screenColor).toHaveCSS('background-color', 'rgb(223, 231, 251)');
   await toggle(page, 'Suoni').click();
   await expect(toggle(page, 'Suoni')).not.toBeChecked();
   await expect
@@ -124,3 +127,66 @@ test('REQ-UI-01 / REQ-UI-02: controlli almeno 48x48 nelle viste piccole', async 
     expect(await page.evaluate(() => document.querySelector('main')!.scrollWidth)).toBe(width);
   }
 });
+
+/** Contrasto WCAG tra due colori, anche con trasparenza, sopra lo sfondo della pagina. */
+function ratios(page: Page) {
+  return page.evaluate(() => {
+    const canvas = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+    const paint = (...colors: string[]) => {
+      for (const color of colors) {
+        canvas.fillStyle = color;
+        canvas.fillRect(0, 0, 1, 1);
+      }
+      const [r, g, b] = [...canvas.getImageData(0, 0, 1, 1).data].map((v) => {
+        const c = v / 255;
+        return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+    };
+    const ratio = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    const page = getComputedStyle(document.querySelector('main')!).backgroundColor;
+    const clear = 'rgba(0, 0, 0, 0)';
+    const texts = [...document.querySelectorAll('main h1, main h2, main button')].map((el) => {
+      const style = getComputedStyle(el);
+      const background = style.backgroundColor === clear ? [page] : [page, style.backgroundColor];
+      return ratio(paint(...background, style.color), paint(...background));
+    });
+    // Pista contro lo sfondo e pallino contro la pista.
+    const switches = [...document.querySelectorAll('[role="switch"] i')].flatMap((el) => {
+      const track = getComputedStyle(el).backgroundColor;
+      const knob = getComputedStyle(el, '::after').backgroundColor;
+      return [
+        ratio(paint(page, track), paint(page)),
+        ratio(paint(page, track, knob), paint(page, track)),
+      ];
+    });
+    return { texts, switches };
+  });
+}
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`REQ-UI-01 / REQ-UI-02 / REQ-NFR-05: contrasti e fuoco, ${theme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: theme });
+    await page.goto('./');
+    await open(page);
+    await toggle(page, 'Voce').click();
+    await expect(toggle(page, 'Voce')).not.toBeChecked();
+    await expect
+      .poll(async () => JSON.stringify((await stored(page))[0]))
+      .toContain('{"key":"voice","value":false}');
+    // Ripartire dalla pagina nuova: il primo Tab va sul primo controllo.
+    await page.reload();
+    await open(page);
+    await expect(toggle(page, 'Voce')).not.toBeChecked();
+    const { texts, switches } = await ratios(page);
+    for (const value of texts) expect(value).toBeGreaterThanOrEqual(7);
+    for (const value of switches) expect(value).toBeGreaterThanOrEqual(3);
+    // Il fuoco da tastiera si vede su ogni controllo.
+    for (const control of await page.locator('main button').all()) {
+      await page.keyboard.press('Tab');
+      await expect(control).toBeFocused();
+      await expect(control).toHaveCSS('outline-style', 'solid');
+      await expect(control).toHaveCSS('outline-width', '3px');
+    }
+  });
+}

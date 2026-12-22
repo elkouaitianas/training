@@ -96,3 +96,4 @@ Non cambiano: filtri per categoria e durata, solo Pausa e Salta durante il lavor
 - Le pastiglie dell’elenco ripartono da sinistra al ritorno. La pastiglia scelta deve restare visibile.
 - `BreathCircle` non è più usato: toglilo.
 - Pannello della categoria: se si riapre mentre la chiusura è in corso, resta chiuso o si richiude (evento `close` e `popstate` arrivano dopo). Un test E2E è fallito una volta su 61 per questo. Rendi il pannello coerente con la rotta e aggiungi un test che riapre subito.
+- Dalla revisione di T-906: togli da `HistoryScreen` i parametri senza uso (`workouts`, `catalog`); usa `TopBar` anche nei dettagli; scrivi `:where(.l-page button)` per non dipendere dall’ordine del CSS; aggiungi un test sull’assenza del messaggio di errore e uno sulla posizione dell’interruttore spento; dopo Annulla o "Sì, importa" riporta il fuoco su "Importa backup".
