@@ -10,6 +10,10 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env['CI'],
   reporter: 'list',
+  // Immagini di riferimento (TD-03). Senza suffisso di piattaforma: la CI usa la stessa
+  // distribuzione e la stessa versione di Playwright.
+  snapshotPathTemplate: '{testDir}/visual/__screenshots__/{arg}{ext}',
+  expect: { toHaveScreenshot: { threshold: 0.02, maxDiffPixels: 40, scale: 'css' } },
   use: {
     baseURL: 'http://localhost:4173/training/',
     trace: 'off',
