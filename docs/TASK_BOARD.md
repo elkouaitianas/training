@@ -53,7 +53,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M9 · T-905 | — | TODO | — | T-901, T-902 | UI · Nuova grafica&#58; dettagli dell'allenamento |
 | M9 · T-906 | — | TODO | — | T-901 | UI · Nuova grafica&#58; storico e impostazioni |
 | M9 · T-907 | — | TODO | — | T-903, T-904, T-905, T-906 | CORE · Icona blu e pulizia del vecchio stile |
-| M9 · T-908 | — | CLAIMED | claude-dev-908-a | — | CORE · Scale, livello e scelta della variante |
+| M9 · T-908 | — | IN_PROGRESS | claude-dev-908-a | — | CORE · Scale, livello e scelta della variante |
 | M9 · T-909 | — | TODO | — | T-908 | CORE · Salvataggio e backup di livello e scelte |
 | M9 · T-910 | — | TODO | — | T-902, T-908 | ANIM · Esercizi nuovi, gruppo 1&#58; forza |
 | M9 · T-911 | — | TODO | — | T-902, T-908 | ANIM · Esercizi nuovi, gruppo 2&#58; core, cardio, mobilità |
