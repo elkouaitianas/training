@@ -71,7 +71,7 @@ Ogni esercizio avrà anche descrizione, muscoli, istruzioni, errori comuni e var
 
 ## 3. Workout (12, 2 per categoria)
 
-Valori comuni salvo indicazione: preparazione 3 s, transizione 5 s, riposo tra esercizi 0 s, riposo tra giri 30 s. Le durate nella tabella sono calcolate dal compilatore sui valori iniziali (REQ-HOME-03). In T-703 verifica di nuovo che ogni workout resti nel suo filtro (10–15 o 20–30 min). Tutti i workout contengono almeno un esercizio che richiede il tappetino. Imposta quindi l’attrezzatura di ogni scheda su Tappetino.
+Valori comuni salvo indicazione: preparazione 10 s, transizione 5 s, riposo tra esercizi 0 s, riposo tra giri 30 s. Le durate nella tabella sono calcolate dal compilatore sui valori iniziali (REQ-HOME-03). In T-703 verifica di nuovo che ogni workout resti nel suo filtro (10–15 o 20–30 min). Tutti i workout contengono almeno un esercizio che richiede il tappetino. Imposta quindi l’attrezzatura di ogni scheda su Tappetino.
 
 | # | Nome | Categoria | Livello | Struttura | Durata prevista |
 |---|---|---|---|---|---|
