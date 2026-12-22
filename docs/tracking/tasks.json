@@ -1197,17 +1197,17 @@
       "T-501",
       "T-601"
     ],
-    "status": "IN_PROGRESS",
+    "status": "IN_REVIEW",
     "owner": "claude-dev-504-a",
     "developer": "claude-dev-504-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-22T05:06:33.969Z",
+    "updatedAt": "2026-12-22T05:18:18.517Z",
     "issue": 24,
     "branch": "claude/t-504",
-    "commit": null,
+    "commit": "5ae4dcd3e417839dc251fc54e4ca3bd581f5a882",
     "pr": null,
     "checkpoint": null,
     "reason": null,
@@ -1227,6 +1227,14 @@
         "command": "start",
         "from": "CLAIMED",
         "to": "IN_PROGRESS"
+      },
+      {
+        "at": "2026-12-22T05:18:18.517Z",
+        "agent": "claude-dev-504-a",
+        "command": "review",
+        "from": "IN_PROGRESS",
+        "to": "IN_REVIEW",
+        "commit": "5ae4dcd3e417839dc251fc54e4ca3bd581f5a882"
       }
     ]
   },
