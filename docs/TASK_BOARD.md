@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-22 00:12 UTC · **24/33 integrati** · 5 disponibili · 0 inattivi
+Aggiornamento del 2026-12-22 00:20 UTC · **24/33 integrati** · 5 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -32,7 +32,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M4 · T-402 | [#16](https://github.com/elkouaitianas/training/issues/16) | DONE | claude-dev-402-a | T-202, T-401 | UI · Schermate esercizio, transizione, riposo (layout Tappetino, giro e tempo in piccolo, fascia, respiro), verticale e orizzontale |
 | M4 · T-403 | [#18](https://github.com/elkouaitianas/training/issues/18) | DONE | claude-dev-403-a | T-402 | UI · Schermata di pausa, conferma Termina, riepilogo finale |
 | M4 · T-404 | [#8](https://github.com/elkouaitianas/training/issues/8) | DONE | claude-dev-404-a | T-103, T-301, T-302 | CORE · Runner&#58; ciclo rAF, motore, segnali, piattaforma |
-| M4 · T-405 | [#20](https://github.com/elkouaitianas/training/issues/20) | IN_REVIEW | claude-dev-405-a | T-402, T-403, T-404 | TEST · E2E del primo workout completo con 3–4 esercizi di prova |
+| M4 · T-405 | [#20](https://github.com/elkouaitianas/training/issues/20) | APPROVED | claude-dev-405-a | T-402, T-403, T-404 | TEST · E2E del primo workout completo con 3–4 esercizi di prova |
 | M5 · T-501 | [#19](https://github.com/elkouaitianas/training/issues/19) | DONE | claude-dev-501-a | T-401 | UI · &#42;&#42;Bozze&#42;&#42; di home, prima della partenza, impostazioni, storico, "Ho X minuti" nello stile Tappetino (skill frontend-design) |
 | M5 · T-502 | [#21](https://github.com/elkouaitianas/training/issues/21) | DONE | claude-dev-502-a | T-501, T-102 | UI · Home con categorie e filtro durata |
 | M5 · T-503 | [#22](https://github.com/elkouaitianas/training/issues/22) | DONE | claude-dev-503-a | T-501, T-402 | UI · Prima della partenza&#58; dettagli, istruzioni, modifica parametri, Inizia + 3-2-1 |
@@ -70,7 +70,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-402 | claude-dev-402-a | claude-dev-402-a | claude-review-402-b | 2 | 1 | claude-dev-402-a | claude-pm | — | 2026-12-21 21:48 |
 | T-403 | claude-dev-403-a | claude-dev-403-a | claude-review-403-b | 2 | 1 | claude-dev-403-a | claude-pm | — | 2026-12-21 22:25 |
 | T-404 | claude-dev-404-a | claude-dev-404-a | claude-review-404-b | 2 | 1 | claude-dev-404-a | claude-pm | — | 2026-12-21 19:58 |
-| T-405 | claude-dev-405-a | claude-dev-405-a | — | 1 | 1 | — | — | — | 2026-12-22 00:12 |
+| T-405 | claude-dev-405-a | claude-dev-405-a | claude-review-405-b | 2 | 1 | claude-dev-405-a | — | — | 2026-12-22 00:20 |
 | T-501 | claude-dev-501-a | claude-dev-501-a | claude-pm | 1 | 0 | claude-dev-501-a | claude-pm | — | 2026-12-21 22:46 |
 | T-502 | claude-dev-502-a | claude-dev-502-a | claude-review-502-b | 2 | 1 | claude-dev-502-a | claude-pm | — | 2026-12-21 23:12 |
 | T-503 | claude-dev-503-a | claude-dev-503-a | claude-review-503-b | 2 | 1 | claude-dev-503-a | claude-pm | — | 2026-12-21 23:44 |
@@ -120,7 +120,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | claude-dev-402-a | 0 | 1 | 0 | 1 | 0 |
 | claude-dev-403-a | 0 | 1 | 0 | 1 | 0 |
 | claude-dev-404-a | 0 | 1 | 0 | 1 | 0 |
-| claude-dev-405-a | 1 | 1 | 0 | 0 | 0 |
+| claude-dev-405-a | 1 | 1 | 0 | 1 | 0 |
 | claude-dev-501-a | 0 | 1 | 0 | 1 | 0 |
 | claude-dev-502-a | 0 | 1 | 0 | 1 | 0 |
 | claude-dev-503-a | 0 | 1 | 0 | 1 | 0 |
@@ -135,6 +135,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | claude-review-402-b | 0 | 0 | 1 | 0 | 0 |
 | claude-review-403-b | 0 | 0 | 1 | 0 | 0 |
 | claude-review-404-b | 0 | 0 | 1 | 0 | 0 |
+| claude-review-405-b | 0 | 0 | 1 | 0 | 0 |
 | claude-review-502-b | 0 | 0 | 1 | 0 | 0 |
 | claude-review-503-b | 0 | 0 | 1 | 0 | 0 |
 | claude-review-601-a | 0 | 0 | 1 | 0 | 0 |
