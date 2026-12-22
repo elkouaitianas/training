@@ -2090,7 +2090,8 @@
       "T-917",
       "T-918",
       "T-919",
-      "T-920"
+      "T-920",
+      "T-921"
     ],
     "status": "TODO",
     "owner": null,
@@ -3844,6 +3845,31 @@
     "milestone": "M9",
     "deps": [
       "T-802"
+    ],
+    "status": "TODO",
+    "owner": null,
+    "developer": null,
+    "reviewer": null,
+    "completedBy": null,
+    "integratedBy": null,
+    "rounds": 0,
+    "updatedAt": null,
+    "issue": null,
+    "branch": null,
+    "commit": null,
+    "pr": null,
+    "checkpoint": null,
+    "reason": null,
+    "review": null,
+    "history": []
+  },
+  {
+    "id": "T-921",
+    "title": "Sentire il ritmo delle ripetizioni",
+    "role": "DOM",
+    "milestone": "M9",
+    "deps": [
+      "T-920"
     ],
     "status": "TODO",
     "owner": null,
