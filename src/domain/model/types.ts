@@ -45,6 +45,8 @@ export interface Exercise {
   level: Level;
   equipment: Equipment;
   secondsPerRep: number;
+  /** L'unica misura sensata; se manca vanno bene entrambe. */
+  measure?: 'reps' | 'time';
   easierId?: string;
   harderId?: string;
   animation: AnimationClip;

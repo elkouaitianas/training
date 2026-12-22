@@ -2,8 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { frameView } from '../../animation/bounds';
 import { poseAt, skeleton, type Skeleton } from '../../animation/pose';
 import { RIG } from '../../animation/rig';
-import { validateCatalog, validateExercise } from '../../domain/model/validate';
-import type { AnimationClip, Exercise } from '../../domain/model/types';
+import { validateCatalog, validateExercise, validateWorkout } from '../../domain/model/validate';
+import type { Level, Workout } from '../../domain/model/types';
+import { adaptWorkout, resolveExercise } from '../../domain/levels';
+import { suggest } from '../../domain/suggest';
+import { CATALOG } from '..';
+import type { AnimationClip } from '../../domain/model/types';
 import { EXERCISES, exerciseById } from '.';
 import { STANDING } from './poses';
 
@@ -233,24 +237,27 @@ describe('catalogo (REQ-EX-01…05)', () => {
     expect(actual.sort()).toEqual(expected);
   });
 
-  it('REQ-EX-01: nessuna variante collegata (il piano non ne indica); senza cicli', () => {
-    for (const e of EXERCISES) {
-      expect(e.easierId, e.id).toBeUndefined();
-      expect(e.harderId, e.id).toBeUndefined();
-    }
-    for (const key of ['easierId', 'harderId'] as const) {
-      for (const start of EXERCISES) {
-        const seen = new Set<string>();
-        let ex: Exercise | undefined = start;
-        while (ex) {
-          expect(seen.has(ex.id), `ciclo ${key} da ${start.id}`).toBe(false);
-          seen.add(ex.id);
-          const next: string | undefined = ex[key];
-          ex = next === undefined ? undefined : exerciseById(next);
-          if (next !== undefined) expect(ex, `${start.id} -> ${next}`).toBeDefined();
-        }
-      }
-    }
+  it('REQ-LEV-02: sono collegate solo le tre scale di T-908, nei due versi', () => {
+    const links = EXERCISES.flatMap((e) => [
+      ...(e.easierId === undefined ? [] : [`${e.id} easier ${e.easierId}`]),
+      ...(e.harderId === undefined ? [] : [`${e.id} harder ${e.harderId}`]),
+    ]);
+    expect(links.sort()).toEqual([
+      'flessioni easier flessioni-sulle-ginocchia',
+      'flessioni-sulle-ginocchia harder flessioni',
+      'ponte-glutei harder ponte-su-una-gamba',
+      'ponte-su-una-gamba easier ponte-glutei',
+      'squat harder squat-con-salto',
+      'squat-con-salto easier squat',
+    ]);
+  });
+
+  it('REQ-LEV-01: solo Plank e Barchetta hanno una misura obbligata, a tempo', () => {
+    const measured = EXERCISES.filter((e) => e.measure !== undefined);
+    expect(measured.map((e) => [e.id, e.measure])).toEqual([
+      ['plank', 'time'],
+      ['barchetta', 'time'],
+    ]);
   });
 });
 
@@ -462,5 +469,38 @@ describe('clip (REQ-ANI-01, REQ-EX-03)', () => {
         }
       }
     });
+  });
+});
+
+describe('REQ-LEV-01, REQ-SUG-01: i 12 workout reali', () => {
+  const { exercises, workouts } = CATALOG;
+  const LEVELS: Level[] = ['principiante', 'intermedio', 'avanzato'];
+  const at = (level: Level): Workout[] =>
+    workouts.map((w) => adaptWorkout(w, { level, chosen: [] }, exercises));
+
+  it.each(LEVELS)('REQ-LEV-01: al livello %s sono tutti validi', (level) => {
+    const adapted = at(level);
+    expect(adapted).toHaveLength(12);
+    for (const w of adapted) expect(validateWorkout(w, exercises), w.id).toEqual([]);
+  });
+
+  it.each(LEVELS)('REQ-SUG-01: suggest funziona al livello %s', (level) => {
+    for (const minutes of [10, 15, 20, 25, 30]) {
+      const s = suggest(minutes, at(level), exercises);
+      expect(s?.withinTolerance, `${minutes} min`).toBe(true);
+      expect(validateWorkout(s!.workout, exercises)).toEqual([]);
+    }
+  });
+
+  it('REQ-LEV-01: le tre scale reali per livello', () => {
+    const of = (id: string) =>
+      LEVELS.map((level) => resolveExercise(id, { level, chosen: [] }, exercises));
+    expect(of('flessioni')).toEqual(['flessioni-sulle-ginocchia', 'flessioni', 'flessioni']);
+    expect(of('squat')).toEqual(['squat', 'squat', 'squat-con-salto']);
+    expect(of('ponte-glutei')).toEqual([
+      'ponte-glutei',
+      'ponte-su-una-gamba',
+      'ponte-su-una-gamba',
+    ]);
   });
 });

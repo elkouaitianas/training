@@ -20,6 +20,7 @@ export const flessioniSulleGinocchia: Exercise = {
   level: 'principiante',
   equipment: 'tappetino',
   secondsPerRep: 2.5,
+  harderId: 'flessioni',
   animation: {
     poses: {
       up: {

@@ -21,6 +21,7 @@ export const squat: Exercise = {
   level: 'principiante',
   equipment: 'nessuna',
   secondsPerRep: 2.5,
+  harderId: 'squat-con-salto',
   animation: {
     poses: {
       up: STANDING,
