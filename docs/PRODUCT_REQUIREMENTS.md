@@ -1,6 +1,6 @@
 # PRODUCT REQUIREMENTS – Home Workout v1
 
-Versione: **1.3 (APPROVATA)** · Data: 2026-12-21 · Stato: approvata dall'utente (D-039; v1.1: CR-01 = D-044, CR-02 = D-045, LATER-08 = D-046; v1.2: D-051; v1.3: CR-03…CR-12 = D-067…D-071, attuati in M9). Modifiche solo con nuova approvazione.
+Versione: **1.3 (APPROVATA)** · Data: 2026-12-21 · Stato: approvata dall'utente (D-039; v1.1: CR-01 = D-044, CR-02 = D-045, LATER-08 = D-046; v1.2: D-051; v1.3: CR-03…CR-12 = D-067…D-071, attuati in M9; D-072). Modifiche solo con nuova approvazione.
 
 Fonti: richiesta iniziale dell'utente, decisioni D-001…D-039 (`DECISIONS_LOG.md`), prototipi in `prototypes/`.
 
@@ -41,7 +41,7 @@ Fonti: richiesta iniziale dell'utente, decisioni D-001…D-039 (`DECISIONS_LOG.m
 | REQ-WK-01 | Un workout ha: nome, descrizione, categorie, livello, attrezzatura, uno o più blocchi | MUST | Dati tipizzati; un workout senza blocchi è rifiutato dal validatore | — | U |
 | REQ-WK-02 | Un blocco ha: numero di giri, lista ordinata di esercizi, riposo tra i giri | MUST | — | REQ-WK-01 | U |
 | REQ-WK-03 | Ogni esercizio nel blocco è **a ripetizioni** oppure **a tempo** (D-017) | MUST | I due tipi possono coesistere nello stesso workout | REQ-EX-01 | U |
-| REQ-WK-04 | Parametri configurabili con valori predefiniti: conto alla rovescia iniziale **3 s**, transizione **5 s**, riposo tra esercizi **0 s**, riposo tra giri **30 s** | MUST | Ogni parametro ha default e limiti min/max documentati | — | U |
+| REQ-WK-04 | Parametri configurabili con valori predefiniti: conto alla rovescia iniziale **10 s** (D-072), transizione **5 s**, riposo tra esercizi **0 s**, riposo tra giri **30 s** | MUST | Ogni parametro ha default e limiti min/max documentati | — | U |
 | REQ-WK-05 | La durata prevista è calcolata automaticamente | MUST | Durata = preparazione + esercizi (reps × secondi stimati per rep) + transizioni + riposi; scarto con un'esecuzione simulata senza interventi = 0 s | REQ-EX-01 | U |
 | REQ-WK-06 | Workout a intervalli (es. 40 s lavoro / 20 s riposo) | MUST | Configurabile con i parametri di REQ-WK-04 | REQ-WK-03 | U |
 | REQ-WK-07 | Il workout termina dopo l'ultimo giro (nessuna modalità "fino alla durata", D-025) | MUST | — | — | U |
@@ -63,7 +63,7 @@ Fonti: richiesta iniziale dell'utente, decisioni D-001…D-039 (`DECISIONS_LOG.m
 | REQ-PRE-01 | Mostra nome, durata prevista, elenco esercizi, numero di giri, livello. Si apre con "Vedi esercizi" o dall'elenco (D-071) | MUST | — | REQ-WK-05 | C |
 | REQ-PRE-02 | Mostra **qui** (e solo qui) istruzioni ed errori comuni di ogni esercizio, con anteprima dell'animazione (D-014), e "più facile / più difficile" se esistono (REQ-LEV-02) | MUST | Consultabili per ogni esercizio | REQ-EX-01 | C |
 | REQ-PRE-03 | Modifica di ripetizioni, durate, giri e riposi prima di partire (D-019) | MUST | La durata prevista si aggiorna subito; il workout originale non cambia | REQ-WK-04 | C, E |
-| REQ-PRE-04 | Pulsante grande **Inizia**; alla pressione parte il conto alla rovescia 3-2-1 a schermo intero | MUST | — | REQ-RUN-01 | E |
+| REQ-PRE-04 | Pulsante grande **Inizia**; alla pressione parte il conto alla rovescia iniziale (REQ-WK-04), che occupa tutta la schermata | MUST | — | REQ-RUN-01 | E |
 
 ## 5. Modalità allenamento
 
@@ -82,7 +82,7 @@ Principio (D-014): durante il workout **solo** le informazioni essenziali, leggi
 | REQ-RUN-09 | Schermata di pausa: **Riprendi**, **Ricomincia esercizio**, **Salta esercizio**, **Termina allenamento**, più esercizio, giro e tempo trascorso (D-030) | MUST | Termina chiede conferma; ogni azione in ogni fase produce lo stato atteso (tabella delle transizioni testata) | REQ-RUN-10 | U, E |
 | REQ-RUN-10 | Timer senza deriva, calcolati da timestamp assoluti | MUST | 30 min simulati con 50 pause/riprese casuali: scarto 0 ms (orologio finto); su telefono reale < 1 s in 30 min | — | U, M |
 | REQ-RUN-11 | Lo schermo resta acceso durante il workout (Wake Lock) | MUST | Lo schermo non si spegne in 30 min di workout | — | M |
-| REQ-RUN-12 | Schermo intero all'avvio del workout | SHOULD | Uscire dallo schermo intero non interrompe il workout | — | E, M |
+| REQ-RUN-12 | Schermo intero all'avvio del workout, solo nel browser. L'app installata resta in modalità `standalone` (D-072) | SHOULD | Nell'app installata `requestFullscreen()` non viene chiamato. Uscire dallo schermo intero non interrompe il workout | — | E, M |
 | REQ-RUN-13 | Layout verticale e orizzontale (telefono, tablet, monitor) | MUST | Nessun elemento tagliato o sovrapposto a 360×640, 640×360, 800×1280, 1920×1080 | — | E |
 | REQ-RUN-14 | Quando l'app va in background il workout va in pausa da solo (D-023) | MUST | Al ritorno: stato Pausa, tempo residuo uguale al momento dell'uscita ± 100 ms | REQ-RUN-10 | U, E, M |
 | REQ-RUN-15 | Schermata finale: riepilogo (durata reale, esercizi, giri completati) | MUST | Dati uguali a quelli salvati nello storico | REQ-HIST-01 | C, E |
