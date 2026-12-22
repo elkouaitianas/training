@@ -2044,17 +2044,17 @@
     "role": "UI",
     "milestone": "M9",
     "deps": [],
-    "status": "IN_PROGRESS",
+    "status": "IN_REVIEW",
     "owner": "claude-dev-901-a",
     "developer": "claude-dev-901-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-22T09:56:57.616Z",
+    "updatedAt": "2026-12-22T09:57:24.800Z",
     "issue": 30,
     "branch": "claude/t-901",
-    "commit": null,
+    "commit": "f81667a64088196de8db8fc1e2e8c607d219bb8d",
     "pr": null,
     "checkpoint": "Commit f81667a sul branch locale; verifiche verdi; in attesa del PM",
     "reason": null,
@@ -2098,6 +2098,14 @@
         "from": "IN_PROGRESS",
         "to": "IN_PROGRESS",
         "checkpoint": "Commit f81667a sul branch locale; verifiche verdi; in attesa del PM"
+      },
+      {
+        "at": "2026-12-22T09:57:24.800Z",
+        "agent": "claude-dev-901-a",
+        "command": "review",
+        "from": "IN_PROGRESS",
+        "to": "IN_REVIEW",
+        "commit": "f81667a64088196de8db8fc1e2e8c607d219bb8d"
       }
     ]
   },
