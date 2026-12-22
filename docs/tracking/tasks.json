@@ -1926,7 +1926,8 @@
       "T-913",
       "T-914",
       "T-915",
-      "T-916"
+      "T-916",
+      "T-917"
     ],
     "status": "TODO",
     "owner": null,
@@ -2023,7 +2024,8 @@
       "T-913",
       "T-914",
       "T-915",
-      "T-916"
+      "T-916",
+      "T-917"
     ],
     "status": "TODO",
     "owner": null,
@@ -3065,7 +3067,8 @@
       "T-904",
       "T-905",
       "T-906",
-      "T-909"
+      "T-909",
+      "T-917"
     ],
     "status": "TODO",
     "owner": null,
@@ -3190,6 +3193,31 @@
     "deps": [
       "T-910",
       "T-911"
+    ],
+    "status": "TODO",
+    "owner": null,
+    "developer": null,
+    "reviewer": null,
+    "completedBy": null,
+    "integratedBy": null,
+    "rounds": 0,
+    "updatedAt": null,
+    "issue": null,
+    "branch": null,
+    "commit": null,
+    "pr": null,
+    "checkpoint": null,
+    "reason": null,
+    "review": null,
+    "history": []
+  },
+  {
+    "id": "T-917",
+    "title": "Rilievi dell'audit sull'interfaccia",
+    "role": "UI",
+    "milestone": "M9",
+    "deps": [
+      "T-907"
     ],
     "status": "TODO",
     "owner": null,
