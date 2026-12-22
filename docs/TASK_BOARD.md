@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-22 14:21 UTC · **35/48 integrati** · 3 disponibili · 0 inattivi
+Aggiornamento del 2026-12-22 14:28 UTC · **35/48 integrati** · 3 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -100,7 +100,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-902 | claude-dev-902-a | claude-dev-902-a | claude-review-902-a | 1 | 0 | claude-dev-902-a | claude-pm | — | 2026-12-22 10:48 |
 | T-903 | claude-dev-903-a | claude-dev-903-a | claude-review-903-a | 2 | 1 | claude-dev-903-a | claude-pm | — | 2026-12-22 13:04 |
 | T-904 | claude-dev-904-a | claude-dev-904-a | claude-review-904-a | 1 | 0 | claude-dev-904-a | claude-pm | — | 2026-12-22 12:47 |
-| T-905 | claude-dev-905-a | claude-dev-905-a | claude-review-905-a | 1 | 1 | — | — | — | 2026-12-22 14:21 |
+| T-905 | claude-dev-905-a | claude-dev-905-a | claude-review-905-a | 1 | 1 | — | — | — | 2026-12-22 14:28 |
 | T-906 | claude-dev-906-a | claude-dev-906-a | claude-review-906-a | 1 | 0 | claude-dev-906-a | — | — | 2026-12-22 14:20 |
 | T-908 | claude-dev-908-a | claude-dev-908-a | claude-review-908-a | 1 | 0 | claude-dev-908-a | claude-pm | — | 2026-12-22 10:48 |
 | T-910 | codex-dev-910-a | codex-dev-910-a | codex-review-910-b | 1 | 0 | codex-dev-910-a | — | [#42](https://github.com/elkouaitianas/training/pull/42) | 2026-12-22 14:20 |
@@ -144,7 +144,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-902 | claude/t-902 | Commit locale pronto e report scritto; in attesa di consegna dal PM | — |
 | T-903 | claude/t-903 | Round 2 pronto per la revisione&#58; 552238f711ef04a842069f1cf5f2a71f0a24381c | — |
 | T-904 | claude/t-904 | Commit 617142a pronto, controlli verdi. Attende revisione e consegna del PM. | — |
-| T-905 | claude/t-905 | Round 2&#58; correzioni fatte, suite in corso | Fuoco perso quando un pulsante si disattiva; test mancanti con due blocchi |
+| T-905 | claude/t-905 | Round 2&#58; commit locale pronto, suite verde, nessun push | Fuoco perso quando un pulsante si disattiva; test mancanti con due blocchi |
 | T-906 | claude/t-906 | Commit locale 0af843f, verifiche verdi, in attesa di consegna dal PM | — |
 | T-908 | claude/t-908 | Commit locale 77451bd, controlli verdi; pronto per la consegna | — |
 | T-910 | codex/t-910 | — | — |
