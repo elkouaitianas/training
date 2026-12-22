@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-22 05:06 UTC · **25/33 integrati** · 2 disponibili · 0 inattivi
+Aggiornamento del 2026-12-22 05:07 UTC · **25/33 integrati** · 2 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -33,9 +33,9 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M5 · T-501 | [#19](https://github.com/elkouaitianas/training/issues/19) | DONE | claude-dev-501-a | T-401 | UI · &#42;&#42;Bozze&#42;&#42; di home, prima della partenza, impostazioni, storico, "Ho X minuti" nello stile Tappetino (skill frontend-design) |
 | M5 · T-502 | [#21](https://github.com/elkouaitianas/training/issues/21) | DONE | claude-dev-502-a | T-501, T-102 | UI · Home con categorie e filtro durata |
 | M5 · T-503 | [#22](https://github.com/elkouaitianas/training/issues/22) | DONE | claude-dev-503-a | T-501, T-402 | UI · Prima della partenza&#58; dettagli, istruzioni, modifica parametri, Inizia + 3-2-1 |
-| M5 · T-504 | — | IN_PROGRESS | claude-dev-504-a | T-501, T-601 | UI · Impostazioni&#58; tema, suoni, voce, vibrazione |
-| M5 · T-505 | — | IN_PROGRESS | claude-dev-505-a | T-501, T-105 | UI · "Ho X minuti" |
-| M5 · T-506 | — | IN_PROGRESS | claude-dev-506-a | T-501, T-601 | UI · Storico |
+| M5 · T-504 | [#24](https://github.com/elkouaitianas/training/issues/24) | IN_PROGRESS | claude-dev-504-a | T-501, T-601 | UI · Impostazioni&#58; tema, suoni, voce, vibrazione |
+| M5 · T-505 | [#25](https://github.com/elkouaitianas/training/issues/25) | IN_PROGRESS | claude-dev-505-a | T-501, T-105 | UI · "Ho X minuti" |
+| M5 · T-506 | [#26](https://github.com/elkouaitianas/training/issues/26) | IN_PROGRESS | claude-dev-506-a | T-501, T-601 | UI · Storico |
 | M6 · T-601 | [#9](https://github.com/elkouaitianas/training/issues/9) | DONE | claude-dev-601-a | T-101 | CORE · Database Dexie, repository impostazioni e storico, storage persistente |
 | M6 · T-602 | [#12](https://github.com/elkouaitianas/training/issues/12) | DONE | claude-dev-602-a | T-601 | CORE · Esportazione e importazione JSON |
 | M7 · T-701 | [#13](https://github.com/elkouaitianas/training/issues/13) | DONE | codex-content-701-a | — | Opus · Approvazione di &#96;CONTENT&#95;PLAN.md&#96; |
