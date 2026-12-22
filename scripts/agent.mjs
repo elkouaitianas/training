@@ -1,6 +1,6 @@
 import { parseArgs } from 'node:util';
 import { pathToFileURL } from 'node:url';
-import { transition, available, stale } from './state.mjs';
+import { add, transition, available, stale } from './state.mjs';
 import { readRegistry, publish, verifyIntegration, gh, repo, target } from './registry.mjs';
 import { board } from './board.mjs';
 
@@ -30,6 +30,10 @@ export function run(argv, deps = {}) {
     'checkpoint',
     'review',
     'approval',
+    'title',
+    'role',
+    'deps',
+    'blocks',
   ];
   const {
     positionals: [cmd, id, ...extra],
@@ -45,12 +49,17 @@ export function run(argv, deps = {}) {
   });
   if (!cmd || cmd === 'help')
     return [
-      'list | status [ID] | board | claim/start/heartbeat/pause/block/resume/release/reassign/review/approve/reject/rework/pr/done ID --agent SESSIONE. Leggi docs/AGENT_COORDINATION.md.',
+      'list | status [ID] | board | claim/start/heartbeat/pause/block/resume/release/reassign/review/approve/reject/rework/pr/done ID --agent SESSIONE | add ID (solo PM). Leggi docs/AGENT_COORDINATION.md.',
     ];
   if (extra.length) throw Error('Troppi argomenti');
   const snapshot = d.readRegistry();
   const { tasks } = snapshot;
   const item = tasks.find((t) => t.id === id);
+  if (cmd === 'add') {
+    add(tasks, id, o);
+    const sha = d.publish(snapshot, id + ' add · ' + o.agent + ' · ' + o.approval);
+    return [[id, 'TODO', '-', sha].join(' ')];
+  }
   if (id && !item) throw Error('Task sconosciuto');
   if (cmd === 'board') return [board(tasks, new Date().toISOString())];
   if (cmd === 'status' || cmd === 'list') {

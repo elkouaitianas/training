@@ -61,7 +61,7 @@ npm run agent -- done T-401 --agent claude-pm --pm
 - Ogni respingimento (`reject`) incrementa `rejections`. Il contatore `rounds` conta approvazioni e respingimenti insieme. `status` e la dashboard mostrano `rejections`. Un registro senza il campo vale 0. Dopo 2 respingimenti il PM avvisa l’utente (D-050).
 - PR_OPEN indica una consegna da integrare. Per la PR di task il branch di destinazione è `claude/friendly-keller-nxpyzc`. La CLI controlla lo SHA e il branch. Il PM controlla la CI.
 - DONE indica integrazione nel branch di sviluppo. Per le PR si verificano merge e appartenenza del commit di merge al branch. Senza PR si richiede che lo SHA approvato sia un antenato del branch. Conserva la storia Git in questo caso.
-- Per T-501, T-701, T-704 e T-803 aggiungi `--approval` con un riferimento all’approvazione utente. Non inserire messaggi privati.
+- Per T-501, T-701, T-704, T-803 e T-914 aggiungi `--approval` con un riferimento all’approvazione utente. Non inserire messaggi privati.
 - Il PM aggiorna la tracciabilità dei requisiti separatamente. La pubblicazione su main e i controlli manuali rimangono distinti.
 
 ## Interruzioni
@@ -91,5 +91,11 @@ Prima di riprovare verifica che non sia già in corso una sincronizzazione.
 
 Lo storico iniziale associa a Claude i dieci task integrati. T-104 registra il passaggio da Claude a Codex, la PR #3 e la Issue #4. I task storici non generano nuove Issue.
 Le dipendenze derivano dal piano di sviluppo. Per T-802 e T-804 “tutte” indica i task precedenti nell’ordine del piano.
+Per aggiungere un task approvato dall’utente il PM usa `add`. `--deps` elenca le dipendenze. `--blocks` elenca i task TODO che devono aspettare il nuovo task.
+
+```sh
+npm run agent -- add T-901 --agent claude-pm --pm --role UI --title "Titolo" --blocks T-802,T-804 --approval D-071
+```
+
 Se cambia il piano, il PM aggiorna i metadati preservando storia e assegnazioni. Verifica il risultato con `npm run test:agent`.
 Aggiorna esplicitamente gli script sul branch del registro dopo ogni modifica al protocollo. Non unire il registro al codice.

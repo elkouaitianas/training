@@ -1,6 +1,6 @@
 # M9 – Nuova grafica, livelli ed esercizi
 
-Stato: **PROPOSTA, da approvare dall'utente**. Data: 2026-12-22. Decisioni: D-066…D-070.
+Stato: **APPROVATO** (D-071). Data: 2026-12-22. Decisioni: D-066…D-070.
 Riferimenti: prototipo `prototypes/redesign-lab/livello.html` · `docs/EXERCISE_LEVELS_PROPOSAL.md`.
 
 ## 1. Risultato
@@ -16,15 +16,15 @@ La milestone esce in due consegne. **M9a**: grafica con gli esercizi attuali. **
 | ID | Requisito | Oggi | Proposta | Stato |
 |---|---|---|---|---|
 | CR-03 | REQ-HOME-01 | L'elenco appare all'apertura | "Ho X minuti" con un allenamento proposto. Elenco a un tocco. Nessun onboarding | Approvata (D-067) |
-| CR-04 | REQ-HOME-04 | 7 campi per scheda | Figura, nome, durata. Il resto nei dettagli | Approvata con il livello (D-067). **Da approvare: togliere il livello**, che diventa generale |
-| CR-05 | REQ-HOME-05 | Accesso a "Ho X minuti" | È la Home stessa. Minuti da 10 a 30, a passi di 5 | Da approvare |
-| CR-06 | REQ-PRE-01, 02, 04 | Si passa sempre dai dettagli | Inizia parte subito dalla Home. I dettagli si aprono con "Vedi esercizi" o dall'elenco e contengono "più facile / più difficile" | Da approvare |
+| CR-04 | REQ-HOME-04 | 7 campi per scheda | Figura, nome, durata. Il resto nei dettagli | Approvata, senza il livello (D-067, D-071) |
+| CR-05 | REQ-HOME-05 | Accesso a "Ho X minuti" | È la Home stessa. Minuti da 10 a 30, a passi di 5 | Approvata (D-071) |
+| CR-06 | REQ-PRE-01, 02, 04 | Si passa sempre dai dettagli | Inizia parte subito dalla Home. I dettagli si aprono con "Vedi esercizi" o dall'elenco e contengono "più facile / più difficile" | Approvata (D-071) |
 | CR-07 | REQ-RUN-16, REQ-RUN-18 | Tappetino e fascia che si riempie | "Il livello": il colore pieno è la frazione di tempo che resta. Nel riposo e nella transizione si riempie. Tolleranza ± 1% | Approvata (D-068, D-069) |
 | CR-08 | REQ-ANI-02, REQ-UI-02 | Stile a gesso del Tappetino | Figura a capsule con zona accesa. Stesso linguaggio in tutte le schermate | Approvata (D-068) |
 | CR-09 | REQ-EX-04 | Circa 25 esercizi | 47 esercizi, 12 allenamenti | Approvata (D-070) |
 | CR-10 | REQ-LEV-01 (nuovo) | — | Livello generale: Principiante all'inizio. Si cambia da Home, dettagli e Impostazioni. Resta dopo il riavvio | Approvata (D-070) |
 | CR-11 | REQ-LEV-02 (nuovo) | — | "Più facile / più difficile" per esercizio. L'app ricorda la scelta. Si può annullare dalle Impostazioni | Approvata (D-070) |
-| CR-12 | REQ-SET-01, REQ-DATA-02 | Senza livello | Livello e scelte per esercizio salvati e inclusi nel backup. I backup vecchi restano importabili | Da approvare |
+| CR-12 | REQ-SET-01, REQ-DATA-02 | Senza livello | Livello e scelte per esercizio salvati e inclusi nel backup. I backup vecchi restano importabili | Approvata (D-071) |
 
 Non cambiano: filtri per categoria e durata, solo Pausa e Salta durante il lavoro, tempi, voce, suoni, storico, dati solo sul telefono.
 
@@ -59,7 +59,7 @@ Non cambiano: filtri per categoria e durata, solo Pausa e Salta durante il lavor
 - Il livello usa CSS `clip-path` su due copie della schermata, come nel prototipo.
 
 ## 5. Le tue verifiche
-1. Approvare questo piano e le modifiche "Da approvare".
+1. Piano e modifiche ai requisiti: approvati (D-071).
 2. Scegliere l'icona blu (T-907) e i nomi degli allenamenti (T-912).
 3. Provare M9a sul telefono prima di M9b.
 4. Ascoltare i nomi (T-704, T-914).
