@@ -2099,17 +2099,17 @@
     "role": "ANIM",
     "milestone": "M9",
     "deps": [],
-    "status": "IN_PROGRESS",
+    "status": "IN_REVIEW",
     "owner": "claude-dev-902-a",
     "developer": "claude-dev-902-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-22T09:53:15.736Z",
+    "updatedAt": "2026-12-22T09:53:27.573Z",
     "issue": 31,
     "branch": "claude/t-902",
-    "commit": null,
+    "commit": "2d42a27fcde485358199b51e1cd64cc2ba71bca9",
     "pr": null,
     "checkpoint": "Commit locale pronto e report scritto; in attesa di consegna dal PM",
     "reason": null,
@@ -2145,6 +2145,14 @@
         "from": "IN_PROGRESS",
         "to": "IN_PROGRESS",
         "checkpoint": "Commit locale pronto e report scritto; in attesa di consegna dal PM"
+      },
+      {
+        "at": "2026-12-22T09:53:27.573Z",
+        "agent": "claude-dev-902-a",
+        "command": "review",
+        "from": "IN_PROGRESS",
+        "to": "IN_REVIEW",
+        "commit": "2d42a27fcde485358199b51e1cd64cc2ba71bca9"
       }
     ]
   },
