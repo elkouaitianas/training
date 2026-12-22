@@ -117,3 +117,7 @@ Rilievi dell’audit Codex (D-074), dopo M9a:
 - `run.css`: `box-sizing: content-box` è superfluo. Nessun test copre `.run:focus`.
 - A 320×640 la figura della Home è alta 38 px, a 360×640 59 px. Da 640 px l’aspetto è quello approvato.
 - T-913: se la lettura delle impostazioni supera 2 secondi, la Home mostra per un momento Principiante. Una quantità già cambiata nei dettagli passa senza avviso all’esercizio del livello salvato.
+
+## Dopo M9b
+
+M9b è in `main` (PR 53). **T-919** (D-077): ripetizioni delle varianti a parità di durata. Precede T-802 e T-804.
