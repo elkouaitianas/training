@@ -34,7 +34,7 @@ Solo l'Opus PM aggiorna questo file, dopo ogni review approvata.
 | REQ-PRE-04 | T-503 | E | `prestart.spec.ts` | APPROVATO (T-503) · T-915 PASS (`docs/reviews/T-915-r1.md`) |
 | REQ-RUN-01 | T-402 | C, V | `RunScreen.test.tsx`, `run.visual.spec.ts` | APPROVATO (T-402) · v1.3 APPROVATO (T-903, `docs/reviews/T-903-r2.md`) |
 | REQ-RUN-02 | T-401, T-402 | U, V | `level.test.ts`, `run.visual.spec.ts` | APPROVATO (T-401, T-402) · v1.3 APPROVATO (T-903, `docs/reviews/T-903-r2.md`) |
-| REQ-RUN-03 | T-103, T-404 | U, E | `engine.test.ts`, `runner.test.ts`, `run.spec.ts` | APPROVATO (T-103, T-404, T-405) |
+| REQ-RUN-03 | T-103, T-404 | U, E | `engine.test.ts`, `runner.test.ts`, `run.spec.ts` | APPROVATO (T-103, T-404, T-405) · T-917 |
 | REQ-RUN-04 | T-103, T-404 | U, E | `engine.test.ts`, `runner.test.ts`, `run.spec.ts` | APPROVATO (T-103, T-404, T-405) |
 | REQ-RUN-05 | T-103, T-402 | U, C | `engine.test.ts`, `RunScreen.test.tsx` | APPROVATO (T-103, T-402) · v1.3 APPROVATO (T-903, `docs/reviews/T-903-r2.md`) |
 | REQ-RUN-06 | T-103, T-402 | U, C | `engine.test.ts`, `RunScreen.test.tsx` | APPROVATO (T-103, T-402) · v1.3 APPROVATO (T-903, `docs/reviews/T-903-r2.md`) |
@@ -71,7 +71,7 @@ Solo l'Opus PM aggiorna questo file, dopo ogni review approvata.
 | REQ-NFR-02 | T-402, T-502…T-506 | R | revisione dei testi | NON INIZIATO |
 | REQ-NFR-03 | T-801 | M | checklist manuale | IN SVILUPPO (T-801 APPROVATO; M in T-803) |
 | REQ-NFR-04 | T-001, T-002 | R | workflow CI | IN REVISIONE (T-001, T-002 APPROVATI; CI reale da verificare sulla PR M0) |
-| REQ-NFR-05 | T-202, T-802 | C, E | `a11y.spec.ts` | IN SVILUPPO (T-202 APPROVATO per riduci animazioni; T-802 da fare) |
+| REQ-NFR-05 | T-202, T-802 | C, E | `a11y.spec.ts` | IN SVILUPPO (T-202 APPROVATO per riduci animazioni; T-802 da fare) · T-917 |
 
 Requisiti futuri (LATER-01…07): nessun task in questa versione.
 
