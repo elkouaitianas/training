@@ -2562,14 +2562,14 @@
     "deps": [
       "T-901"
     ],
-    "status": "APPROVED",
+    "status": "DONE",
     "owner": "claude-dev-906-a",
     "developer": "claude-dev-906-a",
     "reviewer": "claude-review-906-a",
     "completedBy": "claude-dev-906-a",
-    "integratedBy": null,
+    "integratedBy": "claude-pm",
     "rounds": 1,
-    "updatedAt": "2026-12-22T14:20:31.367Z",
+    "updatedAt": "2026-12-22T14:36:19.073Z",
     "issue": 39,
     "branch": "claude/t-906",
     "commit": "0af843f3902a375000a7e40593e57fab4182bab1",
@@ -2625,6 +2625,14 @@
         "to": "APPROVED",
         "commit": "0af843f3902a375000a7e40593e57fab4182bab1",
         "review": "docs/reviews/T-906-r1.md"
+      },
+      {
+        "at": "2026-12-22T14:36:19.073Z",
+        "agent": "claude-pm",
+        "command": "done",
+        "from": "APPROVED",
+        "to": "DONE",
+        "commit": "0af843f3902a375000a7e40593e57fab4182bab1"
       }
     ]
   },

@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-22 14:36 UTC · **36/48 integrati** · 3 disponibili · 0 inattivi
+Aggiornamento del 2026-12-22 14:36 UTC · **37/48 integrati** · 4 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -8,6 +8,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 
 - **T-704** · Tu · Ascolto dei nomi parlati sul telefono
 - **T-803** · Tu + Opus · Checklist manuale su Android
+- **T-907** · CORE · Icona blu e pulizia del vecchio stile
 - **T-909** · CORE · Salvataggio e backup di livello e scelte
 
 ## Piano
@@ -52,7 +53,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M9 · T-903 | [#36](https://github.com/elkouaitianas/training/issues/36) | DONE | claude-dev-903-a | T-901, T-902 | UI · Nuova grafica&#58; allenamento, pausa, riepilogo |
 | M9 · T-904 | [#37](https://github.com/elkouaitianas/training/issues/37) | DONE | claude-dev-904-a | T-901, T-902 | UI · Nuova Home Ho X minuti ed elenco |
 | M9 · T-905 | [#38](https://github.com/elkouaitianas/training/issues/38) | DONE | claude-dev-905-a | T-901, T-902 | UI · Nuova grafica&#58; dettagli dell'allenamento |
-| M9 · T-906 | [#39](https://github.com/elkouaitianas/training/issues/39) | APPROVED | claude-dev-906-a | T-901 | UI · Nuova grafica&#58; storico e impostazioni |
+| M9 · T-906 | [#39](https://github.com/elkouaitianas/training/issues/39) | DONE | claude-dev-906-a | T-901 | UI · Nuova grafica&#58; storico e impostazioni |
 | M9 · T-907 | — | TODO | — | T-903, T-904, T-905, T-906 | CORE · Icona blu e pulizia del vecchio stile |
 | M9 · T-908 | [#32](https://github.com/elkouaitianas/training/issues/32) | DONE | claude-dev-908-a | — | CORE · Scale, livello e scelta della variante |
 | M9 · T-909 | — | TODO | — | T-908 | CORE · Salvataggio e backup di livello e scelte |
@@ -101,7 +102,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-903 | claude-dev-903-a | claude-dev-903-a | claude-review-903-a | 2 | 1 | claude-dev-903-a | claude-pm | — | 2026-12-22 13:04 |
 | T-904 | claude-dev-904-a | claude-dev-904-a | claude-review-904-a | 1 | 0 | claude-dev-904-a | claude-pm | — | 2026-12-22 12:47 |
 | T-905 | claude-dev-905-a | claude-dev-905-a | claude-review-905-a | 2 | 1 | claude-dev-905-a | claude-pm | — | 2026-12-22 14:36 |
-| T-906 | claude-dev-906-a | claude-dev-906-a | claude-review-906-a | 1 | 0 | claude-dev-906-a | — | — | 2026-12-22 14:20 |
+| T-906 | claude-dev-906-a | claude-dev-906-a | claude-review-906-a | 1 | 0 | claude-dev-906-a | claude-pm | — | 2026-12-22 14:36 |
 | T-908 | claude-dev-908-a | claude-dev-908-a | claude-review-908-a | 1 | 0 | claude-dev-908-a | claude-pm | — | 2026-12-22 10:48 |
 | T-910 | codex-dev-910-a | codex-dev-910-a | codex-review-910-b | 1 | 0 | codex-dev-910-a | — | [#42](https://github.com/elkouaitianas/training/pull/42) | 2026-12-22 14:20 |
 | T-911 | codex-dev-911-a | codex-dev-911-a | codex-review-911-b | 1 | 0 | codex-dev-911-a | — | [#43](https://github.com/elkouaitianas/training/pull/43) | 2026-12-22 14:20 |
@@ -178,10 +179,10 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | claude-dev-903-a | 0 | 1 | 0 | 1 | 0 |
 | claude-dev-904-a | 0 | 1 | 0 | 1 | 0 |
 | claude-dev-905-a | 0 | 1 | 0 | 1 | 0 |
-| claude-dev-906-a | 1 | 1 | 0 | 1 | 0 |
+| claude-dev-906-a | 0 | 1 | 0 | 1 | 0 |
 | claude-dev-908-a | 0 | 1 | 0 | 1 | 0 |
 | claude-dev-915-a | 0 | 1 | 0 | 1 | 0 |
-| claude-pm | 0 | 0 | 1 | 0 | 26 |
+| claude-pm | 0 | 0 | 1 | 0 | 27 |
 | claude-review-104-b | 0 | 0 | 1 | 0 | 0 |
 | claude-review-202-a | 0 | 0 | 1 | 0 | 0 |
 | claude-review-401-b | 0 | 0 | 1 | 0 | 0 |
