@@ -3307,22 +3307,31 @@
     "deps": [
       "T-907"
     ],
-    "status": "TODO",
-    "owner": null,
-    "developer": null,
+    "status": "CLAIMED",
+    "owner": "claude-dev-917-a",
+    "developer": "claude-dev-917-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": null,
+    "updatedAt": "2026-12-22T17:16:30.328Z",
     "issue": null,
-    "branch": null,
+    "branch": "claude/t-917",
     "commit": null,
     "pr": null,
     "checkpoint": null,
     "reason": null,
     "review": null,
-    "history": []
+    "history": [
+      {
+        "at": "2026-12-22T17:16:30.328Z",
+        "agent": "claude-dev-917-a",
+        "command": "claim",
+        "from": "TODO",
+        "to": "CLAIMED",
+        "branch": "claude/t-917"
+      }
+    ]
   },
   {
     "id": "T-918",
