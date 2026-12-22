@@ -2651,21 +2651,21 @@
       "T-905",
       "T-906"
     ],
-    "status": "IN_REVIEW",
+    "status": "IN_PROGRESS",
     "owner": "claude-dev-907-a",
     "developer": "claude-dev-907-a",
-    "reviewer": null,
+    "reviewer": "claude-review-907-a",
     "completedBy": null,
     "integratedBy": null,
-    "rounds": 0,
-    "updatedAt": "2026-12-22T15:25:46.915Z",
+    "rounds": 1,
+    "updatedAt": "2026-12-22T15:50:37.823Z",
     "issue": 44,
     "branch": "claude/t-907",
     "commit": "1f87b0b559a86ded703c402156ed0e138f162b8b",
     "pr": null,
     "checkpoint": "Parti A, B, C nel commit 1f87b0b, tutto verde in locale. Pronto per consegna",
-    "reason": null,
-    "review": null,
+    "reason": "Il test del pannello modale è instabile: il primo Tab può precedere la Home",
+    "review": "docs/reviews/T-907-r1.md",
     "history": [
       {
         "at": "2026-12-22T14:38:29.921Z",
@@ -2729,8 +2729,19 @@
         "from": "IN_PROGRESS",
         "to": "IN_REVIEW",
         "commit": "1f87b0b559a86ded703c402156ed0e138f162b8b"
+      },
+      {
+        "at": "2026-12-22T15:50:37.823Z",
+        "agent": "claude-review-907-a",
+        "command": "reject",
+        "from": "IN_REVIEW",
+        "reason": "Il test del pannello modale è instabile: il primo Tab può precedere la Home",
+        "to": "IN_PROGRESS",
+        "commit": "1f87b0b559a86ded703c402156ed0e138f162b8b",
+        "review": "docs/reviews/T-907-r1.md"
       }
-    ]
+    ],
+    "rejections": 1
   },
   {
     "id": "T-908",
