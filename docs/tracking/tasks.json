@@ -3293,21 +3293,30 @@
       "T-905",
       "T-907"
     ],
-    "status": "TODO",
-    "owner": null,
-    "developer": null,
+    "status": "CLAIMED",
+    "owner": "claude-pm",
+    "developer": "claude-pm",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": null,
+    "updatedAt": "2026-12-22T16:05:03.412Z",
     "issue": null,
-    "branch": null,
+    "branch": "claude/t-918",
     "commit": null,
     "pr": null,
     "checkpoint": null,
     "reason": null,
     "review": null,
-    "history": []
+    "history": [
+      {
+        "at": "2026-12-22T16:05:03.412Z",
+        "agent": "claude-pm",
+        "command": "claim",
+        "from": "TODO",
+        "to": "CLAIMED",
+        "branch": "claude/t-918"
+      }
+    ]
   }
 ]
