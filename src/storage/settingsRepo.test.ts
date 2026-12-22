@@ -1,0 +1,170 @@
+import 'fake-indexeddb/auto';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { DEFAULT_SETTINGS, openDatabase, type HomeWorkoutDb } from './db';
+import { createSettingsRepo } from './settingsRepo';
+
+let counter = 0;
+const opened: HomeWorkoutDb[] = [];
+function open(name: string): HomeWorkoutDb {
+  const db = openDatabase(name);
+  opened.push(db);
+  return db;
+}
+function freshName(): string {
+  counter += 1;
+  return `settings-test-${counter}`;
+}
+afterEach(async () => {
+  vi.unstubAllGlobals();
+  for (const db of opened.splice(0)) {
+    db.close();
+    await db.delete();
+  }
+});
+
+describe('settingsRepo', () => {
+  it('REQ-AUD-04 REQ-UI-01: database vuoto → default (tutto attivo, tema auto)', async () => {
+    const repo = createSettingsRepo(open(freshName()));
+    expect(await repo.get()).toEqual({ theme: 'auto', sound: true, voice: true, vibration: true });
+  });
+
+  it('REQ-SET-01: update ritorna le impostazioni complete e le salva', async () => {
+    const repo = createSettingsRepo(open(freshName()));
+    const result = await repo.update({ sound: false });
+    expect(result).toEqual({ ...DEFAULT_SETTINGS, sound: false });
+    expect(await repo.get()).toEqual(result);
+  });
+
+  it('REQ-SET-01: update salva più chiavi insieme, senza toccare le altre', async () => {
+    const repo = createSettingsRepo(open(freshName()));
+    await repo.update({ voice: false });
+    const result = await repo.update({ theme: 'dark', vibration: false });
+    expect(result).toEqual({ theme: 'dark', sound: true, voice: false, vibration: false });
+  });
+
+  it('REQ-SET-01: update con patch vuoto ritorna le impostazioni correnti', async () => {
+    const repo = createSettingsRepo(open(freshName()));
+    await repo.update({ theme: 'light' });
+    expect(await repo.update({})).toEqual({ ...DEFAULT_SETTINGS, theme: 'light' });
+  });
+
+  it('REQ-SET-01: update salva anche il ritorno ai valori di default', async () => {
+    const repo = createSettingsRepo(open(freshName()));
+    await repo.update({ theme: 'dark', sound: false });
+    expect(await repo.update({ theme: 'auto', sound: true })).toEqual(DEFAULT_SETTINGS);
+  });
+
+  it('REQ-UI-01: accetta tutti e tre i temi', async () => {
+    const repo = createSettingsRepo(open(freshName()));
+    for (const theme of ['auto', 'light', 'dark'] as const) {
+      expect((await repo.update({ theme })).theme).toBe(theme);
+    }
+  });
+
+  it('REQ-SET-01 REQ-AUD-04: i valori restano con una nuova istanza dello stesso database', async () => {
+    const name = freshName();
+    const first = open(name);
+    await createSettingsRepo(first).update({
+      theme: 'light',
+      sound: false,
+      voice: false,
+      vibration: false,
+    });
+    first.close();
+    const second = open(name);
+    expect(await createSettingsRepo(second).get()).toEqual({
+      theme: 'light',
+      sound: false,
+      voice: false,
+      vibration: false,
+    });
+  });
+
+  it('REQ-SET-01: update rifiuta una chiave sconosciuta e non salva nulla', async () => {
+    const db = open(freshName());
+    const repo = createSettingsRepo(db);
+    await expect(
+      repo.update({ sound: false, volume: 3 } as unknown as Partial<typeof DEFAULT_SETTINGS>),
+    ).rejects.toThrow(/sconosciuta.*volume/);
+    expect(await repo.get()).toEqual(DEFAULT_SETTINGS);
+    expect(await db.settings.count()).toBe(0);
+  });
+
+  it('REQ-SET-01: update rifiuta chiavi ereditate dal prototipo', async () => {
+    const repo = createSettingsRepo(open(freshName()));
+    await expect(
+      repo.update(JSON.parse('{"__proto__x": true}') as Partial<typeof DEFAULT_SETTINGS>),
+    ).rejects.toThrow(/sconosciuta/);
+    await expect(
+      repo.update({ toString: true } as unknown as Partial<typeof DEFAULT_SETTINGS>),
+    ).rejects.toThrow(/sconosciuta/);
+  });
+
+  it.each([
+    ['theme', 'rosso'],
+    ['theme', 1],
+    ['theme', null],
+    ['theme', true],
+    ['sound', 'yes'],
+    ['sound', 1],
+    ['sound', null],
+    ['voice', 0],
+    ['vibration', 'dark'],
+  ])('REQ-SET-01: update rifiuta %s = %j e non salva nulla', async (key, value) => {
+    const db = open(freshName());
+    const repo = createSettingsRepo(db);
+    await expect(
+      repo.update({ [key]: value } as unknown as Partial<typeof DEFAULT_SETTINGS>),
+    ).rejects.toThrow(new RegExp(`non valido.*"${key}"`));
+    expect(await db.settings.count()).toBe(0);
+  });
+
+  it('REQ-SET-01: un patch con un valore non valido non salva neppure i valori validi', async () => {
+    const db = open(freshName());
+    const repo = createSettingsRepo(db);
+    await expect(
+      repo.update({ sound: false, theme: 'rosso' } as unknown as Partial<typeof DEFAULT_SETTINGS>),
+    ).rejects.toThrow(/theme/);
+    expect(await repo.get()).toEqual(DEFAULT_SETTINGS);
+  });
+
+  it('REQ-SET-01: get ignora righe con valori non validi o chiavi sconosciute, senza errori', async () => {
+    const db = open(freshName());
+    await db.settings.bulkPut([
+      { key: 'theme', value: 'rosso' },
+      { key: 'sound', value: 'no' },
+      { key: 'voice', value: false },
+      { key: 'vibration', value: undefined },
+      { key: 'volume', value: 9 },
+      { key: 'toString', value: true },
+    ]);
+    expect(await createSettingsRepo(db).get()).toEqual({
+      theme: 'auto',
+      sound: true,
+      voice: false,
+      vibration: true,
+    });
+  });
+
+  it('REQ-SET-01: get ignora un tema salvato non valido ma tiene le altre righe valide', async () => {
+    const db = open(freshName());
+    await db.settings.bulkPut([
+      { key: 'theme', value: 'dark' },
+      { key: 'sound', value: 'x' },
+    ]);
+    expect(await createSettingsRepo(db).get()).toEqual({ ...DEFAULT_SETTINGS, theme: 'dark' });
+  });
+
+  it('REQ-DATA-01: nessuna richiesta di rete durante le operazioni', async () => {
+    const fetchSpy = vi.fn();
+    vi.stubGlobal('fetch', fetchSpy);
+    const repo = createSettingsRepo(open(freshName()));
+    await repo.get();
+    await repo.update({ theme: 'dark' });
+    await repo
+      .update({ sound: 'x' } as unknown as Partial<typeof DEFAULT_SETTINGS>)
+      .catch(() => {});
+    await repo.get();
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+});

@@ -4,3 +4,7 @@ export { lerpPose, skeleton, poseAt, cycleSeconds } from './pose';
 export type { Skeleton } from './pose';
 export { frameView } from './bounds';
 export type { ViewBox } from './bounds';
+export { Figure } from './Figure';
+export { BreathCircle } from './BreathCircle';
+export { breathAt } from './breath';
+export type { Breath } from './breath';

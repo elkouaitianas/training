@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bozze schermate – Tappetino</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../src/ui/theme/tokens.css">
+<style>
+  @font-face { font-family:"Big Shoulders"; src:url(../shared/fonts/BigShouldersDisplay.woff2) format("woff2");
+    font-weight:500 900; font-display:block; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; overflow:hidden; }
+  body { font-family:"Big Shoulders", sans-serif; font-weight:600; font-size:18px; letter-spacing:.015em;
+    color:var(--ink); background:var(--bg); }
+  button, select { font:inherit; letter-spacing:inherit; color:inherit; border:0; padding:0; background:none; cursor:pointer; }
+  button:focus-visible, select:focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
+  h1, h2, h3, p, ul, ol { margin:0; }
+  h1 { font-size:2.25rem; font-weight:900; line-height:1; }
+  h2 { font-size:1.5rem; font-weight:800; line-height:1.05; }
+  h3 { font-size:1.05rem; font-weight:800; }
+  svg { display:block; }
+  .muted { color:var(--muted); }
+  .num { font-variant-numeric:tabular-nums; }
+
+  /* --- Struttura comune --- */
+  #app { position:fixed; inset:0 0 56px; display:flex; flex-direction:column; }
+  body.shot #app { bottom:0; }
+  .scroll { flex:1; min-height:0; overflow-y:auto; padding:12px 16px 20px; display:flex; flex-direction:column; gap:14px; }
+  .scroll > * { flex:none; }
+  .col { display:flex; flex-direction:column; gap:14px; min-width:0; }
+  .split { display:flex; flex-direction:column; gap:14px; }
+  .dock { flex:none; display:flex; gap:10px; padding:10px 16px 12px; border-top:2px solid var(--band); }
+  .bar { display:flex; align-items:center; gap:8px; }
+  .bar h1 { flex:1; min-width:0; }
+  .icon { flex:none; width:48px; height:48px; border-radius:12px; display:grid; place-items:center; }
+  .icon.back { margin-left:-12px; }
+  .icon svg { width:26px; height:26px; }
+  .primary { min-height:60px; border-radius:8px; background:var(--work); color:var(--onaccent); font-weight:900;
+    font-size:1.75rem; display:flex; align-items:center; justify-content:center; gap:10px; padding:0 16px; }
+  .primary svg { width:20px; height:20px; }
+  .second { min-height:52px; border-radius:8px; border:2px solid var(--ink); font-weight:800; font-size:1.35rem;
+    display:flex; align-items:center; justify-content:center; gap:8px; padding:0 14px; }
+  .second svg { width:22px; height:22px; }
+  .grow { flex:1; }
+  .empty { padding:24px 0; }
+
+  /* Elemento distintivo: l'allenamento disegnato come una striscia sul tappetino.
+     Alto = lavoro, basso = cambio e riposo. Stessi colori della schermata di allenamento. */
+  .strip { display:block; width:100%; height:12px; }
+  .strip .work { fill:var(--work); }
+  .strip .trans { fill:var(--prep); }
+  .strip .rest { fill:var(--rest); }
+  .strip .todo { fill:var(--band); }
+  .legend { display:flex; flex-wrap:wrap; gap:4px 16px; font-size:1rem; }
+  .legend span { display:flex; align-items:center; gap:6px; }
+  .legend i { width:12px; height:12px; background:var(--work); }
+  .legend .trans i { height:5px; background:var(--prep); }
+  .legend .rest i { height:5px; background:var(--rest); }
+
+  /* Scelte: parole a larghezza naturale, non una griglia di riquadri uguali. */
+  .words { display:flex; flex-wrap:wrap; gap:4px; }
+  .word { min-height:48px; min-width:48px; padding:0 12px; border-radius:8px; }
+  .word[aria-pressed=true] { background:var(--ink); color:var(--bg); font-weight:900; }
+  .segment { display:flex; border:2px solid var(--band); border-radius:10px; padding:2px; gap:2px; }
+  .segment .word { flex:1 0 auto; padding:0 8px; }
+
+  .line { display:block; font-size:1.0625rem; line-height:1.25; font-weight:500; }
+  .title { display:flex; justify-content:space-between; align-items:baseline; gap:12px; }
+  .title h2 { font-size:1.75rem; font-weight:900; }
+  .title b { font-size:2.25rem; font-weight:900; line-height:1; white-space:nowrap; }
+  .title small { font:600 1.1rem "Big Shoulders", sans-serif; margin-left:3px; }
+
+  /* --- Home A: lavagna, senza riquadri --- */
+  .list { display:flex; flex-direction:column; }
+  .item { display:flex; flex-direction:column; gap:4px; width:100%; text-align:left; padding:12px 0; border-top:2px solid var(--band); }
+  .item > * { display:block; }
+  .item .title { display:flex; }
+  .filters { gap:8px; }
+
+  .selects { display:grid; grid-template-columns:1.3fr 1fr; gap:8px; }
+  select { min-height:52px; width:100%; min-width:0; border-radius:8px; border:2px solid var(--band); padding:0 8px; background:var(--bg); }
+  select option { background:var(--bg); color:var(--ink); }
+
+  /* --- "Ho X minuti" nella home (C e D) --- */
+  .ask { display:flex; flex-direction:column; gap:8px; }
+  .ask h1 { display:flex; align-items:baseline; gap:8px; font-size:2rem; white-space:nowrap; }
+  .ask .bar { gap:4px; }
+  .ask .bar .grow { min-width:0; }
+  .ask h1 b { font-size:4.75rem; font-weight:900; line-height:.9; }
+  .ask .quick .word { border:2px solid var(--band); min-width:56px; }
+  .ask .quick .word[aria-pressed=true] { border-color:var(--ink); }
+  .pick { display:flex; flex-direction:column; justify-content:center; gap:4px; width:100%; min-height:52px; text-align:left; }
+  .pick > * { display:block; }
+  .pick .title { display:flex; }
+  .pick .title h2 { font-size:1.4rem; }
+  .pick .title span { font-size:1.25rem; white-space:nowrap; }
+  .go { display:grid; grid-template-columns:1.2fr 1fr; gap:8px; }
+  .all h1 { font-size:1.9rem; }
+  .top { display:flex; justify-content:flex-end; gap:8px; }
+  .jump { display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; min-height:48px;
+    border-top:2px solid var(--band); font-size:1.75rem; font-weight:900; text-align:left; }
+  .jump .chev { width:28px; height:28px; }
+
+  /* --- Home D: solo la domanda, poi la freccia verso l'elenco --- */
+  .solo { justify-content:space-between; }
+  .solo .ask { gap:14px; margin:auto 0; }
+  .solo .ask h1 { justify-content:center; font-size:2.75rem; }
+  .solo .ask h1 b { font-size:9rem; }
+  .solo .go { grid-template-columns:1fr; }
+  .solo .primary { min-height:72px; font-size:2.25rem; }
+  .more { display:flex; flex-direction:column; align-items:center; width:100%; min-height:64px; font-size:1.5rem; font-weight:900; }
+  .more .chev { width:32px; height:32px; }
+
+  /* --- Prima della partenza, comune --- */
+  .sum { display:flex; align-items:baseline; flex-wrap:wrap; gap:0 12px; }
+  .sum b { font-size:4.5rem; font-weight:900; line-height:.9; }
+  .sum span { font-size:1.35rem; }
+  .stepper { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:52px; }
+  .stepper > span { flex:1; line-height:1.1; }
+  .stepper output { min-width:52px; text-align:center; font-size:2rem; font-weight:900; }
+  .stepper button { width:48px; height:48px; border-radius:8px; background:var(--btn); font-size:1.8rem; font-weight:800; line-height:1; }
+  .howto { padding-left:20px; display:flex; flex-direction:column; gap:6px; line-height:1.25; font-weight:500; }
+  .fig { width:100%; height:100%; }
+  .preview { border-bottom:8px solid var(--band); }
+
+  /* --- Variante A: la sequenza in ordine --- */
+  .seq { display:flex; flex-direction:column; }
+  .exrow { border-top:2px solid var(--band); }
+  .exhead { width:100%; min-height:68px; display:grid; grid-template-columns:68px 1fr auto 20px; align-items:center; gap:10px;
+    padding:6px 0; text-align:left; }
+  .exhead .thumb { height:52px; }
+  .exhead h2 { font-size:1.35rem; }
+  .exhead b { font-size:1.5rem; font-weight:900; white-space:nowrap; }
+  .chev { width:20px; height:20px; transition:transform .2s; }
+  .exhead[aria-expanded=true] .chev { transform:rotate(180deg); }
+  .exbody { padding:0 0 16px; display:flex; flex-direction:column; gap:12px; }
+  .exbody .preview { height:136px; }
+  .exhead.params { min-height:56px; grid-template-columns:1fr 20px; }
+
+  /* --- Variante B: figura in primo piano --- */
+  .hero .preview { height:128px; }
+  .hero .sum b { font-size:2rem; }
+  .hero .sum span { font-size:1.15rem; }
+  .about { display:flex; flex-direction:column; gap:6px; }
+  .hero { display:flex; flex-direction:column; gap:8px; }
+  .hero .about .sum { border-top:2px solid var(--band); padding-top:8px; }
+  .picker { display:grid; grid-template-columns:repeat(5, 1fr); gap:4px; }
+  .picker button { height:56px; min-width:48px; padding:4px; border-radius:6px 6px 0 0; border-bottom:6px solid var(--band); }
+  .picker button[aria-pressed=true] { background:var(--band); border-bottom-color:var(--work); }
+  .tabs { display:grid; grid-template-columns:repeat(3, auto); justify-content:start; gap:8px; border-bottom:2px solid var(--band); }
+  .tabs button { min-height:48px; min-width:72px; padding:0 8px; border-bottom:5px solid transparent; }
+  .tabs button[aria-pressed=true] { border-bottom-color:var(--work); font-weight:900; }
+
+  /* --- Impostazioni, storico, Ho X minuti --- */
+  .switches { border-bottom:2px solid var(--band); }
+  .switch { min-height:68px; width:100%; display:flex; align-items:center; justify-content:space-between; font-size:1.6rem;
+    border-top:2px solid var(--band); }
+  .switch i { width:62px; height:34px; border-radius:17px; border:3px solid var(--ink); position:relative; }
+  .switch i::after { content:""; position:absolute; width:20px; height:20px; border-radius:50%; background:var(--ink); top:4px; left:4px; }
+  .switch[aria-checked=true] i { background:var(--work); border-color:var(--work); }
+  .switch[aria-checked=true] i::after { left:32px; background:var(--onaccent); }
+  .entry { display:flex; flex-direction:column; gap:6px; padding:12px 0; border-top:2px solid var(--band); }
+  .entry .title h2 { font-size:1.45rem; }
+  .entry .title b { font-size:1.75rem; }
+  .meta { display:flex; justify-content:space-between; gap:12px; font-size:1.0625rem; font-weight:500; }
+  .dial { display:flex; align-items:center; justify-content:space-between; }
+  .dial button { width:64px; height:64px; border-radius:8px; background:var(--btn); font-size:2.6rem; font-weight:800; }
+  .dial output { text-align:center; font-size:9rem; font-weight:900; line-height:.9; }
+  .quick { display:flex; justify-content:space-between; }
+  .quick .word { font-size:1.35rem; }
+  .result { display:flex; flex-direction:column; gap:10px; padding-top:14px; border-top:2px solid var(--band); }
+  .result h2 { font-size:2.25rem; font-weight:900; }
+
+  /* Conto alla rovescia dopo "Inizia" (REQ-PRE-04). */
+  .countdown { position:absolute; inset:0; z-index:5; background:var(--bg); display:grid; place-items:center; align-content:center; }
+  .countdown b { font-size:min(60vmin, 20rem); font-weight:900; color:var(--prep); line-height:.9; }
+
+  .col { display:flex; flex-direction:column; gap:12px; min-width:0; }
+
+  /* --- Orizzontale basso (es. 640x360): due colonne --- */
+  @media (orientation: landscape) and (max-height: 500px) {
+    h1 { font-size:1.8rem; }
+    select { min-height:48px; }
+    .scroll { padding:10px 16px 14px; gap:8px; }
+    .col { gap:8px; }
+    .split { display:grid; grid-template-columns:1fr 1.15fr; column-gap:24px; align-items:start; }
+    .dock { padding:8px 16px; }
+    .ask { gap:6px; }
+    .fixedleft .go { grid-template-columns:1.7fr 1fr; gap:6px; }
+    .fixedleft .go select { padding:0 2px; font-size:1rem; }
+    .fixedleft .go .primary { font-size:1.4rem; padding:0 8px; gap:6px; }
+    .ask h1 { font-size:1.8rem; }
+    .ask h1 b { font-size:3.25rem; }
+    .ask .quick .word { min-width:48px; }
+    .solo { gap:0; padding-bottom:4px; }
+    .solo .top { height:48px; }
+    .solo .ask { display:grid; grid-template-columns:1fr 1.15fr; column-gap:24px; align-content:center; }
+    .solo .ask { gap:6px 24px; }
+    .solo .ask h1 { grid-row:1 / 4; align-self:center; font-size:2rem; }
+    .solo .ask h1 b { font-size:6.5rem; }
+    .solo .primary { min-height:48px; font-size:1.6rem; }
+    .solo select { min-height:48px; }
+    .solo .go { gap:6px; }
+    .solo .pick { min-height:48px; gap:2px; }
+    .more { flex-direction:row; justify-content:center; gap:8px; min-height:48px; font-size:1.25rem; }
+    .more .chev { width:22px; height:22px; }
+    .sum b { font-size:2.75rem; }
+    .sum span { font-size:1.1rem; }
+    .hero .preview { height:56px; }
+    .hero { gap:2px; }
+    .hero .about { gap:2px; }
+    .hero .about .sum { padding-top:2px; }
+    .hero .sum b { font-size:1.6rem; }
+    .hero .title h2, .hero .title b { font-size:1.4rem; }
+    .dial output { font-size:5.5rem; }
+    .words { gap:2px; }
+    .words .word { padding:0 6px; }
+    .result h2 { font-size:1.6rem; }
+    .result { padding-top:0; border:0; }
+    /* Colonne indipendenti: la sinistra resta ferma, scorre la destra. */
+    .scroll.fixedleft { overflow:hidden; padding-bottom:0; }
+    .fixedleft .split { flex:1; min-height:0; grid-template-rows:100%; align-items:stretch; }
+    .fixedleft .col { overflow-y:auto; min-height:0; padding-bottom:12px; }
+    .fixedleft .col > * { flex:none; }
+  }
+
+  /* --- Barra del laboratorio (non fa parte dell'app) --- */
+  #lab { position:fixed; left:0; right:0; bottom:0; height:56px; z-index:10; display:flex; gap:6px; padding:4px 6px;
+    background:#000; overflow-x:auto; font:13px system-ui, sans-serif; }
+  #lab button { flex:none; min-height:48px; min-width:48px; background:#2a2f38; color:#fff; border-radius:999px; padding:0 12px; }
+  #lab button[aria-pressed=true] { background:#fff; color:#000; }
+  #lab i { flex:none; width:1px; background:#555; margin:0 4px; }
+  body.shot #lab { display:none; }
+  @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="chalk" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="2" seed="4"/>
+    <feDisplacementMap in="SourceGraphic" scale="1.6"/>
+  </filter>
+</svg>
+<div id="app"></div>
+<nav id="lab" aria-label="Laboratorio"></nav>
+
+<script src="../shared/figure.js"></script>
+<script>
+"use strict";
+/* ---------- Pose in più, solo per queste bozze ---------- */
+const extra = (id, tempo, poses) => ({ id, tempo, cycle: Object.keys(poses).map((pose) => ({ pose, hold: 0.15 })), poses });
+const limbs = (arm, leg, foot) => ({ armN: arm, armF: arm, legN: leg, legF: leg, footN: foot, footF: foot });
+const kneeArm = { ik: [41, 0], bend: -1 };
+const POSES = [
+  ...EXERCISES,
+  extra("knee-push-up", 2.5, {
+    up: { label: "", hip: [-3.3, 28.3], torso: 33.5, head: 36, ...limbs(kneeArm, { fk: [213.5, 160] }, 150) },
+    down: { label: "", hip: [3.4, 11.3], torso: 9.6, head: 14, ...limbs(kneeArm, { fk: [189.6, 150] }, 140) },
+  }),
+  extra("glute-bridge", 2.5, {
+    down: { label: "", hip: [0, 10], torso: 180, head: 178, ...limbs({ fk: [-8, 0] }, { ik: [48, 4], bend: 1 }, 0) },
+    up: { label: "", hip: [0, 33], torso: 205, head: 180, ...limbs({ fk: [-8, 0] }, { ik: [48, 4], bend: 1 }, 0) },
+  }),
+  extra("plank", 4, {
+    a: { label: "", hip: [-15, 25.2], torso: 8.8, head: 10, ...limbs({ fk: [-90, 0] }, { fk: [188.8, 188.8] }, -70) },
+    b: { label: "", hip: [-15, 26.2], torso: 9.4, head: 12, ...limbs({ fk: [-90, 0] }, { fk: [188.8, 188.8] }, -70) },
+  }),
+];
+
+/* ---------- Dati (CONTENT_PLAN v1.1). t = esercizio a tempo. ---------- */
+const EX = {
+  squat: { n: "Squat", s: 2.5 }, kpu: { n: "Flessioni sulle ginocchia", s: 2.5 }, pu: { n: "Flessioni", s: 2.5 },
+  pike: { n: "Flessioni a piramide", s: 3 }, superman: { n: "Superman", s: 3 }, lunge: { n: "Affondi", s: 3 },
+  bridge: { n: "Ponte glutei", s: 2.5 }, bridge1: { n: "Ponte su una gamba", s: 3 }, calf: { n: "Sollevamenti sui polpacci", s: 2 },
+  jsquat: { n: "Squat con salto", s: 3 }, plank: { n: "Plank", t: true }, crunch: { n: "Crunch", s: 2 },
+  legs: { n: "Sollevamento gambe", s: 3 }, deadbug: { n: "Dead bug", s: 3 }, hollow: { n: "Barchetta", t: true },
+  bike: { n: "Bicicletta", s: 2 }, skip: { n: "Skip alto", t: true }, kick: { n: "Calciata ai glutei", t: true },
+  climber: { n: "Scalatore", t: true }, burpee: { n: "Burpee", s: 4 }, inch: { n: "Bruco", s: 5 },
+  catcow: { n: "Gatto e mucca", t: true }, child: { n: "Posizione del bambino", t: true }, dog: { n: "Cane a testa in giù", t: true },
+  cobra: { n: "Cobra", t: true }, lowlunge: { n: "Affondo basso", t: true }, circles: { n: "Cerchi con le braccia", t: true },
+};
+const CATS = { "full-body": "Full Body", alta: "Parte alta", bassa: "Parte bassa", core: "Core", cardio: "Cardio", mob: "Mobilità" };
+const block = (rounds, list) => ({ rounds, steps: list.split(" ").map((p) => { const [id, v] = p.split(":"); return { id, v: +v }; }) });
+const wk = (name, cat, level, muscles, desc, fig, blocks, rest = 30) => ({ name, cat, level, muscles, desc, fig, blocks, rest });
+const WORKOUTS = [
+  wk("Corpo intero rapido", "full-body", "Base", "Gambe, petto, glutei, core", "Tutto il corpo in poco tempo", "squat",
+    [block(4, "squat:12 kpu:8 bridge:12 climber:30 plank:20")]),
+  wk("Corpo intero completo", "full-body", "Intermedio", "Gambe, petto, schiena, core", "Forza e fiato, due blocchi", "push-up",
+    [block(3, "jsquat:10 pu:12 lunge:12 inch:6 burpee:8 hollow:30"), block(3, "climber:40 bridge1:20 plank:40 superman:12")]),
+  wk("Braccia e spalle base", "alta", "Base", "Petto, spalle, schiena", "Spinta e postura", "knee-push-up",
+    [block(5, "kpu:10 superman:12 pike:6 plank:30")]),
+  wk("Parte alta forza", "alta", "Intermedio", "Petto, spalle, tricipiti", "Molte spinte, riposi brevi", "push-up",
+    [block(6, "pu:12 pike:8 superman:15 inch:6 plank:40")], 45),
+  wk("Gambe base", "bassa", "Base", "Cosce, glutei, polpacci", "Gambe e glutei", "squat",
+    [block(4, "squat:15 lunge:12 bridge:15 calf:20")]),
+  wk("Gambe di fuoco", "bassa", "Avanzato", "Cosce, glutei, polpacci", "Volume alto e salti", "squat",
+    [block(5, "squat:20 lunge:16 jsquat:10 bridge1:12 calf:25")], 45),
+  wk("Core breve", "core", "Base", "Addome, fianchi", "Addome controllato", "plank",
+    [block(4, "crunch:15 legs:12 deadbug:12 plank:30 hollow:20")]),
+  wk("Core avanzato", "core", "Avanzato", "Addome, fianchi, anche", "Addome intenso", "leg-raise",
+    [block(5, "bike:20 legs:15 hollow:40 plank:45 climber:30 deadbug:16")]),
+  wk("Cardio base", "cardio", "Base", "Cuore, gambe", "Ritmo senza salti alti", "mountain-climber",
+    [block(5, "skip:30 kick:30 squat:12 climber:20")]),
+  wk("Cardio HIIT", "cardio", "Avanzato", "Cuore, tutto il corpo", "Intervalli intensi", "mountain-climber",
+    [block(6, "burpee:8 skip:30 jsquat:12 climber:30 kick:30")], 40),
+  wk("Risveglio mobilità", "mob", "Base", "Schiena, anche, spalle", "Movimenti lenti al mattino", "glute-bridge",
+    [block(3, "catcow:45 cobra:30 child:45 dog:30 lowlunge:60 circles:30")], 15),
+  wk("Allungamento completo", "mob", "Base", "Anche, schiena, spalle", "Allungamento calmo", "glute-bridge",
+    [block(3, "circles:45 catcow:60 dog:45 cobra:45 lowlunge:120 child:60")], 20),
+];
+
+/** Segmenti come compile.ts: 3 s iniziali, transizione 5 s (compresa nel riposo). */
+function timeline(blocks, rest, stepRest = 0) {
+  const out = [{ k: "trans", s: 3 }];
+  let pending = null;
+  for (const b of blocks)
+    for (let r = 0; r < b.rounds; r++)
+      b.steps.forEach((x, i) => {
+        if (pending !== null) {
+          if (pending > 5) out.push({ k: "rest", s: pending - 5 });
+          out.push({ k: "trans", s: 5 });
+        }
+        out.push({ k: "work", s: EX[x.id].t ? x.v : x.v * EX[x.id].s });
+        pending = i === b.steps.length - 1 ? rest : stepRest;
+      });
+  return out;
+}
+const total = (segments) => segments.reduce((n, x) => n + x.s, 0);
+const duration = (blocks, rest, stepRest = 0) => total(timeline(blocks, rest, stepRest));
+/** La striscia. `scale`: secondi che riempiono tutta la larghezza. `done`: secondi eseguiti. */
+function strip(segments, scale = total(segments), done = Infinity) {
+  let x = 0;
+  const rects = segments.map((g) => {
+    const full = g.k === "work", at = x;
+    x += g.s;
+    const rect = (from, w, cls) => `<rect class="${cls}" x="${from}" width="${w}" y="${full ? 0 : 7}" height="${full ? 12 : 5}"/>`;
+    const ran = Math.max(0, Math.min(g.s, done - at));
+    return (ran ? rect(at, ran, g.k) : "") + (ran < g.s ? rect(at + ran, g.s - ran, "todo") : "");
+  }).join("");
+  return `<svg class="strip" viewBox="0 0 ${scale} 12" preserveAspectRatio="none" aria-hidden="true">${rects}</svg>`;
+}
+const SCALE = 25 * 60; // La larghezza piena vale 25 minuti: le strisce si confrontano a colpo d'occhio.
+const legend = '<div class="legend"><span><i></i>lavoro</span><span class="trans"><i></i>cambio</span><span class="rest"><i></i>riposo</span></div>';
+const mmss = (sec) => `${Math.floor(Math.round(sec) / 60)}:${String(Math.round(sec) % 60).padStart(2, "0")}`;
+const equipment = () => "Tappetino";
+const exCount = (w) => w.blocks.reduce((n, b) => n + b.steps.length, 0);
+
+/* ---------- Prima della partenza: dettagli di W1 ---------- */
+const DETAIL = {
+  squat: { pose: "squat", howto: ["Piedi larghi come le spalle", "Fianchi indietro, poi scendi", "Spingi sui talloni"],
+    errors: ["Talloni sollevati", "Ginocchia verso l’interno", "Schiena curva"] },
+  kpu: { pose: "knee-push-up", howto: ["Mani sotto le spalle", "Linea dritta da testa a ginocchia", "Petto verso il tappetino"],
+    errors: ["Bacino che cede", "Gomiti troppo aperti"] },
+  bridge: { pose: "glute-bridge", howto: ["Supino, ginocchia piegate", "Solleva il bacino", "Stringi i glutei in alto"],
+    errors: ["Schiena inarcata", "Piedi troppo lontani"] },
+  climber: { pose: "mountain-climber", howto: ["Posizione di plank alto", "Porta avanti un ginocchio alla volta", "Variante facile: lentamente"],
+    errors: ["Bacino troppo alto", "Spalle oltre le mani"] },
+  plank: { pose: "plank", howto: ["Gomiti sotto le spalle", "Corpo in linea", "Respira con calma"],
+    errors: ["Bacino basso", "Sguardo in avanti"] },
+};
+
+/* ---------- Stato ---------- */
+const qs = new URLSearchParams(location.search);
+if (qs.has("shot")) document.body.classList.add("shot");
+const still = qs.has("shot") || matchMedia("(prefers-reduced-motion: reduce)").matches;
+const state = {
+  screen: qs.get("screen") || "home",
+  homeVar: qs.get("home") || "c",
+  preVar: qs.get("pre") || "a",
+  cat: "all", dur: "all",
+  open: qs.has("open") ? +qs.get("open") : -1,
+  params: qs.has("params"), sel: 0, tab: qs.get("tab") || "howto",
+  plan: WORKOUTS[0].blocks[0].steps.map((s) => ({ ...s })),
+  rounds: 4, rest: 30, stepRest: 0,
+  minutes: 20, sugCat: "all",
+  sound: true, voice: true, vibration: true,
+  theme: qs.get("theme") || "dark",
+};
+document.documentElement.dataset.theme = state.theme;
+
+/* ---------- Icone ---------- */
+const svgIcon = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICON = {
+  back: svgIcon('<path d="M15 5l-7 7 7 7"/>'),
+  history: svgIcon('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
+  settings: svgIcon('<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/>'),
+  timer: svgIcon('<circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9 2.5h6"/>'),
+  play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>',
+  chev: '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>',
+};
+
+/* ---------- Figura "a gesso" ---------- */
+const P = (p) => `${p[0].toFixed(1)},${(-p[1]).toFixed(1)}`;
+function figureMarkup(s) {
+  const line = (pts, w, c) => `<polyline points="${pts.map(P).join(" ")}" stroke="${c}" stroke-width="${w}"/>`;
+  const d = [s.headC[0] - s.shoulder[0], s.headC[1] - s.shoulder[1]], L = Math.hypot(...d);
+  const neck = [s.shoulder[0] + (d[0] / L) * RIG.neck, s.shoulder[1] + (d[1] / L) * RIG.neck];
+  return `<g fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#chalk)">
+    ${line([s.shoulder, s.elbowF, s.wristF], 9, "var(--soft)")}${line([s.hip, s.kneeF, s.ankleF, s.toeF], 10, "var(--soft)")}
+    ${line([s.hip, s.shoulder], 13, "var(--ink)")}${line([s.shoulder, neck], 7, "var(--ink)")}
+    ${line([s.hip, s.kneeN, s.ankleN, s.toeN], 10, "var(--ink)")}${line([s.shoulder, s.elbowN, s.wristN], 9, "var(--ink)")}
+    <circle cx="${s.headC[0].toFixed(1)}" cy="${(-s.headC[1]).toFixed(1)}" r="${RIG.headR}" fill="var(--ink)"/></g>`;
+}
+const fig = (id, move) => `<svg class="fig" data-fig="${id}"${move ? " data-move" : ""} aria-hidden="true"></svg>`;
+function drawFigures(t) {
+  for (const svg of document.querySelectorAll("svg[data-fig]")) {
+    const ex = POSES.find((e) => e.id === svg.dataset.fig);
+    if (!svg.hasAttribute("viewBox")) {
+      let x0 = Infinity, x1 = -Infinity, y1 = 0;
+      for (let u = 0; u < 1; u += 0.05) {
+        const s = skeleton(poseAt(ex, u).pose);
+        for (const k in s) {
+          const pad = k === "headC" ? RIG.headR + 2 : 8;
+          x0 = Math.min(x0, s[k][0] - pad); x1 = Math.max(x1, s[k][0] + pad); y1 = Math.max(y1, s[k][1] + pad);
+        }
+      }
+      svg.setAttribute("viewBox", `${x0} ${-y1} ${x1 - x0} ${y1 + 8}`);
+    } else if (!svg.hasAttribute("data-move")) continue;
+    const u = still || !svg.hasAttribute("data-move") ? 0.35 : (t / 1000 / ex.tempo) % 1;
+    svg.innerHTML = figureMarkup(skeleton(poseAt(ex, u).pose));
+  }
+}
+
+/* ---------- Pezzi comuni ---------- */
+const chips = (cls, options, current, act, label) =>
+  `<div class="${cls}" role="group" aria-label="${label}">${options
+    .map(([v, n]) => `<button class="word" data-act="${act}" data-v="${v}" aria-pressed="${String(v) === String(current)}">${n}</button>`)
+    .join("")}</div>`;
+const topBar = (title) => `<div class="bar"><button class="icon back" data-act="go" data-v="home" aria-label="Indietro">${ICON.back}</button><h1>${title}</h1></div>`;
+const historyBtn = () => `<button class="icon" data-act="go" data-v="history" aria-label="Storico">${ICON.history}</button>`;
+const settingsBtn = () => `<button class="icon" data-act="go" data-v="settings" aria-label="Impostazioni">${ICON.settings}</button>`;
+const minutesBtn = () => `<button class="second grow" data-act="go" data-v="minutes">${ICON.timer}Ho X minuti</button>`;
+const inRange = (w) => {
+  const m = duration(w.blocks, w.rest) / 60;
+  return state.dur === "all" || (state.dur === "short" ? m >= 10 && m <= 15 : m >= 20 && m <= 30);
+};
+const filtered = () => WORKOUTS.filter((w) => (state.cat === "all" || w.cat === state.cat) && inRange(w));
+const CAT_OPTIONS = [["all", "Tutti"], ...Object.entries(CATS)];
+const DUR_OPTIONS = [["all", "Ogni durata"], ["short", "10–15 min"], ["long", "20–30 min"]];
+const empty = '<p class="empty">Nessun allenamento. Cambia i filtri.</p>';
+const heading = (w) => `<span class="title"><h2>${w.name}</h2><b class="num">${Math.round(duration(w.blocks, w.rest) / 60)}<small>min</small></b></span>`;
+const facts = (w) => `<span class="line">${w.muscles}</span>
+  <span class="line muted">${exCount(w)} esercizi, livello ${w.level.toLowerCase()}, con ${equipment(w).toLowerCase()}</span>`;
+
+const select = (act, label, options, current, first) => `<select data-act="${act}" aria-label="${label}">${options
+  .map(([v, n]) => `<option value="${v}"${v === current ? " selected" : ""}>${v === "all" && first ? first : n}</option>`).join("")}</select>`;
+const filterSelects = () => `<div class="selects">${select("cat", "Filtra per categoria", CAT_OPTIONS, state.cat, "Tutte le categorie")}${select("dur", "Filtra per durata", DUR_OPTIONS, state.dur)}</div>`;
+const workoutList = () => filtered().map((w) => `<button class="item" data-act="go" data-v="pre">${heading(w)}
+  ${strip(timeline(w.blocks, w.rest), SCALE)}
+  <span class="line">${w.desc}</span>${facts(w)}</button>`).join("") || empty;
+const sugSegments = (r) => timeline(r.w.blocks.map((b, k) => ({ ...b, rounds: r.rounds[k] })), r.w.rest);
+/** La domanda "Ho X minuti": minuti, proposta, categoria facoltativa, avvio. */
+function ask(icons) {
+  const r = suggest();
+  const head = `<h1>Ho <b class="num">${state.minutes}</b> minuti</h1>`;
+  return `<section class="ask">${icons ? `<div class="bar"><div class="grow">${head}</div>${icons}</div>` : head}
+    ${chips("quick", [10, 15, 20, 25, 30].map((m) => [m, m]), state.minutes, "minset", "Minuti")}
+    <button class="pick" data-act="go" data-v="pre"><span class="title"><h2>${r.w.name}</h2><span class="num">${mmss(r.sec)}</span></span>${strip(sugSegments(r))}</button>
+    <div class="go">${select("sugcat", "Categoria (facoltativa)", CAT_OPTIONS, state.sugCat, "Qualsiasi categoria")}
+      <button class="primary" data-act="start" data-v="${r.w.blocks[0].steps[0].id}">${ICON.play}Inizia</button></div></section>`;
+}
+
+/* ---------- Schermate ---------- */
+const SCREENS = {
+  homeC() {
+    return `<main class="scroll fixedleft">
+      <div class="split"><div class="col">${ask(historyBtn() + settingsBtn())}</div>
+      <div class="col"><button class="jump" data-act="jump">Tutti gli allenamenti${ICON.chev}</button>
+        ${filterSelects()}<div class="list">${workoutList()}</div></div></div></main>`;
+  },
+  homeD() {
+    return `<main class="scroll solo"><div class="top">${historyBtn()}${settingsBtn()}</div>
+      ${ask("")}
+      <button class="more" data-act="go" data-v="all">Vedi tutti gli allenamenti${ICON.chev}</button></main>`;
+  },
+  all() {
+    return `<main class="scroll all">${topBar("Tutti gli allenamenti")}${filterSelects()}<div class="list">${workoutList()}</div></main>`;
+  },
+  preA() {
+    const rows = state.plan.map((x, i) => {
+      const d = DETAIL[x.id], open = state.open === i;
+      return `<div class="exrow"><button class="exhead" data-act="open" data-v="${i}" aria-expanded="${open}">
+        <span class="thumb">${fig(d.pose)}</span><h2>${EX[x.id].n}</h2><b class="num">${target(x)}</b>${ICON.chev}</button>
+        ${open ? `<div class="exbody"><div class="preview">${fig(d.pose, true)}</div>${targetStepper(i)}
+          <ol class="howto">${d.howto.map((t) => `<li>${t}</li>`).join("")}</ol>
+          <h3>Errori comuni</h3><ul class="howto">${d.errors.map((t) => `<li>${t}</li>`).join("")}</ul></div>` : ""}</div>`;
+    }).join("");
+    return `<main class="scroll fixedleft">${topBar(WORKOUTS[0].name)}
+      <div class="split"><div class="col">${summary()}${legend}
+        <div class="exrow"><button class="exhead params" data-act="params" data-v="1" aria-expanded="${state.params}"><h2>Giri e riposi</h2>${ICON.chev}</button>
+          ${state.params ? `<div class="exbody">${roundSteppers()}</div>` : ""}</div></div>
+      <div class="col"><div class="seq">${rows}</div></div></div></main>${startDock()}`;
+  },
+  preB() {
+    const x = state.plan[state.sel], d = DETAIL[x.id];
+    const panel = {
+      howto: `<ol class="howto">${d.howto.map((t) => `<li>${t}</li>`).join("")}</ol>`,
+      errors: `<ul class="howto">${d.errors.map((t) => `<li>${t}</li>`).join("")}</ul>`,
+      edit: targetStepper(state.sel) + roundSteppers(),
+    }[state.tab];
+    const picker = state.plan.map((p, i) => `<button data-act="sel" data-v="${i}" aria-label="${EX[p.id].n}" aria-pressed="${i === state.sel}">${fig(DETAIL[p.id].pose)}</button>`).join("");
+    const tabs = [["howto", "Istruzioni"], ["errors", "Errori"], ["edit", "Modifica"]]
+      .map(([v, n]) => `<button data-act="tab" data-v="${v}" aria-pressed="${v === state.tab}">${n}</button>`).join("");
+    return `<main class="scroll fixedleft">${topBar(WORKOUTS[0].name)}
+      <div class="split"><div class="col">
+        <div class="hero"><div class="preview">${fig(d.pose, true)}</div>
+          <div class="title"><h2>${EX[x.id].n}</h2><b class="num">${target(x)}</b></div>
+          <div class="about">${summary()}</div></div></div>
+      <div class="col"><div class="picker" role="group" aria-label="Esercizi in ordine">${picker}</div>
+        <div class="tabs">${tabs}</div>${panel}</div></div></main>${startDock()}`;
+  },
+  settings() {
+    const sw = (key, name) => `<button class="switch" role="switch" data-act="switch" data-v="${key}" aria-checked="${state[key]}">${name}<i></i></button>`;
+    return `<main class="scroll">${topBar("Impostazioni")}<div class="split">
+      <div class="col"><h2>Tema</h2>${chips("segment", [["dark", "Scuro"], ["light", "Chiaro"], ["auto", "Automatico"]], state.theme, "theme", "Tema")}</div>
+      <div class="switches">${sw("sound", "Suoni")}${sw("voice", "Voce")}${sw("vibration", "Vibrazione")}</div></div></main>`;
+  },
+  history() {
+    const rows = [["Oggi, 07:40", 0, 693], ["Sabato 19, 18:05", 6, 781], ["Giovedì 17, 07:35", 9, 492],
+      ["Martedì 15, 19:20", 4, 757], ["Domenica 13, 10:00", 11, 1243], ["Venerdì 11, 07:30", 3, 408]];
+    return `<main class="scroll">${topBar("Storico")}<div class="list">${rows.map(([date, i, ran]) => {
+      const w = WORKOUTS[i], segments = timeline(w.blocks, w.rest), done = ran >= total(segments);
+      return `<div class="entry"><div class="title"><h2>${w.name}</h2><b class="num">${mmss(ran)}</b></div>
+        ${strip(segments, total(segments), ran)}
+        <div class="meta"><span class="muted">${date}</span><span>${done ? "Completato" : "Interrotto"}</span></div></div>`;
+    }).join("")}</div></main>`;
+  },
+  minutes() {
+    const r = suggest();
+    const segments = sugSegments(r);
+    return `<main class="scroll">${topBar("Ho X minuti")}<div class="split"><div class="col">
+      <div class="dial"><button data-act="min" data-v="-1" aria-label="Un minuto in meno">−</button>
+        <output class="num" aria-label="Minuti">${state.minutes}</output>
+        <button data-act="min" data-v="1" aria-label="Un minuto in più">+</button></div>
+      ${chips("quick", [10, 15, 20, 25, 30].map((m) => [m, m]), state.minutes, "minset", "Minuti")}
+      ${chips("words", CAT_OPTIONS, state.sugCat, "sugcat", "Categoria")}</div>
+      <div class="result"><h2>${r.w.name}</h2>
+        <span class="line">${mmss(r.sec)} in ${r.rounds.join(" + ")} giri${Math.abs(r.sec - state.minutes * 60) > 120 ? ", fuori di oltre 2 minuti" : ""}</span>
+        ${strip(segments)}
+        <button class="primary" data-act="go" data-v="pre">Apri</button></div></div></main>`;
+  },
+};
+
+/** Come suggest.ts: workout pronto più vicino, con i giri adattati. */
+function suggest() {
+  let best = null;
+  for (const w of WORKOUTS.filter((x) => state.sugCat === "all" || x.cat === state.sugCat))
+    for (let i = 2; i <= 100; i++) {
+      const rounds = w.blocks.map((b) => Math.min(Math.max(Math.round((b.rounds * i) / 20), 1), 20));
+      const sec = duration(w.blocks.map((b, k) => ({ ...b, rounds: rounds[k] })), w.rest);
+      const dist = Math.abs(sec - state.minutes * 60);
+      const gap = rounds.reduce((n, r, k) => n + Math.abs(r - w.blocks[k].rounds), 0);
+      if (!best || dist < best.dist || (dist === best.dist && gap < best.gap)) best = { w, rounds, sec, dist, gap };
+    }
+  return best;
+}
+const target = (s) => (EX[s.id].t ? `${s.v} s` : `${s.v} volte`);
+function stepper(label, value, key) {
+  return `<div class="stepper"><span>${label}</span><button data-act="step" data-v="${key}:-1" aria-label="${label}: meno">−</button>
+    <output class="num">${value}</output><button data-act="step" data-v="${key}:1" aria-label="${label}: più">+</button></div>`;
+}
+const targetStepper = (i) => stepper(EX[state.plan[i].id].t ? "Secondi" : "Ripetizioni", state.plan[i].v, `ex${i}`);
+const roundSteppers = () => stepper("Giri", state.rounds, "rounds") + stepper("Riposo tra giri (s)", state.rest, "rest")
+  + stepper("Riposo tra esercizi (s)", state.stepRest, "stepRest");
+function summary() {
+  const segments = timeline([{ rounds: state.rounds, steps: state.plan }], state.rest, state.stepRest);
+  return `<div class="sum"><b class="num">${mmss(total(segments))}</b><span>${state.rounds} giri da ${state.plan.length} esercizi</span></div>
+    ${strip(segments)}`;
+}
+const startDock = () => `<div class="dock"><button class="primary grow" data-act="start">${ICON.play}Inizia</button></div>`;
+
+/* ---------- Render e azioni ---------- */
+const app = document.getElementById("app");
+function render() {
+  const key = state.screen === "home" ? `home${state.homeVar.toUpperCase()}`
+    : state.screen === "pre" ? `pre${state.preVar.toUpperCase()}` : state.screen;
+  const scrolled = [...app.querySelectorAll(".scroll, .col")].map((e) => e.scrollTop);
+  const same = app.dataset.key === key;
+  app.innerHTML = SCREENS[key]();
+  app.dataset.key = key;
+  if (same) app.querySelectorAll(".scroll, .col").forEach((e, i) => (e.scrollTop = scrolled[i] || 0));
+  drawFigures(performance.now());
+  renderLab();
+}
+function setTheme(theme) {
+  state.theme = theme;
+  document.documentElement.dataset.theme = theme;
+}
+let timer;
+function countdown(first = state.plan[0].id) {
+  const box = document.createElement("div");
+  box.className = "countdown";
+  box.setAttribute("role", "timer");
+  app.appendChild(box);
+  let n = 3;
+  const tick = () => {
+    if (n === 0) return render();
+    box.innerHTML = `<b class="num">${n--}</b><h2>${EX[first].n}</h2>`;
+    timer = setTimeout(tick, 1000);
+  };
+  tick();
+}
+function act(name, v) {
+  clearTimeout(timer);
+  if (name === "go") { state.screen = v; state.open = -1; }
+  if (name === "cat") state.cat = v;
+  if (name === "dur") state.dur = v;
+  if (name === "open") state.open = state.open === +v ? -1 : +v;
+  if (name === "params") state.params = !state.params;
+  if (name === "sel") state.sel = +v;
+  if (name === "tab") state.tab = v;
+  if (name === "theme") setTheme(v);
+  if (name === "switch") state[v] = !state[v];
+  if (name === "min") state.minutes = Math.min(60, Math.max(5, state.minutes + +v));
+  if (name === "minset") state.minutes = +v;
+  if (name === "sugcat") state.sugCat = v;
+  if (name === "start") return countdown(v);
+  if (name === "jump") return app.querySelector(".jump").scrollIntoView({ block: "start" });
+  if (name === "step") {
+    const [key, dir] = v.split(":");
+    const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
+    if (key === "rounds") state.rounds = clamp(state.rounds + +dir, 1, 20);
+    else if (key === "rest") state.rest = clamp(state.rest + 5 * dir, 0, 600);
+    else if (key === "stepRest") state.stepRest = clamp(state.stepRest + 5 * dir, 0, 300);
+    else {
+      const s = state.plan[+key.slice(2)];
+      s.v = EX[s.id].t ? clamp(s.v + 5 * dir, 5, 600) : clamp(s.v + +dir, 1, 200);
+    }
+  }
+  render();
+}
+app.addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-act]");
+  if (b) act(b.dataset.act, b.dataset.v);
+});
+app.addEventListener("change", (e) => {
+  if (e.target.matches("select[data-act]")) act(e.target.dataset.act, e.target.value);
+});
+
+const lab = document.getElementById("lab");
+function renderLab() {
+  const left = lab.scrollLeft;
+  lab.innerHTML = "";
+  const mk = (label, on, fn) => {
+    const b = document.createElement("button");
+    b.textContent = label;
+    b.setAttribute("aria-pressed", on);
+    b.onclick = () => { clearTimeout(timer); fn(); render(); };
+    lab.appendChild(b);
+  };
+  const sep = () => lab.appendChild(document.createElement("i"));
+  mk("Scuro", state.theme === "dark", () => setTheme("dark"));
+  mk("Chiaro", state.theme === "light", () => setTheme("light"));
+  sep();
+  const at = (screen, key, v) => () => { state.screen = screen; if (key) state[key] = v; state.open = -1; };
+  const on = (screen, key, v) => state.screen === screen && (!key || state[key] === v);
+  for (const [label, screen, key, v] of [["Home C", "home", "homeVar", "c"], ["Home D", "home", "homeVar", "d"], ["Tutti (D)", "all"],
+    ["Prima A", "pre", "preVar", "a"], ["Prima B", "pre", "preVar", "b"], ["Impostazioni", "settings"],
+    ["Storico", "history"], ["Ho X minuti", "minutes"]])
+    mk(label, on(screen, key, v), at(screen, key, v));
+  lab.scrollLeft = left;
+}
+
+document.fonts.ready.then(() => {
+  render();
+  if (!still) (function loop(t) { drawFigures(t); requestAnimationFrame(loop); })(0);
+});
+</script>
+</body>
+</html>

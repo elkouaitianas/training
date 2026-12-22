@@ -1,0 +1,337 @@
+/* Prima della partenza, variante A (prototypes/screens-lab). Colori solo dai token. */
+.prestart {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: 0.015em;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+.prestart :is(h1, h2, h3, p, ol, ul) {
+  margin: 0;
+}
+
+.prestart button {
+  box-sizing: border-box;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+}
+
+.prestart button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.prestart button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.prestart svg {
+  display: block;
+}
+
+.pre-scroll {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 12px max(16px, calc(50% - 22rem)) 20px;
+  overflow-y: auto;
+}
+
+.pre-scroll > * {
+  flex: none;
+}
+
+.pre-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pre-bar h1 {
+  flex: 1;
+  min-width: 0;
+  font-size: 2.25rem;
+  font-weight: 900;
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+
+.prestart .pre-back {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-left: -12px;
+  border-radius: 12px;
+}
+
+.pre-back svg {
+  width: 26px;
+  height: 26px;
+}
+
+.pre-split,
+.pre-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.pre-col > * {
+  flex: none;
+}
+
+.pre-sum {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 12px;
+}
+
+.pre-sum b {
+  font-size: 4.5rem;
+  font-weight: 900;
+  line-height: 0.9;
+  font-variant-numeric: tabular-nums;
+}
+
+.pre-sum span {
+  font-size: 1.35rem;
+}
+
+.pre-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 1rem;
+}
+
+.pre-legend span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pre-legend span::before {
+  content: '';
+  width: 12px;
+  height: 5px;
+}
+
+.pre-legend .pre-legend-work::before {
+  height: 12px;
+  background: var(--work);
+}
+
+.pre-legend-change::before {
+  background: var(--prep);
+}
+
+.pre-legend-rest::before {
+  background: var(--rest);
+}
+
+.pre-row {
+  border-top: 2px solid var(--band);
+}
+
+.prestart .pre-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 68px;
+  padding: 6px 0;
+  text-align: left;
+}
+
+.pre-col:first-child .pre-head {
+  min-height: 56px;
+}
+
+.pre-thumb {
+  flex: none;
+  width: 68px;
+  height: 52px;
+}
+
+.pre-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+.pre-head b {
+  font-size: 1.5rem;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.pre-chevron {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  transition: transform 0.2s;
+}
+
+.pre-head[aria-expanded='true'] .pre-chevron {
+  transform: rotate(180deg);
+}
+
+.pre-body,
+.pre-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pre-body {
+  padding-bottom: 16px;
+}
+
+.pre-body h3 {
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.pre-body :is(ol, ul) {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-left: 20px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.pre-preview {
+  height: 136px;
+  border-bottom: 8px solid var(--band);
+}
+
+/* La linea sotto l'anteprima fa da tappetino. */
+.pre-preview .figure-mat,
+.pre-thumb .figure-mat {
+  display: none;
+}
+
+.pre-stepper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+}
+
+.pre-stepper span {
+  flex: 1;
+  line-height: 1.1;
+}
+
+.pre-stepper output {
+  min-width: 52px;
+  text-align: center;
+  font-size: 2rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.prestart .pre-stepper button {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  font-size: 1.8rem;
+  font-weight: 800;
+  line-height: 1;
+  background: var(--btn);
+}
+
+.pre-dock {
+  flex: none;
+  display: flex;
+  padding: 10px max(16px, calc(50% - 22rem)) 12px;
+  border-top: 2px solid var(--band);
+}
+
+.prestart .pre-start {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 60px;
+  border-radius: 8px;
+  font-size: 1.75rem;
+  font-weight: 900;
+  color: var(--onaccent);
+  background: var(--work);
+}
+
+.pre-start svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Orizzontale basso (es. 640x360): due colonne che scorrono da sole. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .pre-scroll {
+    gap: 8px;
+    padding-top: 10px;
+    padding-bottom: 0;
+    overflow: hidden;
+  }
+
+  .pre-bar h1 {
+    font-size: 1.8rem;
+  }
+
+  .pre-scroll > .pre-split {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    grid-template-rows: minmax(0, 1fr);
+    column-gap: 24px;
+  }
+
+  .pre-col {
+    gap: 8px;
+    min-height: 0;
+    padding-bottom: 12px;
+    overflow-y: auto;
+  }
+
+  .pre-sum b {
+    font-size: 2.75rem;
+  }
+
+  .pre-sum span {
+    font-size: 1.1rem;
+  }
+
+  .pre-dock {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pre-chevron {
+    transition: none;
+  }
+}

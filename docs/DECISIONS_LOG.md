@@ -61,3 +61,10 @@ Stati: **APPROVATA** (decisa dall'utente), **PROPOSTA** (in attesa dell'utente),
 | D-054 | 2026-12-21 | La sessione Claude può fare push su `coordination/state`, solo tramite gli script di coordinamento, solo fast-forward, mai forzato e mai unito ad altri branch | Utente | APPROVATA |
 | D-055 | 2026-12-21 | Le correzioni della PR #3 (T-104) e della PR #5 (coordinamento) dopo il FAIL del Reviewer le fa Claude | Utente | APPROVATA |
 | D-056 | 2026-12-21 | T-401 avviato da Codex con specifica propria: prenotazione rispettata; il Reviewer verifica anche la specifica contro requisiti e architettura al round 1 | Utente | APPROVATA |
+| D-057 | 2026-12-21 | Giro e tempo della schermata esercizio (REQ-RUN-01) usano un nuovo colore attenuato opaco con contrasto ≥ 7:1 in entrambi i temi. REQ-RUN-02 invariato. `--soft` resta per la decorazione | Utente | APPROVATA |
+| D-058 | 2026-12-21 | Browser minimo: Chrome 123 o successivo (funzione CSS `light-dark()` usata dai temi, T-401) | Utente | APPROVATA |
+| D-059 | 2026-12-21 | Se il browser non comunica il tema del sistema, il tema automatico usa lo scuro (regola proposta in T-401) | Utente | APPROVATA |
+| D-060 | 2026-12-21 | Precisazioni di T-701 al piano dei contenuti (`CONTENT_PLAN.md` v1.1): lati alternati, affondo basso, varianti facilitate, nomi in italiano dei workout, durate calcolate. Approvate dall'utente con Codex (PR #15) | Utente | APPROVATA |
+| D-061 | 2026-12-21 | Un esercizio saltato con Salta non conta tra gli esercizi completati del riepilogo e dello storico (REQ-RUN-15, REQ-HIST-01) | Utente | APPROVATA |
+| D-062 | 2026-12-21 | Bozze T-501 approvate: Home C ("Ho X minuti" in grande, poi filtri ed elenco; REQ-HOME-01 invariato), Prima della partenza A; impostazioni, storico e "Ho X minuti" come in bozza. Inizia di "Ho X minuti" porta a Prima della partenza con il workout proposto. Passaggio futuro a Home D possibile con modifica di REQ-HOME-01 | Utente | APPROVATA |
+| D-063 | 2026-12-21 | Descrizioni dei 12 workout di T-703 approvate come proposte (commit aca35e8) | Utente | APPROVATA |

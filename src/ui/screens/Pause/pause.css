@@ -1,0 +1,87 @@
+/* Pausa del layout "Tappetino" (prototypes/layout-lab-3). Colori solo dai token del tema. */
+.pause {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px max(22px, calc(50% - 20rem)) 22px;
+  overflow-y: auto;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+.pause-title {
+  margin: 0;
+  font-size: clamp(2.4rem, 12vmin, 4.6rem);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.pause-meta {
+  margin: 0 0 auto;
+  font-size: clamp(1.1rem, 4.8vmin, 1.6rem);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.pause-button {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 48px;
+  min-height: 64px;
+  border: 2px solid currentColor;
+  border-radius: 16px;
+  font: inherit;
+  font-size: clamp(1.2rem, 5vmin, 1.6rem);
+  font-weight: 700;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.pause-primary {
+  border-color: transparent;
+  color: var(--onaccent);
+  background: var(--work);
+}
+
+.pause-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.pause-quiet {
+  min-height: 52px;
+  border: 0;
+  color: var(--muted);
+}
+
+.pause-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pause-confirm h2 {
+  margin: 0;
+  font-size: clamp(1.4rem, 6vmin, 2.2rem);
+  text-align: center;
+}
+
+@media (max-height: 420px) {
+  .pause {
+    gap: 8px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+
+  .pause-confirm {
+    gap: 8px;
+  }
+}
