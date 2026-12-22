@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-22 09:42 UTC · **29/42 integrati** · 5 disponibili · 0 inattivi
+Aggiornamento del 2026-12-22 09:42 UTC · **29/43 integrati** · 5 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -46,9 +46,9 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M7 · T-703 | [#23](https://github.com/elkouaitianas/training/issues/23) | DONE | claude-dev-703-a | T-702 | CORE · 12 workout |
 | M7 · T-704 | — | TODO | — | T-702 | Tu · Ascolto dei nomi parlati sul telefono |
 | M8 · T-801 | [#28](https://github.com/elkouaitianas/training/issues/28) | DONE | claude-dev-801-a | T-502 | CORE · PWA&#58; manifest, icone, service worker, offline |
-| M8 · T-802 | — | TODO | — | T-001, T-002, T-101, T-102, T-103, T-104, T-105, T-201, T-202, T-203, T-301, T-302, T-401, T-402, T-403, T-404, T-405, T-501, T-502, T-503, T-504, T-505, T-506, T-601, T-602, T-701, T-702, T-703, T-704, T-801, T-901, T-902, T-903, T-904, T-905, T-906, T-907, T-908, T-909 | TEST · Suite E2E completa, viewport, visivi, accessibilità di base |
+| M8 · T-802 | — | TODO | — | T-001, T-002, T-101, T-102, T-103, T-104, T-105, T-201, T-202, T-203, T-301, T-302, T-401, T-402, T-403, T-404, T-405, T-501, T-502, T-503, T-504, T-505, T-506, T-601, T-602, T-701, T-702, T-703, T-704, T-801, T-901, T-902, T-903, T-904, T-905, T-906, T-907, T-908, T-909, T-910 | TEST · Suite E2E completa, viewport, visivi, accessibilità di base |
 | M8 · T-803 | — | TODO | — | T-801 | Tu + Opus · Checklist manuale su Android |
-| M8 · T-804 | — | TODO | — | T-001, T-002, T-101, T-102, T-103, T-104, T-105, T-201, T-202, T-203, T-301, T-302, T-401, T-402, T-403, T-404, T-405, T-501, T-502, T-503, T-504, T-505, T-506, T-601, T-602, T-701, T-702, T-703, T-704, T-801, T-802, T-803, T-901, T-902, T-903, T-904, T-905, T-906, T-907, T-908, T-909 | REVIEWER · Validazione finale |
+| M8 · T-804 | — | TODO | — | T-001, T-002, T-101, T-102, T-103, T-104, T-105, T-201, T-202, T-203, T-301, T-302, T-401, T-402, T-403, T-404, T-405, T-501, T-502, T-503, T-504, T-505, T-506, T-601, T-602, T-701, T-702, T-703, T-704, T-801, T-802, T-803, T-901, T-902, T-903, T-904, T-905, T-906, T-907, T-908, T-909, T-910 | REVIEWER · Validazione finale |
 | M9 · T-901 | — | TODO | — | — | UI · Token blu, carattere e componente Livello |
 | M9 · T-902 | — | TODO | — | — | ANIM · Figura a capsule con zona accesa |
 | M9 · T-903 | — | TODO | — | T-901, T-902 | UI · Nuova grafica&#58; allenamento, pausa, riepilogo |
@@ -58,6 +58,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M9 · T-907 | — | TODO | — | T-903, T-904, T-905, T-906 | CORE · Icona blu e pulizia del vecchio stile |
 | M9 · T-908 | — | TODO | — | — | CORE · Scale, livello e scelta della variante |
 | M9 · T-909 | — | TODO | — | T-908 | CORE · Salvataggio e backup di livello e scelte |
+| M9 · T-910 | — | TODO | — | T-902, T-908 | ANIM · Esercizi nuovi, gruppo 1&#58; forza |
 
 ## Consegne
 
