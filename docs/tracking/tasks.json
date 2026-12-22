@@ -1924,7 +1924,8 @@
       "T-911",
       "T-912",
       "T-913",
-      "T-914"
+      "T-914",
+      "T-915"
     ],
     "status": "TODO",
     "owner": null,
@@ -2019,7 +2020,8 @@
       "T-911",
       "T-912",
       "T-913",
-      "T-914"
+      "T-914",
+      "T-915"
     ],
     "status": "TODO",
     "owner": null,
@@ -2498,6 +2500,29 @@
       "T-910",
       "T-911"
     ],
+    "status": "TODO",
+    "owner": null,
+    "developer": null,
+    "reviewer": null,
+    "completedBy": null,
+    "integratedBy": null,
+    "rounds": 0,
+    "updatedAt": null,
+    "issue": null,
+    "branch": null,
+    "commit": null,
+    "pr": null,
+    "checkpoint": null,
+    "reason": null,
+    "review": null,
+    "history": []
+  },
+  {
+    "id": "T-915",
+    "title": "Conto iniziale di 10 s e niente schermo intero nell'app installata",
+    "role": "CORE",
+    "milestone": "M9",
+    "deps": [],
     "status": "TODO",
     "owner": null,
     "developer": null,
