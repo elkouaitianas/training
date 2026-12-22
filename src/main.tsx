@@ -7,6 +7,12 @@ import './ui/theme/tokens.css';
 
 applyTheme();
 
+// Solo nella build: il service worker rende l'app installabile e offline.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  // Se la registrazione fallisce, l'app funziona comunque in rete.
+  void navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {});
+}
+
 const root = document.getElementById('root');
 if (!root) {
   throw new Error('Elemento radice non trovato');
