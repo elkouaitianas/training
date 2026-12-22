@@ -7,8 +7,7 @@ import '../Home/chips.css';
 import './settings.css';
 
 export interface SettingsScreenProps {
-  /** `null` finché le impostazioni salvate non sono lette. */
-  settings: Settings | null;
+  settings: Settings;
   /** Per i nomi delle scelte personali. */
   catalog: Catalog;
   onChange: (patch: Partial<Settings>) => void;
@@ -207,44 +206,40 @@ export function SettingsScreen({
   return (
     <main className="l-page l-empty">
       <TopBar title="Impostazioni" onBack={onBack} />
-      {settings && (
-        <>
-          <Levels settings={settings} catalog={catalog} onChange={onChange} />
-          <section>
-            <h2 className="set-title">Tema</h2>
-            <div className="set-chips" role="group" aria-label="Tema">
-              {THEMES.map(([value, name]) => (
-                <button
-                  key={value}
-                  type="button"
-                  className="level-chip"
-                  aria-pressed={value === settings.theme}
-                  onClick={() => onChange({ theme: value })}
-                >
-                  {name}
-                </button>
-              ))}
-            </div>
-          </section>
-          <section>
-            <h2 className="set-title">Durante l’allenamento</h2>
-            {SWITCHES.map(([key, name]) => (
-              <button
-                key={key}
-                type="button"
-                className="switch"
-                role="switch"
-                aria-checked={settings[key]}
-                onClick={() => onChange({ [key]: !settings[key] })}
-              >
-                {name}
-                <i aria-hidden="true" />
-              </button>
-            ))}
-          </section>
-          <Backup onExport={onExport} onImport={onImport} />
-        </>
-      )}
+      <Levels settings={settings} catalog={catalog} onChange={onChange} />
+      <section>
+        <h2 className="set-title">Tema</h2>
+        <div className="set-chips" role="group" aria-label="Tema">
+          {THEMES.map(([value, name]) => (
+            <button
+              key={value}
+              type="button"
+              className="level-chip"
+              aria-pressed={value === settings.theme}
+              onClick={() => onChange({ theme: value })}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+      </section>
+      <section>
+        <h2 className="set-title">Durante l’allenamento</h2>
+        {SWITCHES.map(([key, name]) => (
+          <button
+            key={key}
+            type="button"
+            className="switch"
+            role="switch"
+            aria-checked={settings[key]}
+            onClick={() => onChange({ [key]: !settings[key] })}
+          >
+            {name}
+            <i aria-hidden="true" />
+          </button>
+        ))}
+      </section>
+      <Backup onExport={onExport} onImport={onImport} />
     </main>
   );
 }

@@ -131,9 +131,8 @@ describe('Impostazioni', () => {
     expect(screen.queryByText(/scelte personali|annulla/i)).toBeNull();
   });
 
-  it('REQ-SET-01: prima della lettura non mostra scelte; Indietro funziona', () => {
-    const { onBack } = show({ settings: null });
-    expect(screen.queryByRole('switch')).toBeNull();
+  it('REQ-SET-01: Indietro funziona', () => {
+    const { onBack } = show();
     fireEvent.click(button('Indietro'));
     expect(onBack).toHaveBeenCalledTimes(1);
   });

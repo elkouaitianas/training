@@ -9,6 +9,7 @@ import {
   createHistoryRepo,
   createSettingsRepo,
   DEFAULT_SETTINGS,
+  exportBackup,
   openDatabase,
   type HistoryRepo,
 } from '../storage';
@@ -562,5 +563,237 @@ describe('App', () => {
     await androidBack();
     click('Vedi esercizi');
     expect(document.querySelector('.pre-list')).toHaveTextContent('Squat del gambero');
+  });
+
+  describe('lettura delle impostazioni lenta', () => {
+    const SAVED = { level: 'avanzato', chosen: ['squat-con-salto', 'sconosciuto'] } as const;
+    /**
+     * La prima lettura (con `all`, ogni lettura) resta in attesa finché non si chiama `answer`;
+     * le altre sono vere.
+     */
+    async function hold({ all = false } = {}) {
+      await settingsRepo().update({ level: SAVED.level, chosen: [...SAVED.chosen] });
+      const db = openDatabase();
+      const table = Object.getPrototypeOf(Object.getPrototypeOf(db.settings)) as typeof db.settings;
+      const real = table.toArray as (this: unknown) => Promise<unknown[]>;
+      let release!: () => void;
+      let refuse!: (error: Error) => void;
+      const gate = new Promise<void>((resolve, reject) => {
+        release = resolve;
+        refuse = reject;
+      });
+      let calls = 0;
+      const spy = vi.spyOn(table, 'toArray').mockImplementation(function (this: typeof table) {
+        const rows = () => real.call(this);
+        if (calls++ && !all) return rows() as ReturnType<typeof table.toArray>;
+        // La risposta in ritardo ha i dati di quando è stata chiesta.
+        const early = rows();
+        return gate.then(() => early) as ReturnType<typeof table.toArray>;
+      });
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      render(<App history={history} feedback={feedback} />);
+      return {
+        spy,
+        answer: async () => {
+          vi.useRealTimers();
+          await act(async () => release());
+          await settled();
+        },
+        fail: async () => {
+          vi.useRealTimers();
+          await act(async () => refuse(new Error('no')));
+          await settled();
+        },
+      };
+    }
+    const wait = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
+    const busy = () => document.querySelector('[aria-busy]') !== null;
+    const levelButton = () => screen.getByRole('button', { name: /^Livello:/ }).ariaLabel;
+    afterEach(() => {
+      vi.useRealTimers();
+      vi.restoreAllMocks();
+    });
+
+    it('REQ-HOME-01 / REQ-LEV-01: mai risolta: dopo 2 secondi valori iniziali e Inizia', async () => {
+      await hold();
+      await wait(1999);
+      expect(busy()).toBe(true);
+      await wait(1);
+      expect(busy()).toBe(false);
+      expect(levelButton()).toBe('Livello: Principiante');
+      expect(screen.getByRole('button', { name: 'Inizia' })).toBeEnabled();
+    });
+
+    it('REQ-LEV-01: lenta ma entro 2 secondi: solo il livello salvato', async () => {
+      const read = await hold();
+      await wait(1500);
+      expect(busy()).toBe(true);
+      await read.answer();
+      expect(levelButton()).toBe('Livello: Avanzato');
+    });
+
+    it('REQ-LEV-01: in ritardo, senza cambi: si applicano i valori salvati', async () => {
+      const read = await hold();
+      await wait(2000);
+      await read.answer();
+      expect(levelButton()).toBe('Livello: Avanzato');
+    });
+
+    it('REQ-LEV-01 / REQ-SET-01: in ritardo, dopo un cambio: non si applica nulla', async () => {
+      const read = await hold();
+      await wait(2000);
+      click('Impostazioni');
+      fireEvent.click(screen.getByRole('switch', { name: 'Suoni' }));
+      await read.answer();
+      expect(screen.getByRole('button', { name: 'Principiante' })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+      expect(screen.getByRole('switch', { name: 'Suoni' })).toHaveAttribute(
+        'aria-checked',
+        'false',
+      );
+      expect(await settingsRepo().get()).toMatchObject({ ...SAVED, sound: false });
+    });
+
+    it('REQ-PRE-04: in ritardo, durante un allenamento: non si applica', async () => {
+      const read = await hold();
+      await wait(2000);
+      click('Inizia');
+      await read.answer();
+      expect(running()).toBe(true);
+      await backInSession();
+      click('Termina allenamento');
+      click('Sì, termina');
+      await act(async () => {});
+      await act(async () => {
+        click('Fine');
+        await vi.waitFor(() => expect(entry()).toBe('home'));
+      });
+      expect(levelButton()).toBe('Livello: Principiante');
+    });
+
+    it.each(['in ritardo', 'mai'])(
+      'REQ-LEV-02: scelte fatte senza lettura, risposta %s: quelle salvate restano',
+      async (when) => {
+        const read = await hold();
+        await wait(2000);
+        openList();
+        click(/Corpo intero rapido/);
+        const rows = () => document.querySelectorAll('.pre-head');
+        // Due scelte di seguito su scale diverse: ponte, poi plank.
+        fireEvent.click(rows()[2]!);
+        click(/^Più difficile/);
+        fireEvent.click(rows()[4]!);
+        click(/^Più difficile/);
+        expect(rows()[4]).toHaveTextContent('Scelta personale');
+        if (when === 'in ritardo') await read.answer();
+        else vi.useRealTimers();
+        await settled();
+        expect((await settingsRepo().get()).chosen).toEqual([
+          ...SAVED.chosen,
+          'camminata-dei-talloni',
+          'plank-tocco-spalle',
+        ]);
+      },
+    );
+
+    it('REQ-LEV-02: nella stessa scala vale la scelta nuova; le altre restano', async () => {
+      const read = await hold();
+      await wait(2000);
+      openList();
+      click(/Corpo intero rapido/);
+      fireEvent.click(document.querySelector('.pre-head')!);
+      click(/^Più difficile/);
+      await read.answer();
+      expect((await settingsRepo().get()).chosen).toEqual(['sconosciuto', 'squat-del-gambero']);
+    });
+
+    it('REQ-SET-01: se la lettura fallisce in ritardo, il cambio fatto resta', async () => {
+      const read = await hold();
+      await wait(2000);
+      await pickLevel('Intermedio');
+      await read.fail();
+      expect(levelButton()).toBe('Livello: Intermedio');
+    });
+
+    it('REQ-LEV-02: senza lettura, annullare una scelta nuova la toglie anche dal salvato', async () => {
+      await hold();
+      await wait(2000);
+      openList();
+      click(/Corpo intero rapido/);
+      fireEvent.click(document.querySelectorAll('.pre-head')[4]!);
+      click(/^Più difficile/);
+      vi.useRealTimers();
+      await androidBack();
+      await androidBack();
+      click('Impostazioni');
+      click('Annulla Plank con tocco spalle');
+      await settled();
+      expect((await settingsRepo().get()).chosen).toEqual(SAVED.chosen);
+    });
+
+    it('REQ-LEV-02: archivio fermo e poi sbloccato: le scritture seguono l’ordine dei cambi', async () => {
+      const read = await hold({ all: true });
+      await wait(2000);
+      openList();
+      click(/Corpo intero rapido/);
+      fireEvent.click(document.querySelector('.pre-head')!);
+      click(/^Più difficile/);
+      vi.useRealTimers();
+      await androidBack();
+      await androidBack();
+      click('Impostazioni');
+      click('Annulla Squat del gambero');
+      await read.answer();
+      read.spy.mockRestore();
+      // La scelta ha sostituito quella salvata della stessa scala, poi è stata annullata.
+      expect((await settingsRepo().get()).chosen).toEqual(['sconosciuto']);
+    });
+
+    it('REQ-DATA-02: dopo un’importazione, la lettura in ritardo non si applica', async () => {
+      const read = await hold();
+      await wait(2000);
+      vi.useRealTimers();
+      click('Impostazioni');
+      const backup = await exportBackup(openDatabase(), Date.now());
+      const data = JSON.parse(backup) as { settings: { level: string } };
+      data.settings.level = 'intermedio';
+      fireEvent.change(screen.getByLabelText('File di backup'), {
+        target: { files: [new File([JSON.stringify(data)], 'b.json')] },
+      });
+      click('Sì, importa');
+      await waitFor(() => expect(document.body).toHaveTextContent('Backup importato.'));
+      await read.answer();
+      expect(screen.getByRole('button', { name: 'Intermedio' })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+    });
+
+    it('REQ-LEV-02: letti i valori salvati, la scelta si scrive senza rileggerli', async () => {
+      const read = await hold();
+      await read.answer();
+      openList();
+      click(/Corpo intero rapido/);
+      fireEvent.click(document.querySelectorAll('.pre-head')[2]!);
+      read.spy.mockRejectedValueOnce(new Error('no'));
+      click(/^Più difficile/);
+      await settled();
+      expect((await settingsRepo().get()).chosen).toContain('ponte-su-una-gamba');
+    });
+
+    it('REQ-LEV-02: se la rilettura fallisce, le scelte salvate non si toccano', async () => {
+      const read = await hold();
+      await wait(2000);
+      openList();
+      click(/Corpo intero rapido/);
+      fireEvent.click(document.querySelector('.pre-head')!);
+      read.spy.mockRejectedValueOnce(new Error('no'));
+      click(/^Più difficile/);
+      vi.useRealTimers();
+      await settled();
+      expect((await settingsRepo().get()).chosen).toEqual(SAVED.chosen);
+    });
   });
 });

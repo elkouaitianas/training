@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { CATALOG, personalWorkouts, withTiming, workoutsAt } from '../content';
+import { choose } from '../domain/levels';
 import type { Catalog } from '../domain/model';
 import { createFeedback, DEFAULT_FEEDBACK_SETTINGS, type Feedback } from '../feedback';
 import {
@@ -22,6 +23,9 @@ import type { BackHandler } from '../ui/screens/Workout';
 import { applyTheme } from '../ui/theme';
 import { useNavigation } from './navigation';
 
+/** Oltre questa attesa della lettura, la Home parte con i valori iniziali. */
+const READ_TIMEOUT_MS = 2000;
+
 export interface AppProps {
   /** Gli allenamenti di un livello. */
   levelWorkouts?: typeof workoutsAt;
@@ -41,7 +45,7 @@ export function App({
   const [db] = useState(() => openDatabase());
   const [historyRepo] = useState(() => history ?? createHistoryRepo(db));
   const [settingsRepo] = useState(() => createSettingsRepo(db));
-  // `null` finché le impostazioni salvate non sono lette.
+  // `null` finché le impostazioni salvate non sono lette, per al massimo `READ_TIMEOUT_MS`.
   const [settings, setSettings] = useState<Settings | null>(null);
   // I segnali leggono le scelte a ogni evento: copia fuori dallo stato di React.
   const [live] = useState(() => {
@@ -49,8 +53,35 @@ export function App({
     return { get: () => current, set: (next: typeof current) => void (current = next) };
   });
   const [signals] = useState(() => feedback ?? createFeedback({ catalog, getSettings: live.get }));
+  const saved = useRef({
+    /** I valori salvati sono quelli mostrati: le scritture non possono perderne. */
+    shown: false,
+    /** L'utente ha cambiato qualcosa: una lettura in ritardo non si applica. */
+    touched: false,
+    inSession: false,
+    /** Coda delle scritture delle scelte fatte senza averle lette. */
+    merging: Promise.resolve(),
+  });
   useEffect(() => {
-    void settingsRepo.get().then(setSettings, () => setSettings(DEFAULT_SETTINGS));
+    saved.current.inSession = route.screen === 'session';
+  }, [route]);
+  useEffect(() => {
+    const fillDefaults = () => setSettings((now) => now ?? DEFAULT_SETTINGS);
+    const timer = setTimeout(fillDefaults, READ_TIMEOUT_MS);
+    void settingsRepo.get().then(
+      (read) => {
+        clearTimeout(timer);
+        const state = saved.current;
+        if (state.touched || state.inSession) return;
+        state.shown = true;
+        setSettings(read);
+      },
+      () => {
+        clearTimeout(timer);
+        fillDefaults();
+      },
+    );
+    return () => clearTimeout(timer);
   }, [settingsRepo]);
   useEffect(() => {
     if (!settings) return;
@@ -58,13 +89,33 @@ export function App({
     applyTheme(settings.theme);
   }, [live, settings]);
   const changeSettings = (patch: Partial<Settings>) => {
-    setSettings({ ...settings!, ...patch });
+    const before = settings!;
+    const state = saved.current;
+    state.touched = true;
+    setSettings({ ...before, ...patch });
+    const { chosen } = patch;
     // Se il salvataggio fallisce, la scelta vale fino alla chiusura.
-    void settingsRepo.update(patch).catch(() => {});
+    if (!chosen || state.shown) return void settingsRepo.update(patch).catch(() => {});
+    // Le scelte salvate non sono in memoria: l'elenco intero le cancellerebbe. Si rileggono e
+    // si applica solo il cambio. Se la lettura non riesce, non si scrive nulla.
+    state.merging = state.merging
+      .then(async () => {
+        const stored = (await settingsRepo.get()).chosen;
+        const removed = before.chosen.filter((id) => !chosen.includes(id));
+        const merged = chosen.reduce<readonly string[]>(
+          (list, id) => choose(list, id, catalog),
+          stored.filter((id) => !removed.includes(id)),
+        );
+        await settingsRepo.update({ chosen: merged });
+      })
+      .catch(() => {});
   };
   const importData = async (json: string) => {
     const result = await importBackup(db, json);
-    if (result.ok) setSettings(await settingsRepo.get());
+    if (result.ok) {
+      saved.current.touched = saved.current.shown = true;
+      setSettings(await settingsRepo.get());
+    }
     return result;
   };
   // Il solo calcolo degli allenamenti dell'utente, per tutte le schermate.

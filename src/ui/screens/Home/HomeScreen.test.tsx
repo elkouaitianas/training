@@ -677,6 +677,28 @@ describe('HomeScreen: livello', () => {
     expect(screen.queryByRole('button', { name: 'Chiudi' })).toBeNull();
   });
 
+  it('REQ-LEV-01 / REQ-NFR-05: cambiando pannello, il fuoco iniziale va sul contenuto nuovo', () => {
+    // Il browser mette il fuoco sul primo comando presente quando si apre il dialogo.
+    const focused: (string | null)[] = [];
+    vi.mocked(HTMLDialogElement.prototype.showModal).mockImplementation(function (
+      this: HTMLDialogElement,
+    ) {
+      this.open = true;
+      const first = this.querySelector('button')!;
+      focused.push(first.getAttribute('aria-label') ?? first.textContent);
+    });
+    show();
+    for (const name of [
+      'Livello: Principiante',
+      'allenarmi: cambia categoria',
+      'Livello: Principiante',
+    ]) {
+      press(name);
+      fireEvent.click(dialog());
+    }
+    expect(focused).toEqual(['Chiudi', 'Qualsiasi', 'Chiudi']);
+  });
+
   it('REQ-LEV-01: senza catalogo il livello si apre lo stesso', () => {
     show([]);
     press('Livello: Principiante');

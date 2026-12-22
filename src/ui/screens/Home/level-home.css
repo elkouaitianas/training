@@ -260,9 +260,10 @@
     min-width: 0;
   }
 
+  /* 255 px: barra, testi e pulsanti della colonna. Il numero prende il resto. */
   .home-minutes {
     margin-block: 8px 12px;
-    font-size: min(30dvh, 30vw);
+    font-size: min(max(30dvh, min(100dvh - 255px, 44dvh)), 30vw);
   }
 
   /* La figura sta sotto i pulsanti in alto a destra. */
@@ -299,7 +300,7 @@
 
   .home-minutes {
     margin-block: 2px 4px;
-    font-size: min(22dvh, 30vw);
+    font-size: min(max(22dvh, min(100dvh - 210px, 44dvh)), 30vw);
   }
 
   .home-page .home-say {

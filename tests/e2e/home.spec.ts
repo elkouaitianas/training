@@ -652,6 +652,7 @@ for (const [width, height, least] of [
   [640, 300, 72],
   [640, 360, 72],
   [800, 1280, 600],
+  [915, 412, 72],
   [1920, 1080, 400],
 ] as const) {
   for (const theme of ['light', 'dark'] as const) {
@@ -674,6 +675,10 @@ for (const [width, height, least] of [
         await expect(minutes(page)).toHaveCSS('font-size', '179.2px');
       if (width === 640 && height === 360)
         await expect(minutes(page)).toHaveCSS('margin-top', '8px');
+      // In orizzontale il numero si riduce solo quanto serve.
+      if (width === 640 && height === 300)
+        await expect(minutes(page)).toHaveCSS('font-size', '90px');
+      if (width === 915) await expect(minutes(page)).toHaveCSS('font-size', '157px');
       if (height > 600) return;
       // I nomi di `LONGEST` sono quelli di 20 minuti.
       await page.reload();
