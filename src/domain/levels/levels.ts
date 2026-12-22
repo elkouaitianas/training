@@ -81,20 +81,24 @@ export function resolveExercise(id: string, choice: LevelChoice, catalog: Catalo
 }
 
 /**
- * Il passo con la nuova variante. La quantità cambia solo se la variante non ammette la misura
- * del passo: allora si conserva la durata (ripetizioni al ritmo dell'esercizio che le conta).
+ * Il passo con la nuova variante. Se la variante non ammette la misura del passo, o il passo è a
+ * ripetizioni, la quantità conserva la durata (D-077): le ripetizioni seguono il ritmo della
+ * variante, a cicli interi. Un passo a tempo che resta a tempo non cambia.
  */
 function withVariant(step: Step, from: Exercise, to: Exercise): Step {
   const exerciseId = to.id;
-  if (to.measure === undefined || to.measure === step.kind) return { ...step, exerciseId };
-  if (step.kind === 'reps') {
-    const total = (step.reps * Math.round(from.secondsPerRep * 1000)) / 1000;
-    const seconds = Math.max(Math.round(total / 5) * 5, 10);
-    return { kind: 'time', exerciseId, seconds: Math.min(seconds, LIMITS.seconds.max) };
+  const kind = to.measure ?? step.kind;
+  if (step.kind === 'time' && kind === 'time') return { ...step, exerciseId };
+  // In millisecondi interi: niente errori di virgola mobile.
+  const ms =
+    step.kind === 'reps' ? step.reps * Math.round(from.secondsPerRep * 1000) : step.seconds * 1000;
+  if (kind === 'time') {
+    const seconds = Math.max(Math.round(ms / 5000) * 5, 10);
+    return { kind, exerciseId, seconds: Math.min(seconds, LIMITS.seconds.max) };
   }
   const unit = to.animation.repsPerCycle;
-  const reps = Math.round(step.seconds / to.secondsPerRep / unit) * unit;
-  return { kind: 'reps', exerciseId, reps: Math.min(Math.max(reps, unit), LIMITS.reps.max) };
+  const reps = Math.round(ms / (Math.round(to.secondsPerRep * 1000) * unit)) * unit;
+  return { kind, exerciseId, reps: Math.min(Math.max(reps, unit), LIMITS.reps.max) };
 }
 
 /**
