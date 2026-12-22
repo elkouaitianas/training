@@ -2435,21 +2435,21 @@
       "T-901",
       "T-902"
     ],
-    "status": "IN_REVIEW",
+    "status": "IN_PROGRESS",
     "owner": "claude-dev-905-a",
     "developer": "claude-dev-905-a",
-    "reviewer": null,
+    "reviewer": "claude-review-905-a",
     "completedBy": null,
     "integratedBy": null,
-    "rounds": 0,
-    "updatedAt": "2026-12-22T14:09:12.209Z",
+    "rounds": 1,
+    "updatedAt": "2026-12-22T14:20:58.869Z",
     "issue": 38,
     "branch": "claude/t-905",
     "commit": "4f31ccd42421f03827dcfa885daec95a80c921c7",
     "pr": null,
     "checkpoint": "Commit locale pronto, non pushato; suite verde",
-    "reason": null,
-    "review": null,
+    "reason": "Fuoco perso quando un pulsante si disattiva; test mancanti con due blocchi",
+    "review": "docs/reviews/T-905-r1.md",
     "history": [
       {
         "at": "2026-12-22T13:53:24.854Z",
@@ -2497,8 +2497,19 @@
         "from": "IN_PROGRESS",
         "to": "IN_REVIEW",
         "commit": "4f31ccd42421f03827dcfa885daec95a80c921c7"
+      },
+      {
+        "at": "2026-12-22T14:20:58.869Z",
+        "agent": "claude-review-905-a",
+        "command": "reject",
+        "from": "IN_REVIEW",
+        "reason": "Fuoco perso quando un pulsante si disattiva; test mancanti con due blocchi",
+        "to": "IN_PROGRESS",
+        "commit": "4f31ccd42421f03827dcfa885daec95a80c921c7",
+        "review": "docs/reviews/T-905-r1.md"
       }
-    ]
+    ],
+    "rejections": 1
   },
   {
     "id": "T-906",
