@@ -3112,21 +3112,21 @@
       "T-911",
       "T-916"
     ],
-    "status": "IN_REVIEW",
+    "status": "APPROVED",
     "owner": "claude-dev-912-a",
     "developer": "claude-dev-912-a",
-    "reviewer": null,
-    "completedBy": null,
+    "reviewer": "claude-review-912-a",
+    "completedBy": "claude-dev-912-a",
     "integratedBy": null,
-    "rounds": 1,
-    "updatedAt": "2026-12-22T18:13:42.000Z",
+    "rounds": 2,
+    "updatedAt": "2026-12-22T18:14:34.991Z",
     "issue": 51,
     "branch": "claude/t-912",
     "commit": "313c25375b0c755d443ed7b05a7d876633d3f89d",
     "pr": null,
     "checkpoint": "Correzioni r1 nel commit locale 313c25375b0c755d443ed7b05a7d876633d3f89d, pronto per la consegna",
     "reason": null,
-    "review": null,
+    "review": "docs/reviews/T-912-r2.md",
     "history": [
       {
         "at": "2026-12-22T17:47:43.670Z",
@@ -3201,6 +3201,15 @@
         "from": "IN_PROGRESS",
         "to": "IN_REVIEW",
         "commit": "313c25375b0c755d443ed7b05a7d876633d3f89d"
+      },
+      {
+        "at": "2026-12-22T18:14:34.991Z",
+        "agent": "claude-review-912-a",
+        "command": "approve",
+        "from": "IN_REVIEW",
+        "to": "APPROVED",
+        "commit": "313c25375b0c755d443ed7b05a7d876633d3f89d",
+        "review": "docs/reviews/T-912-r2.md"
       }
     ],
     "rejections": 1
