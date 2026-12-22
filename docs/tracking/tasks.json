@@ -3112,21 +3112,21 @@
       "T-911",
       "T-916"
     ],
-    "status": "IN_PROGRESS",
+    "status": "IN_REVIEW",
     "owner": "claude-dev-912-a",
     "developer": "claude-dev-912-a",
-    "reviewer": "claude-review-912-a",
+    "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 1,
-    "updatedAt": "2026-12-22T18:13:31.690Z",
+    "updatedAt": "2026-12-22T18:13:42.000Z",
     "issue": 51,
     "branch": "claude/t-912",
-    "commit": "b04687b3e68212fc3302dfb1394275203403c885",
+    "commit": "313c25375b0c755d443ed7b05a7d876633d3f89d",
     "pr": null,
     "checkpoint": "Correzioni r1 nel commit locale 313c25375b0c755d443ed7b05a7d876633d3f89d, pronto per la consegna",
-    "reason": "Descrizione W8 non vera e varianti facilitate mancanti in CONTENT_PLAN",
-    "review": "docs/reviews/T-912-r1.md",
+    "reason": null,
+    "review": null,
     "history": [
       {
         "at": "2026-12-22T17:47:43.670Z",
@@ -3193,6 +3193,14 @@
         "to": "IN_PROGRESS",
         "commit": "b04687b3e68212fc3302dfb1394275203403c885",
         "checkpoint": "Correzioni r1 nel commit locale 313c25375b0c755d443ed7b05a7d876633d3f89d, pronto per la consegna"
+      },
+      {
+        "at": "2026-12-22T18:13:42.000Z",
+        "agent": "claude-dev-912-a",
+        "command": "review",
+        "from": "IN_PROGRESS",
+        "to": "IN_REVIEW",
+        "commit": "313c25375b0c755d443ed7b05a7d876633d3f89d"
       }
     ],
     "rejections": 1
