@@ -1,0 +1,91 @@
+/* "Tutti gli allenamenti" (prototipo "Il livello"). Colori e carattere dai token `--l-*`. */
+.all-list {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  padding: 16px max(16px, calc(50% - 214px));
+  overflow-y: auto;
+  font-size: 17px;
+  line-height: 1.35;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.all-list :is(h1, p, ul) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.all-list header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.all-list h1 {
+  flex: 1;
+  min-width: 0;
+  font-size: 27px;
+  font-weight: 750;
+  line-height: 1.08;
+}
+
+.all-list :where(.all-close, .all-row) {
+  box-sizing: border-box;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+}
+
+.all-list :is(.all-close, .all-row):focus-visible {
+  outline: 3px solid var(--l-ink);
+  outline-offset: 3px;
+}
+
+.all-close {
+  flex: none;
+  min-width: 48px;
+  min-height: 48px;
+  font-weight: 650;
+  font-size: 18px;
+}
+
+/* La fila scorre in orizzontale; il margine interno lascia posto al contorno del fuoco. */
+.all-chips {
+  display: flex;
+  gap: 8px;
+  margin: 4px -16px 0;
+  padding: 6px 16px;
+  overflow-x: auto;
+  scroll-padding-inline: 16px;
+  scrollbar-width: none;
+}
+
+.all-list .all-empty {
+  padding: 16px 0;
+}
+
+.all-list .all-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 12px 0;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  text-align: left;
+}
+
+.all-figure {
+  flex: none;
+  width: 84px;
+  height: 64px;
+}
+
+.all-row b {
+  display: block;
+  font-size: 20px;
+  line-height: 1.2;
+}

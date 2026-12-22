@@ -1,23 +1,40 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, createEvent, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { Catalog, Category, Exercise, Workout } from '../../../domain/model';
-import { HOME_CHOICES, HomeScreen, type HomeScreenProps } from './HomeScreen';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { BodyFigure, cycleSeconds } from '../../../animation';
+import { CATALOG } from '../../../content';
+import type { Category, Workout } from '../../../domain/model';
+import { HOME_CHOICES, HomeScreen, levelOf, minutesAt, type HomeScreenProps } from './HomeScreen';
 
-afterEach(cleanup);
+const catalog = CATALOG.exercises;
+let frames: FrameRequestCallback[];
+let cancelled: number[];
 
-const exercise = (muscles: string[]) => ({ muscles, secondsPerRep: 2.5 }) as Exercise;
-const catalog: Catalog = {
-  squat: exercise(['Gambe', 'Glutei']),
-  plank: exercise(['Core', 'glutei']),
-};
+beforeEach(() => {
+  frames = [];
+  cancelled = [];
+  vi.stubGlobal('requestAnimationFrame', (loop: FrameRequestCallback) => frames.push(loop));
+  vi.stubGlobal('cancelAnimationFrame', (id: number) => cancelled.push(id));
+  // jsdom non ha i dialoghi modali.
+  HTMLDialogElement.prototype.showModal = vi.fn(function (this: HTMLDialogElement) {
+    this.open = true;
+  });
+  HTMLDialogElement.prototype.close = vi.fn(function (this: HTMLDialogElement) {
+    this.open = false;
+    this.dispatchEvent(new Event('close'));
+  });
+});
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
-function workout(id: string, over: Partial<Workout> = {}): Workout {
+function workout(id: string, category: Category, exerciseId = 'plank'): Workout {
   return {
     id,
     name: `Nome ${id}`,
-    description: `Descrizione ${id}`,
-    categories: ['core'],
+    description: 'd',
+    categories: [category],
     level: 'principiante',
     equipment: 'tappetino',
     countdownSec: 0,
@@ -25,226 +42,471 @@ function workout(id: string, over: Partial<Workout> = {}): Workout {
     blocks: [
       {
         rounds: 1,
-        steps: [{ kind: 'time', exerciseId: 'plank', seconds: 90 }],
+        steps: [{ kind: 'time', exerciseId, seconds: 90 }],
         restBetweenStepsSec: 0,
         restBetweenRoundsSec: 30,
       },
     ],
-    ...over,
   };
 }
 
-/** Workout di durata calcolata esatta: passi a tempo (max 600 s) e transizioni da 5 s. */
-function lasting(seconds: number, category: Category = 'core'): Workout {
-  const steps: Workout['blocks'][number]['steps'] = [];
-  for (let left = seconds; left > 0; left -= 5) {
-    const part = Math.min(left, 600);
-    steps.push({ kind: 'time', exerciseId: 'plank', seconds: part });
-    left -= part;
-    if (left === 0) break;
-  }
-  const base = workout(`s${seconds}`, { categories: [category] });
-  return { ...base, blocks: [{ ...base.blocks[0]!, steps }] };
-}
+const WORKOUTS = [workout('a', 'core'), workout('b', 'cardio', 'squat')];
 
-function show(workouts: Workout[], over: Partial<HomeScreenProps> = {}) {
-  const spies = { onOpen: vi.fn(), onHistory: vi.fn(), onSettings: vi.fn() };
-  function Home() {
-    const [choices, setChoices] = useState(over.choices ?? HOME_CHOICES);
+function show(
+  workouts: Workout[] = WORKOUTS,
+  { minutes = 20, category = HOME_CHOICES.category, categoryOpen = false } = {},
+) {
+  const spies = {
+    onChoose: vi.fn(),
+    onOpenCategory: vi.fn(),
+    onCloseCategory: vi.fn(),
+    onStart: vi.fn<HomeScreenProps['onStart']>(),
+    onDetails: vi.fn<HomeScreenProps['onDetails']>(),
+    onList: vi.fn(),
+    onHistory: vi.fn(),
+    onSettings: vi.fn(),
+  };
+  function Home({ open }: { open: boolean }) {
+    const [choices, setChoices] = useState({ minutes, category });
     return (
       <HomeScreen
+        {...spies}
         workouts={workouts}
         catalog={catalog}
         choices={choices}
-        scrollRef={{ current: { page: 0, list: 0 } }}
-        onChoose={(change) => setChoices({ ...choices, ...change })}
-        {...spies}
+        categoryOpen={open}
+        onChoose={(change) => {
+          spies.onChoose(change);
+          setChoices((now) => ({ ...now, ...change }));
+        }}
       />
     );
   }
-  render(<Home />);
-  return spies;
+  const view = render(<Home open={categoryOpen} />);
+  return {
+    ...spies,
+    unmount: view.unmount,
+    setOpen: (open: boolean) => view.rerender(<Home open={open} />),
+  };
 }
 
-const cards = () => [...document.querySelectorAll<HTMLElement>('.card')];
-const names = () => cards().map((c) => c.querySelector('.card-name')!.textContent);
-const choose = (label: string, value: string) =>
-  fireEvent.change(screen.getByRole('combobox', { name: label }), { target: { value } });
-const button = (name: string) => screen.getByRole('button', { name });
-const pick = () => document.querySelector<HTMLElement>('.pick')!;
-const options = (label: string) =>
-  [...screen.getByRole<HTMLSelectElement>('combobox', { name: label }).options].map((o) => o.text);
+const button = (name: string | RegExp) => screen.getByRole('button', { name });
+const press = (name: string | RegExp) => fireEvent.click(button(name));
+const less = '5 minuti in meno';
+const more = '5 minuti in più';
+const main = () => document.querySelector<HTMLElement>('main')!;
+const inMain = (selector: string) => [...main().querySelectorAll<HTMLElement>(selector)];
+/** Testo uguale nei due strati. */
+const both = (selector: string) => inMain(selector).map((el) => el.textContent);
+/** Frazione piena mostrata dallo strato sopra. */
+const fill = () => {
+  const clip = document.querySelector<HTMLElement>('.l-full')!.style.clipPath;
+  return 1 - parseFloat(clip.slice('inset('.length)) / 100;
+};
+const status = () => screen.getByRole('status').textContent;
+
+describe('levelOf / minutesAt', () => {
+  it('REQ-HOME-05: 42% a 10 minuti, 89% a 30, lineare', () => {
+    expect(levelOf(10)).toBeCloseTo(0.42, 10);
+    expect(levelOf(20)).toBeCloseTo(0.655, 10);
+    expect(levelOf(30)).toBeCloseTo(0.89, 10);
+  });
+
+  it('REQ-HOME-05: il colore sceglie passi di 5 minuti, tra 10 e 30', () => {
+    for (const minutes of [10, 15, 20, 25, 30]) expect(minutesAt(levelOf(minutes))).toBe(minutes);
+    // Arrotonda al passo più vicino, non per difetto né per eccesso.
+    expect(minutesAt(levelOf(12.4))).toBe(10);
+    expect(minutesAt(levelOf(12.6))).toBe(15);
+    expect(minutesAt(levelOf(27.4))).toBe(25);
+    expect(minutesAt(0.3)).toBe(10);
+    expect(minutesAt(0)).toBe(10);
+    expect(minutesAt(0.94)).toBe(30);
+    expect(minutesAt(1)).toBe(30);
+  });
+});
 
 describe('HomeScreen', () => {
-  it('REQ-HOME-04: la scheda mostra i sette campi', () => {
-    const base = workout('a');
-    show([
-      {
-        ...base,
-        name: 'Gambe base',
-        description: 'Gambe e glutei',
-        level: 'intermedio',
-        countdownSec: 3,
-        blocks: [
-          {
-            ...base.blocks[0]!,
-            rounds: 2,
-            steps: [
-              { kind: 'reps', exerciseId: 'squat', reps: 12 },
-              { kind: 'time', exerciseId: 'plank', seconds: 45 },
-            ],
-          },
-        ],
-      },
-    ]);
-    const card = within(cards()[0]!);
-    expect(card.getByText('Gambe base')).toBeInTheDocument();
-    // 3 + 30 + 5 + 45 + 25 + 5 + 30 + 5 + 45 = 193 s: 3 minuti.
-    expect(cards()[0]!.querySelector('.card-minutes')!.textContent).toBe('3 min');
-    expect(card.getByText('Gambe e glutei')).toBeInTheDocument();
-    expect(card.getByText('Gambe, glutei, core')).toBeInTheDocument();
-    expect(card.getByText('2 esercizi, livello intermedio, con tappetino')).toBeInTheDocument();
-    expect(cards()[0]!.querySelectorAll('rect')).toHaveLength(9);
-    expect(cards()[0]!.querySelector('svg')).toHaveAttribute('viewBox', '0 0 1500000 12');
-  });
-
-  it('REQ-HOME-04 / REQ-WK-05: minuti arrotondati, un esercizio, nessuna attrezzatura, livelli', () => {
-    show([workout('a', { equipment: 'nessuna' }), workout('b', { level: 'avanzato' })]);
-    expect(cards()[0]!.querySelector('.card-minutes')!.textContent).toBe('2 min');
-    expect(cards()[0]!).toHaveTextContent(
-      '1 esercizio, livello principiante, attrezzatura: nessuna',
-    );
-    expect(cards()[1]!).toHaveTextContent('1 esercizio, livello avanzato, con tappetino');
-  });
-
-  it('REQ-HOME-02: filtra per categoria, anche con più categorie', () => {
-    show([
-      workout('a', { categories: ['core'] }),
-      workout('b', { categories: ['cardio', 'full-body'] }),
-    ]);
-    expect(options('Filtra per categoria')).toEqual([
-      'Tutte le categorie',
-      'Full Body',
-      'Parte alta',
-      'Parte bassa',
-      'Core',
-      'Cardio',
-      'Mobilità',
-    ]);
-    expect(names()).toEqual(['Nome a', 'Nome b']);
-    choose('Filtra per categoria', 'full-body');
-    expect(names()).toEqual(['Nome b']);
-    choose('Filtra per categoria', 'mobilita');
-    expect(names()).toEqual([]);
-    expect(screen.getByText('Nessun allenamento. Cambia i filtri.')).toBeInTheDocument();
-    choose('Filtra per categoria', 'all');
-    expect(names()).toEqual(['Nome a', 'Nome b']);
-    expect(screen.queryByText('Nessun allenamento. Cambia i filtri.')).toBeNull();
-  });
-
-  it('REQ-HOME-03: 10–15 e 20–30 minuti, estremi compresi', () => {
-    show([599, 600, 900, 901, 1199, 1200, 1800, 1801].map((s) => lasting(s)));
-    expect(options('Filtra per durata')).toEqual(['Ogni durata', '10–15 min', '20–30 min']);
-    expect(names()).toHaveLength(8);
-    choose('Filtra per durata', 'short');
-    expect(names()).toEqual(['Nome s600', 'Nome s900']);
-    choose('Filtra per durata', 'long');
-    expect(names()).toEqual(['Nome s1200', 'Nome s1800']);
-    choose('Filtra per durata', 'all');
-    expect(names()).toHaveLength(8);
-  });
-
-  it('REQ-HOME-02 / REQ-HOME-03: i due filtri valgono insieme', () => {
-    show([lasting(600, 'core'), lasting(700, 'cardio'), lasting(1300, 'cardio')]);
-    choose('Filtra per categoria', 'cardio');
-    choose('Filtra per durata', 'short');
-    expect(names()).toEqual(['Nome s700']);
-  });
-
-  it('REQ-HOME-05 / REQ-SUG-01: "Ho X minuti" propone con suggest e adatta i giri', () => {
-    const { onOpen } = show([workout('a')]);
-    const title = () => screen.getByRole('heading', { level: 2 }).textContent;
-    expect(title()).toBe('Ho 20 minuti');
-    expect(
-      within(screen.getByRole('group', { name: 'Minuti' }))
-        .getAllByRole('button')
-        .map((b) => [b.textContent, b.getAttribute('aria-pressed')]),
-    ).toEqual([
-      ['10', 'false'],
-      ['15', 'false'],
-      ['20', 'true'],
-      ['25', 'false'],
-      ['30', 'false'],
-    ]);
-    // Giri da 1 a 5: 5 giri = 90 x 5 + 30 x 4 = 570 s (il più vicino a 20 minuti).
-    expect(pick()).toHaveTextContent('Nome a');
-    expect(pick()).toHaveTextContent('09:30');
-    // La striscia della proposta usa i giri adattati e la sua durata.
-    expect(pick().querySelectorAll('rect[data-kind="exercise"]')).toHaveLength(5);
-    expect(pick().querySelector('svg')).toHaveAttribute('viewBox', '0 0 570000 12');
-    fireEvent.click(pick());
-    fireEvent.click(button('Inizia'));
-    expect(onOpen).toHaveBeenCalledTimes(2);
-    for (const [proposed] of onOpen.mock.calls) {
-      expect(proposed).toMatchObject({ id: 'a', blocks: [{ rounds: 5 }] });
+  it('REQ-HOME-01 / REQ-HOME-05 / REQ-SUG-01: 20 minuti, proposta, colore', () => {
+    const { onStart, onDetails } = show();
+    expect(both('.home-minutes')).toEqual(['20', '20']);
+    expect(fill()).toBeCloseTo(levelOf(20), 6);
+    // 5 giri da 90 s e 4 riposi da 30 s: 570 s, il più vicino a 20 minuti.
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Nome a');
+    expect(both('.home-proposal p')).toEqual(['09:30', '09:30']);
+    expect(both('.home-word')).toEqual(['allenarmi', 'allenarmi']);
+    press('Inizia');
+    press('Vedi esercizi');
+    for (const spy of [onStart, onDetails]) {
+      expect(spy).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ id: 'a', blocks: [expect.objectContaining({ rounds: 5 })] }),
+      );
     }
   });
 
-  it('REQ-SUG-01: i minuti e la categoria facoltativa cambiano la proposta', () => {
-    const { onOpen } = show([lasting(600, 'core'), lasting(1500, 'cardio')]);
-    expect(options('Categoria (facoltativa)')[0]).toBe('Qualsiasi categoria');
-    fireEvent.click(button('10'));
-    expect(pick()).toHaveTextContent('Nome s600');
-    expect(button('10')).toHaveAttribute('aria-pressed', 'true');
-    fireEvent.click(button('25'));
-    expect(pick()).toHaveTextContent('Nome s1500');
-    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Ho 25 minuti');
-    choose('Categoria (facoltativa)', 'core');
-    expect(pick()).toHaveTextContent('Nome s600');
-    fireEvent.click(button('Inizia'));
-    expect(onOpen.mock.calls[0]![0].id).toBe('s600');
-    // La categoria della proposta non filtra l'elenco.
-    expect(names()).toHaveLength(2);
+  it('REQ-HOME-01 / REQ-HOME-06: elenco, storico e impostazioni', () => {
+    const { onList, onHistory, onSettings, onStart } = show();
+    press('Tutti gli allenamenti');
+    press('Storico');
+    press('Impostazioni');
+    for (const spy of [onList, onHistory, onSettings]) expect(spy).toHaveBeenCalledOnce();
+    expect(onStart).not.toHaveBeenCalled();
+  });
 
-    choose('Categoria (facoltativa)', 'mobilita');
-    expect(pick()).toHaveTextContent('Nessun allenamento in questa categoria.');
+  it('REQ-HOME-05: − e + cambiano di 5 e si fermano ai limiti', () => {
+    const { onChoose } = show(WORKOUTS, { minutes: 15 });
+    expect(button(less)).toHaveAttribute('aria-disabled', 'false');
+    press(less);
+    expect(both('.home-minutes')).toEqual(['10', '10']);
+    expect(fill()).toBeCloseTo(0.42, 6);
+    expect(button(less)).toHaveAttribute('aria-disabled', 'true');
+    press(less);
+    expect(onChoose.mock.calls).toEqual([[{ minutes: 10 }]]);
+
+    for (let i = 0; i < 4; i++) press(more);
+    expect(both('.home-minutes')).toEqual(['30', '30']);
+    expect(fill()).toBeCloseTo(0.89, 6);
+    expect(button(more)).toHaveAttribute('aria-disabled', 'true');
+    onChoose.mockClear();
+    press(more);
+    expect(onChoose).not.toHaveBeenCalled();
+    expect(button(less)).toHaveAttribute('aria-disabled', 'false');
+  });
+
+  it('REQ-HOME-05: le frecce su e giù valgono come + e −', () => {
+    show();
+    const key = (name: string) => {
+      const event = createEvent.keyDown(button('Inizia'), { key: name });
+      fireEvent(button('Inizia'), event);
+      return event.defaultPrevented;
+    };
+    expect(key('ArrowUp')).toBe(true);
+    expect(both('.home-minutes')).toEqual(['25', '25']);
+    expect(key('ArrowDown')).toBe(true);
+    expect(key('ArrowDown')).toBe(true);
+    expect(both('.home-minutes')).toEqual(['15', '15']);
+    expect(key('ArrowLeft')).toBe(false);
+    expect(both('.home-minutes')).toEqual(['15', '15']);
+  });
+
+  it('REQ-HOME-05: l’annuncio dice minuti e allenamento proposto', () => {
+    show([workout('a', 'core')], { category: 'core' });
+    expect(status()).toBe('20 minuti. Nome a');
+    press(more);
+    expect(status()).toBe('25 minuti. Nome a');
+    // Fuori da `Level`: c'è una sola volta.
+    expect(screen.getByRole('status').closest('.level')).toBeNull();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Home Workout');
+  });
+
+  it('REQ-SUG-01: categoria senza allenamenti: lo dice e disattiva Inizia', () => {
+    const { onStart, onDetails } = show(WORKOUTS, { category: 'mobilita' });
+    expect(both('.home-proposal p')).toEqual([
+      'Nessun allenamento in questa categoria.',
+      'Nessun allenamento in questa categoria.',
+    ]);
+    expect(status()).toBe('20 minuti. Nessun allenamento in questa categoria.');
+    expect(screen.queryByRole('heading', { level: 2, name: /Nome/ })).toBeNull();
+    expect(inMain('.home-stage svg')).toHaveLength(0);
     expect(button('Inizia')).toBeDisabled();
-    choose('Categoria (facoltativa)', 'all');
-    expect(button('Inizia')).toBeEnabled();
+    expect(button('Vedi esercizi')).toBeDisabled();
+    expect(button('Tutti gli allenamenti')).toBeEnabled();
+    press('Inizia');
+    press('Vedi esercizi');
+    expect(onStart).not.toHaveBeenCalled();
+    expect(onDetails).not.toHaveBeenCalled();
   });
 
-  it('REQ-HOME-01: un tocco su una scheda apre il workout originale', () => {
-    const second = workout('b');
-    const { onOpen } = show([workout('a'), second]);
-    fireEvent.click(cards()[1]!);
-    expect(onOpen).toHaveBeenCalledExactlyOnceWith(second);
-  });
-
-  it('REQ-HOME-05: "Tutti gli allenamenti" porta ai filtri e all\'elenco', () => {
-    const scroll = vi.fn();
-    show([workout('a')]);
-    const filters = document.querySelector<HTMLElement>('.filters')!;
-    filters.scrollIntoView = scroll;
-    fireEvent.click(button('Tutti gli allenamenti'));
-    expect(scroll).toHaveBeenCalledExactlyOnceWith({ block: 'start' });
-  });
-
-  it.each([[[workout('a')]], [[]]])('REQ-HOME-06: storico e impostazioni (%#)', (workouts) => {
-    const { onHistory, onSettings } = show(workouts);
-    fireEvent.click(button('Storico'));
-    expect(onHistory).toHaveBeenCalledOnce();
-    expect(onSettings).not.toHaveBeenCalled();
-    fireEvent.click(button('Impostazioni'));
-    expect(onSettings).toHaveBeenCalledOnce();
+  it('REQ-SUG-01: la categoria cambia proposta e parole', () => {
+    show(WORKOUTS, { category: 'cardio' });
+    expect(screen.getByRole('heading', { level: 2, name: 'Nome b' })).toBeInTheDocument();
+    expect(both('.home-word')).toEqual(['il cardio', 'il cardio']);
   });
 
   it('REQ-HOME-01: con il catalogo vuoto mostra uno stato vuoto chiaro', () => {
-    show([]);
+    const { onHistory, onSettings } = show([]);
     expect(screen.getByRole('heading', { name: 'Home Workout' })).toBeInTheDocument();
     expect(
       screen.getByText('Nessun allenamento disponibile. Il catalogo è in costruzione.'),
     ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Inizia' })).toBeNull();
-    expect(screen.queryAllByRole('combobox')).toHaveLength(0);
+    press('Storico');
+    press('Impostazioni');
+    expect(onHistory).toHaveBeenCalledOnce();
+    expect(onSettings).toHaveBeenCalledOnce();
+  });
+});
+
+describe('HomeScreen: figura', () => {
+  const paths = (root: ParentNode) =>
+    [...root.querySelectorAll('.home-stage path, .home-stage circle')].map((el) => el.outerHTML);
+  const expected = (exerciseId: string, seconds: number) => {
+    const exercise = catalog[exerciseId]!;
+    const { container, unmount } = render(
+      <div className="home-stage">
+        <BodyFigure
+          clip={exercise.animation}
+          phase={seconds / cycleSeconds(exercise.secondsPerRep, exercise.animation)}
+        />
+      </div>,
+    );
+    const found = paths(container);
+    unmount();
+    return found;
+  };
+  const tick = (now: number) => act(() => frames.at(-1)!(now));
+  const layers = () => inMain('.level > div').map(paths);
+
+  it('REQ-HOME-04 / REQ-UI-02: si muove, uguale nei due strati, e si ferma allo smontaggio', () => {
+    const { unmount } = show([workout('a', 'core', 'squat')]);
+    const start = layers();
+    expect(start[0]).toEqual(expected('squat', 0));
+    tick(5000);
+    tick(5700);
+    const later = layers();
+    expect(later[0]).toEqual(expected('squat', 0.7));
+    expect(later[1]).toEqual(later[0]);
+    expect(later[0]).not.toEqual(start[0]);
+    unmount();
+    expect(cancelled).toContain(frames.length);
+  });
+
+  it('REQ-NFR-05: con "riduci animazioni" la figura è ferma', () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query === '(prefers-reduced-motion: reduce)',
+    }));
+    show([workout('a', 'core', 'squat')]);
+    expect(frames).toHaveLength(0);
+    expect(layers()[0]).toEqual(expected('squat', 0));
+  });
+});
+
+describe('HomeScreen: trascinamento', () => {
+  const HEIGHT = 800;
+  const capture = vi.fn();
+  function setup(minutes = 20) {
+    const spies = show(WORKOUTS, { minutes });
+    Object.defineProperty(main(), 'clientHeight', { value: HEIGHT });
+    main().setPointerCapture = capture;
+    capture.mockClear();
+    return spies;
+  }
+  const finger = { pointerId: 7, isPrimary: true, button: 0 };
+  const down = (target: Element, y: number, over = {}) =>
+    fireEvent.pointerDown(target, { ...finger, clientY: y, ...over });
+  const move = (y: number, over = {}) =>
+    fireEvent.pointerMove(main(), { ...finger, clientY: y, ...over });
+  const up = (over = {}) => fireEvent.pointerUp(main(), { ...finger, ...over });
+  /** Il clic che il browser manda dopo un gesto del puntatore. */
+  const click = (target: Element) => fireEvent.click(target, { detail: 1 });
+  const dragging = () => main().hasAttribute('data-dragging');
+
+  it('REQ-HOME-05: sotto 8 px è un tocco: il pulsante scatta', () => {
+    const { onStart, onChoose } = setup();
+    down(button('Inizia'), 500);
+    move(493);
+    move(507);
+    expect(dragging()).toBe(false);
+    expect(fill()).toBeCloseTo(levelOf(20), 6);
+    up();
+    click(button('Inizia'));
+    expect(onStart).toHaveBeenCalledOnce();
+    expect(onChoose).not.toHaveBeenCalled();
+    expect(capture).not.toHaveBeenCalled();
+  });
+
+  it.each([492, 508])('REQ-HOME-05: 8 px (%i) è un trascinamento: il pulsante non scatta', (to) => {
+    const { onStart } = setup();
+    down(button('Inizia'), 500);
+    move(to);
+    expect(dragging()).toBe(true);
+    expect(capture).toHaveBeenCalledExactlyOnceWith(7);
+    up();
+    click(button('Inizia'));
+    expect(onStart).not.toHaveBeenCalled();
+    // Il clic successivo, da tastiera (`detail` 0), vale.
+    fireEvent.click(button('Inizia'));
+    expect(onStart).toHaveBeenCalledOnce();
+  });
+
+  it('REQ-HOME-05: dopo un trascinamento vale il tocco nuovo, e il clic da tastiera', () => {
+    const { onStart, onList } = setup();
+    down(button('Inizia'), 500);
+    move(400);
+    up();
+    fireEvent.click(button('Tutti gli allenamenti'));
+    expect(onList).toHaveBeenCalledOnce();
+    down(button('Inizia'), 500);
+    move(400);
+    up();
+    down(button('Inizia'), 500);
+    up();
+    click(button('Inizia'));
+    expect(onStart).toHaveBeenCalledOnce();
+  });
+
+  it('REQ-HOME-05: il colore segue il dito e al rilascio va al valore scelto', () => {
+    const { onChoose } = setup();
+    down(main(), 500);
+    // 40 px in su: +5% di colore, ancora 20 minuti.
+    move(460);
+    expect(fill()).toBeCloseTo(levelOf(20) + 0.05, 6);
+    expect(onChoose).not.toHaveBeenCalled();
+    expect(both('.home-minutes')).toEqual(['20', '20']);
+    move(420);
+    expect(fill()).toBeCloseTo(levelOf(20) + 0.1, 6);
+    expect(both('.home-minutes')).toEqual(['25', '25']);
+    expect(onChoose.mock.calls).toEqual([[{ minutes: 25 }]]);
+    up();
+    expect(dragging()).toBe(false);
+    expect(fill()).toBeCloseTo(levelOf(25), 6);
+    // Dopo il rilascio il movimento non conta più.
+    move(100);
+    expect(fill()).toBeCloseTo(levelOf(25), 6);
+  });
+
+  it('REQ-HOME-05: dopo la soglia il colore segue il dito anche vicino al punto di partenza', () => {
+    setup();
+    down(main(), 500);
+    move(460);
+    move(496);
+    expect(fill()).toBeCloseTo(levelOf(20) + 4 / HEIGHT, 6);
+  });
+
+  it('REQ-HOME-05: il colore si ferma a 30% e 94%, i minuti a 10 e 30', () => {
+    setup();
+    down(main(), 500);
+    move(-2000);
+    expect(fill()).toBeCloseTo(0.94, 6);
+    expect(both('.home-minutes')).toEqual(['30', '30']);
+    move(3000);
+    expect(fill()).toBeCloseTo(0.3, 6);
+    expect(both('.home-minutes')).toEqual(['10', '10']);
+    up();
+    expect(fill()).toBeCloseTo(0.42, 6);
+  });
+
+  it('REQ-HOME-05: trascinamento e pulsanti danno lo stesso stato', () => {
+    setup();
+    press(more);
+    const buttons = [both('.home-minutes'), fill(), status()];
+    press(less);
+    down(main(), 500);
+    move(500 - (levelOf(25) - levelOf(20)) * HEIGHT);
+    up();
+    expect([both('.home-minutes'), fill(), status()]).toEqual(buttons);
+  });
+
+  it('REQ-HOME-05: pointercancel chiude il gesto e il colore va al valore', () => {
+    setup();
+    down(main(), 500);
+    move(380);
+    fireEvent.pointerCancel(main(), finger);
+    expect(dragging()).toBe(false);
+    expect(fill()).toBeCloseTo(levelOf(25), 6);
+    move(100);
+    expect(both('.home-minutes')).toEqual(['25', '25']);
+  });
+
+  it('REQ-HOME-05: un solo dito alla volta, e solo il pulsante principale', () => {
+    const { onChoose } = setup();
+    down(main(), 500, { isPrimary: false, pointerId: 8 });
+    move(100, { pointerId: 8 });
+    down(main(), 500, { button: 2 });
+    move(100);
+    expect(onChoose).not.toHaveBeenCalled();
+    down(main(), 500);
+    down(main(), 100, { isPrimary: false, pointerId: 8 });
+    move(100, { pointerId: 8 });
+    expect(onChoose).not.toHaveBeenCalled();
+    move(420);
+    up({ pointerId: 8 });
+    expect(dragging()).toBe(true);
+    up();
+    expect(dragging()).toBe(false);
+  });
+
+  it('REQ-UI-02: la pressione si vede nei due strati e finisce col gesto', () => {
+    setup();
+    const pressed = () => inMain('[data-pressed]').map((el) => el.getAttribute('data-key'));
+    for (const [name, key] of [
+      ['Storico', 'history'],
+      ['Impostazioni', 'settings'],
+      [/cambia categoria/, 'category'],
+      [less, 'less'],
+      [more, 'more'],
+      ['Inizia', 'start'],
+      ['Vedi esercizi', 'details'],
+      ['Tutti gli allenamenti', 'list'],
+    ] as const) {
+      down(button(name), 500);
+      const found = pressed();
+      // La barra e i pulsanti hanno il gemello nello strato sopra.
+      expect(found.filter((k) => k === key).length).toBeGreaterThanOrEqual(
+        key === 'history' || key === 'settings' ? 0 : 2,
+      );
+      up();
+      expect(pressed()).toEqual([]);
+    }
+    down(button('Inizia'), 500);
+    expect(pressed()).toEqual(['start', 'start']);
+    move(400);
+    expect(pressed()).toEqual([]);
+  });
+});
+
+describe('HomeScreen: categoria', () => {
+  const dialog = () => document.querySelector('dialog')!;
+  const word = () => document.querySelector<HTMLElement>('.l-empty .home-word')!;
+
+  it('REQ-SUG-01: la parola apre il pannello, fuori da Level', () => {
+    const { onOpenCategory, setOpen } = show();
+    press('allenarmi: cambia categoria');
+    expect(onOpenCategory).toHaveBeenCalledOnce();
+    expect(word()).toHaveAttribute('aria-haspopup', 'dialog');
+    expect(dialog().open).toBe(false);
+    setOpen(true);
+    expect(dialog().showModal).toHaveBeenCalledOnce();
+    expect(dialog().closest('main')).toBeNull();
+    expect(screen.getByRole('dialog', { name: 'Per cosa ti alleni?' })).toBe(dialog());
+    expect(
+      [...dialog().querySelectorAll('button')].map((b) => [b.textContent, b.ariaPressed]),
+    ).toEqual([
+      ['Qualsiasi', 'true'],
+      ['Full Body', 'false'],
+      ['Parte alta', 'false'],
+      ['Parte bassa', 'false'],
+      ['Core', 'false'],
+      ['Cardio', 'false'],
+      ['Mobilità', 'false'],
+    ]);
+  });
+
+  it('REQ-SUG-01: la scelta cambia categoria, chiude e rende il fuoco alla parola', () => {
+    const { onChoose, onCloseCategory } = show(WORKOUTS, { categoryOpen: true });
+    press('Cardio');
+    expect(onChoose).toHaveBeenCalledExactlyOnceWith({ category: 'cardio' });
+    expect(dialog().open).toBe(false);
+    expect(onCloseCategory).toHaveBeenCalledOnce();
+    expect(word()).toHaveFocus();
+    expect(both('.home-word')).toEqual(['il cardio', 'il cardio']);
+    expect(screen.getByRole('heading', { level: 2, name: 'Nome b' })).toBeInTheDocument();
+  });
+
+  it('REQ-SUG-01: lo sfondo chiude, il pannello no', () => {
+    const { onCloseCategory, onChoose } = show(WORKOUTS, { categoryOpen: true });
+    fireEvent.click(screen.getByRole('heading', { name: 'Per cosa ti alleni?' }));
+    expect(dialog().open).toBe(true);
+    fireEvent.click(dialog());
+    expect(dialog().open).toBe(false);
+    expect(onCloseCategory).toHaveBeenCalledOnce();
+    expect(onChoose).not.toHaveBeenCalled();
+  });
+
+  it('REQ-HOME-06: chiuso da Indietro (cronologia): non chiede un altro passo indietro', () => {
+    const { onCloseCategory, setOpen } = show(WORKOUTS, { categoryOpen: true });
+    setOpen(false);
+    expect(dialog().open).toBe(false);
+    expect(onCloseCategory).not.toHaveBeenCalled();
+    expect(word()).toHaveFocus();
   });
 });

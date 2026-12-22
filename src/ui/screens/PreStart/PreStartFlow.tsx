@@ -18,6 +18,11 @@ export interface PreStartFlowProps {
   onStart?: () => void;
   /** La sessione vi scrive che cosa fa il tasto Indietro. */
   backRef?: RefObject<BackHandler | null>;
+  /**
+   * Parte subito, senza la schermata dei dettagli ("Inizia" della Home). Vale solo al montaggio,
+   * che deve avvenire dentro il tocco (`flushSync`).
+   */
+  direct?: boolean;
 }
 
 /** Prima della partenza, poi allenamento. Le modifiche valgono solo per questa volta. */
@@ -29,9 +34,10 @@ export function PreStartFlow({
   onExit,
   onStart,
   backRef,
+  direct = false,
 }: PreStartFlowProps) {
   const [edited, setEdited] = useState(workout);
-  const [started, setStarted] = useState(false);
+  const [started, setStarted] = useState(direct);
   const [reducedMotion] = useState(prefersReducedMotion);
 
   if (started) {

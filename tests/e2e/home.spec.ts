@@ -1,42 +1,66 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
-import { createServer, type Plugin, type ViteDevServer } from 'vite';
 
 const sizes = [
   [360, 640],
+  [390, 780],
   [640, 360],
   [800, 1280],
   [1920, 1080],
 ] as const;
 
-test("REQ-HOME-01: all'apertura c'è subito la home, senza schermate intermedie", async ({
-  page,
-}) => {
+const title = (page: Page) => page.getByRole('heading', { level: 1 });
+const proposal = (page: Page) => page.getByRole('heading', { level: 2 });
+const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+const word = (page: Page) => page.getByRole('button', { name: /cambia categoria/ });
+const minutes = (page: Page) => page.locator('.l-empty .home-minutes');
+const entry = (page: Page) => page.evaluate(() => (history.state as { screen: string }).screen);
+/** Frazione piena dello strato sopra, dallo stile calcolato. */
+const fill = (page: Page) =>
+  page
+    .locator('.l-full')
+    .evaluate((el) => 1 - parseFloat(getComputedStyle(el).clipPath.slice(6)) / 100);
+
+async function chooseCategory(page: Page, name: string) {
+  await word(page).click();
+  await page.getByRole('dialog').getByRole('button', { name }).click();
+  await expect(page.getByRole('dialog')).toBeHidden();
+}
+
+test("REQ-HOME-01: all'apertura c'è la proposta, senza schermate intermedie", async ({ page }) => {
   await page.goto('./');
-  await expect(page.locator('.card')).toHaveCount(12);
+  await expect(minutes(page)).toHaveText('20');
+  await expect(proposal(page)).toHaveText('Core avanzato');
+  await expect(button(page, 'Inizia')).toBeEnabled();
   await expect(page.getByRole('dialog')).toHaveCount(0);
+  // Il livello arriva con T-913: nessun controllo finto.
+  await expect(page.locator('main')).not.toContainText(/livello|principiante/i);
 });
 
-test('REQ-HOME-02 / REQ-HOME-03: i filtri sui 12 workout veri', async ({ page }) => {
+test('REQ-HOME-02 / REQ-HOME-03 / REQ-HOME-04: i filtri sui 12 workout veri', async ({ page }) => {
   await page.goto('./');
-  const names = page.locator('.card .card-name');
-  const category = page.getByRole('combobox', { name: 'Filtra per categoria' });
-  const duration = page.getByRole('combobox', { name: 'Filtra per durata' });
+  await button(page, 'Tutti gli allenamenti').click();
+  const names = page.locator('.all-row b');
+  await expect(names).toHaveCount(12);
+  await expect(page.locator('.all-row svg')).toHaveCount(12);
+  await expect(page.locator('.all-row').first()).toHaveText('Corpo intero rapido 12 minuti');
+  const category = page.getByRole('group', { name: 'Categoria' });
+  const duration = page.getByRole('group', { name: 'Durata' });
 
   for (const [value, expected] of [
-    ['full-body', ['Corpo intero rapido', 'Corpo intero completo']],
-    ['parte-alta', ['Braccia e spalle base', 'Parte alta forza']],
-    ['parte-bassa', ['Gambe base', 'Gambe di fuoco']],
-    ['core', ['Core breve', 'Core avanzato']],
-    ['cardio', ['Cardio base', 'Cardio HIIT']],
-    ['mobilita', ['Risveglio mobilità', 'Allungamento completo']],
+    ['Full Body', ['Corpo intero rapido', 'Corpo intero completo']],
+    ['Parte alta', ['Braccia e spalle base', 'Parte alta forza']],
+    ['Parte bassa', ['Gambe base', 'Gambe di fuoco']],
+    ['Core', ['Core breve', 'Core avanzato']],
+    ['Cardio', ['Cardio base', 'Cardio HIIT']],
+    ['Mobilità', ['Risveglio mobilità', 'Allungamento completo']],
   ] as const) {
-    await category.selectOption(value);
+    await category.getByRole('button', { name: value }).click();
     await expect(names).toHaveText([...expected]);
   }
 
-  await category.selectOption('all');
-  await duration.selectOption('short');
+  await category.getByRole('button', { name: 'Tutti' }).click();
+  await duration.getByRole('button', { name: '10–15 min' }).click();
   await expect(names).toHaveText([
     'Corpo intero rapido',
     'Braccia e spalle base',
@@ -45,7 +69,7 @@ test('REQ-HOME-02 / REQ-HOME-03: i filtri sui 12 workout veri', async ({ page })
     'Cardio base',
     'Risveglio mobilità',
   ]);
-  await duration.selectOption('long');
+  await duration.getByRole('button', { name: '20–30 min' }).click();
   await expect(names).toHaveText([
     'Corpo intero completo',
     'Parte alta forza',
@@ -54,232 +78,365 @@ test('REQ-HOME-02 / REQ-HOME-03: i filtri sui 12 workout veri', async ({ page })
     'Cardio HIIT',
     'Allungamento completo',
   ]);
-  await category.selectOption('core');
+  await category.getByRole('button', { name: 'Core' }).click();
   await expect(names).toHaveText(['Core avanzato']);
 });
 
-test('REQ-HOME-06: il tasto Indietro del telefono torna alla home', async ({ page }) => {
+test('REQ-HOME-06: il tasto Indietro del telefono torna alla home da ogni schermata', async ({
+  page,
+}) => {
   await page.goto('./');
-  for (const name of ['Storico', 'Impostazioni']) {
-    await page.getByRole('button', { name }).click();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
-    const back = await page.getByRole('button', { name: 'Indietro' }).boundingBox();
-    expect(Math.min(back!.width, back!.height)).toBeGreaterThanOrEqual(48);
-    await page.goBack();
-    await expect(page.getByRole('button', { name })).toBeVisible();
-  }
-});
-
-// Misure con dati fissi: un server Vite monta l'app con un catalogo di prova.
-const exercise = (...muscles: string[]) => ({ muscles, secondsPerRep: 2.5 });
-const catalog = {
-  squat: exercise('Gambe', 'Glutei'),
-  push: exercise('Petto', 'Spalle', 'Tricipiti'),
-  plank: exercise('Core'),
-};
-const workout = (
-  id: string,
-  name: string,
-  categories: string[],
-  level: string,
-  description: string,
-  rounds: number,
-) => ({
-  id,
-  name,
-  description,
-  categories,
-  level,
-  equipment: 'tappetino',
-  countdownSec: 3,
-  transitionSec: 5,
-  blocks: [
-    {
-      rounds,
-      steps: [
-        { kind: 'reps', exerciseId: 'squat', reps: 12 },
-        { kind: 'reps', exerciseId: 'push', reps: 8 },
-        { kind: 'time', exerciseId: 'plank', seconds: 30 },
-      ],
-      restBetweenStepsSec: 0,
-      restBetweenRoundsSec: 30,
-    },
-  ],
-});
-const workouts = [
-  workout(
-    'w1',
-    'Corpo intero rapido',
-    ['full-body'],
-    'principiante',
-    'Tutto il corpo in poco tempo',
-    6,
-  ),
-  workout('w2', 'Braccia e spalle base', ['parte-alta'], 'principiante', 'Spinta e postura', 7),
-  workout('w3', 'Allungamento completo', ['mobilita'], 'intermedio', 'Allungamento calmo', 13),
-];
-
-function harness(): Plugin {
-  const html = `<!doctype html><html lang="it"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
-<body><div id="root"></div>
-<script type="module" src="/@id/__x00__harness"></script></body></html>`;
-  return {
-    name: 'home-harness',
-    resolveId: (id) => (id.endsWith('__x00__harness') || id === '\0harness' ? '\0harness' : null),
-    load: (id) =>
-      id === '\0harness'
-        ? `import { createElement } from 'react';
-import { createRoot } from 'react-dom/client';
-import { App } from '/src/app/App.tsx';
-import { CATALOG } from '/src/content/index.ts';
-import '/src/ui/theme/fonts.css';
-import '/src/ui/theme/tokens.css';
-// "Prima della partenza" vuole un esercizio completo: i dati di prova si appoggiano a uno vero.
-const data = ${JSON.stringify({ workouts, catalog })};
-for (const [id, e] of Object.entries(data.catalog))
-  data.catalog[id] = { ...CATALOG.exercises.squat, name: id, ...e, id };
-createRoot(document.getElementById('root')).render(createElement(App, data));`
-        : null,
-    configureServer(server) {
-      server.middlewares.use((req, res, next) => {
-        if (!req.url?.endsWith('/__home')) return next();
-        void server.transformIndexHtml(req.url, html).then((page) => {
-          res.setHeader('content-type', 'text/html');
-          res.end(page);
-        });
-      });
-    },
-  };
-}
-
-/** Elementi visibili della home: nessuno deve uscire, tagliarsi o coprirne un altro. */
-function boxes(page: Page) {
-  return page.evaluate(() =>
-    [
-      ...document.querySelectorAll<HTMLElement>(
-        '.ask-title, .icon-button, .quick button, .pick, .go select, .start, .jump, .filters select, .card .card-name, .card-minutes, .card svg, .line',
-      ),
-    ].map((el) => {
-      const { left, top, right, bottom, width, height } = el.getBoundingClientRect();
-      let cut = el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0;
-      if (el instanceof HTMLSelectElement) {
-        // Il testo di un select non dà scrollWidth: si misura, con lo spazio per la freccia.
-        const style = getComputedStyle(el);
-        const context = document.createElement('canvas').getContext('2d')!;
-        context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-        context.letterSpacing = style.letterSpacing;
-        const text = context.measureText(el.selectedOptions[0]!.text).width;
-        cut = text > el.clientWidth - parseFloat(style.paddingLeft) * 2 - 16;
-      }
-      return {
-        name: `${el.className.toString() || el.tagName} ${el.textContent!.slice(0, 30)}`,
-        control: el.tagName === 'BUTTON' || el.tagName === 'SELECT',
-        ask: el.closest('.ask') !== null,
-        cut,
-        left,
-        top,
-        right,
-        bottom,
-        width,
-        height,
-      };
-    }),
-  );
-}
-
-test.describe('home con dati di prova', () => {
-  // Le dimensioni sono fissate dal test: basta un progetto, con un solo server.
-  test.skip(({ isMobile }) => isMobile, 'dimensioni impostate dal test');
-  test.describe.configure({ mode: 'serial' });
-
-  let server: ViteDevServer;
-  let url: string;
-  test.beforeAll(async () => {
-    server = await createServer({
-      plugins: [harness()],
-      logLevel: 'error',
-      optimizeDeps: { include: ['react', 'react-dom/client', 'react/jsx-dev-runtime'] },
-    });
-    await server.listen();
-    url = `${server.resolvedUrls!.local[0]}__home`;
-  });
-  test.afterAll(async () => {
-    await server.close();
-  });
-
-  for (const [width, height, selector] of [
-    [360, 640, '.home'],
-    [640, 360, '.home-col:not(.ask)'],
+  for (const [name, heading] of [
+    ['Storico', 'Storico'],
+    ['Impostazioni', 'Impostazioni'],
+    ['Tutti gli allenamenti', 'Tutti gli allenamenti'],
+    ['Vedi esercizi', 'Core avanzato'],
   ] as const) {
-    test(`REQ-HOME-01: Indietro ritrova l'elenco dov'era, ${width}x${height}`, async ({ page }) => {
-      await page.setViewportSize({ width, height });
-      await page.goto(url);
-      const list = page.locator(selector);
-      await page.locator('.card').last().scrollIntoViewIfNeeded();
-      const top = await list.evaluate((el) => el.scrollTop);
-      expect(top).toBeGreaterThan(0);
-      await page.locator('.card').last().click();
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Allungamento completo');
-      await page.goBack();
-      await expect(list).toHaveJSProperty('scrollTop', top);
+    await button(page, name).click();
+    await expect(title(page)).toHaveText(heading);
+    await page.goBack();
+    await expect(button(page, name)).toBeVisible();
+  }
+  await button(page, 'Tutti gli allenamenti').click();
+  await button(page, 'Chiudi').click();
+  await expect(minutes(page)).toHaveText('20');
+});
+
+test('REQ-HOME-01: elenco, dettagli, Indietro ritrova filtri e scorrimento; ricaricamento', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto('./');
+  await button(page, '5 minuti in più').click();
+  await button(page, 'Tutti gli allenamenti').click();
+  await page.getByRole('button', { name: '20–30 min' }).click();
+  const list = page.locator('main.all-list');
+  await page.locator('.all-row').last().scrollIntoViewIfNeeded();
+  const top = await list.evaluate((el) => el.scrollTop);
+  expect(top).toBeGreaterThan(0);
+  await page.locator('.all-row').last().click();
+  await expect(title(page)).toHaveText('Allungamento completo');
+  await page.goBack();
+  await expect(list).toHaveJSProperty('scrollTop', top);
+  await expect(button(page, '20–30 min')).toHaveAttribute('aria-pressed', 'true');
+  await page.goBack();
+  await expect(minutes(page)).toHaveText('25');
+
+  for (const name of ['Tutti gli allenamenti', 'Vedi esercizi', 'Storico']) {
+    await button(page, name).click();
+    await page.reload();
+    await expect(minutes(page)).toHaveText('20');
+    await expect.poll(() => entry(page)).toBe('home');
+  }
+});
+
+test('REQ-RUN-09 / REQ-PRE-04: Inizia dalla Home, Indietro, pausa, fine, Home, Avanti', async ({
+  page,
+}) => {
+  await page.goto('./');
+  await button(page, 'Inizia').click();
+  await expect(page.locator('.run-countdown .run-count')).toBeVisible();
+  for (let i = 0; i < 2; i++) {
+    await page.evaluate(() => history.back());
+    await expect(title(page)).toHaveText('In pausa');
+    await expect.poll(() => entry(page)).toBe('session');
+  }
+  await button(page, 'Termina allenamento').click();
+  await button(page, 'Sì, termina').click();
+  await button(page, 'Fine').click();
+  await expect(minutes(page)).toHaveText('20');
+  await expect.poll(() => entry(page)).toBe('home');
+  // "Avanti" non riapre l'allenamento: mostra i dettagli.
+  await page.goForward();
+  await expect(title(page)).toHaveText('Core avanzato');
+  await expect.poll(() => entry(page)).toBe('prestart');
+  await page.goBack();
+  await expect(minutes(page)).toHaveText('20');
+});
+
+test('REQ-RUN-09: elenco, dettagli, Inizia, fine: sempre alla Home', async ({ page }) => {
+  await page.goto('./');
+  await button(page, 'Tutti gli allenamenti').click();
+  await page.locator('.all-row', { hasText: 'Gambe base' }).click();
+  await button(page, 'Inizia').click();
+  await expect(page.locator('main.run')).toBeVisible();
+  await page.goBack();
+  await expect(title(page)).toHaveText('In pausa');
+  await button(page, 'Termina allenamento').click();
+  await button(page, 'Sì, termina').click();
+  await button(page, 'Fine').click();
+  await expect(minutes(page)).toHaveText('20');
+  await expect.poll(() => entry(page)).toBe('home');
+});
+
+test('REQ-SUG-01 / REQ-UI-02: il pannello è modale, si chiude e rende il fuoco', async ({
+  page,
+}) => {
+  await page.goto('./');
+  const dialog = page.getByRole('dialog', { name: 'Per cosa ti alleni?' });
+  // Ordine del fuoco.
+  for (const name of [
+    'Storico',
+    'Impostazioni',
+    'allenarmi: cambia categoria',
+    '5 minuti in meno',
+    '5 minuti in più',
+    'Inizia',
+    'Vedi esercizi',
+    'Tutti gli allenamenti',
+  ]) {
+    await page.keyboard.press('Tab');
+    await expect(button(page, name)).toBeFocused();
+  }
+  for (const close of ['Escape', 'Indietro', 'sfondo']) {
+    await word(page).focus();
+    await page.keyboard.press('Enter');
+    await expect(dialog).toBeVisible();
+    for (const chip of await dialog.getByRole('button').all()) {
+      const box = (await chip.boundingBox())!;
+      expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(48);
+    }
+    // Il resto della pagina non è raggiungibile.
+    const reachable = await page.locator('.level .l-empty .home-start').evaluate((el) => {
+      const before = document.activeElement;
+      (el as HTMLElement).focus();
+      const focused = document.activeElement !== before;
+      const { x, y, width, height } = el.getBoundingClientRect();
+      return focused || el.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+    });
+    expect(reachable).toBe(false);
+    if (close === 'Escape') await page.keyboard.press('Escape');
+    if (close === 'Indietro') await page.goBack();
+    if (close === 'sfondo') await page.mouse.click(5, 5);
+    await expect(dialog).toBeHidden();
+    await expect(word(page)).toBeFocused();
+    await expect.poll(() => page.evaluate(() => history.state)).toEqual({ screen: 'home' });
+  }
+});
+
+test('REQ-HOME-05: − e + da tastiera, fino ai limiti, con il colore', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./');
+  await expect.poll(() => fill(page)).toBeCloseTo(0.655, 3);
+  await button(page, '5 minuti in meno').focus();
+  for (let i = 0; i < 3; i++) await page.keyboard.press('Enter');
+  await expect(minutes(page)).toHaveText('10');
+  await expect.poll(() => fill(page)).toBeCloseTo(0.42, 3);
+  // Al limite il pulsante è disattivato ma tiene il fuoco.
+  await expect(button(page, '5 minuti in meno')).toBeDisabled();
+  await expect(button(page, '5 minuti in meno')).toBeFocused();
+  await button(page, '5 minuti in più').focus();
+  for (let i = 0; i < 5; i++) await page.keyboard.press('Space');
+  await expect(minutes(page)).toHaveText('30');
+  await expect.poll(() => fill(page)).toBeCloseTo(0.89, 3);
+  await expect(button(page, '5 minuti in più')).toBeDisabled();
+});
+
+test('REQ-NFR-05: con "riduci animazioni" figura ferma e colore senza scivolamento', async ({
+  page,
+}) => {
+  const figure = page.locator('.l-empty .home-stage svg');
+  const pose = () => figure.innerHTML();
+  await page.goto('./');
+  await expect(page.locator('.l-full')).toHaveCSS('transition-duration', '0.25s');
+  const first = await pose();
+  await expect.poll(pose).not.toBe(first);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.reload();
+  await expect(page.locator('.l-full')).toHaveCSS('transition-duration', '0s');
+  const still = await pose();
+  await page.waitForTimeout(400);
+  expect(await pose()).toBe(still);
+});
+
+test.describe('gesti con il dito', () => {
+  test.skip(({ hasTouch }) => !hasTouch, 'serve lo schermo tattile');
+
+  /** Tocco vero del browser: parte da `name`, va in su di `up` px e si alza. */
+  async function swipe(page: Page, name: string, up: number, steps = 6) {
+    const box = (await button(page, name).boundingBox())!;
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    const cdp = await page.context().newCDPSession(page);
+    const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', py?: number) =>
+      cdp.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: py === undefined ? [] : [{ x, y: py }],
+      });
+    await send('touchStart', y);
+    for (let i = 1; i <= steps && up !== 0; i++) await send('touchMove', y - (up * i) / steps);
+    await send('touchEnd');
+    await cdp.detach();
+  }
+
+  for (const name of ['Inizia', 'Vedi esercizi', 'Tutti gli allenamenti', '5 minuti in meno']) {
+    test(`REQ-HOME-05: trascinamento partito da "${name}": cambia i minuti e basta`, async ({
+      page,
+    }) => {
+      await page.goto('./');
+      const height = page.viewportSize()!.height;
+      await swipe(page, name, height * 0.15);
+      await expect(minutes(page)).toHaveText('25');
+      await expect(proposal(page)).toBeVisible();
+      await expect(page.locator('main.level-home')).toBeVisible();
+      await expect.poll(() => fill(page)).toBeCloseTo(0.89 - 0.47 / 4, 3);
+      await swipe(page, name, -height * 0.6);
+      await expect(minutes(page)).toHaveText('10');
+      expect(await entry(page)).toBe('home');
     });
   }
 
-  for (const theme of ['dark', 'light'] as const) {
-    for (const [width, height] of sizes) {
-      const id = `home-${theme}-${width}x${height}`;
-      test(`REQ-HOME-01 / REQ-HOME-04 / REQ-HOME-05 / REQ-HOME-06: ${id}`, async ({
-        page,
-      }, info) => {
-        await page.setViewportSize({ width, height });
-        await page.emulateMedia({ colorScheme: theme });
-        await page.goto(url);
-        await expect(page.locator('.card')).toHaveCount(3);
-        await page.evaluate(() => document.fonts.ready);
-        const path = info.outputPath(`${id}.png`);
-        await page.screenshot({ path });
-        await info.attach(id, { path, contentType: 'image/png' });
+  test('REQ-HOME-05 / REQ-HOME-01: un tocco breve su "Inizia" avvia', async ({ page }) => {
+    await page.goto('./');
+    await swipe(page, 'Inizia', 5, 1);
+    await expect(page.locator('.run-countdown .run-count')).toBeVisible();
+  });
 
-        const all = await boxes(page);
-        // 1 titolo, 2 icone, 5 minuti, proposta, categoria, Inizia, freccia, 2 filtri,
-        // 3 schede con 6 parti.
-        expect(all).toHaveLength(32);
-        for (const [i, a] of all.entries()) {
-          expect(a.width, a.name).toBeGreaterThan(0);
-          expect(a.left, `${a.name} a sinistra`).toBeGreaterThanOrEqual(0);
-          expect(a.right, `${a.name} a destra`).toBeLessThanOrEqual(width);
-          expect(a.cut, `${a.name} tagliato`).toBe(false);
-          if (a.control) {
-            expect(Math.min(a.width, a.height), a.name).toBeGreaterThanOrEqual(48);
-          }
-          // "Ho X minuti" si vede tutto senza scorrere (REQ-HOME-05).
-          if (a.ask) expect(a.bottom, `${a.name} in basso`).toBeLessThanOrEqual(height);
-          for (const b of all.slice(i + 1)) {
-            const overlap =
-              Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 &&
-              Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5;
-            expect(overlap, `${a.name} sopra ${b.name}`).toBe(false);
-          }
-        }
-        // L'elenco inizia già nella prima schermata (REQ-HOME-01).
-        const jump = (await page.locator('.jump').boundingBox())!;
-        expect(jump.y + jump.height).toBeLessThanOrEqual(height);
+  test('REQ-HOME-05 / REQ-UI-02: i pulsanti coperti dal colore rispondono', async ({ page }) => {
+    await page.goto('./');
+    await button(page, '5 minuti in più').tap();
+    await button(page, '5 minuti in più').tap();
+    await expect(minutes(page)).toHaveText('30');
+    await expect.poll(() => fill(page)).toBeCloseTo(0.89, 3);
+    // − e la categoria sono sotto il colore.
+    await button(page, '5 minuti in meno').tap();
+    await expect(minutes(page)).toHaveText('25');
+    await word(page).tap();
+    await expect(page.getByRole('dialog')).toBeVisible();
+  });
+});
 
-        // La freccia porta ai filtri; l'ultima scheda si raggiunge scorrendo.
-        await page.getByRole('button', { name: 'Tutti gli allenamenti' }).click();
-        await page.locator('.card').last().scrollIntoViewIfNeeded();
-        await expect(page.locator('.card').last()).toBeInViewport({ ratio: 1 });
-
-        // Inizia usa il colore del lavoro.
-        const colors = await page.locator('.start').evaluate((el) => {
-          const probe = document.createElement('span');
-          document.body.append(probe);
-          probe.style.color = 'var(--work)';
-          return [getComputedStyle(el).backgroundColor, getComputedStyle(probe).color];
-        });
-        expect(colors[0]).toBe(colors[1]);
-      });
+/** Testi e pulsanti della home: dentro lo schermo, interi, non coperti e non sovrapposti. */
+function problems(page: Page) {
+  return page.evaluate(() => {
+    const found: string[] = [];
+    const layer = document.querySelector('.l-empty:not(dialog)')!;
+    const nodes = [
+      ...layer.querySelectorAll<HTMLElement>(
+        'button, .home-say, .home-minutes, .home-steps span, h2, .home-proposal > p, .home-stage svg',
+      ),
+    ];
+    const boxes = nodes.map((el) => ({
+      el,
+      name: `${el.tagName} ${el.getAttribute('aria-label') ?? el.textContent!.slice(0, 30)}`,
+      r: el.getBoundingClientRect(),
+    }));
+    for (const { el, name, r } of boxes) {
+      if (r.width <= 0 || r.height <= 0) found.push(`${name}: vuoto`);
+      if (r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight)
+        found.push(`${name}: fuori schermo`);
+      if (el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0 && el.tagName !== 'DIV')
+        found.push(`${name}: tagliato`);
+      if (el.tagName === 'BUTTON') {
+        if (r.width < 48 || r.height < 48) found.push(`${name}: più piccolo di 48 px`);
+        const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+        if (!el.contains(hit)) found.push(`${name}: coperto`);
+      }
     }
+    for (const [i, a] of boxes.entries()) {
+      for (const b of boxes.slice(i + 1)) {
+        // La barra condivide la riga con "Ho", che è largo tutta la colonna.
+        if (a.el.contains(b.el) || b.el.contains(a.el) || /Storico|Impostazioni/.test(a.name))
+          continue;
+        const x = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
+        const y = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
+        if (x > 1 && y > 1) found.push(`${a.name} sopra ${b.name}`);
+      }
+    }
+    return found;
+  });
+}
+
+/** Contrasto WCAG tra testo e sfondo nei due strati. */
+function contrasts(page: Page) {
+  return page.evaluate(() => {
+    const light = (color: string) => {
+      const [r, g, b] = color
+        .match(/[\d.]+/g)!
+        .slice(0, 3)
+        .map((v) => {
+          const c = Number(v) / 255;
+          return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+        });
+      return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+    };
+    const ratio = (a: string, b: string) => {
+      const [hi, lo] = [light(a), light(b)].sort((x, y) => y - x);
+      return (hi! + 0.05) / (lo! + 0.05);
+    };
+    return [...document.querySelectorAll<HTMLElement>('.level > div')].flatMap((layer) => {
+      const start = getComputedStyle(layer.querySelector('.home-start')!);
+      const style = getComputedStyle(layer);
+      return [ratio(style.color, style.backgroundColor), ratio(start.color, start.backgroundColor)];
+    });
+  });
+}
+
+/** Nomi di allenamento e di categoria più lunghi. */
+const LONGEST = [
+  ['Parte alta', 'Braccia e spalle base'],
+  ['Mobilità', 'Allungamento completo'],
+  ['Parte bassa', 'Gambe base'],
+  ['Full Body', 'Corpo intero rapido'],
+] as const;
+
+for (const theme of ['dark', 'light'] as const) {
+  for (const [width, height] of sizes) {
+    const id = `home-${theme}-${width}x${height}`;
+    test(`REQ-HOME-01 / REQ-HOME-05 / REQ-HOME-06 / REQ-UI-01 / REQ-UI-02: ${id}`, async ({
+      page,
+    }, info) => {
+      test.skip(info.project.name !== 'Desktop Chrome', 'dimensioni impostate dal test');
+      await page.setViewportSize({ width, height });
+      await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
+      await page.goto('./');
+      await page.evaluate(() => document.fonts.ready);
+      const path = info.outputPath(`${id}.png`);
+      await page.screenshot({ path });
+      await info.attach(id, { path, contentType: 'image/png' });
+      expect(await problems(page)).toEqual([]);
+      for (const ratio of await contrasts(page)) expect(ratio).toBeGreaterThanOrEqual(7);
+
+      // Il colore è tutto lo schermo.
+      expect(await page.locator('.l-full').boundingBox()).toEqual({ x: 0, y: 0, width, height });
+
+      for (const [category, name] of LONGEST) {
+        await chooseCategory(page, category);
+        await expect(proposal(page)).toHaveText(name);
+        expect(await problems(page), category).toEqual([]);
+      }
+      // 15 minuti, Full Body: il nome più lungo della categoria.
+      await button(page, '5 minuti in meno').click();
+      await expect(proposal(page)).toHaveText('Corpo intero completo');
+      expect(await problems(page)).toEqual([]);
+
+      await button(page, 'Tutti gli allenamenti').click();
+      for (const control of await page.locator('main button').all()) {
+        const box = (await control.boundingBox())!;
+        expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(48);
+      }
+      for (const row of await page.locator('.all-row').all()) {
+        expect(await row.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+      }
+      expect(await page.locator('main').evaluate((el) => el.scrollWidth)).toBe(width);
+      await page.locator('.all-row').last().scrollIntoViewIfNeeded();
+      await expect(page.locator('.all-row').last()).toBeInViewport({ ratio: 1 });
+    });
+  }
+}
+
+test('REQ-HOME-05: il livello si misura sullo schermo anche se il contenuto è più alto', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 420 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./');
+  const content = await page
+    .locator('.l-empty .home-page')
+    .evaluate((el) => [el.scrollHeight, el.clientHeight]);
+  expect(content[0]).toBeGreaterThan(content[1]!);
+  for (const layer of ['.level > .l-empty', '.level > .l-full']) {
+    expect((await page.locator(layer).boundingBox())!.height).toBe(420);
   }
 });

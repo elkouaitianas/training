@@ -56,7 +56,7 @@ test('REQ-UI-01 / REQ-RUN-02: segue il sistema e rispetta la scelta esplicita', 
   await page.emulateMedia({ colorScheme: 'light' });
   await checkTheme(page, 'light');
 
-  await expect(page.locator('.card')).toHaveCount(12);
+  await expect(page.getByRole('button', { name: 'Inizia' })).toBeVisible();
   // Le impostazioni arriveranno in T-504. Applica lo stesso attributo della funzione.
   for (const choice of ['dark', 'light'] as const) {
     await root.evaluate((el, theme) => el.setAttribute('data-theme', theme), choice);
@@ -86,5 +86,14 @@ test('REQ-DATA-01: carica Big Shoulders Display dalla build locale', async ({ pa
     return loaded.map((face) => [face.status, face.weight]);
   });
   expect(fonts).toEqual([['loaded', '100 900']]);
-  expect(requests).toEqual([new URL('/training/fonts/BigShouldersDisplay.woff2', page.url()).href]);
+  // La Home usa il carattere di "Il livello" (D-068): anche questo viene dalla build.
+  await expect(page.locator('main.l-empty, main .l-empty')).toHaveCSS(
+    'font-family',
+    /^"Schibsted Grotesk"/,
+  );
+  expect(requests.sort()).toEqual(
+    ['BigShouldersDisplay', 'SchibstedGrotesk'].map(
+      (font) => new URL(`/training/fonts/${font}.woff2`, page.url()).href,
+    ),
+  );
 });

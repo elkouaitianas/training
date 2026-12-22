@@ -1,4 +1,7 @@
-/* Home C della bozza approvata (D-062). Colori solo dai token del tema. */
+/*
+ * Base di storico e impostazioni (D-062): pagina, intestazione, pulsante Indietro.
+ * La Home nuova ha i suoi stili in level-home.css.
+ */
 .home {
   position: fixed;
   inset: 0;
@@ -31,8 +34,7 @@
   margin: 0;
 }
 
-.home button,
-.home select {
+.home button {
   padding: 0;
   border: 0;
   font: inherit;
@@ -42,8 +44,7 @@
   cursor: pointer;
 }
 
-.home button:focus-visible,
-.home select:focus-visible {
+.home button:focus-visible {
   outline: 3px solid var(--ink);
   outline-offset: 2px;
 }
@@ -66,26 +67,10 @@
   white-space: nowrap;
 }
 
-.home-split,
-.home-col {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  min-width: 0;
-}
-
-.home-col.ask {
-  gap: 8px;
-}
-
 .ask-bar {
   display: flex;
   align-items: center;
   gap: 4px;
-}
-
-.ask-bar.end {
-  justify-content: flex-end;
 }
 
 .ask-title {
@@ -98,13 +83,6 @@
   font-weight: 900;
   line-height: 1;
   white-space: nowrap;
-}
-
-.ask-title b {
-  font-size: 4.75rem;
-  font-weight: 900;
-  line-height: 0.9;
-  font-variant-numeric: tabular-nums;
 }
 
 .home .icon-button {
@@ -120,8 +98,7 @@
   margin-left: -12px;
 }
 
-.icon-button svg,
-.jump svg {
+.icon-button svg {
   width: 26px;
   height: 26px;
   fill: none;
@@ -129,37 +106,6 @@
   stroke-width: 2.4;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-
-.quick {
-  display: flex;
-  justify-content: space-between;
-  gap: 4px;
-}
-
-.home .quick button {
-  min-width: 56px;
-  min-height: 48px;
-  padding: 0 12px;
-  border: 2px solid var(--band);
-  border-radius: 8px;
-}
-
-.home .quick button[aria-pressed='true'] {
-  border-color: var(--ink);
-  color: var(--bg);
-  background: var(--ink);
-  font-weight: 900;
-}
-
-.home .pick {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 4px;
-  width: 100%;
-  min-height: 52px;
-  text-align: left;
 }
 
 .card-head {
@@ -176,118 +122,16 @@
   line-height: 1.05;
 }
 
-.pick .card-name {
-  font-size: 1.4rem;
-}
-
-.pick-time {
-  font-size: 1.25rem;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
-.go,
-.filters {
-  display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  gap: 8px;
-}
-
-.filters {
-  grid-template-columns: 1.3fr 1fr;
-}
-
-.home select {
-  width: 100%;
-  min-width: 0;
-  min-height: 52px;
-  padding: 0 8px;
-  border: 2px solid var(--band);
-  border-radius: 8px;
-  background: var(--bg);
-}
-
-.home option {
-  color: var(--ink);
-  background: var(--bg);
-}
-
-.home .start {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-height: 60px;
-  padding: 0 16px;
-  border-radius: 8px;
-  color: var(--onaccent);
-  background: var(--work);
-  font-size: 1.75rem;
-  font-weight: 900;
-}
-
-.start svg {
-  width: 20px;
-  height: 20px;
-  fill: currentColor;
-}
-
-.home .jump {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  width: 100%;
-  min-height: 48px;
-  border-top: 2px solid var(--band);
-  font-size: 1.75rem;
-  font-weight: 900;
-  text-align: left;
-}
-
 .list {
   display: flex;
   flex-direction: column;
-}
-
-.home .card {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  width: 100%;
-  padding: 12px 0;
-  border-top: 2px solid var(--band);
-  text-align: left;
-}
-
-.card-minutes {
-  font-size: 2.25rem;
-  font-weight: 900;
-  line-height: 1;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
-.card-minutes small {
-  font-size: 1.1rem;
-  font-weight: 600;
-}
-
-.line {
-  font-size: 1.0625rem;
-  font-weight: 500;
-  line-height: 1.25;
-}
-
-.line.muted {
-  color: var(--muted);
 }
 
 .home .empty {
   padding: 24px 0;
 }
 
-/* Orizzontale basso (es. 640x360): due colonne indipendenti. */
+/* Orizzontale basso (es. 640x360). */
 @media (orientation: landscape) and (max-height: 500px) {
   .home {
     gap: 8px;
@@ -296,61 +140,8 @@
     overflow: hidden;
   }
 
-  .home-split {
-    flex: 1;
-    min-height: 0;
-    display: grid;
-    grid-template-columns: 1fr 1.15fr;
-    grid-template-rows: 100%;
-    column-gap: 24px;
-  }
-
-  .home-col {
-    min-height: 0;
-    gap: 8px;
-    padding-bottom: 12px;
-    overflow-y: auto;
-  }
-
-  .home-col > * {
-    flex: none;
-  }
-
-  .home-col.ask {
-    gap: 6px;
-  }
-
   .ask-title {
     gap: 6px;
     font-size: 1.6rem;
-  }
-
-  .ask-title b {
-    font-size: 3.25rem;
-  }
-
-  .home .quick button {
-    min-width: 48px;
-    padding: 0 6px;
-  }
-
-  .go {
-    grid-template-columns: 1.7fr 1fr;
-    gap: 6px;
-  }
-
-  .home .go select {
-    padding: 0 2px;
-    font-size: 1rem;
-  }
-
-  .home .start {
-    gap: 6px;
-    padding: 0 8px;
-    font-size: 1.4rem;
-  }
-
-  .home select {
-    min-height: 48px;
   }
 }

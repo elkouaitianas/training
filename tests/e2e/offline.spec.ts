@@ -45,7 +45,8 @@ test('REQ-NFR-01, REQ-DATA-01: senza rete un workout completo finisce nello stor
   });
   expect(fonts).toBeGreaterThan(0);
 
-  await page.locator('.card', { hasText: 'Corpo intero rapido' }).click();
+  await page.getByRole('button', { name: 'Tutti gli allenamenti' }).click();
+  await page.locator('.all-row', { hasText: 'Corpo intero rapido' }).click();
   await page.getByRole('button', { name: 'Inizia' }).click();
   await expect(page.locator('main.run')).toBeVisible();
   // Ripetizioni, tempi e riposi avanzano da soli: basta far passare il tempo.
@@ -85,7 +86,8 @@ test('REQ-DATA-01: nessuna richiesta verso host esterni', async ({ page, baseURL
   await page.goBack();
   await page.getByRole('button', { name: 'Impostazioni' }).click();
   await page.goBack();
-  await page.locator('.card').first().click();
+  await page.getByRole('button', { name: 'Tutti gli allenamenti' }).click();
+  await page.locator('.all-row').first().click();
   await page.getByRole('button', { name: 'Inizia' }).click();
   await expect(page.locator('main.run')).toBeVisible();
 
@@ -203,7 +205,8 @@ test('REQ-NFR-01: la nuova versione non interrompe l’allenamento e si attiva a
     await installed(page);
     // Il primo caricamento non è controllato dal service worker: ricarica.
     await page.reload();
-    await page.locator('.card', { hasText: 'Corpo intero rapido' }).click();
+    await page.getByRole('button', { name: 'Tutti gli allenamenti' }).click();
+    await page.locator('.all-row', { hasText: 'Corpo intero rapido' }).click();
     await page.getByRole('button', { name: 'Inizia' }).click();
     await expect(page.locator('main.run')).toBeVisible();
     // Il segno sparisce se la pagina si ricarica.

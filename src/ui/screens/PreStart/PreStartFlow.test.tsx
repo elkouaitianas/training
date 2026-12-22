@@ -127,6 +127,24 @@ describe('PreStartFlow', () => {
     expect(request).not.toHaveBeenCalled();
   });
 
+  it('REQ-HOME-01: con `direct` parte subito, senza i dettagli', async () => {
+    const feedback = { unlock: vi.fn(() => Promise.resolve()), handle: vi.fn(), stop: vi.fn() };
+    render(
+      <PreStartFlow
+        workout={workout}
+        exerciseOf={exerciseOf}
+        history={{ add: () => Promise.resolve(1), finish: vi.fn(), list: vi.fn() }}
+        feedback={feedback}
+        onExit={vi.fn()}
+        direct
+      />,
+    );
+    await act(async () => {});
+    expect(count()).toBe('3');
+    expect(feedback.unlock).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('heading', { name: 'Mattina' })).not.toBeInTheDocument();
+  });
+
   it('REQ-RUN-09: avvisa l’avvio nel tocco e consegna il tasto Indietro', async () => {
     const onStart = vi.fn();
     const backRef: { current: (() => boolean) | null } = { current: null };
