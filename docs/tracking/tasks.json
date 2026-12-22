@@ -2217,21 +2217,21 @@
       "T-901",
       "T-902"
     ],
-    "status": "IN_REVIEW",
+    "status": "IN_PROGRESS",
     "owner": "claude-dev-903-a",
     "developer": "claude-dev-903-a",
-    "reviewer": null,
+    "reviewer": "claude-review-903-a",
     "completedBy": null,
     "integratedBy": null,
-    "rounds": 0,
-    "updatedAt": "2026-12-22T12:23:44.203Z",
+    "rounds": 1,
+    "updatedAt": "2026-12-22T12:37:09.920Z",
     "issue": 36,
     "branch": "claude/t-903",
     "commit": "7840b6b8becf3dffc839ed7e4c94fb68fc4ab412",
     "pr": null,
     "checkpoint": "Commit locale pronto per la revisione: 7840b6b8becf3dffc839ed7e4c94fb68fc4ab412",
-    "reason": null,
-    "review": null,
+    "reason": "REQ-RUN-02: numeri di tre o piu caratteri sotto il 18% sui telefoni alti",
+    "review": "docs/reviews/T-903-r1.md",
     "history": [
       {
         "at": "2026-12-22T11:56:32.654Z",
@@ -2279,8 +2279,19 @@
         "from": "IN_PROGRESS",
         "to": "IN_REVIEW",
         "commit": "7840b6b8becf3dffc839ed7e4c94fb68fc4ab412"
+      },
+      {
+        "at": "2026-12-22T12:37:09.920Z",
+        "agent": "claude-review-903-a",
+        "command": "reject",
+        "from": "IN_REVIEW",
+        "reason": "REQ-RUN-02: numeri di tre o piu caratteri sotto il 18% sui telefoni alti",
+        "to": "IN_PROGRESS",
+        "commit": "7840b6b8becf3dffc839ed7e4c94fb68fc4ab412",
+        "review": "docs/reviews/T-903-r1.md"
       }
-    ]
+    ],
+    "rejections": 1
   },
   {
     "id": "T-904",
