@@ -380,6 +380,33 @@ describe('WorkoutSession: avvio, fine e storico', () => {
       expect(first === second).toBe(matches);
     },
   );
+
+  it('REQ-RUN-09: il tasto Indietro mette in pausa finché l’allenamento non è finito', async () => {
+    const backRef: { current: (() => boolean) | null } = { current: null };
+    const { element, unmount } = await mount({ autoStart: false });
+    unmount();
+    const view = render(cloneElement(element, { autoStart: true, backRef }));
+    await flush();
+    const back = async () => {
+      let stays: boolean | undefined;
+      await act(async () => {
+        stays = backRef.current!();
+      });
+      return stays;
+    };
+
+    // Già nel 3-2-1.
+    expect(await back()).toBe(true);
+    expect(text('h1')).toBe('In pausa');
+    expect(await back()).toBe(true);
+    expect(text('h1')).toBe('In pausa');
+
+    await press('Termina allenamento');
+    await press('Sì, termina');
+    expect(await back()).toBe(false);
+    view.unmount();
+    expect(backRef.current).toBeNull();
+  });
 });
 
 describe('WorkoutSession con lo storico vero (REQ-HIST-01)', () => {

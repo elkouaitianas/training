@@ -10,12 +10,12 @@ Solo l'Opus PM aggiorna questo file, dopo ogni review approvata.
 
 | Requisito | Task | Verifica | File di test previsti | Stato |
 |---|---|---|---|---|
-| REQ-HOME-01 | T-502 | C, E | `Home.test.tsx`, `home.spec.ts` | NON INIZIATO |
-| REQ-HOME-02 | T-502, T-703 | U, E | `workouts.test.ts`, `home.spec.ts` | NON INIZIATO |
-| REQ-HOME-03 | T-502, T-703 | C, E | `Home.test.tsx` | NON INIZIATO |
-| REQ-HOME-04 | T-502 | C, E | `Home.test.tsx`, `home.spec.ts` | NON INIZIATO |
+| REQ-HOME-01 | T-502 | C, E | `Home.test.tsx`, `home.spec.ts` | APPROVATO (T-502) |
+| REQ-HOME-02 | T-502, T-703 | U, E | `workouts.test.ts`, `home.spec.ts` | APPROVATO (T-502, T-503, T-703) |
+| REQ-HOME-03 | T-502, T-703 | C, E | `Home.test.tsx` | APPROVATO (T-502, T-503, T-703) |
+| REQ-HOME-04 | T-502 | C, E | `Home.test.tsx`, `home.spec.ts` | APPROVATO (T-502) |
 | REQ-HOME-05 | T-505 | E | `suggest.spec.ts` | NON INIZIATO |
-| REQ-HOME-06 | T-502 | C | `Home.test.tsx` | NON INIZIATO |
+| REQ-HOME-06 | T-502 | C | `Home.test.tsx` | APPROVATO (T-502) |
 | REQ-WK-01 | T-101 | U | `validate.test.ts` | APPROVATO |
 | REQ-WK-02 | T-101 | U | `validate.test.ts` | APPROVATO |
 | REQ-WK-03 | T-101 | U | `validate.test.ts` | APPROVATO |
@@ -23,15 +23,15 @@ Solo l'Opus PM aggiorna questo file, dopo ogni review approvata.
 | REQ-WK-05 | T-102 | U | `compile.test.ts` | APPROVATO |
 | REQ-WK-06 | T-102 | U | `compile.test.ts` | APPROVATO |
 | REQ-WK-07 | T-102 | U | `duration.test.ts` | APPROVATO |
-| REQ-EX-01 | T-101, T-702 | U | `exercises.test.ts` | IN SVILUPPO (T-101 APPROVATO) |
-| REQ-EX-02 | T-701, T-702 | R | revisione dei contenuti | NON INIZIATO |
-| REQ-EX-03 | T-702 | U | `exercises.test.ts` | NON INIZIATO |
-| REQ-EX-04 | T-701, T-702, T-703 | U | `exercises.test.ts`, `workouts.test.ts` | IN SVILUPPO (T-701 APPROVATO; T-702, T-703 da fare) |
-| REQ-EX-05 | T-101, T-702, T-704 | U, M | `exercises.test.ts` | IN SVILUPPO (T-101 APPROVATO) |
-| REQ-PRE-01 | T-503 | C, E | `PreWorkout.test.tsx` | NON INIZIATO |
-| REQ-PRE-02 | T-503 | C, E | `PreWorkout.test.tsx`, `prestart.spec.ts` | NON INIZIATO |
-| REQ-PRE-03 | T-503 | C, E | `prestart.spec.ts` | NON INIZIATO |
-| REQ-PRE-04 | T-503 | E | `prestart.spec.ts` | NON INIZIATO |
+| REQ-EX-01 | T-101, T-702 | U | `exercises.test.ts` | APPROVATO (T-101, T-702) |
+| REQ-EX-02 | T-701, T-702 | R | revisione dei contenuti | APPROVATO (T-701, T-702; revisione visiva T-702-r1/r2) |
+| REQ-EX-03 | T-702 | U | `exercises.test.ts` | APPROVATO (T-702) |
+| REQ-EX-04 | T-701, T-702, T-703 | U | `exercises.test.ts`, `workouts.test.ts` | APPROVATO (T-701, T-702, T-703) |
+| REQ-EX-05 | T-101, T-702, T-704 | U, M | `exercises.test.ts` | IN SVILUPPO (T-101, T-702 APPROVATI; M in T-704) |
+| REQ-PRE-01 | T-503 | C, E | `PreWorkout.test.tsx` | APPROVATO (T-503) |
+| REQ-PRE-02 | T-503 | C, E | `PreWorkout.test.tsx`, `prestart.spec.ts` | APPROVATO (T-503) |
+| REQ-PRE-03 | T-503 | C, E | `prestart.spec.ts` | APPROVATO (T-503) |
+| REQ-PRE-04 | T-503 | E | `prestart.spec.ts` | APPROVATO (T-503) |
 | REQ-RUN-01 | T-402 | C, V | `RunScreen.test.tsx`, `run.visual.spec.ts` | APPROVATO (T-402) |
 | REQ-RUN-02 | T-401, T-402 | U, V | `contrast.test.ts`, `run.visual.spec.ts` | APPROVATO (T-401, T-402) |
 | REQ-RUN-03 | T-103, T-404 | U, E | `engine.test.ts`, `runner.test.ts`, `run.spec.ts` | IN SVILUPPO (T-103, T-404 APPROVATI; E in T-405) |
@@ -53,7 +53,7 @@ Solo l'Opus PM aggiorna questo file, dopo ogni review approvata.
 | REQ-UI-01 | T-401, T-504 | U, E, V | `contrast.test.ts`, `theme.test.ts`, `theme.spec.ts`, `settings.spec.ts` | IN SVILUPPO (T-401 APPROVATO; T-504 da fare) |
 | REQ-UI-02 | T-501 | R + tua approvazione | — | NON INIZIATO |
 | REQ-SET-01 | T-504, T-601 | C, E | `Settings.test.tsx`, `settings.spec.ts` | IN SVILUPPO (T-601 APPROVATO; T-504 da fare) |
-| REQ-ANI-01 | T-201, T-702 | U, V | `ik.test.ts`, `exercises.visual.spec.ts` | IN SVILUPPO (T-201 APPROVATO; contenuti in T-702) |
+| REQ-ANI-01 | T-201, T-702 | U, V | `ik.test.ts`, `exercises.visual.spec.ts` | APPROVATO (T-201, T-702) |
 | REQ-ANI-02 | T-202 | C, V, R | `Figure.test.tsx` | IN SVILUPPO (T-202 APPROVATO; V e R in T-402) |
 | REQ-ANI-03 | T-202 | E, M | `Figure.test.tsx` (misura indicativa) | IN SVILUPPO (T-202 APPROVATO; M su telefono da fare) |
 | REQ-ANI-04 | T-201 | U | `pose.test.ts` | APPROVATO |

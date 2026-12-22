@@ -56,6 +56,7 @@ test('REQ-UI-01 / REQ-RUN-02: segue il sistema e rispetta la scelta esplicita', 
   await page.emulateMedia({ colorScheme: 'light' });
   await checkTheme(page, 'light');
 
+  await expect(page.locator('.card')).toHaveCount(12);
   // Le impostazioni arriveranno in T-504. Applica lo stesso attributo della funzione.
   for (const choice of ['dark', 'light'] as const) {
     await root.evaluate((el, theme) => el.setAttribute('data-theme', theme), choice);
