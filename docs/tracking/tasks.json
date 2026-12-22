@@ -3119,12 +3119,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-22T17:47:45.999Z",
+    "updatedAt": "2026-12-22T17:50:17.292Z",
     "issue": 51,
     "branch": "claude/t-912",
     "commit": null,
     "pr": null,
-    "checkpoint": null,
+    "checkpoint": "Contenuti 36 versioni e test scritti; in corso: App.test, E2E, report",
     "reason": null,
     "review": null,
     "history": [
@@ -3142,6 +3142,14 @@
         "command": "start",
         "from": "CLAIMED",
         "to": "IN_PROGRESS"
+      },
+      {
+        "at": "2026-12-22T17:50:17.292Z",
+        "agent": "claude-dev-912-a",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "checkpoint": "Contenuti 36 versioni e test scritti; in corso: App.test, E2E, report"
       }
     ]
   },
