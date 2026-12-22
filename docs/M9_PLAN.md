@@ -81,3 +81,10 @@ Non cambiano: filtri per categoria e durata, solo Pausa e Salta durante il lavor
 - `Level`: aggiungi il test con contenuto più alto dello schermo (`grid-template`, `min-height: 0`) alla prima schermata che lo usa.
 - Carattere: `→` e `←` non ci sono. Usa icone disegnate.
 - `BodyFigure` (T-902): tratta `title=""` come assente. Valuta il burpee in piccolo e gli arti lontani nel tema scuro.
+
+## Note dalla revisione di T-908
+
+- Prima di collegare le 12 scale (T-910, T-911): aggiungi i test su un legame che torna a un altro esercizio e su `secondsPerRep` decimale.
+- T-912: evita due varianti della stessa scala nello stesso blocco. Così le scelte dell’utente e il livello Principiante funzionano sempre. Controlla le ripetizioni dispari negli esercizi per lato.
+- T-913: se la variante scelta è già nel blocco, il pulsante spiega perché non ha effetto.
+- Squat: il modello ammette una sola catena, senza bivi. T-910 decide l’ordine tra gambero e salto secondo la proposta approvata.
