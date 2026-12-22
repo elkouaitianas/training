@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-22 14:17 UTC · **35/48 integrati** · 3 disponibili · 0 inattivi
+Aggiornamento del 2026-12-22 14:19 UTC · **35/48 integrati** · 3 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -56,8 +56,8 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M9 · T-907 | — | TODO | — | T-903, T-904, T-905, T-906 | CORE · Icona blu e pulizia del vecchio stile |
 | M9 · T-908 | [#32](https://github.com/elkouaitianas/training/issues/32) | DONE | claude-dev-908-a | — | CORE · Scale, livello e scelta della variante |
 | M9 · T-909 | — | TODO | — | T-908 | CORE · Salvataggio e backup di livello e scelte |
-| M9 · T-910 | [#40](https://github.com/elkouaitianas/training/issues/40) | IN_REVIEW | codex-dev-910-a | T-902, T-908 | ANIM · Esercizi nuovi, gruppo 1&#58; forza |
-| M9 · T-911 | [#41](https://github.com/elkouaitianas/training/issues/41) | IN_REVIEW | codex-dev-911-a | T-902, T-908 | ANIM · Esercizi nuovi, gruppo 2&#58; core, cardio, mobilità |
+| M9 · T-910 | [#40](https://github.com/elkouaitianas/training/issues/40) | APPROVED | codex-dev-910-a | T-902, T-908 | ANIM · Esercizi nuovi, gruppo 1&#58; forza |
+| M9 · T-911 | [#41](https://github.com/elkouaitianas/training/issues/41) | APPROVED | codex-dev-911-a | T-902, T-908 | ANIM · Esercizi nuovi, gruppo 2&#58; core, cardio, mobilità |
 | M9 · T-912 | — | TODO | — | T-910, T-911 | CORE · 12 allenamenti ai tre livelli |
 | M9 · T-913 | — | TODO | — | T-904, T-905, T-906, T-909 | UI · Livello e varianti nelle schermate |
 | M9 · T-914 | — | TODO | — | T-910, T-911 | Tu · Ascolto dei nomi nuovi sul telefono |
@@ -103,8 +103,8 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-905 | claude-dev-905-a | claude-dev-905-a | — | — | 0 | — | — | — | 2026-12-22 14:09 |
 | T-906 | claude-dev-906-a | claude-dev-906-a | — | — | 0 | — | — | — | 2026-12-22 14:06 |
 | T-908 | claude-dev-908-a | claude-dev-908-a | claude-review-908-a | 1 | 0 | claude-dev-908-a | claude-pm | — | 2026-12-22 10:48 |
-| T-910 | codex-dev-910-a | codex-dev-910-a | — | — | 0 | — | — | — | 2026-12-22 14:17 |
-| T-911 | codex-dev-911-a | codex-dev-911-a | — | — | 0 | — | — | — | 2026-12-22 14:17 |
+| T-910 | codex-dev-910-a | codex-dev-910-a | codex-review-910-b | 1 | 0 | codex-dev-910-a | — | — | 2026-12-22 14:19 |
+| T-911 | codex-dev-911-a | codex-dev-911-a | codex-review-911-b | 1 | 0 | codex-dev-911-a | — | — | 2026-12-22 14:19 |
 | T-915 | claude-dev-915-a | claude-dev-915-a | claude-review-915-a | 1 | 0 | claude-dev-915-a | claude-pm | — | 2026-12-22 10:47 |
 
 ## Passaggi di consegne
@@ -207,6 +207,8 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | claude-review-915-a | 0 | 0 | 1 | 0 | 0 |
 | codex-content-701-a | 0 | 1 | 0 | 1 | 0 |
 | codex-dev-401-a | 0 | 1 | 0 | 1 | 0 |
-| codex-dev-910-a | 1 | 1 | 0 | 0 | 0 |
-| codex-dev-911-a | 1 | 1 | 0 | 0 | 0 |
+| codex-dev-910-a | 1 | 1 | 0 | 1 | 0 |
+| codex-dev-911-a | 1 | 1 | 0 | 1 | 0 |
 | codex-review-701-b | 0 | 0 | 1 | 0 | 0 |
+| codex-review-910-b | 0 | 0 | 1 | 0 | 0 |
+| codex-review-911-b | 0 | 0 | 1 | 0 | 0 |
