@@ -1928,7 +1928,8 @@
       "T-915",
       "T-916",
       "T-917",
-      "T-918"
+      "T-918",
+      "T-919"
     ],
     "status": "TODO",
     "owner": null,
@@ -2027,7 +2028,8 @@
       "T-915",
       "T-916",
       "T-917",
-      "T-918"
+      "T-918",
+      "T-919"
     ],
     "status": "TODO",
     "owner": null,
@@ -3689,5 +3691,30 @@
         "commit": "f44c98e57a89c7f6e74d65fe9331766ae9b32016"
       }
     ]
+  },
+  {
+    "id": "T-919",
+    "title": "Ripetizioni delle varianti a parità di durata",
+    "role": "DOM",
+    "milestone": "M9",
+    "deps": [
+      "T-913"
+    ],
+    "status": "TODO",
+    "owner": null,
+    "developer": null,
+    "reviewer": null,
+    "completedBy": null,
+    "integratedBy": null,
+    "rounds": 0,
+    "updatedAt": null,
+    "issue": null,
+    "branch": null,
+    "commit": null,
+    "pr": null,
+    "checkpoint": null,
+    "reason": null,
+    "review": null,
+    "history": []
   }
 ]
