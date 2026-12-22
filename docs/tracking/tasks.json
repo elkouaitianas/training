@@ -3387,12 +3387,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-22T17:34:39.357Z",
+    "updatedAt": "2026-12-22T17:52:30.976Z",
     "issue": 50,
     "branch": "claude/t-917",
     "commit": null,
     "pr": null,
-    "checkpoint": "Cinque punti implementati, unit test verdi; E2E mirati in corso, poi mutazioni e suite completa",
+    "checkpoint": "Mutazioni uccise; suite completa in corso, poi report e commit",
     "reason": null,
     "review": null,
     "history": [
@@ -3418,6 +3418,14 @@
         "from": "IN_PROGRESS",
         "to": "IN_PROGRESS",
         "checkpoint": "Cinque punti implementati, unit test verdi; E2E mirati in corso, poi mutazioni e suite completa"
+      },
+      {
+        "at": "2026-12-22T17:52:30.976Z",
+        "agent": "claude-dev-917-a",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "checkpoint": "Mutazioni uccise; suite completa in corso, poi report e commit"
       }
     ]
   },

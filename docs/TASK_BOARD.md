@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-22 17:50 UTC · **43/51 integrati** · 3 disponibili · 0 inattivi
+Aggiornamento del 2026-12-22 17:52 UTC · **43/51 integrati** · 3 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -113,7 +113,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-912 | claude-dev-912-a | claude-dev-912-a | — | — | 0 | — | — | — | 2026-12-22 17:50 |
 | T-915 | claude-dev-915-a | claude-dev-915-a | claude-review-915-a | 1 | 0 | claude-dev-915-a | claude-pm | — | 2026-12-22 10:47 |
 | T-916 | claude-dev-916-a | claude-dev-916-a | claude-review-916-a | 1 | 0 | claude-dev-916-a | claude-pm | — | 2026-12-22 17:47 |
-| T-917 | claude-dev-917-a | claude-dev-917-a | — | — | 0 | — | — | — | 2026-12-22 17:34 |
+| T-917 | claude-dev-917-a | claude-dev-917-a | — | — | 0 | — | — | — | 2026-12-22 17:52 |
 | T-918 | claude-pm | claude-pm | claude-review-918-a | 1 | 0 | claude-pm | claude-pm | — | 2026-12-22 16:11 |
 
 ## Passaggi di consegne
@@ -163,7 +163,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-912 | claude/t-912 | Contenuti 36 versioni e test scritti; in corso&#58; App.test, E2E, report | — |
 | T-915 | claude/t-915 | Codice e unit verdi; E2E in corso | — |
 | T-916 | claude/t-916 | Commit locale pronto ab95fe2&#58; suite, build ed E2E verdi; in attesa di revisione | — |
-| T-917 | claude/t-917 | Cinque punti implementati, unit test verdi; E2E mirati in corso, poi mutazioni e suite completa | — |
+| T-917 | claude/t-917 | Mutazioni uccise; suite completa in corso, poi report e commit | — |
 | T-918 | claude/t-918 | — | — |
 
 ## Attività per agente
