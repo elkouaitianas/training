@@ -2106,12 +2106,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-22T09:47:16.671Z",
+    "updatedAt": "2026-12-22T09:53:15.736Z",
     "issue": 31,
     "branch": "claude/t-902",
     "commit": null,
     "pr": null,
-    "checkpoint": "Figura a capsule, test e immagini fatti; verifica per mutazione in corso, poi suite completa, report e commit",
+    "checkpoint": "Commit locale pronto e report scritto; in attesa di consegna dal PM",
     "reason": null,
     "review": null,
     "history": [
@@ -2137,6 +2137,14 @@
         "from": "IN_PROGRESS",
         "to": "IN_PROGRESS",
         "checkpoint": "Figura a capsule, test e immagini fatti; verifica per mutazione in corso, poi suite completa, report e commit"
+      },
+      {
+        "at": "2026-12-22T09:53:15.736Z",
+        "agent": "claude-dev-902-a",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "checkpoint": "Commit locale pronto e report scritto; in attesa di consegna dal PM"
       }
     ]
   },
