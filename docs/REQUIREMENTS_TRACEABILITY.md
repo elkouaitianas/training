@@ -66,7 +66,7 @@ Solo l'Opus PM aggiorna questo file, dopo ogni review approvata.
 | REQ-SUG-01 | T-105, T-505 | U, E | `suggest.test.ts`, `suggest.spec.ts` | APPROVATO (T-105, T-502, T-505; D-064) |
 | REQ-HIST-01 | T-403, T-506, T-601 | U, E | `history.test.ts`, `history.spec.ts` | APPROVATO (T-601, T-403, T-405, T-506) · v1.3 VERIFICATO (T-906) |
 | REQ-DATA-01 | T-601, T-801 | U, E | `db.test.ts`, `offline.spec.ts` | APPROVATO (T-601, T-801) |
-| REQ-DATA-02 | T-602 | U, E | `backup.test.ts` | APPROVATO (T-602, T-504) |
+| REQ-DATA-02 | T-602, T-909 | U, E | `backup.test.ts` | APPROVATO (T-602, T-504, T-909) |
 | REQ-NFR-01 | T-801 | E, M | `offline.spec.ts` | IN SVILUPPO (T-801 APPROVATO; M in T-803) |
 | REQ-NFR-02 | T-402, T-502…T-506 | R | revisione dei testi | NON INIZIATO |
 | REQ-NFR-03 | T-801 | M | checklist manuale | IN SVILUPPO (T-801 APPROVATO; M in T-803) |

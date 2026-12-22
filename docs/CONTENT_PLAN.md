@@ -75,7 +75,7 @@ Nomi, sequenze, quantità, giri, riposi e durate delle 36 versioni sono in [T-91
 
 Valori comuni: preparazione 10 s, transizione 5 s. Ogni workout ha un solo blocco. Solo W10 ha un riposo tra esercizi (10 s). Le durate sono calcolate dal compilatore sui valori iniziali (REQ-HOME-03). Imposta l’attrezzatura di ogni scheda su Tappetino.
 
-L’app usa le versioni Principiante, il livello iniziale (REQ-LEV-01). La scelta del livello nelle schermate è prevista in T-913.
+L’app parte dalle versioni Principiante, il livello iniziale (REQ-LEV-01). L’utente cambia livello da Home, dettagli e Impostazioni (T-913).
 
 Ogni esercizio della lista è usato in almeno una delle 36 versioni.
 
