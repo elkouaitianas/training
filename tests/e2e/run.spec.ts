@@ -22,16 +22,19 @@ const readHistory = (page: Page) =>
       }),
   );
 
+/** Elemento dello strato sotto: ogni testo della schermata esiste anche nello strato sopra. */
+const ui = (page: Page, selector: string) => page.locator(`.l-empty ${selector}`);
+
 /** Data dell'orologio finto al tocco su "Inizia". */
 const STARTED_AT = '2026-03-01T09:00:10Z';
 
 /** Orologio fermo; `at(ms)` porta il tempo a `ms` dopo il tocco su "Inizia". */
-async function startSession(page: Page) {
+async function startSession(page: Page, query = '', first = '3') {
   await page.clock.install({ time: new Date('2026-03-01T09:00:00Z') });
-  await page.goto('./?fixture=session');
+  await page.goto(`./?fixture=session${query}`);
   await page.clock.pauseAt(new Date(STARTED_AT));
   await page.getByRole('button', { name: 'Inizia' }).click();
-  await expect(page.locator('.run-count')).toHaveText('3');
+  await expect(ui(page, '.run-count')).toHaveText(first);
   let now = 0;
   return async (ms: number) => {
     await page.clock.runFor(ms - now);
@@ -41,36 +44,24 @@ async function startSession(page: Page) {
 
 /** Numero, nome e riga sotto il nome ('' se assente). */
 async function expectScreen(page: Page, count: string, name: string, sub = '') {
-  await expect(page.locator('.run-count')).toHaveText(count);
-  await expect(page.locator('.run-name')).toHaveText(name);
-  await expect(page.locator('.run-sub')).toHaveText(sub ? [sub] : []);
+  await expect(ui(page, '.run-count')).toHaveText(count);
+  await expect(ui(page, '.run-name')).toHaveText(name);
+  await expect(ui(page, '.run-sub')).toHaveText(sub ? [sub] : []);
 }
 
-/** Colore della fase (token `--prep`) sul numero e figura del prossimo esercizio (REQ-RUN-05). */
+/** Tono del riposo e figura del prossimo esercizio (REQ-RUN-05). */
 async function expectTransitionLook(page: Page, next: string) {
-  const colors = await page.locator('.run-count').evaluate((el) => {
-    const probe = document.createElement('span');
-    el.parentElement!.append(probe);
-    const of = (token: string) => {
-      probe.style.color = `var(--${token})`;
-      return getComputedStyle(probe).color;
-    };
-    const result = { count: getComputedStyle(el).color, prep: of('prep'), work: of('work') };
-    probe.remove();
-    return result;
-  });
-  expect(colors.count).toBe(colors.prep);
-  expect(colors.count).not.toBe(colors.work);
-  const figure = page.locator('.run-figure svg');
+  await expect(page.locator('.l-empty')).toHaveAttribute('data-tone', 'rest');
+  const figure = ui(page, '.run-figure svg');
   await expect(figure).toHaveAccessibleName(next);
-  await expect(figure.locator('polyline').first()).toBeVisible();
+  await expect(figure.locator('path[data-part="legN"]')).toBeVisible();
 }
 
-/** Coordinate della figura: cambiano se l'animazione avanza. */
-const figurePose = (page: Page) =>
+/** Coordinate della figura in uno strato: cambiano se l'animazione avanza. */
+const figurePose = (page: Page, layer = 'empty') =>
   page
-    .locator('.run-figure polyline')
-    .evaluateAll((lines) => lines.map((line) => line.getAttribute('points')).join(';'));
+    .locator(`.l-${layer} .run-figure path`)
+    .evaluateAll((paths) => paths.map((path) => path.getAttribute('d')).join(';'));
 
 test('REQ-RUN-03: le ripetizioni avanzano da sole al tempo stimato (24 s)', async ({ page }) => {
   const at = await startSession(page);
@@ -86,15 +77,15 @@ test('REQ-RUN-03, REQ-RUN-04, REQ-RUN-05, REQ-RUN-06, REQ-RUN-07, REQ-RUN-15, RE
 }) => {
   test.slow();
   const at = await startSession(page);
-  const meta = page.locator('.run-meta');
-  const word = page.locator('.run-breath text');
+  const meta = ui(page, '.run-meta');
+  const word = ui(page, '.run-orb');
   const skip = page.getByRole('button', { name: /^Salta/ });
 
   await at(1500);
-  await expect(page.locator('.run-count')).toHaveText('2');
-  await expect(page.getByRole('button')).toHaveCount(0);
+  await expectScreen(page, '2', 'Preparati', 'Dopo: Flessioni, 10 volte');
+  await expect(page.getByRole('button')).toHaveCount(2);
   await at(2900);
-  await expect(page.locator('.run-count')).toHaveText('1');
+  await expect(ui(page, '.run-count')).toHaveText('1');
 
   // Esercizio a ripetizioni: non finisce da solo prima del tocco (REQ-RUN-03).
   await at(3100);
@@ -110,7 +101,7 @@ test('REQ-RUN-03, REQ-RUN-04, REQ-RUN-05, REQ-RUN-06, REQ-RUN-07, REQ-RUN-15, RE
   ]);
   await at(10_000);
   await expectScreen(page, '10', 'Flessioni');
-  await page.locator('.run-count').click();
+  await ui(page, '.run-count').click();
   await expectScreen(page, '5', 'Squat', 'Preparati');
   // Transizione: colore, figura animata del prossimo esercizio, durata 5 s (REQ-RUN-05).
   await expectTransitionLook(page, 'Squat');
@@ -118,6 +109,8 @@ test('REQ-RUN-03, REQ-RUN-04, REQ-RUN-05, REQ-RUN-06, REQ-RUN-07, REQ-RUN-15, RE
   await at(11_300);
   await expectScreen(page, '4', 'Squat', 'Preparati');
   expect(await figurePose(page)).not.toBe(firstPose);
+  // I due strati mostrano la stessa posa.
+  expect(await figurePose(page, 'full')).toBe(await figurePose(page));
   await at(14_900);
   await expectScreen(page, '1', 'Squat', 'Preparati');
 
@@ -129,7 +122,7 @@ test('REQ-RUN-03, REQ-RUN-04, REQ-RUN-05, REQ-RUN-06, REQ-RUN-07, REQ-RUN-15, RE
 
   // Riposo con respiro guidato (REQ-RUN-06, 07).
   await at(35_100);
-  await expectScreen(page, '0:15', 'Riposo', 'Dopo: Flessioni');
+  await expectScreen(page, '15', 'Riposo', 'Dopo: Flessioni, 10 volte');
   await expect(word).toHaveText('Inspira');
   await expect(skip).toHaveAccessibleName('Salta riposo');
   await at(39_100);
@@ -137,7 +130,7 @@ test('REQ-RUN-03, REQ-RUN-04, REQ-RUN-05, REQ-RUN-06, REQ-RUN-07, REQ-RUN-15, RE
   await at(43_100);
   await expect(word).toHaveText('Inspira');
   await at(49_900);
-  await expectScreen(page, '0:01', 'Riposo', 'Dopo: Flessioni');
+  await expectScreen(page, '1', 'Riposo', 'Dopo: Flessioni, 10 volte');
 
   // Ultimi 5 s: la schermata è la transizione (REQ-RUN-07).
   await at(50_100);
@@ -150,7 +143,7 @@ test('REQ-RUN-03, REQ-RUN-04, REQ-RUN-05, REQ-RUN-06, REQ-RUN-07, REQ-RUN-15, RE
   await expectScreen(page, '10', 'Flessioni');
   await expect(meta).toHaveText('Giro 2 di 200:55');
   await at(64_000);
-  await page.locator('.run-count').click();
+  await ui(page, '.run-count').click();
   await expectScreen(page, '5', 'Squat', 'Preparati');
   await at(88_900);
   await expectScreen(page, '1', 'Squat');
@@ -185,42 +178,100 @@ test('REQ-RUN-03, REQ-RUN-04, REQ-RUN-05, REQ-RUN-06, REQ-RUN-07, REQ-RUN-15, RE
   expect(await readHistory(page)).toEqual(history);
 });
 
-test.describe('parola del respiro (REQ-RUN-07, REQ-RUN-13)', () => {
-  test.beforeEach(({ browserName }, info) => {
-    expect(browserName).toBe('chromium');
-    test.skip(info.project.name !== 'Desktop Chrome', 'dimensioni impostate dal test');
+/** Frazione dell'altezza coperta dal colore pieno, contata sui pixel del bordo sinistro. */
+async function filled(page: Page, color: string) {
+  const { height } = page.viewportSize()!;
+  const png = await page.screenshot({
+    clip: { x: 2, y: 0, width: 1, height },
+    scale: 'css',
   });
+  const column = await page.evaluate(async (data) => {
+    const blob = await (await fetch(`data:image/png;base64,${data}`)).blob();
+    const image = await createImageBitmap(blob);
+    const context = new OffscreenCanvas(1, image.height).getContext('2d')!;
+    context.drawImage(image, 0, 0);
+    const rgba = context.getImageData(0, 0, 1, image.height).data;
+    return Array.from({ length: image.height }, (_, i) =>
+      [...rgba.slice(i * 4, i * 4 + 3)].map((c) => c.toString(16).padStart(2, '0')).join(''),
+    );
+  }, png.toString('base64'));
+  return column.filter((pixel) => pixel === color).length / column.length;
+}
 
-  // Prototipo: clamp(1.4rem, 6vmin, 2.2rem).
-  for (const [width, height, size] of [
-    [360, 640, 22.4],
-    [640, 360, 22.4],
-    [800, 1280, 35.2],
-    [1920, 1080, 35.2],
+const WORK = '1d3fbf';
+const REST = '8f3313';
+
+test('REQ-RUN-18: in esercizio il colore si svuota, nel riposo si riempie, ± 1%', async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  const at = await startSession(page);
+  // Conto iniziale di 3 s: da vuoto a pieno.
+  await at(1500);
+  expect(Math.abs((await filled(page, REST)) - 0.5)).toBeLessThanOrEqual(0.01);
+  await at(3100);
+  await ui(page, '.run-count').click();
+  // Squat di 20 s dalle 8,1 s: a un quarto resta il 75%, a tre quarti il 25%.
+  await at(13_100);
+  expect(Math.abs((await filled(page, WORK)) - 0.75)).toBeLessThanOrEqual(0.01);
+  await at(23_100);
+  expect(Math.abs((await filled(page, WORK)) - 0.25)).toBeLessThanOrEqual(0.01);
+  // Riposo di 15 s e transizione di 5 s dalle 28,1 s: un solo riempimento di 20 s.
+  for (const [ms, value] of [
+    [33_100, 0.25],
+    [42_900, 0.74],
+    [43_300, 0.76],
+    [47_100, 0.95],
   ] as const) {
-    test(`REQ-RUN-07 / REQ-RUN-13: dimensione e posizione a ${width}x${height}`, async ({
-      page,
-    }) => {
-      await page.setViewportSize({ width, height });
-      await page.goto('./?fixture=rest');
-      const word = page.locator('.run-breath text');
-      await page.evaluate(() => document.fonts.ready);
-      const font = await word.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
-      expect(Math.abs(font / size - 1)).toBeLessThanOrEqual(0.1);
-      const box = (await word.boundingBox())!;
-      // Il riquadro è quello disegnato: nessuna riduzione dovuta al viewBox.
-      expect(box.height).toBeGreaterThanOrEqual(size * 0.9);
-      const ring = (await page.locator('.run-breath circle').first().boundingBox())!;
-      const band = (await page.getByTestId('band').boundingBox())!;
-      // Altezza delle maiuscole circa 0,75 em sopra la linea di base, che è a 0,2 em sotto il box.
-      const baseline = await word.evaluate((el: SVGTextElement) => {
-        const svg = el.ownerSVGElement!.getBoundingClientRect();
-        return svg.bottom + 0.2 * parseFloat(getComputedStyle(el).fontSize);
-      });
-      expect(baseline - 0.75 * font).toBeGreaterThanOrEqual(ring.y + ring.height - 1);
-      expect(baseline + 0.22 * font).toBeLessThanOrEqual(band.y + 1);
-      expect(box.x).toBeGreaterThanOrEqual(0);
-      expect(box.x + box.width).toBeLessThanOrEqual(width);
-    });
+    await at(ms);
+    expect(Math.abs((await filled(page, REST)) - value)).toBeLessThanOrEqual(0.01);
   }
+});
+
+test('REQ-RUN-03, REQ-RUN-08: con il colore pieno il tocco chiude le ripetizioni; Pausa e Salta rispondono', async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  const at = await startSession(page);
+  await at(3050);
+  // Inizio dell'esercizio: il colore copre tutto lo schermo.
+  expect(await filled(page, WORK)).toBeGreaterThanOrEqual(0.99);
+  await page.getByRole('button', { name: 'Pausa' }).click();
+  await expect(page.locator('h1')).toHaveText('In pausa');
+  await page.getByRole('button', { name: 'Riprendi' }).click();
+  const { width, height } = page.viewportSize()!;
+  await page.mouse.click(width / 2, height / 3);
+  await expectScreen(page, '5', 'Squat', 'Preparati');
+  await at(8200);
+  expect(await filled(page, WORK)).toBeGreaterThanOrEqual(0.98);
+  await page.getByRole('button', { name: 'Salta esercizio' }).click();
+  await expectScreen(page, '15', 'Riposo', 'Dopo: Flessioni, 10 volte');
+});
+
+test('REQ-NFR-05: la pressione di un pulsante si vede anche sotto il colore', async ({ page }) => {
+  await page.goto('./?fixture=reps&progress=0');
+  const box = (await page.getByRole('button', { name: 'Pausa' }).boundingBox())!;
+  const shot = () => page.screenshot({ clip: box });
+  const before = await shot();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  expect((await shot()).equals(before)).toBe(false);
+  await page.mouse.up();
+  await page.mouse.move(0, 0);
+  expect((await shot()).equals(before)).toBe(true);
+});
+
+test('REQ-PRE-04: il conto iniziale dura 10 s e riempie il colore', async ({ page }) => {
+  const at = await startSession(page, '&countdown=10', '10');
+  await expectScreen(page, '10', 'Preparati', 'Dopo: Flessioni, 10 volte');
+  await at(5100);
+  await expectScreen(page, '5', 'Preparati', 'Dopo: Flessioni, 10 volte');
+  await expect(page.locator('.l-full')).toHaveAttribute(
+    'style',
+    /inset\((49|50)(\.\d+)?% 0px 0px\)/,
+  );
+  await at(9900);
+  await expect(ui(page, '.run-count')).toHaveText('1');
+  await at(10_100);
+  await expectScreen(page, '10', 'Flessioni');
 });

@@ -50,9 +50,9 @@ for (const [category, minutes, name, duration, rounds] of CASES) {
     await expect(page.locator('.pre-sum span')).toContainText(`${rounds.join(' + ')} giri da`);
 
     await page.getByRole('button', { name: 'Inizia' }).click();
-    await expect(page.locator('.run-countdown .run-count')).toHaveText('10');
+    await expect(page.locator('.run-countdown .l-empty .run-count')).toHaveText('10');
     await page.clock.runFor(11_000);
-    await expect(page.locator('.run-meta')).toContainText(`Giro 1 di ${rounds[0]}`);
+    await expect(page.locator('.l-empty .run-meta')).toContainText(`Giro 1 di ${rounds[0]}`);
   });
 }
 
@@ -78,7 +78,7 @@ test('REQ-SUG-01 / D-064: Mobilità e 30 minuti, proposta più vicina con la dur
 
   await page.getByRole('button', { name: 'Inizia' }).click();
   await page.clock.runFor(11_000);
-  await expect(page.locator('.run-meta')).toContainText('Giro 1 di 6');
+  await expect(page.locator('.l-empty .run-meta')).toContainText('Giro 1 di 6');
 });
 
 test('REQ-SUG-01: con più blocchi i giri adattati valgono per ogni blocco', async ({ page }) => {

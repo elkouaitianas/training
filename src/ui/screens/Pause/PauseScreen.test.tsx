@@ -92,4 +92,13 @@ describe('PauseScreen', () => {
     press('Sì, termina');
     expect(screen.getByRole('alertdialog')).toBeInTheDocument();
   });
+
+  it('REQ-RUN-09 / REQ-UI-01: blu pieno senza ritaglio; la conferma è un foglio chiaro', () => {
+    show();
+    const main = screen.getByRole('main');
+    expect(main).toHaveClass('pause', 'l-full');
+    expect(main.getAttribute('style')).toBeNull();
+    press('Termina allenamento');
+    expect(screen.getByRole('alertdialog')).toHaveClass('l-empty');
+  });
 });

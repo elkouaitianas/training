@@ -218,7 +218,7 @@ test('REQ-NFR-01: la nuova versione non interrompe l’allenamento e si attiva a
       });
     await expect.poll(waiting).toBe('installed');
 
-    const meta = page.locator('.run-meta');
+    const meta = page.locator('.l-empty .run-meta');
     const before = await meta.textContent();
     await page.clock.fastForward(30_000);
     await expect(meta).not.toHaveText(before!);

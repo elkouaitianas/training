@@ -11,7 +11,7 @@ interface BodyFigureProps {
   phase: number;
   /** true: posa fissa (prima posa del ciclo). */
   reducedMotion?: boolean;
-  /** Etichetta accessibile. Senza titolo la figura è decorativa. */
+  /** Etichetta accessibile. Senza titolo (o con "") la figura è decorativa. */
   title?: string;
   /** false: nessuna zona accesa. */
   hot?: boolean;
@@ -106,7 +106,7 @@ export function BodyFigure({
 
   return (
     <svg
-      {...(title === undefined ? { 'aria-hidden': true } : { role: 'img', 'aria-label': title })}
+      {...(title ? { role: 'img', 'aria-label': title } : { 'aria-hidden': true })}
       viewBox={`${view.x} ${view.y} ${view.width} ${view.height}`}
       width="100%"
       height="100%"

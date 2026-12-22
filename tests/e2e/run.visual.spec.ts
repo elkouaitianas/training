@@ -1,20 +1,23 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
+import { EXERCISES } from '../../src/content/exercises';
 
-const pages = ['reps', 'time', 'transition', 'rest', 'countdown'] as const;
+/** Il nome più lungo del catalogo. */
+const LONGEST = [...EXERCISES].sort((a, b) => b.name.length - a.name.length)[0]!;
+
+const fixtures = ['reps', 'time', 'transition', 'rest', 'countdown'] as const;
+const pages: [string, string][] = [
+  ...fixtures.map((name): [string, string] => [name, name]),
+  ...fixtures.map((name): [string, string] => [`${name}-lungo`, `${name}&exercise=${LONGEST.id}`]),
+  // Il numero più largo del riposo.
+  ['rest-90s', `rest&remaining=90000&exercise=${LONGEST.id}`],
+];
 const sizes = [
   [360, 640],
   [640, 360],
   [800, 1280],
   [1920, 1080],
 ] as const;
-const phaseToken = {
-  reps: 'work',
-  time: 'work',
-  transition: 'prep',
-  rest: 'rest',
-  countdown: 'prep',
-} as const;
 
 // Le dimensioni sono fissate dal test: basta un progetto.
 test.beforeEach(({ browserName }, info) => {
@@ -22,7 +25,10 @@ test.beforeEach(({ browserName }, info) => {
   test.skip(info.project.name !== 'Desktop Chrome', 'dimensioni impostate dal test');
 });
 
-/** Rettangoli dei blocchi visibili. Le parti di uno stesso gruppo possono toccarsi. */
+/**
+ * Riquadri dello strato sotto. In orizzontale conta il testo disegnato (un nome che esce dalla
+ * sua colonna si vede), in verticale il riquadro dell'elemento.
+ */
 function boxes(page: Page) {
   return page.evaluate(() => {
     const groups: [string, string][] = [
@@ -31,38 +37,78 @@ function boxes(page: Page) {
       ['numero', '.run-count'],
       ['nome', '.run-name'],
       ['sotto', '.run-sub'],
-      ['scena', '.run-figure polyline, .run-figure circle, .run-figure .run-band'],
-      ['scena', '.run-breath circle, .run-breath text'],
-      ['fascia', '.run-breath ~ .run-band'],
+      ['scena', '.run-figure svg'],
+      ['scena', '.run-orb'],
       ['pausa', '.run-button:first-child'],
       ['salta', '.run-button:last-child'],
     ];
     return groups.flatMap(([group, selector]) =>
-      [...document.querySelectorAll(selector)].map((el) => {
-        const { left, top, right, bottom, width, height } = el.getBoundingClientRect();
+      [...document.querySelectorAll(`.l-empty ${selector}`)].map((el) => {
+        const box = el.getBoundingClientRect();
+        let { left, right } = box;
+        const text = ['numero', 'nome', 'sotto'].includes(group);
+        if (text) {
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          ({ left, right } = range.getBoundingClientRect());
+        }
+        const { top, bottom, height, width } = box;
         return { group, left, top, right, bottom, width, height };
       }),
     );
   });
 }
 
-for (const name of pages) {
+/** Contrasto minimo tra i testi e lo sfondo, per ciascuno dei due strati. */
+function contrasts(page: Page) {
+  return page.evaluate(() => {
+    const context = new OffscreenCanvas(1, 1).getContext('2d', { willReadFrequently: true })!;
+    const luminance = (color: string) => {
+      context.fillStyle = color;
+      context.fillRect(0, 0, 1, 1);
+      const [r, g, b] = [...context.getImageData(0, 0, 1, 1).data].map((v) => {
+        const c = v / 255;
+        return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+    };
+    return ['.l-empty', '.l-full'].map((layer) => {
+      const root = document.querySelector(layer)!;
+      const back = luminance(getComputedStyle(root).backgroundColor);
+      const texts = root.querySelectorAll('.run-meta, .run-count, .run-name, .run-sub');
+      const ratios = [...texts].map((el) => {
+        const front = luminance(getComputedStyle(el).color);
+        return (Math.max(front, back) + 0.05) / (Math.min(front, back) + 0.05);
+      });
+      const orb = root.querySelector('.run-orb');
+      if (orb) {
+        const style = getComputedStyle(orb);
+        const [a, b] = [luminance(style.color), luminance(style.backgroundColor)];
+        ratios.push((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05));
+      }
+      return Math.min(...ratios);
+    });
+  });
+}
+
+for (const [name, query] of pages) {
   for (const theme of ['dark', 'light'] as const) {
     for (const [width, height] of sizes) {
       const id = `${name}-${theme}-${width}x${height}`;
       test(`REQ-RUN-02 / REQ-RUN-13 / REQ-RUN-16 / REQ-RUN-17: ${id}`, async ({ page }, info) => {
         await page.setViewportSize({ width, height });
         await page.emulateMedia({ colorScheme: theme });
-        await page.goto(`./?fixture=${name}`);
-        await expect(page.locator('.run-count')).toBeVisible();
+        await page.goto(`./?fixture=${query}`);
+        await expect(page.locator('.l-empty .run-count')).toBeVisible();
         await page.evaluate(() => document.fonts.ready);
         const path = info.outputPath(`${id}.png`);
         await page.screenshot({ path });
         await info.attach(id, { path, contentType: 'image/png' });
 
         const all = await boxes(page);
-        const expected = name === 'countdown' ? ['numero'] : ['numero', 'nome', 'scena', 'pausa'];
-        expect(all.map((b) => b.group)).toEqual(expect.arrayContaining(expected));
+        expect(all.map((b) => b.group)).toEqual(
+          expect.arrayContaining(['numero', 'nome', 'scena', 'pausa', 'salta']),
+        );
         for (const a of all) {
           expect(a.width, a.group).toBeGreaterThan(0);
           expect(a.left, `${a.group} a sinistra`).toBeGreaterThanOrEqual(0);
@@ -79,16 +125,21 @@ for (const name of pages) {
         }
 
         const of = (group: string) => all.find((b) => b.group === group)!;
+        // La figura non si riduce a un francobollo per far posto ai testi.
+        expect(of('scena').height).toBeGreaterThanOrEqual(height * 0.2);
         if (height > width) {
           expect(of('numero').height).toBeGreaterThanOrEqual(height * 0.18);
-          if (name !== 'countdown') expect(of('nome').height).toBeGreaterThanOrEqual(height * 0.05);
+          expect(of('nome').height).toBeGreaterThanOrEqual(height * 0.05);
         }
         for (const button of all.filter((b) => b.group === 'pausa' || b.group === 'salta')) {
           expect(Math.min(button.width, button.height)).toBeGreaterThanOrEqual(48);
         }
+        expect(of('pausa').left).toBeLessThan(of('salta').left);
+
+        for (const ratio of await contrasts(page)) expect(ratio).toBeGreaterThanOrEqual(7);
 
         // Numeri pieni: nessun effetto sul numero né sui suoi contenitori.
-        const effects = await page.locator('.run-count').evaluate((el) => {
+        const effects = await page.locator('.l-empty .run-count').evaluate((el) => {
           const found: string[] = [];
           for (let node: Element | null = el; node; node = node.parentElement) {
             const s = getComputedStyle(node);
@@ -100,62 +151,7 @@ for (const name of pages) {
           return found;
         });
         expect(new Set(effects)).toEqual(new Set(['none none none 1 none']));
-
-        // Il colore del numero è il token della fase (i valori dei token sono in theme.spec).
-        const colors = await page.evaluate((token) => {
-          const probe = document.createElement('span');
-          document.body.append(probe);
-          const of = (name: string) => {
-            probe.style.color = `var(--${name})`;
-            return getComputedStyle(probe).color;
-          };
-          const color = (selector: string) => {
-            const el = document.querySelector(selector);
-            return el && getComputedStyle(el).color;
-          };
-          return {
-            count: [color('.run-count'), of(token)],
-            meta: [color('.run-meta'), of('muted')],
-          };
-        }, phaseToken[name]);
-        expect(colors.count[0]).toBe(colors.count[1]);
-        if (name !== 'countdown') expect(colors.meta[0]).toBe(colors.meta[1]);
       });
     }
   }
 }
-
-test('REQ-RUN-16: la figura è disegnata sopra la fascia del tappetino', async ({ page }) => {
-  await page.goto('./?fixture=reps');
-  await expect(page.locator('.figure-mat')).toBeHidden();
-  // Con gli eventi attivi sulla fascia, il punto in cui si toccano dice chi sta sopra.
-  const onTop = await page.locator('.run-figure').evaluate((box) => {
-    const band = box.querySelector('.run-band')!.getBoundingClientRect();
-    const hits = new Set<string>();
-    for (let x = band.left; x < band.right; x += 2) {
-      for (let y = band.top; y < band.bottom; y += 1) {
-        const el = document.elementFromPoint(x, y)!;
-        if (el.closest('polyline, circle')) hits.add('figura');
-      }
-    }
-    return [...hits];
-  });
-  expect(onTop).toEqual(['figura']);
-});
-
-test('REQ-RUN-18: la fascia è larga quanto il progresso e sta sul suolo', async ({ page }) => {
-  for (const [width, height] of sizes) {
-    await page.setViewportSize({ width, height });
-    await page.goto('./?fixture=reps');
-    const band = (await page.getByTestId('band').boundingBox())!;
-    const fill = (await page.getByTestId('band-fill').boundingBox())!;
-    expect(Math.abs(fill.width / band.width - 0.45)).toBeLessThanOrEqual(0.01);
-    // La linea del suolo della figura (y = -1 .. 9) coincide con la fascia.
-    const ground = await page.locator('.run-figure svg').evaluate((svg: SVGSVGElement) => {
-      const m = svg.getScreenCTM()!;
-      return { top: m.f - m.d, height: 10 * m.d };
-    });
-    expect(Math.abs(band.y - ground.top)).toBeLessThanOrEqual(1);
-    expect(Math.abs(band.height - ground.height)).toBeLessThanOrEqual(1);
-  }
-});

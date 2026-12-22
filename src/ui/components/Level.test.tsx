@@ -178,6 +178,66 @@ it('REQ-NFR-05: se i figli cambiano con il fuoco fermo, il contorno resta sull�
   expect(marked(container)[0]!.closest('.l-full')).not.toBeNull();
 });
 
+it.each(['pointerUp', 'pointerCancel'] as const)(
+  'REQ-NFR-05: la pressione passa al gemello e finisce con %s',
+  (end) => {
+    const { container } = render(
+      <Level value={1} tone="work">
+        {controls}
+      </Level>,
+    );
+    const pressed = () => [...container.querySelectorAll('[data-l-press]')];
+    const twin = layers(container).full.querySelectorAll('button')[1]!;
+    const skip = screen.getByRole('button', { name: 'Salta' });
+    fireEvent.pointerDown(skip);
+    expect(pressed()).toEqual([twin]);
+    // Il rilascio può arrivare ovunque.
+    fireEvent[end](document.body);
+    expect(pressed()).toEqual([]);
+    fireEvent.pointerDown(skip);
+    expect(pressed()).toEqual([twin]);
+  },
+);
+
+it('REQ-NFR-05: il rilascio conta anche se qualcuno ferma l’evento, e toglie gli ascoltatori', () => {
+  const abort = vi.spyOn(AbortController.prototype, 'abort');
+  const { container } = render(
+    <>
+      <Level value={1} tone="work">
+        {controls}
+      </Level>
+      <p>Fuori</p>
+    </>,
+  );
+  const outside = screen.getByText('Fuori');
+  outside.addEventListener('pointerup', (event) => event.stopPropagation());
+  fireEvent.pointerDown(screen.getByRole('button', { name: 'Salta' }));
+  fireEvent.pointerUp(outside);
+  expect(container.querySelector('[data-l-press]')).toBeNull();
+  expect(abort).toHaveBeenCalled();
+  abort.mockRestore();
+});
+
+it('REQ-NFR-05: il tocco su un’icona segna il pulsante; fuori dai pulsanti niente', () => {
+  const { container } = render(
+    <Level value={1} tone="work">
+      <div>
+        <h1>Squat</h1>
+        <button type="button" aria-label="Pausa">
+          <svg>
+            <rect />
+          </svg>
+        </button>
+      </div>
+    </Level>,
+  );
+  const { empty, full } = layers(container);
+  fireEvent.pointerDown(empty.querySelector('h1')!);
+  expect(container.querySelector('[data-l-press]')).toBeNull();
+  fireEvent.pointerDown(empty.querySelector('rect')!);
+  expect(container.querySelector('[data-l-press]')).toBe(full.querySelector('button'));
+});
+
 it('REQ-RUN-18: la pagina di prova passa value e tono al Livello, e conta i tocchi', async () => {
   history.replaceState(null, '', '?fixture=level&value=0.8&tone=rest');
   const { container, unmount } = render(<FixturePage name="level" />);

@@ -1,186 +1,197 @@
-/* Layout "Tappetino" (prototypes/layout-lab-3). Colori solo dai token del tema. */
+/*
+ * Allenamento su "Il livello" (prototypes/redesign-lab/livello). Colori solo dai token `--l-*`.
+ * `Level` disegna `.run-screen` due volte: niente animazioni o transizioni CSS al suo interno.
+ */
 .run {
   position: fixed;
   inset: 0;
+  overflow: hidden;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.run-screen {
   box-sizing: border-box;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
   justify-items: center;
-  padding: 18px 18px 16px;
+  height: 100%;
+  padding: 16px;
   overflow: hidden;
-  color: var(--ink);
-  background: var(--bg);
-  user-select: none;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.run-meta {
-  position: absolute;
-  top: 12px;
-  left: 18px;
-  right: 18px;
-  display: flex;
-  justify-content: space-between;
-  font-weight: 600;
-  font-size: clamp(1.05rem, 4.4vmin, 1.5rem);
-  letter-spacing: 0.02em;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.run-count {
-  margin-top: clamp(28px, 6vmin, 40px);
-  padding-top: 0.04em;
-  font-weight: 900;
-  font-size: clamp(9rem, 50vmin, 26rem);
-  line-height: 0.86;
-  letter-spacing: -0.01em;
-  color: var(--phase);
-  font-variant-numeric: tabular-nums;
-}
-
-.run-countdown {
-  grid-template-rows: minmax(0, 1fr);
-  align-items: center;
-}
-
-.run-countdown .run-count {
-  margin-top: 0;
-  font-size: 80vmin;
-}
-
-.run-namebox {
+  line-height: 1.35;
   text-align: center;
 }
 
+.run-meta {
+  justify-self: stretch;
+  display: flex;
+  justify-content: space-between;
+  font-size: clamp(1.1rem, 3.2vmin, 1.8rem);
+  font-weight: 450;
+  /* Attenuato quanto permette il contrasto 7:1 sul riposo (REQ-RUN-02). */
+  color: color-mix(in srgb, var(--l-ink) 93%, var(--l-bg));
+}
+
+.run-count {
+  margin-top: 14px;
+  padding-top: 0.04em;
+  font-size: min(58vw, 30dvh);
+  font-weight: 800;
+  line-height: 0.84;
+  letter-spacing: -0.04em;
+}
+
+/* Tre o più caratteri ("100", "1:30"): il numero resta nella larghezza. */
+.run-count-wide {
+  font-size: min(40vw, 30dvh);
+}
+
+.run-namebox {
+  justify-self: stretch;
+  margin-top: 10px;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
 .run-name {
-  font-weight: 700;
-  font-size: clamp(2.2rem, 11vmin, 4.6rem);
-  line-height: 1;
+  font-size: max(2.5rem, 5.2dvh);
+  font-weight: 750;
+  line-height: 1.08;
+}
+
+.run-name-long {
+  font-size: max(1.95rem, 4.8dvh);
 }
 
 .run-sub {
-  margin-top: 4px;
-  font-weight: 600;
-  font-size: clamp(1.1rem, 5vmin, 1.8rem);
-  letter-spacing: 0.02em;
-  color: var(--muted);
+  min-height: 1.35em;
+  font-size: max(1.25rem, 2.6dvh);
 }
 
 .run-stage {
   position: relative;
+  justify-self: stretch;
   align-self: stretch;
-  width: 100%;
   min-height: 0;
 }
 
-.run-figure {
+.run-figure,
+.run-breath {
   position: absolute;
-  inset: 3vh 0;
-  container-type: size;
-}
-
-.run-stage svg {
-  display: block;
-  /* Il tappetino e le lettere discendenti escono di poco dal viewBox. */
-  overflow: visible;
-}
-
-/* La fascia fa da tappetino: quello di Figure la coprirebbe. */
-.run-figure .figure-mat {
-  display: none;
+  inset: 8px 0;
 }
 
 .run-figure svg {
-  position: relative;
-}
-
-.run-band {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 14px;
-  background: var(--band);
-}
-
-/* Sulla linea del suolo della figura: stessa scala del viewBox (centrato). */
-.run-figure .run-band {
-  --unit: min(100cqw / var(--view-width), 100cqh / var(--view-height));
-  top: calc(50cqh + var(--ground) * var(--unit));
-  bottom: auto;
-  height: calc(10 * var(--unit));
-}
-
-.run-band-fill {
+  inset: 0;
+  width: 100%;
   height: 100%;
-  background: var(--phase);
-  opacity: 0.85;
 }
 
 .run-breath {
-  position: absolute;
-  inset: 1vh 0 calc(1vh + 22px);
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+
+.run-orb {
+  display: grid;
+  place-items: center;
+  width: min(80cqw, 100cqh, 30dvh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: var(--l-bg);
+  background: var(--l-ink);
+  font-size: clamp(1.4rem, 3.4vmin, 2.4rem);
+  font-weight: 750;
 }
 
 .run-controls {
+  justify-self: stretch;
   display: flex;
   justify-content: space-between;
-  width: 100%;
 }
 
 .run-button {
   display: grid;
   place-items: center;
-  width: clamp(58px, 16vmin, 78px);
+  width: clamp(66px, 10vmin, 96px);
   aspect-ratio: 1;
   padding: 0;
   border: 0;
   border-radius: 50%;
   color: inherit;
-  background: var(--btn);
+  background: color-mix(in srgb, currentColor 18%, transparent);
   cursor: pointer;
 }
 
+/* `data-l-press`: `Level` riporta la pressione sul gemello nello strato sopra. */
+.run-button:active,
+.run-button[data-l-press] {
+  background: color-mix(in srgb, currentColor 42%, transparent);
+  transform: scale(0.92);
+}
+
 .run-button svg {
-  width: 44%;
-  height: 44%;
+  width: 40%;
+  height: 40%;
 }
 
 @media (min-aspect-ratio: 23/20) {
-  .run:not(.run-countdown) {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-    grid-template-rows: minmax(0, 1fr) auto auto;
-    column-gap: 24px;
+  .run-screen {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(min-content, 1fr) minmax(min-content, 1fr) auto;
+    column-gap: 20px;
   }
 
-  .run:not(.run-countdown) .run-count {
-    grid-row: 1 / 3;
-    grid-column: 1;
-    align-self: center;
-    font-size: clamp(8rem, 58vmin, 22rem);
+  .run-meta,
+  .run-controls {
+    grid-column: 1 / 3;
   }
 
-  /* Tre o più caratteri (es. "0:24"): il numero resta nella sua colonna. */
-  .run:not(.run-countdown) .run-count-wide {
-    font-size: min(clamp(8rem, 58vmin, 22rem), 25vw);
+  .run-count {
+    grid-area: 2 / 1;
+    align-self: end;
+    margin: 0;
+    font-size: min(40dvh, 26vw);
+  }
+
+  .run-count-wide {
+    font-size: min(40dvh, 20vw);
   }
 
   .run-namebox {
-    grid-row: 1;
-    grid-column: 2;
-    align-self: end;
+    grid-area: 3 / 1;
+    align-self: start;
+    margin: 10px 0 0;
   }
 
-  .run:not(.run-countdown) .run-stage {
-    grid-row: 2;
-    grid-column: 2;
-    height: 46vh;
+  .run-name {
+    font-size: max(1.75rem, 5.2dvh);
   }
 
-  .run-controls {
-    grid-row: 3;
-    grid-column: 1 / -1;
+  .run-name-long {
+    font-size: max(1.6rem, 4.8dvh);
+  }
+
+  .run-sub {
+    font-size: max(1.05rem, 2.6dvh);
+  }
+
+  .run-stage {
+    grid-area: 2 / 2 / 4 / 3;
+  }
+}
+
+/* Telefono in orizzontale: pulsanti più piccoli, per lasciare posto a numero e nome. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .run-screen {
+    padding: 12px 16px;
+  }
+
+  .run-button {
+    width: 54px;
   }
 }

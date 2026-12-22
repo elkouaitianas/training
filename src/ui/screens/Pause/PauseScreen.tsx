@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { Exercise } from '../../../domain/model/types';
 import type { RunnerSnapshot } from '../../../runner';
 import { formatDuration } from '../Workout/summary';
+import '../../theme/level.css';
 import './pause.css';
 
 export interface PauseScreenProps {
@@ -31,7 +32,7 @@ export function PauseScreen({
   const { name } = exerciseOf(segment.exerciseId!);
 
   return (
-    <main className="pause">
+    <main className="pause l-full">
       <h1 className="pause-title">In pausa</h1>
       <p className="pause-meta">
         {segment.kind === 'exercise' ? name : `Prossimo: ${name}`}, giro {currentRound} di{' '}
@@ -40,7 +41,7 @@ export function PauseScreen({
         Tempo trascorso {formatDuration(workoutElapsedMs)}
       </p>
       {confirming ? (
-        <div className="pause-confirm" role="alertdialog" aria-labelledby="pause-question">
+        <div className="pause-confirm l-empty" role="alertdialog" aria-labelledby="pause-question">
           <h2 id="pause-question">Terminare l’allenamento?</h2>
           <button type="button" className="pause-button pause-primary" onClick={onEnd}>
             Sì, termina
@@ -59,19 +60,13 @@ export function PauseScreen({
           <button type="button" className="pause-button pause-primary" onClick={onResume}>
             Riprendi
           </button>
-          <div className="pause-row">
-            <button type="button" className="pause-button" onClick={onRestart}>
-              Ricomincia esercizio
-            </button>
-            <button type="button" className="pause-button" onClick={onSkip}>
-              Salta esercizio
-            </button>
-          </div>
-          <button
-            type="button"
-            className="pause-button pause-quiet"
-            onClick={() => setConfirming(true)}
-          >
+          <button type="button" className="pause-button" onClick={onRestart}>
+            Ricomincia esercizio
+          </button>
+          <button type="button" className="pause-button" onClick={onSkip}>
+            Salta esercizio
+          </button>
+          <button type="button" className="pause-button" onClick={() => setConfirming(true)}>
             Termina allenamento
           </button>
         </>
