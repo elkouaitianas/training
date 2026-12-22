@@ -1937,7 +1937,7 @@
     "integratedBy": null,
     "rounds": 0,
     "updatedAt": "2026-12-22T21:49:03.354Z",
-    "issue": null,
+    "issue": 56,
     "branch": "claude/t-802",
     "commit": null,
     "pr": null,
