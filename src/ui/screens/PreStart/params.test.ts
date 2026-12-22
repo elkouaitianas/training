@@ -3,10 +3,19 @@ import { describe, expect, it } from 'vitest';
 import { compile, plannedDurationMs } from '../../../domain/compiler';
 import { LIMITS } from '../../../domain/model/limits';
 import { validateWorkout } from '../../../domain/model/validate';
-import type { Block, Workout } from '../../../domain/model/types';
+import { CATALOG } from '../../../content';
+import type { Block, Step, Workout } from '../../../domain/model/types';
 import { catalog, exerciseOf } from '../Run/fixtures';
 import { timelineOf } from '../Workout/session';
-import { paramValue, setParam, stepParam, type Param } from './params';
+import {
+  applyEdits,
+  NO_EDITS,
+  paramValue,
+  recordEdits,
+  setParam,
+  stepParam,
+  type Param,
+} from './params';
 
 type FieldName = 'rounds' | 'reps' | 'seconds' | 'restBetweenRoundsSec' | 'restBetweenStepsSec';
 
@@ -137,5 +146,68 @@ describe('params', () => {
       expect(paramValue(atLimit, param)).toBe(limit);
       expect(stepParam(atLimit, catalog, param, direction)).toBe(atLimit);
     }
+  });
+});
+
+describe('applyEdits / recordEdits', () => {
+  const computed: Workout = {
+    id: 'w',
+    name: 'n',
+    description: 'd',
+    categories: ['core'],
+    level: 'principiante',
+    equipment: 'tappetino',
+    countdownSec: 3,
+    transitionSec: 5,
+    blocks: [
+      {
+        rounds: 2,
+        steps: [
+          { kind: 'reps', exerciseId: 'squat', reps: 10 },
+          { kind: 'time', exerciseId: 'plank', seconds: 20 },
+        ],
+        restBetweenStepsSec: 0,
+        restBetweenRoundsSec: 30,
+      },
+    ],
+  };
+  const edit = (param: Parameters<typeof stepParam>[2]) =>
+    stepParam(computed, CATALOG.exercises, param, 1);
+
+  it('REQ-PRE-03: senza modifiche il workout è quello calcolato', () => {
+    expect(applyEdits(computed, NO_EDITS)).toEqual(computed);
+  });
+
+  it('REQ-PRE-03 / REQ-LEV-02: la quantità resta sul nuovo esercizio solo con la stessa misura', () => {
+    const edits = recordEdits(NO_EDITS, computed, computed, edit({ block: 0, step: 0 }));
+    expect(Object.keys(edits.amounts)).toEqual(['0-0']);
+    const other = (step: Step): Workout => ({
+      ...computed,
+      blocks: [{ ...computed.blocks[0]!, steps: [step, computed.blocks[0]!.steps[1]!] }],
+    });
+    expect(
+      applyEdits(other({ kind: 'reps', exerciseId: 'squat-con-salto', reps: 6 }), edits).blocks[0]!
+        .steps[0],
+    ).toEqual({ kind: 'reps', exerciseId: 'squat-con-salto', reps: 11 });
+    const timed: Step = { kind: 'time', exerciseId: 'plank', seconds: 40 };
+    expect(applyEdits(other(timed), edits).blocks[0]!.steps[0]).toEqual(timed);
+  });
+
+  it('D-076: una quantità riportata al valore calcolato non è una modifica', () => {
+    const up = edit({ block: 0, step: 1 });
+    const edits = recordEdits(NO_EDITS, computed, computed, up);
+    expect(Object.keys(edits.amounts)).toEqual(['0-1']);
+    expect(recordEdits(edits, computed, up, computed).amounts).toEqual({});
+  });
+
+  it('REQ-PRE-03: giri e riposi si tengono a parte', () => {
+    const edits = recordEdits(NO_EDITS, computed, computed, edit({ block: 0, field: 'rounds' }));
+    expect(edits.amounts).toEqual({});
+    expect(edits.timing[0]).toEqual({
+      rounds: 3,
+      restBetweenStepsSec: 0,
+      restBetweenRoundsSec: 30,
+    });
+    expect(applyEdits(computed, edits).blocks[0]!.rounds).toBe(3);
   });
 });

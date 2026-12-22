@@ -69,3 +69,26 @@
   margin-top: 12px;
   font-weight: 650;
 }
+
+.l-page .set-sub {
+  margin: 16px 0 0;
+  font-size: 17px;
+}
+
+.set-choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  font-size: 19px;
+  overflow-wrap: anywhere;
+}
+
+.set-choice span {
+  min-width: 0;
+}
+
+.l-page .set-all {
+  margin-top: 6px;
+}

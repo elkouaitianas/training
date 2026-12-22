@@ -1,14 +1,31 @@
 import { useState, type RefObject } from 'react';
 import { flushSync } from 'react-dom';
-import type { Exercise, Workout } from '../../../domain/model/types';
+import type { Catalog, Exercise, Level, Workout } from '../../../domain/model/types';
 import type { Feedback } from '../../../feedback';
 import type { HistoryRepo } from '../../../storage';
 import { prefersReducedMotion, WorkoutSession, type BackHandler } from '../Workout';
+import { LEVEL_NAMES } from '../../components';
+import { applyEdits, NO_EDITS, recordEdits } from './params';
 import { PreStartScreen } from './PreStartScreen';
 
+/** Livello e scelte dell'utente, salvati fuori. */
+export interface Personal {
+  catalog: Catalog;
+  level: Level;
+  chosen: readonly string[];
+  onLevel: (level: Level) => void;
+  onChosen: (chosen: string[]) => void;
+  /** Il pannello del livello è una voce di cronologia. */
+  sheetOpen: boolean;
+  onOpenSheet: () => void;
+  onCloseSheet: () => void;
+}
+
 export interface PreStartFlowProps {
-  /** Già validato. */
+  /** Già validato e adattato a livello e scelte. */
   workout: Workout;
+  /** Senza: niente livello e varianti (pagine di prova). */
+  personal?: Personal;
   exerciseOf: (id: string) => Exercise;
   history: HistoryRepo;
   feedback: Feedback;
@@ -25,9 +42,13 @@ export interface PreStartFlowProps {
   direct?: boolean;
 }
 
-/** Prima della partenza, poi allenamento. Le modifiche valgono solo per questa volta. */
+/**
+ * Prima della partenza, poi allenamento. Giri, riposi e quantità cambiati a mano valgono solo
+ * per questa volta.
+ */
 export function PreStartFlow({
   workout,
+  personal,
   exerciseOf,
   history,
   feedback,
@@ -36,14 +57,17 @@ export function PreStartFlow({
   backRef,
   direct = false,
 }: PreStartFlowProps) {
-  const [edited, setEdited] = useState(workout);
-  const [started, setStarted] = useState(direct);
+  const [edits, setEdits] = useState(NO_EDITS);
+  const [notice, setNotice] = useState('');
+  /** Il workout partito: da qui non cambia più. */
+  const [running, setRunning] = useState(direct ? workout : null);
   const [reducedMotion] = useState(prefersReducedMotion);
+  const edited = applyEdits(workout, edits);
 
-  if (started) {
+  if (running) {
     return (
       <WorkoutSession
-        workout={edited}
+        workout={running}
         exerciseOf={exerciseOf}
         history={history}
         feedback={feedback}
@@ -57,11 +81,34 @@ export function PreStartFlow({
     <PreStartScreen
       workout={edited}
       exerciseOf={exerciseOf}
-      onChange={setEdited}
+      onChange={(next) => {
+        setNotice('');
+        setEdits(recordEdits(edits, workout, edited, next));
+      }}
+      notice={notice}
+      personal={
+        personal && {
+          ...personal,
+          // D-076: tornano le quantità del nuovo livello. Giri e riposi restano.
+          onLevel: (level) => {
+            setNotice(
+              Object.keys(edits.amounts).length
+                ? `Quantità riportate ai valori del livello ${LEVEL_NAMES[level]}.`
+                : '',
+            );
+            setEdits({ ...edits, amounts: {} });
+            personal.onLevel(level);
+          },
+          onChosen: (chosen) => {
+            setNotice('');
+            personal.onChosen(chosen);
+          },
+        }
+      }
       // `flushSync`: la sessione nasce e chiama `start` dentro il tocco su "Inizia",
       // prima che il gestore finisca (REQ-PRE-04, architettura §9).
       onStart={() => {
-        flushSync(() => setStarted(true));
+        flushSync(() => setRunning(edited));
         onStart?.();
       }}
       onExit={onExit}

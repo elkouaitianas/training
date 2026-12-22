@@ -1,12 +1,16 @@
 import { useRef, useState } from 'react';
+import { LEVELS } from '../../../domain/model';
+import type { Catalog } from '../../../domain/model';
 import type { ImportResult, Settings, ThemeChoice } from '../../../storage';
-import { TopBar } from '../../components';
+import { LEVEL_NAMES, TopBar } from '../../components';
 import '../Home/chips.css';
 import './settings.css';
 
 export interface SettingsScreenProps {
   /** `null` finché le impostazioni salvate non sono lette. */
   settings: Settings | null;
+  /** Per i nomi delle scelte personali. */
+  catalog: Catalog;
   onChange: (patch: Partial<Settings>) => void;
   onExport: () => Promise<string>;
   onImport: (json: string) => Promise<ImportResult>;
@@ -127,9 +131,74 @@ function Backup({ onExport, onImport }: Pick<SettingsScreenProps, 'onExport' | '
   );
 }
 
-/** Impostazioni nello stile "Il livello" (D-068). Il livello arriva con T-913. */
+/** Livello generale e scelte personali, ciascuna annullabile (REQ-SET-01, REQ-LEV-02). */
+function Levels({
+  settings,
+  catalog,
+  onChange,
+}: {
+  settings: Settings;
+  catalog: Catalog;
+  onChange: SettingsScreenProps['onChange'];
+}) {
+  const section = useRef<HTMLElement>(null);
+  // Gli id di altre versioni del catalogo non si mostrano e non si cancellano.
+  const known = settings.chosen.filter((id) => Object.hasOwn(catalog, id));
+  /** Toglie `ids`; il fuoco va sull'annulla vicino, altrimenti sul livello. */
+  const undo = (ids: readonly string[], index: number) => {
+    const buttons = [...section.current!.querySelectorAll<HTMLElement>('.set-undo')];
+    // "Annulla tutte" passa -2: nessun vicino.
+    const near = buttons[index + 1] ?? buttons[index - 1];
+    (near ?? section.current!.querySelector<HTMLElement>('[aria-pressed="true"]')!).focus();
+    onChange({ chosen: settings.chosen.filter((id) => !ids.includes(id)) });
+  };
+  return (
+    <section ref={section}>
+      <h2 className="set-title">Livello</h2>
+      <div className="set-chips" role="group" aria-label="Livello">
+        {LEVELS.map((level) => (
+          <button
+            key={level}
+            type="button"
+            className="level-chip"
+            aria-pressed={level === settings.level}
+            onClick={() => level !== settings.level && onChange({ level })}
+          >
+            {LEVEL_NAMES[level]}
+          </button>
+        ))}
+      </div>
+      {known.length > 0 && (
+        <>
+          <h3 className="set-sub">Scelte personali</h3>
+          <ul>
+            {known.map((id, index) => (
+              <li key={id} className="set-choice">
+                <span>{catalog[id]!.name}</span>
+                <button
+                  type="button"
+                  className="level-chip set-undo"
+                  aria-label={`Annulla ${catalog[id]!.name}`}
+                  onClick={() => undo([id], index)}
+                >
+                  Annulla
+                </button>
+              </li>
+            ))}
+          </ul>
+          <button type="button" className="level-chip set-all" onClick={() => undo(known, -2)}>
+            Annulla tutte
+          </button>
+        </>
+      )}
+    </section>
+  );
+}
+
+/** Impostazioni nello stile "Il livello" (D-068). */
 export function SettingsScreen({
   settings,
+  catalog,
   onChange,
   onExport,
   onImport,
@@ -140,6 +209,7 @@ export function SettingsScreen({
       <TopBar title="Impostazioni" onBack={onBack} />
       {settings && (
         <>
+          <Levels settings={settings} catalog={catalog} onChange={onChange} />
           <section>
             <h2 className="set-title">Tema</h2>
             <div className="set-chips" role="group" aria-label="Tema">

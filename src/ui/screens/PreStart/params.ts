@@ -63,3 +63,51 @@ export function stepParam(
   const next = Math.min(max, Math.max(min, current + direction * INCREMENT[field]));
   return next === current ? workout : setParam(workout, catalog, param, next);
 }
+
+type Timing = Pick<Block, BlockField>;
+
+/** Le modifiche fatte a mano, separate dal workout calcolato. */
+export interface Edits {
+  /** Giri e riposi, per indice di blocco. */
+  timing: Readonly<Record<number, Timing>>;
+  /** Passi con la quantità cambiata, per "blocco-passo". */
+  amounts: Readonly<Record<string, Step>>;
+}
+
+export const NO_EDITS: Edits = { timing: {}, amounts: {} };
+
+/**
+ * Il workout con le modifiche. Una quantità vale solo se la misura è la stessa del passo
+ * calcolato: con un'altra variante torna buona quando torna la misura.
+ */
+export function applyEdits(workout: Workout, { timing, amounts }: Edits): Workout {
+  return {
+    ...workout,
+    blocks: workout.blocks.map((block, i) => ({
+      ...block,
+      ...timing[i],
+      steps: block.steps.map((step, j): Step => {
+        const amount = amounts[`${i}-${j}`];
+        if (amount?.kind !== step.kind) return step;
+        return { ...amount, exerciseId: step.exerciseId };
+      }),
+    })),
+  };
+}
+
+/** Le modifiche dopo il passaggio da `shown` a `next`. `computed` è il workout senza modifiche. */
+export function recordEdits(edits: Edits, computed: Workout, shown: Workout, next: Workout): Edits {
+  const timing: Record<number, Timing> = { ...edits.timing };
+  const amounts: Record<string, Step> = { ...edits.amounts };
+  next.blocks.forEach((block, i) => {
+    const { rounds, restBetweenRoundsSec, restBetweenStepsSec } = block;
+    timing[i] = { rounds, restBetweenRoundsSec, restBetweenStepsSec };
+    block.steps.forEach((step, j) => {
+      if (targetOf(step) === targetOf(shown.blocks[i]!.steps[j]!)) return;
+      // Tornata al valore calcolato: non è più una modifica.
+      if (targetOf(step) === targetOf(computed.blocks[i]!.steps[j]!)) delete amounts[`${i}-${j}`];
+      else amounts[`${i}-${j}`] = step;
+    });
+  });
+  return { timing, amounts };
+}

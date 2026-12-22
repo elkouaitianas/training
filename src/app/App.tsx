@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { CATALOG } from '../content';
-import type { Catalog, Workout } from '../domain/model';
+import { CATALOG, personalWorkouts, withTiming, workoutsAt } from '../content';
+import type { Catalog } from '../domain/model';
 import { createFeedback, DEFAULT_FEEDBACK_SETTINGS, type Feedback } from '../feedback';
 import {
   createHistoryRepo,
@@ -23,14 +23,15 @@ import { applyTheme } from '../ui/theme';
 import { useNavigation } from './navigation';
 
 export interface AppProps {
-  workouts?: readonly Workout[];
+  /** Gli allenamenti di un livello. */
+  levelWorkouts?: typeof workoutsAt;
   catalog?: Catalog;
   history?: HistoryRepo;
   feedback?: Feedback;
 }
 
 export function App({
-  workouts = CATALOG.workouts,
+  levelWorkouts = workoutsAt,
   catalog = CATALOG.exercises,
   history,
   feedback,
@@ -66,10 +67,18 @@ export function App({
     if (result.ok) setSettings(await settingsRepo.get());
     return result;
   };
+  // Il solo calcolo degli allenamenti dell'utente, per tutte le schermate.
+  const workouts = useMemo(
+    () => (settings ? personalWorkouts(settings, catalog, levelWorkouts) : []),
+    [settings, catalog, levelWorkouts],
+  );
   // Le scelte di home ed elenco restano quando si torna indietro.
   const [choices, setChoices] = useState(HOME_CHOICES);
   const [filters, setFilters] = useState(LIST_FILTERS);
   const listScroll = useRef(0);
+
+  // Finché il livello salvato non è letto non si propone nulla: solo lo sfondo.
+  if (!settings) return <main className="level-home l-empty" aria-busy="true" />;
 
   switch (route.screen) {
     case 'home':
@@ -79,9 +88,11 @@ export function App({
           catalog={catalog}
           choices={choices}
           onChoose={(change) => setChoices((now) => ({ ...now, ...change }))}
-          categoryOpen={route.sheet === true}
-          onOpenCategory={openSheet}
-          onCloseCategory={closeSheet}
+          level={settings.level}
+          onLevel={(level) => changeSettings({ level })}
+          sheetOpen={route.sheet === true}
+          onOpenSheet={openSheet}
+          onCloseSheet={closeSheet}
           // `flushSync`: la sessione nasce e parte dentro il tocco su "Inizia" (REQ-PRE-04).
           onStart={(workout) => flushSync(() => go({ screen: 'session', workout }))}
           onDetails={(workout) => go({ screen: 'prestart', workout })}
@@ -104,11 +115,25 @@ export function App({
       );
     // `PreStartFlow` monta da sé la sessione: le due schermate usano lo stesso elemento.
     case 'prestart':
-    case 'session':
+    case 'session': {
+      const found = workouts.find((w) => w.id === route.workout.id);
       return (
         <PreStartFlow
-          workout={route.workout}
+          // "Inizia" della Home parte con il workout proposto; i dettagli lo ricalcolano.
+          workout={
+            route.screen === 'prestart' && found ? withTiming(found, route.workout) : route.workout
+          }
           exerciseOf={(id) => catalog[id]!}
+          personal={{
+            catalog,
+            level: settings.level,
+            chosen: settings.chosen,
+            onLevel: (level) => changeSettings({ level }),
+            onChosen: (chosen) => changeSettings({ chosen }),
+            sheetOpen: route.sheet === true,
+            onOpenSheet: openSheet,
+            onCloseSheet: closeSheet,
+          }}
           history={historyRepo}
           feedback={signals}
           onStart={() => go({ screen: 'session', workout: route.workout })}
@@ -117,10 +142,12 @@ export function App({
           direct={route.screen === 'session'}
         />
       );
+    }
     case 'settings':
       return (
         <SettingsScreen
           settings={settings}
+          catalog={catalog}
           onChange={changeSettings}
           onExport={() => exportBackup(db, Date.now())}
           onImport={importData}

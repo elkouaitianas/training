@@ -1,5 +1,6 @@
+import type { ReactElement } from 'react';
 import 'fake-indexeddb/auto';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CATALOG } from '../content';
 import type { Catalog, Workout } from '../domain/model';
@@ -62,8 +63,18 @@ const workout: Workout = {
   ],
 };
 
-const show = () =>
-  render(<App workouts={[workout]} catalog={catalog} history={history} feedback={feedback} />);
+/** La Home compare dopo la lettura delle impostazioni. */
+const ready = () => waitFor(() => expect(document.querySelector('[aria-busy]')).toBeNull());
+const levelWorkouts = () => [workout];
+async function show(element?: ReactElement) {
+  const view = render(
+    element ?? (
+      <App levelWorkouts={levelWorkouts} catalog={catalog} history={history} feedback={feedback} />
+    ),
+  );
+  await ready();
+  return view;
+}
 const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
 const title = () => screen.getByRole('heading', { level: 1 }).textContent;
 /** `history.back` è asincrono: aspetta l'evento. */
@@ -84,21 +95,21 @@ describe('App', () => {
     click(name);
   };
 
-  it("REQ-HOME-01: all'apertura mostra subito la proposta, senza schermate intermedie", () => {
-    show();
+  it("REQ-HOME-01: all'apertura mostra subito la proposta, senza schermate intermedie", async () => {
+    await show();
     expect(title()).toBe('Home Workout');
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Core breve');
     expect(screen.getByRole('button', { name: 'Inizia' })).toBeEnabled();
   });
 
-  it('REQ-HOME-01: senza dati mostra lo stato vuoto', () => {
-    render(<App workouts={[]} />);
+  it('REQ-HOME-01: senza dati mostra lo stato vuoto', async () => {
+    await show(<App levelWorkouts={() => []} />);
     expect(title()).toBe('Home Workout');
     expect(screen.getByText(/Nessun allenamento disponibile/)).toBeInTheDocument();
   });
 
   it('REQ-PRE-01: "Vedi esercizi" apre i dettagli della proposta e Indietro torna alla home', async () => {
-    show();
+    await show();
     click('Vedi esercizi');
     expect(title()).toBe('Core breve');
     expect(screen.getByRole('button', { name: /Plank/ })).toHaveTextContent('30 s');
@@ -107,7 +118,7 @@ describe('App', () => {
   });
 
   it('REQ-HOME-01 / REQ-PRE-01: elenco, dettagli, Indietro torna all’elenco e poi alla home', async () => {
-    show();
+    await show();
     openRow(/Core breve/);
     expect(title()).toBe('Core breve');
     await androidBack();
@@ -119,7 +130,7 @@ describe('App', () => {
   it.each(['Storico', 'Impostazioni'])(
     'REQ-HOME-06: %s si apre e il tasto Indietro di Android torna alla home',
     async (name) => {
-      show();
+      await show();
       click(name);
       expect(title()).toBe(name);
       await androidBack();
@@ -132,7 +143,7 @@ describe('App', () => {
   );
 
   it('REQ-HOME-02 / REQ-HOME-05: scelte, filtri e scorrimento restano dopo Indietro', async () => {
-    show();
+    await show();
     click('5 minuti in più');
     click(/cambia categoria/);
     await act(async () => {
@@ -160,7 +171,7 @@ describe('App', () => {
   it.each(['scelta', 'Indietro di Android'])(
     'REQ-HOME-06 / REQ-SUG-01: pannello della categoria, chiusura con %s',
     async (how) => {
-      show();
+      await show();
       const dialog = () => document.querySelector('dialog')!;
       click(/cambia categoria/);
       expect(dialog().open).toBe(true);
@@ -194,7 +205,7 @@ describe('App', () => {
   };
   /** Parte dalla Home, senza passare dai dettagli. */
   const start = async () => {
-    show();
+    await show();
     click('Inizia');
     await act(async () => {});
   };
@@ -248,7 +259,7 @@ describe('App', () => {
   it.each(['Fine', 'Indietro di Android'])(
     'REQ-HOME-01 / REQ-RUN-09: partenza dall’elenco, pausa e %s porta sempre alla home',
     async (exit) => {
-      show();
+      await show();
       openRow(/Core breve/);
       click('Inizia');
       await act(async () => {});
@@ -266,8 +277,8 @@ describe('App', () => {
     },
   );
 
-  it('REQ-PRE-04: Inizia dalla Home avvia dentro il tocco', () => {
-    show();
+  it('REQ-PRE-04: Inizia dalla Home avvia dentro il tocco', async () => {
+    await show();
     // Senza `act`: conta solo ciò che React esegue durante l'evento stesso.
     vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', false);
     screen.getByRole('button', { name: 'Inizia' }).click();
@@ -275,7 +286,7 @@ describe('App', () => {
   });
 
   it('REQ-HIST-01 / REQ-HOME-01: senza proprietà usa il catalogo e lo storico veri', async () => {
-    render(<App />);
+    await show(<App />);
     openList();
     expect(document.querySelectorAll('.all-row')).toHaveLength(12);
     click(/Corpo intero rapido/);
@@ -340,7 +351,7 @@ describe('App', () => {
       cancel: vi.fn(),
       speak: (utterance: { text: string }) => spoken.push(utterance.text),
     });
-    render(<App history={history} />);
+    await show(<App history={history} />);
     const workout = CATALOG.workouts[0]!;
     const first = CATALOG.exercises[workout.blocks[0]!.steps[0]!.exerciseId]!;
     openRow(new RegExp(workout.name));
@@ -370,7 +381,7 @@ describe('App', () => {
   it('REQ-AUD-04: con la voce disattivata, Inizia non chiama speechSynthesis', async () => {
     await settingsRepo().update({ voice: false });
     const speak = stubSpeech();
-    render(<App history={history} />);
+    await show(<App history={history} />);
     await settled();
     openRow(new RegExp(CATALOG.workouts[0]!.name));
     click('Inizia');
@@ -381,7 +392,7 @@ describe('App', () => {
 
   it('REQ-SET-01 / REQ-AUD-04: la voce spenta nelle impostazioni vale subito', async () => {
     const speak = stubSpeech();
-    render(<App history={history} />);
+    await show(<App history={history} />);
     click('Impostazioni');
     await settled();
     fireEvent.click(screen.getByRole('switch', { name: 'Voce' }));
@@ -396,7 +407,7 @@ describe('App', () => {
 
   it("REQ-UI-01 / REQ-SET-01: applica il tema salvato all'avvio e quello scelto subito", async () => {
     await settingsRepo().update({ theme: 'light' });
-    show();
+    await show();
     await settled();
     expect(theme()).toBe('light');
     click('Impostazioni');
@@ -404,7 +415,7 @@ describe('App', () => {
     expect(theme()).toBe('dark');
     await settled();
     cleanup();
-    show();
+    await show();
     await settled();
     expect(theme()).toBe('dark');
   });
@@ -415,7 +426,7 @@ describe('App', () => {
     const table = Object.getPrototypeOf(Object.getPrototypeOf(db.settings)) as typeof db.settings;
     const read = vi.spyOn(table, 'toArray').mockRejectedValue(new Error('no'));
     const write = vi.spyOn(table, 'bulkPut').mockRejectedValue(new Error('no'));
-    show();
+    await show();
     click('Impostazioni');
     await settled();
     const sound = () => screen.getByRole('switch', { name: 'Suoni' });
@@ -434,7 +445,7 @@ describe('App', () => {
     URL.revokeObjectURL = vi.fn();
     const anchor = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
     await settingsRepo().update({ theme: 'light', sound: false });
-    show();
+    await show();
     click('Impostazioni');
     await settled();
     click('Esporta backup');
@@ -459,5 +470,89 @@ describe('App', () => {
     expect(theme()).toBe('light');
     expect(screen.getByRole('switch', { name: 'Suoni' })).toHaveAttribute('aria-checked', 'false');
     anchor.mockRestore();
+  });
+
+  const stored = () => createSettingsRepo(openDatabase()).get();
+  const real = async () => {
+    await show(<App history={history} feedback={feedback} />);
+  };
+  const rowTimes = () => [...document.querySelectorAll('.all-row')].map((r) => r.textContent);
+  const pickLevel = async (name: string) => {
+    click(/^Livello:/);
+    await act(async () => {
+      fireEvent.click(
+        [...document.querySelectorAll('dialog button')].find((b) =>
+          b.textContent!.startsWith(name),
+        )!,
+      );
+      await vi.waitFor(() => expect(window.history.state).not.toHaveProperty('sheet'));
+    });
+  };
+
+  it('REQ-LEV-01: prima della lettura non propone nulla, poi il livello salvato', async () => {
+    await settingsRepo().update({ level: 'avanzato' });
+    render(<App history={history} />);
+    expect(document.querySelector('[aria-busy]')).not.toBeNull();
+    expect(screen.queryByRole('button')).toBeNull();
+    await ready();
+    expect(screen.getByRole('button', { name: 'Livello: Avanzato' })).toBeInTheDocument();
+  });
+
+  it('REQ-LEV-01: il livello scelto dalla Home vale in elenco e dettagli, e resta', async () => {
+    await real();
+    openList();
+    const before = rowTimes();
+    await androidBack();
+    await pickLevel('Intermedio');
+    expect((await stored()).level).toBe('intermedio');
+    openList();
+    expect(rowTimes()).not.toEqual(before);
+    expect(document.querySelector('.all-list')).not.toHaveTextContent(/intermedio/i);
+    click(/Corpo intero rapido/);
+    expect(screen.getByRole('button', { name: 'Livello: Intermedio' })).toBeInTheDocument();
+    cleanup();
+    await real();
+    expect(screen.getByRole('button', { name: 'Livello: Intermedio' })).toBeInTheDocument();
+  });
+
+  it('REQ-LEV-01 / REQ-PRE-01: nei dettagli il livello cambia; Indietro chiude il pannello', async () => {
+    await real();
+    click('Vedi esercizi');
+    click('Giri: più');
+    const rounds = document.querySelector('.pre-sum span')!.textContent;
+    click('Livello: Principiante');
+    expect(window.history.state).toMatchObject({ screen: 'prestart', sheet: true });
+    await androidBack();
+    expect(document.querySelector('dialog')!.open).toBe(false);
+    expect(window.history.state).not.toHaveProperty('sheet');
+    expect(document.querySelector('main.prestart')).not.toBeNull();
+    await pickLevel('Avanzato');
+    expect((await stored()).level).toBe('avanzato');
+    expect(document.querySelector('.pre-sum span')!.textContent).toBe(rounds);
+  });
+
+  it('REQ-SUG-01 / REQ-PRE-01: i giri adattati ai minuti restano al cambio di livello', async () => {
+    await real();
+    click('5 minuti in più');
+    click('5 minuti in più');
+    click('Vedi esercizi');
+    const summary = () => document.querySelector('.pre-sum span')!.textContent;
+    const rounds = summary();
+    await pickLevel('Avanzato');
+    expect(summary()).toBe(rounds);
+  });
+
+  it('REQ-LEV-02: la variante scelta nei dettagli si salva e cambia la proposta', async () => {
+    await real();
+    openRow(/Corpo intero rapido/);
+    fireEvent.click(document.querySelector('.pre-head')!);
+    click(/^Più difficile/);
+    await act(async () => {
+      await vi.waitFor(async () => expect((await stored()).chosen).toEqual(['squat-del-gambero']));
+    });
+    await androidBack();
+    await androidBack();
+    click('Vedi esercizi');
+    expect(document.querySelector('.pre-list')).toHaveTextContent('Squat del gambero');
   });
 });

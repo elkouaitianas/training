@@ -1,11 +1,13 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { BodyFigure, cycleSeconds } from '../../../animation';
 import { plannedDurationMs } from '../../../domain/compiler';
+import { choose, easier, harder } from '../../../domain/levels';
 import type { Exercise, Workout } from '../../../domain/model/types';
-import { TopBar } from '../../components';
+import { LevelButton, LevelOptions, Sheet, TopBar, useSheet } from '../../components';
 import { catalogOf, timelineOf } from '../Workout/session';
 import { pad } from '../Workout/summary';
 import { paramValue, stepParam, targetOf, type BlockField, type Param } from './params';
+import type { Personal } from './PreStartFlow';
 import '../../theme/level.css';
 import './prestart.css';
 
@@ -18,6 +20,10 @@ export interface PreStartScreenProps {
   onStart: () => void;
   onExit: () => void;
   reducedMotion: boolean;
+  /** Livello e varianti (REQ-LEV-01, REQ-LEV-02). Senza: non compaiono. */
+  personal?: Personal | undefined;
+  /** Avviso breve, letto anche dal lettore di schermo (D-076). */
+  notice?: string | undefined;
 }
 
 /** Posa delle figure ferme: a circa metà del movimento, come nel prototipo. */
@@ -28,6 +34,64 @@ const ROUND_PARAMS: [BlockField, string][] = [
   ['restBetweenRoundsSec', 'Riposo tra giri, secondi'],
   ['restBetweenStepsSec', 'Riposo tra esercizi, secondi'],
 ];
+
+const DIRECTIONS = [
+  ['easier', 'Più facile', easier],
+  ['harder', 'Più difficile', harder],
+] as const;
+
+type Direction = (typeof DIRECTIONS)[number][0];
+
+/** "Più facile" e "Più difficile" per un passo. Il pulsante manca se la variante non c'è. */
+function Variants({
+  exerciseId,
+  blockIds,
+  personal,
+  onChoose,
+}: {
+  exerciseId: string;
+  /** Gli esercizi del blocco: una variante già presente non si può scegliere. */
+  blockIds: readonly string[];
+  personal: Personal;
+  onChoose: (row: HTMLElement, direction: Direction, chosen: string[]) => void;
+}) {
+  const id = useId();
+  const { catalog, chosen } = personal;
+  const found = DIRECTIONS.flatMap(([direction, label, find]) => {
+    const variant = find(exerciseId, catalog);
+    return variant === undefined ? [] : [{ direction, label, variant }];
+  });
+  if (found.length === 0) return null;
+  return (
+    <div className="pre-variants">
+      {found.map(({ direction, label, variant }) => {
+        const taken = blockIds.includes(variant);
+        const { name } = catalog[variant]!;
+        return (
+          <div key={direction}>
+            <button
+              type="button"
+              data-dir={direction}
+              aria-disabled={taken}
+              aria-describedby={taken ? `${id}-${direction}` : undefined}
+              onClick={(event) =>
+                !taken &&
+                onChoose(
+                  event.currentTarget.closest('li')!,
+                  direction,
+                  choose(chosen, variant, catalog),
+                )
+              }
+            >
+              <b>{label}</b> <span>{name}</span>
+            </button>
+            {taken && <p id={`${id}-${direction}`}>{name} è già in questo blocco.</p>}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
 
 /** 605000 ms -> "10:05". */
 function clock(ms: number): string {
@@ -81,6 +145,8 @@ export function PreStartScreen({
   onStart,
   onExit,
   reducedMotion,
+  personal,
+  notice,
 }: PreStartScreenProps) {
   /** Una sola riga di esercizio aperta per volta. */
   const [openStep, setOpenStep] = useState<string | null>(null);
@@ -90,6 +156,24 @@ export function PreStartScreen({
   const exercises = workout.blocks.reduce((n, block) => n + block.steps.length, 0);
   const rounds = workout.blocks.map((block) => block.rounds).join(' + ');
   const many = workout.blocks.length > 1;
+  const sheet = useSheet(
+    personal?.sheetOpen ?? false,
+    () => personal?.onOpenSheet(),
+    () => personal?.onCloseSheet(),
+    () => page.current!.querySelector<HTMLElement>('.level-button')!,
+  );
+  /** La variante appena scelta: il suo pulsante può sparire. */
+  const picked = useRef<{ row: HTMLElement; direction: Direction } | null>(null);
+  useLayoutEffect(() => {
+    if (!picked.current) return;
+    const { row, direction } = picked.current;
+    picked.current = null;
+    // Se il pulsante premuto non c'è più, il fuoco va sull'altro.
+    (
+      row.querySelector<HTMLElement>(`[data-dir="${direction}"]`) ??
+      row.querySelector<HTMLElement>('[data-dir]')!
+    ).focus();
+  }, [personal?.chosen]);
 
   // La riga aperta prima, chiudendosi, sposta le altre: il nome di quella nuova resta in vista.
   useLayoutEffect(() => {
@@ -126,91 +210,136 @@ export function PreStartScreen({
   }
 
   return (
-    <main className="prestart l-empty" ref={page}>
-      <TopBar title={workout.name} onBack={onExit} />
-      <div className="pre-split">
-        <div className="pre-col">
-          <p className="pre-sum">
-            <b data-testid="duration" aria-live="polite" aria-atomic="true">
-              {clock(plannedDurationMs(timeline))}
-            </b>
-            <span>
-              {rounds} {rounds === '1' ? 'giro' : 'giri'} da {exercises}{' '}
-              {exercises === 1 ? 'esercizio' : 'esercizi'}
-            </span>
-          </p>
-          <p className="pre-about">{workout.description}</p>
-          {workout.blocks.map((_, block) => (
-            <div
-              key={block}
-              role={many ? 'group' : undefined}
-              aria-label={many ? `Blocco ${block + 1}` : undefined}
-            >
-              {many && <h2 className="pre-block">Blocco {block + 1}</h2>}
-              {ROUND_PARAMS.map(([field, label]) => stepper(label, { block, field }))}
-            </div>
-          ))}
-        </div>
-        <div className="pre-col">
-          <ul className="pre-list">
-            {workout.blocks.map(({ steps }, block) =>
-              steps.map((step, index) => {
-                const key = `${block}-${index}`;
-                const exercise = exerciseOf(step.exerciseId);
-                const reps = step.kind === 'reps';
-                const unit = reps ? (step.reps === 1 ? 'volta' : 'volte') : 's';
-                const open = openStep === key;
-                return (
-                  <li key={key}>
-                    <h2>
-                      <button
-                        type="button"
-                        className="pre-head"
-                        aria-expanded={open}
-                        onClick={() => setOpenStep(open ? null : key)}
-                      >
-                        <span className="pre-thumb">
-                          <BodyFigure clip={exercise.animation} phase={STILL_PHASE} hot={false} />
-                        </span>
-                        <span className="pre-text">
-                          <b>{exercise.name}</b>{' '}
-                          <span>
-                            {targetOf(step)} {unit}, {exercise.level}
-                          </span>
-                        </span>
-                      </button>
-                    </h2>
-                    {open && (
-                      <div className="pre-body">
-                        <Preview exercise={exercise} reducedMotion={reducedMotion} />
-                        {stepper(reps ? 'Volte' : 'Secondi', { block, step: index })}
-                        <h3>Come si fa</h3>
-                        <ol>
-                          {exercise.instructions.map((text) => (
-                            <li key={text}>{text}</li>
-                          ))}
-                        </ol>
-                        <h3>Errori comuni</h3>
-                        <ul>
-                          {exercise.commonErrors.map((text) => (
-                            <li key={text}>{text}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                  </li>
-                );
-              }),
+    <>
+      <main
+        className="prestart l-empty"
+        ref={page}
+        // Il secondo tocco di un doppio tocco sul pannello non preme nulla. `detail` 0: tastiera.
+        onClickCapture={(event) => {
+          if (event.detail !== 0 && sheet.justClosed()) event.stopPropagation();
+        }}
+      >
+        <TopBar title={workout.name} onBack={onExit} />
+        <div className="pre-split">
+          <div className="pre-col">
+            <p className="pre-sum">
+              <b data-testid="duration" aria-live="polite" aria-atomic="true">
+                {clock(plannedDurationMs(timeline))}
+              </b>
+              <span>
+                {rounds} {rounds === '1' ? 'giro' : 'giri'} da {exercises}{' '}
+                {exercises === 1 ? 'esercizio' : 'esercizi'}
+              </span>
+            </p>
+            {personal && (
+              <>
+                <div className="pre-level">
+                  <span>Livello</span>
+                  <LevelButton level={personal.level} onClick={sheet.show} />
+                </div>
+                <p className="pre-notice" role="status">
+                  {notice}
+                </p>
+              </>
             )}
-          </ul>
-          <p className="pre-facts">{factsOf(workout, exerciseOf)}</p>
+            <p className="pre-about">{workout.description}</p>
+            {workout.blocks.map((_, block) => (
+              <div
+                key={block}
+                role={many ? 'group' : undefined}
+                aria-label={many ? `Blocco ${block + 1}` : undefined}
+              >
+                {many && <h2 className="pre-block">Blocco {block + 1}</h2>}
+                {ROUND_PARAMS.map(([field, label]) => stepper(label, { block, field }))}
+              </div>
+            ))}
+          </div>
+          <div className="pre-col">
+            <ul className="pre-list">
+              {workout.blocks.map(({ steps }, block) =>
+                steps.map((step, index) => {
+                  const key = `${block}-${index}`;
+                  const exercise = exerciseOf(step.exerciseId);
+                  const reps = step.kind === 'reps';
+                  const unit = reps ? (step.reps === 1 ? 'volta' : 'volte') : 's';
+                  const open = openStep === key;
+                  return (
+                    <li key={key}>
+                      <h2>
+                        <button
+                          type="button"
+                          className="pre-head"
+                          aria-expanded={open}
+                          onClick={() => setOpenStep(open ? null : key)}
+                        >
+                          <span className="pre-thumb">
+                            <BodyFigure clip={exercise.animation} phase={STILL_PHASE} hot={false} />
+                          </span>
+                          <span className="pre-text">
+                            <b>{exercise.name}</b>{' '}
+                            <span>
+                              {targetOf(step)} {unit}, {exercise.level}
+                            </span>
+                            {personal?.chosen.includes(step.exerciseId) && (
+                              <>
+                                {' '}
+                                <em>Scelta personale</em>
+                              </>
+                            )}
+                          </span>
+                        </button>
+                      </h2>
+                      {open && (
+                        <div className="pre-body">
+                          {personal && (
+                            <Variants
+                              exerciseId={step.exerciseId}
+                              blockIds={steps.map((s) => s.exerciseId)}
+                              personal={personal}
+                              onChoose={(row, direction, chosen) => {
+                                picked.current = { row, direction };
+                                personal.onChosen(chosen);
+                              }}
+                            />
+                          )}
+                          <Preview exercise={exercise} reducedMotion={reducedMotion} />
+                          {stepper(reps ? 'Volte' : 'Secondi', { block, step: index })}
+                          <h3>Come si fa</h3>
+                          <ol>
+                            {exercise.instructions.map((text) => (
+                              <li key={text}>{text}</li>
+                            ))}
+                          </ol>
+                          <h3>Errori comuni</h3>
+                          <ul>
+                            {exercise.commonErrors.map((text) => (
+                              <li key={text}>{text}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </li>
+                  );
+                }),
+              )}
+            </ul>
+            <p className="pre-facts">{factsOf(workout, exerciseOf)}</p>
+          </div>
         </div>
-      </div>
-      <div className="pre-dock">
-        <button type="button" className="pre-start" onClick={onStart}>
-          Inizia
-        </button>
-      </div>
-    </main>
+        <div className="pre-dock">
+          <button type="button" className="pre-start" onClick={onStart}>
+            Inizia
+          </button>
+        </div>
+      </main>
+      {personal && (
+        <Sheet {...sheet.props} title="Livello generale" closable>
+          <LevelOptions
+            value={personal.level}
+            onSelect={(level) => level !== personal.level && personal.onLevel(level)}
+          />
+        </Sheet>
+      )}
+    </>
   );
 }

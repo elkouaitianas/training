@@ -59,8 +59,9 @@ function show(
 ) {
   const spies = {
     onChoose: vi.fn(),
-    onOpenCategory: vi.fn(),
-    onCloseCategory: vi.fn(),
+    onOpenSheet: vi.fn(),
+    onCloseSheet: vi.fn(),
+    onLevel: vi.fn(),
     onStart: vi.fn<HomeScreenProps['onStart']>(),
     onDetails: vi.fn<HomeScreenProps['onDetails']>(),
     onList: vi.fn(),
@@ -75,7 +76,8 @@ function show(
         workouts={workouts}
         catalog={catalog}
         choices={choices}
-        categoryOpen={open}
+        level="principiante"
+        sheetOpen={open}
         onChoose={(change) => {
           spies.onChoose(change);
           setChoices((now) => ({ ...now, ...change }));
@@ -507,9 +509,9 @@ describe('HomeScreen: categoria', () => {
   const word = () => document.querySelector<HTMLElement>('.l-empty .home-word')!;
 
   it('REQ-SUG-01: la parola apre il pannello, fuori da Level', () => {
-    const { onOpenCategory, setOpen } = show();
+    const { onOpenSheet, setOpen } = show();
     press('allenarmi: cambia categoria');
-    expect(onOpenCategory).toHaveBeenCalledOnce();
+    expect(onOpenSheet).toHaveBeenCalledOnce();
     expect(word()).toHaveAttribute('aria-haspopup', 'dialog');
     // Aperto subito, anche se la rotta non è ancora cambiata.
     expect(dialog().open).toBe(true);
@@ -531,23 +533,23 @@ describe('HomeScreen: categoria', () => {
   });
 
   it('REQ-SUG-01: la scelta cambia categoria, chiude e rende il fuoco alla parola', () => {
-    const { onChoose, onCloseCategory } = show(WORKOUTS, { categoryOpen: true });
+    const { onChoose, onCloseSheet } = show(WORKOUTS, { categoryOpen: true });
     press('Cardio');
     expect(onChoose).toHaveBeenCalledExactlyOnceWith({ category: 'cardio' });
     expect(dialog().open).toBe(false);
-    expect(onCloseCategory).toHaveBeenCalledOnce();
+    expect(onCloseSheet).toHaveBeenCalledOnce();
     expect(word()).toHaveFocus();
     expect(both('.home-word')).toEqual(['il cardio', 'il cardio']);
     expect(screen.getByRole('heading', { level: 2, name: 'Nome b' })).toBeInTheDocument();
   });
 
   it('REQ-SUG-01: lo sfondo chiude, il pannello no', () => {
-    const { onCloseCategory, onChoose } = show(WORKOUTS, { categoryOpen: true });
+    const { onCloseSheet, onChoose } = show(WORKOUTS, { categoryOpen: true });
     fireEvent.click(screen.getByRole('heading', { name: 'Per cosa ti alleni?' }));
     expect(dialog().open).toBe(true);
     fireEvent.click(dialog());
     expect(dialog().open).toBe(false);
-    expect(onCloseCategory).toHaveBeenCalledOnce();
+    expect(onCloseSheet).toHaveBeenCalledOnce();
     expect(onChoose).not.toHaveBeenCalled();
   });
 
@@ -609,10 +611,10 @@ describe('HomeScreen: categoria', () => {
   });
 
   it('REQ-SUG-01 / REQ-UI-02: un evento `close` superato dalla riapertura non conta', () => {
-    const { onCloseCategory, onStart } = show(WORKOUTS, { categoryOpen: true });
+    const { onCloseSheet, onStart } = show(WORKOUTS, { categoryOpen: true });
     fireEvent(dialog(), new Event('close'));
     expect(dialog().open).toBe(true);
-    expect(onCloseCategory).not.toHaveBeenCalled();
+    expect(onCloseSheet).not.toHaveBeenCalled();
     expect(word()).not.toHaveFocus();
     // Non è una chiusura: la Home non ignora i tocchi.
     tap('Inizia');
@@ -620,10 +622,64 @@ describe('HomeScreen: categoria', () => {
   });
 
   it('REQ-HOME-06: chiuso da Indietro (cronologia): non chiede un altro passo indietro', () => {
-    const { onCloseCategory, setOpen } = show(WORKOUTS, { categoryOpen: true });
+    const { onCloseSheet, setOpen } = show(WORKOUTS, { categoryOpen: true });
     setOpen(false);
     expect(dialog().open).toBe(false);
-    expect(onCloseCategory).not.toHaveBeenCalled();
+    expect(onCloseSheet).not.toHaveBeenCalled();
     expect(word()).toHaveFocus();
+  });
+});
+
+describe('HomeScreen: livello', () => {
+  const dialog = () => document.querySelector('dialog')!;
+  const level = () => document.querySelector<HTMLElement>('.l-empty .home-level')!;
+
+  it('REQ-LEV-01: il pulsante apre "Livello generale" nel pannello, con voce di cronologia', () => {
+    const { onOpenSheet, setOpen } = show();
+    press('Livello: Principiante');
+    expect(onOpenSheet).toHaveBeenCalledOnce();
+    setOpen(true);
+    expect(screen.getByRole('dialog', { name: 'Livello generale' })).toBe(dialog());
+    expect(dialog()).toHaveTextContent(
+      'Si applica a tutti gli allenamenti. Le varianti che scegli tu hanno la precedenza.',
+    );
+    expect(
+      [...dialog().querySelectorAll('.level-chip')].map((b) => [b.textContent, b.ariaPressed]),
+    ).toEqual([
+      ['Principiante✓', 'true'],
+      ['Intermedio', 'false'],
+      ['Avanzato', 'false'],
+    ]);
+  });
+
+  it.each([
+    ['Intermedio', [['intermedio']]],
+    ['Avanzato', [['avanzato']]],
+    ['Principiante', []],
+    ['Chiudi', []],
+  ])('REQ-LEV-01: "%s" chiude, rende il fuoco e salva solo un cambio', (name, calls) => {
+    const { onLevel, onCloseSheet, setOpen } = show();
+    press('Livello: Principiante');
+    setOpen(true);
+    fireEvent.click(screen.getByRole('button', { name }));
+    expect(onLevel.mock.calls).toEqual(calls);
+    expect(dialog().open).toBe(false);
+    expect(onCloseSheet).toHaveBeenCalledOnce();
+    expect(level()).toHaveFocus();
+  });
+
+  it('REQ-LEV-01: dopo il livello, la categoria riapre il suo pannello', () => {
+    show();
+    press('Livello: Principiante');
+    fireEvent.click(dialog());
+    press('allenarmi: cambia categoria');
+    expect(screen.getByRole('dialog', { name: 'Per cosa ti alleni?' })).toBe(dialog());
+    expect(screen.queryByRole('button', { name: 'Chiudi' })).toBeNull();
+  });
+
+  it('REQ-LEV-01: senza catalogo il livello si apre lo stesso', () => {
+    show([]);
+    press('Livello: Principiante');
+    expect(screen.getByRole('dialog', { name: 'Livello generale' })).toBe(dialog());
   });
 });

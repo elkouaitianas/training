@@ -9,6 +9,7 @@ import {
   type ImportResult,
   type Settings,
 } from '../../../storage';
+import { CATALOG } from '../../../content';
 import { SettingsScreen, type SettingsScreenProps } from './SettingsScreen';
 
 const repo = createSettingsRepo(openDatabase('settings-screen'));
@@ -36,6 +37,7 @@ afterEach(() => {
 function show(props: Partial<SettingsScreenProps> = {}) {
   const all: SettingsScreenProps = {
     settings: DEFAULT_SETTINGS,
+    catalog: CATALOG.exercises,
     onChange: vi.fn(),
     onExport: vi.fn(() => Promise.resolve('{}')),
     onImport: vi.fn((): Promise<ImportResult> => Promise.resolve({ ok: true, historyCount: 0 })),
@@ -65,6 +67,7 @@ describe('Impostazioni', () => {
       return (
         <SettingsScreen
           settings={settings}
+          catalog={CATALOG.exercises}
           onChange={(patch) => {
             setSettings({ ...settings, ...patch });
             saved = repo.update(patch);
@@ -96,7 +99,8 @@ describe('Impostazioni', () => {
     ] as const) {
       fireEvent.click(button(name));
       expect(button(name)).toHaveAttribute('aria-pressed', 'true');
-      expect(screen.getAllByRole('button', { pressed: true })).toHaveLength(1);
+      // Un livello e un tema.
+      expect(screen.getAllByRole('button', { pressed: true })).toHaveLength(2);
       expect((await saved).theme).toBe(theme);
     }
     expect(await repo.get()).toEqual({
@@ -109,9 +113,10 @@ describe('Impostazioni', () => {
     });
   });
 
-  it('REQ-UI-02 / REQ-SET-01: Tema, poi Durante l’allenamento, poi Backup; nessun livello', () => {
+  it('REQ-UI-02 / REQ-SET-01: Livello, Tema, Durante l’allenamento, Backup', () => {
     show();
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
+      'Livello',
       'Tema',
       'Durante l’allenamento',
       'Backup',
@@ -122,7 +127,8 @@ describe('Impostazioni', () => {
       'Chiaro',
       'Scuro',
     ]);
-    expect(screen.queryByText(/livello/i)).toBeNull();
+    // Senza scelte la parte delle scelte non compare.
+    expect(screen.queryByText(/scelte personali|annulla/i)).toBeNull();
   });
 
   it('REQ-SET-01: prima della lettura non mostra scelte; Indietro funziona', () => {
@@ -209,5 +215,79 @@ describe('Impostazioni', () => {
     choose();
     await act(async () => fireEvent.click(button('Esporta backup')));
     expect(screen.queryByRole('button', { name: 'Sì, importa' })).toBeNull();
+  });
+});
+
+describe('Impostazioni: livello e scelte', () => {
+  function Stateful({ initial }: { initial: Settings }) {
+    const [settings, setSettings] = useState(initial);
+    return (
+      <>
+        <output data-testid="saved">
+          {settings.level}:{settings.chosen.join(',')}
+        </output>
+        <SettingsScreen
+          settings={settings}
+          catalog={CATALOG.exercises}
+          onChange={(patch) => setSettings({ ...settings, ...patch })}
+          onExport={vi.fn()}
+          onImport={vi.fn()}
+          onBack={vi.fn()}
+        />
+      </>
+    );
+  }
+  const saved = () => screen.getByTestId('saved').textContent;
+  const chosen = ['squat-con-salto', 'sconosciuto', 'plank', 'crunch'];
+  const open = () => render(<Stateful initial={{ ...DEFAULT_SETTINGS, chosen }} />);
+  const names = () =>
+    [...document.querySelectorAll('.set-choice span')].map((el) => el.textContent);
+
+  it('REQ-SET-01 / REQ-LEV-01: i tre livelli, con quello salvato; il cambio si applica', () => {
+    render(<Stateful initial={DEFAULT_SETTINGS} />);
+    const group = screen.getByRole('group', { name: 'Livello' });
+    expect(
+      [...group.querySelectorAll('button')].map((b) => [b.textContent, b.ariaPressed]),
+    ).toEqual([
+      ['Principiante', 'true'],
+      ['Intermedio', 'false'],
+      ['Avanzato', 'false'],
+    ]);
+    fireEvent.click(button('Avanzato'));
+    expect(saved()).toBe('avanzato:');
+    expect(button('Avanzato')).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('REQ-SET-01: lo stesso livello non salva nulla', () => {
+    const { onChange } = show();
+    fireEvent.click(button('Principiante'));
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('REQ-LEV-02: elenca le scelte per nome e ignora gli id sconosciuti', () => {
+    open();
+    expect(names()).toEqual(['Squat con salto', 'Plank', 'Crunch']);
+  });
+
+  it('REQ-LEV-02: "Annulla" toglie una scelta; il fuoco va sulla vicina', () => {
+    open();
+    fireEvent.click(button('Annulla Plank'));
+    expect(saved()).toBe('principiante:squat-con-salto,sconosciuto,crunch');
+    expect(button('Annulla Crunch')).toHaveFocus();
+    // Ultima della lista: la precedente.
+    fireEvent.click(button('Annulla Crunch'));
+    expect(button('Annulla Squat con salto')).toHaveFocus();
+    fireEvent.click(button('Annulla Squat con salto'));
+    expect(saved()).toBe('principiante:sconosciuto');
+    expect(button('Principiante')).toHaveFocus();
+    expect(screen.queryByText('Scelte personali')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Annulla tutte' })).toBeNull();
+  });
+
+  it('REQ-LEV-02: "Annulla tutte" toglie le scelte note; il fuoco va sul livello', () => {
+    open();
+    fireEvent.click(button('Annulla tutte'));
+    expect(saved()).toBe('principiante:sconosciuto');
+    expect(button('Principiante')).toHaveFocus();
   });
 });
