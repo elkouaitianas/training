@@ -27,6 +27,9 @@ const SKIP_LABEL = {
   rest: 'Salta riposo',
 } as const;
 
+/** Il secondo tocco di un doppio tocco su "Inizia" cade su Pausa o Salta: non vale. */
+const START_GUARD_MS = 500;
+
 const secondsLeft = (ms: number): number => Math.ceil(ms / 1000);
 
 /** Residuo del riposo: secondi sotto il minuto, poi `m:ss` (24000 -> "24", 90000 -> "1:30"). */
@@ -77,6 +80,11 @@ export function RunScreen({
   const elapsedMs = segment.durationMs - remainingMs;
   const clip = exercise.animation;
 
+  const guarded = kind === 'countdown' && elapsedMs < START_GUARD_MS;
+  const unlessGuarded = (action: () => void) => () => {
+    if (!guarded) action();
+  };
+
   function handleTap(event: MouseEvent<HTMLElement>) {
     if (kind !== 'exercise' || reps === null) return;
     if ((event.target as Element).closest('button')) return;
@@ -95,6 +103,12 @@ export function RunScreen({
   if (kind === 'transition') sub = 'Preparati';
   else if (kind !== 'exercise') sub = `Dopo: ${exercise.name}, ${goal(target)}`;
 
+  const { length } = String(count);
+  let countClass = 'run-count';
+  if (length > 2) countClass += ' run-count-wide';
+  // "10:00": oggi il riposo arriva a 9:57, ma un numero così non va tagliato.
+  if (length > 4) countClass += ' run-count-longest';
+
   return (
     <main className={`run run-${kind}`} onClick={handleTap}>
       <Level value={levelValue(snapshot)} tone={kind === 'exercise' ? 'work' : 'rest'}>
@@ -105,9 +119,7 @@ export function RunScreen({
             </span>
             <span>{formatDuration(workoutElapsedMs)}</span>
           </div>
-          <div className={String(count).length > 2 ? 'run-count run-count-wide' : 'run-count'}>
-            {count}
-          </div>
+          <div className={countClass}>{count}</div>
           <div className="run-namebox">
             <div className={name.length > 14 ? 'run-name run-name-long' : 'run-name'}>{name}</div>
             {sub && <div className="run-sub">{sub}</div>}
@@ -129,7 +141,12 @@ export function RunScreen({
             )}
           </div>
           <div className="run-controls">
-            <button type="button" className="run-button" aria-label="Pausa" onClick={onPause}>
+            <button
+              type="button"
+              className="run-button"
+              aria-label="Pausa"
+              onClick={unlessGuarded(onPause)}
+            >
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <rect x="5.5" y="4" width="4.5" height="16" rx="1.2" />
                 <rect x="14" y="4" width="4.5" height="16" rx="1.2" />
@@ -139,7 +156,7 @@ export function RunScreen({
               type="button"
               className="run-button"
               aria-label={SKIP_LABEL[kind]}
-              onClick={onSkip}
+              onClick={unlessGuarded(onSkip)}
             >
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M5 5v14l10-6v6h3V5h-3v6z" />

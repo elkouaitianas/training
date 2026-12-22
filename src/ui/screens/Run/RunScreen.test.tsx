@@ -123,6 +123,17 @@ describe('REQ-RUN-02 nomi lunghi', () => {
   });
 });
 
+describe('REQ-RUN-13 numeri di cinque caratteri', () => {
+  it.each([
+    [597_000, false],
+    [600_000, true],
+  ])('REQ-RUN-13: residuo %i ms, corpo minimo = %s', (remainingMs, longest) => {
+    show({ snapshot: { ...fixtures.rest, remainingMs } });
+    const classes = document.querySelector('.run-count')!.classList;
+    expect(classes.contains('run-count-longest')).toBe(longest);
+  });
+});
+
 describe('REQ-RUN-05 transizione', () => {
   it('REQ-RUN-05: prossimo esercizio, figura e conto alla rovescia nel colore della transizione', () => {
     show({ snapshot: fixtures.transition });
@@ -208,10 +219,35 @@ describe('REQ-PRE-04 conto alla rovescia', () => {
     [{ seconds: 40 }, '40 secondi'],
     [{ reps: 12 }, '12 volte'],
     [{ reps: 1 }, '1 volta'],
+    [{ reps: 2 }, '2 volte'],
   ])('REQ-RUN-06: obiettivo %o = "%s"', (target, goal) => {
     show({ snapshot: snapshotOf({ ...byKind('countdown', 'flessioni'), target }, 0) });
     expect(text('.run-sub')).toBe(`Dopo: Flessioni, ${goal}`);
   });
+
+  it.each([
+    [0, 0],
+    [499, 0],
+    [500, 1],
+  ])('REQ-PRE-04: dopo %i ms di conto Pausa e Salta chiamano %i volte', (ms, calls) => {
+    const segment = byKind('countdown', 'flessioni');
+    const { props } = show({ snapshot: snapshotOf(segment, ms / segment.durationMs) });
+    fireEvent.click(screen.getByRole('button', { name: 'Pausa' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Salta preparazione' }));
+    expect(props.onPause).toHaveBeenCalledTimes(calls);
+    expect(props.onSkip).toHaveBeenCalledTimes(calls);
+  });
+
+  it.each(['reps', 'transition', 'rest'] as const)(
+    'REQ-RUN-08: all’inizio di %s Pausa e Salta rispondono subito',
+    (name) => {
+      const { props } = show({ snapshot: snapshotOf(fixtures[name].segment!, 0) });
+      fireEvent.click(screen.getAllByRole('button')[0]!);
+      fireEvent.click(screen.getAllByRole('button')[1]!);
+      expect(props.onPause).toHaveBeenCalledTimes(1);
+      expect(props.onSkip).toHaveBeenCalledTimes(1);
+    },
+  );
 
   it('REQ-PRE-04: il tocco nel conto alla rovescia non fa nulla', () => {
     const { props } = show({ snapshot: fixtures.countdown });

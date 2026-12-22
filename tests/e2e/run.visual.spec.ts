@@ -155,3 +155,43 @@ for (const [name, query] of pages) {
     }
   }
 }
+
+/* Telefoni verticali, anche alti: i numeri di tre o più caratteri sono i più stretti. */
+const PHONES = [
+  [360, 640],
+  [360, 800],
+  [390, 780],
+  [412, 915],
+  [800, 1280],
+] as const;
+const WIDE: [string, string, string][] = [
+  ['4:55', 'rest', 'remaining=295000'],
+  ['9:55', 'rest', 'remaining=595000'],
+  ['120', 'time', 'remaining=120000'],
+  ['188', 'time', 'remaining=188000'],
+  // Oltre il massimo di oggi (riposo di 9:57): basta che non sia tagliato.
+  ['10:00', 'rest', 'remaining=600000'],
+];
+
+for (const [text, name, query] of WIDE) {
+  for (const [width, height] of PHONES) {
+    test(`REQ-RUN-02 / REQ-RUN-13: numero ${text} a ${width}x${height}`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto(`./?fixture=${name}&${query}&exercise=${LONGEST.id}`);
+      const count = page.locator('.l-empty .run-count');
+      await expect(count).toHaveText(text);
+      await page.evaluate(() => document.fonts.ready);
+      const all = await boxes(page);
+      const number = all.find((b) => b.group === 'numero')!;
+      expect(number.left).toBeGreaterThanOrEqual(0);
+      expect(number.right).toBeLessThanOrEqual(width);
+      if (text.length < 5) expect(number.height).toBeGreaterThanOrEqual(height * 0.18);
+      for (const b of all.filter((other) => other.group !== 'numero')) {
+        const overlap =
+          Math.min(number.right, b.right) - Math.max(number.left, b.left) > 0.5 &&
+          Math.min(number.bottom, b.bottom) - Math.max(number.top, b.top) > 0.5;
+        expect(overlap, `numero sopra ${b.group}`).toBe(false);
+      }
+    });
+  }
+}

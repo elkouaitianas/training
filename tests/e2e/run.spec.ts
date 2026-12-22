@@ -275,3 +275,34 @@ test('REQ-PRE-04: il conto iniziale dura 10 s e riempie il colore', async ({ pag
   await at(10_100);
   await expectScreen(page, '10', 'Flessioni');
 });
+
+test.describe('doppio tocco su "Inizia"', () => {
+  test.use({ hasTouch: true, viewport: { width: 412, height: 915 } });
+
+  test('REQ-PRE-04: il secondo tocco non salta la preparazione', async ({ page }) => {
+    await page.clock.install();
+    await page.goto('./');
+    await page.locator('.card', { hasText: 'Corpo intero rapido' }).click();
+    const start = page.getByRole('button', { name: 'Inizia' });
+    await start.scrollIntoViewIfNeeded();
+    const box = (await start.boundingBox())!;
+    // Vicino al bordo destro di "Inizia" nel conto iniziale compare "Salta".
+    const point = [box.x + box.width - 30, box.y + box.height / 2] as const;
+    await page.touchscreen.tap(...point);
+    const skip = page.getByRole('button', { name: 'Salta preparazione' });
+    const target = (await skip.boundingBox())!;
+    expect(point[0]).toBeGreaterThan(target.x);
+    expect(point[0]).toBeLessThan(target.x + target.width);
+    expect(point[1]).toBeGreaterThan(target.y);
+    expect(point[1]).toBeLessThan(target.y + target.height);
+    await page.clock.runFor(150);
+    await page.touchscreen.tap(...point);
+    await page.clock.runFor(100);
+    await expect(ui(page, '.run-name')).toHaveText('Preparati');
+    // Passata la protezione, il pulsante funziona.
+    await page.clock.runFor(500);
+    await page.touchscreen.tap(...point);
+    await page.clock.runFor(100);
+    await expect(ui(page, '.run-name')).not.toHaveText('Preparati');
+  });
+});

@@ -43,9 +43,18 @@
   letter-spacing: -0.04em;
 }
 
-/* Tre o più caratteri ("100", "1:30"): il numero resta nella larghezza. */
+/*
+ * Tre o più caratteri ("120", "4:55"): il numero usa anche il margine della schermata, così
+ * resta alto il 18% anche sui telefoni alti (REQ-RUN-02).
+ */
 .run-count-wide {
-  font-size: min(40vw, 30dvh);
+  margin-inline: -12px;
+  font-size: min(46vw, 30dvh);
+  letter-spacing: -0.06em;
+}
+
+.run-count-longest {
+  font-size: min(36vw, 30dvh);
 }
 
 .run-namebox {
@@ -160,6 +169,10 @@
 
   .run-count-wide {
     font-size: min(40dvh, 20vw);
+  }
+
+  .run-count-longest {
+    font-size: min(40dvh, 17vw);
   }
 
   .run-namebox {
