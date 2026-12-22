@@ -25,8 +25,8 @@ describe('REQ-RUN-07 breathAt: 4 s inspira, 4 s espira', () => {
     expect(breathAt(5000).scale).toBeCloseTo(0.5 - 0.5 * Math.cos((Math.PI * 3) / 4), 10);
   });
 
-  it('REQ-RUN-07 il ciclo dura 8 s e la scala resta in 0..1', () => {
-    fc.assert(
+  it('REQ-RUN-07 il ciclo dura 8 s e la scala resta in 0..1', async () => {
+    await fc.assert(
       fc.property(ms, (t) => {
         const a = breathAt(t);
         const b = breathAt(t + 8000);
@@ -39,8 +39,8 @@ describe('REQ-RUN-07 breathAt: 4 s inspira, 4 s espira', () => {
     );
   });
 
-  it('REQ-RUN-07 la scala cresce in inspira e cala in espira', () => {
-    fc.assert(
+  it('REQ-RUN-07 la scala cresce in inspira e cala in espira', async () => {
+    await fc.assert(
       fc.property(
         fc.integer({ min: 0, max: 100 }),
         fc.integer({ min: 0, max: 3998 }),
@@ -55,8 +55,8 @@ describe('REQ-RUN-07 breathAt: 4 s inspira, 4 s espira', () => {
     );
   });
 
-  it('REQ-RUN-07 la scala è continua, anche ai confini tra le fasi', () => {
-    fc.assert(
+  it('REQ-RUN-07 la scala è continua, anche ai confini tra le fasi', async () => {
+    await fc.assert(
       fc.property(ms, (t) => {
         expect(Math.abs(breathAt(t + 1).scale - breathAt(t).scale)).toBeLessThan(0.0005);
       }),

@@ -1,11 +1,15 @@
 /* Pagine di prova per Playwright (`?fixture=<nome>`). Non fanno parte dell'app. */
+import { useReducer } from 'react';
 import { compile, type Segment } from '../../../domain/compiler';
 import { createEngine } from '../../../domain/engine';
+import { createFeedback } from '../../../feedback';
 import type { AnimationClip, Exercise, Pose, Workout } from '../../../domain/model/types';
 import type { RunnerSnapshot } from '../../../runner';
+import { createHistoryRepo, DEFAULT_SETTINGS, openDatabase } from '../../../storage';
 import { PauseScreen } from '../Pause';
 import { PreStartFlow } from '../PreStart';
 import { SummaryScreen } from '../Summary';
+import { WorkoutSession } from '../Workout';
 import { RunScreen } from './RunScreen';
 
 /* Due clip copiate da prototypes/shared/figure.js: il catalogo vero non esiste ancora. */
@@ -171,7 +175,54 @@ const summaries = {
   },
 } as const;
 
+/** Database separato: le prove non toccano lo storico vero dell'app pubblicata. */
+export const SESSION_DB_NAME = 'home-workout-prova';
+
+/** 4 esercizi: 3 s di avvio, poi flessioni (10 rip.) e squat (20 s) per 2 giri. */
+const sessionWorkout: Workout = {
+  ...workout,
+  id: 'prova-sessione',
+  name: 'Prova sessione',
+  blocks: [
+    {
+      rounds: 2,
+      steps: [
+        { kind: 'reps', exerciseId: 'flessioni', reps: 10 },
+        { kind: 'time', exerciseId: 'squat', seconds: 20 },
+      ],
+      restBetweenStepsSec: 0,
+      restBetweenRoundsSec: 20,
+    },
+  ],
+};
+
+const sessionHistory = createHistoryRepo(openDatabase(SESSION_DB_NAME));
+const sessionFeedback = createFeedback({ catalog, getSettings: () => DEFAULT_SETTINGS });
+
+/** "Fine" ricarica la pagina di prova: lo storico resta su IndexedDB. */
+const reload = () => location.reload();
+
+/** Allenamento vero con storico su IndexedDB. "Inizia" è il tocco richiesto dai browser. */
+function SessionPage() {
+  const [started, start] = useReducer(() => true, false);
+  return started ? (
+    <WorkoutSession
+      workout={sessionWorkout}
+      exerciseOf={exerciseOf}
+      history={sessionHistory}
+      feedback={sessionFeedback}
+      onExit={reload}
+      autoStart
+    />
+  ) : (
+    <button type="button" onClick={start}>
+      Inizia
+    </button>
+  );
+}
+
 export function FixturePage({ name }: { name: string }) {
+  if (name === 'session') return <SessionPage />;
   if (name === 'pause') {
     // La conferma di "Termina" si apre con il pulsante, come nell'app.
     return (

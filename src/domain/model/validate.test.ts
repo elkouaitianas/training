@@ -600,8 +600,8 @@ describe('REQ-WK-01/EX-01: robustezza su qualunque dato JSON', () => {
     return copy;
   };
   const sub = fc.record({ repl: jsonArb, path: fc.array(fc.nat(50), { maxLength: 6 }) });
-  const run = (arb: fc.Arbitrary<unknown>, fn: (v: never) => string[]) =>
-    fc.assert(
+  const run = async (arb: fc.Arbitrary<unknown>, fn: (v: never) => string[]) =>
+    await fc.assert(
       fc.property(arb, (v) => {
         const r = fn(v as never);
         return Array.isArray(r) && r.every((m) => typeof m === 'string');
