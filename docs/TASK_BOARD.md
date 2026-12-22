@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-22 13:53 UTC · **35/48 integrati** · 5 disponibili · 0 inattivi
+Aggiornamento del 2026-12-22 13:54 UTC · **35/48 integrati** · 5 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -53,8 +53,8 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M9 · T-902 | [#31](https://github.com/elkouaitianas/training/issues/31) | DONE | claude-dev-902-a | — | ANIM · Figura a capsule con zona accesa |
 | M9 · T-903 | [#36](https://github.com/elkouaitianas/training/issues/36) | DONE | claude-dev-903-a | T-901, T-902 | UI · Nuova grafica&#58; allenamento, pausa, riepilogo |
 | M9 · T-904 | [#37](https://github.com/elkouaitianas/training/issues/37) | DONE | claude-dev-904-a | T-901, T-902 | UI · Nuova Home Ho X minuti ed elenco |
-| M9 · T-905 | — | IN_PROGRESS | claude-dev-905-a | T-901, T-902 | UI · Nuova grafica&#58; dettagli dell'allenamento |
-| M9 · T-906 | — | IN_PROGRESS | claude-dev-906-a | T-901 | UI · Nuova grafica&#58; storico e impostazioni |
+| M9 · T-905 | [#38](https://github.com/elkouaitianas/training/issues/38) | IN_PROGRESS | claude-dev-905-a | T-901, T-902 | UI · Nuova grafica&#58; dettagli dell'allenamento |
+| M9 · T-906 | [#39](https://github.com/elkouaitianas/training/issues/39) | IN_PROGRESS | claude-dev-906-a | T-901 | UI · Nuova grafica&#58; storico e impostazioni |
 | M9 · T-907 | — | TODO | — | T-903, T-904, T-905, T-906 | CORE · Icona blu e pulizia del vecchio stile |
 | M9 · T-908 | [#32](https://github.com/elkouaitianas/training/issues/32) | DONE | claude-dev-908-a | — | CORE · Scale, livello e scelta della variante |
 | M9 · T-909 | — | TODO | — | T-908 | CORE · Salvataggio e backup di livello e scelte |
