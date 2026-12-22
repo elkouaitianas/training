@@ -83,5 +83,5 @@ Requisiti futuri (LATER-01…07): nessun task in questa versione.
 
 | ID | Task | Verifica | Test | Stato |
 |---|---|---|---|---|
-| REQ-LEV-01 | T-908, T-909, T-912, T-913 | U, E | `levels.test.ts` | IN SVILUPPO (T-908 APPROVATO) |
-| REQ-LEV-02 | T-908, T-909, T-913 | U, C, E | `levels.test.ts` | IN SVILUPPO (T-908 APPROVATO) |
+| REQ-LEV-01 | T-908, T-909, T-912, T-913 | U, E | `levels.test.ts`, `settingsRepo.test.ts` | IN SVILUPPO (T-908, T-909 APPROVATI) |
+| REQ-LEV-02 | T-908, T-909, T-913 | U, C, E | `levels.test.ts`, `settingsRepo.test.ts` | IN SVILUPPO (T-908, T-909 APPROVATI) |
