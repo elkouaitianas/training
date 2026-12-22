@@ -2217,17 +2217,17 @@
       "T-901",
       "T-902"
     ],
-    "status": "IN_PROGRESS",
+    "status": "IN_REVIEW",
     "owner": "claude-dev-903-a",
     "developer": "claude-dev-903-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-22T12:23:31.948Z",
+    "updatedAt": "2026-12-22T12:23:44.203Z",
     "issue": 36,
     "branch": "claude/t-903",
-    "commit": null,
+    "commit": "7840b6b8becf3dffc839ed7e4c94fb68fc4ab412",
     "pr": null,
     "checkpoint": "Commit locale pronto per la revisione: 7840b6b8becf3dffc839ed7e4c94fb68fc4ab412",
     "reason": null,
@@ -2271,6 +2271,14 @@
         "from": "IN_PROGRESS",
         "to": "IN_PROGRESS",
         "checkpoint": "Commit locale pronto per la revisione: 7840b6b8becf3dffc839ed7e4c94fb68fc4ab412"
+      },
+      {
+        "at": "2026-12-22T12:23:44.203Z",
+        "agent": "claude-dev-903-a",
+        "command": "review",
+        "from": "IN_PROGRESS",
+        "to": "IN_REVIEW",
+        "commit": "7840b6b8becf3dffc839ed7e4c94fb68fc4ab412"
       }
     ]
   },
