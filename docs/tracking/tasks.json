@@ -2266,12 +2266,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-22T12:04:46.862Z",
+    "updatedAt": "2026-12-22T12:10:44.454Z",
     "issue": 37,
     "branch": "claude/t-904",
     "commit": null,
     "pr": null,
-    "checkpoint": "Codice e test unitari verdi (Home, List, App). Ora: E2E, mutazioni, report.",
+    "checkpoint": "E2E corretti e verdi (mirati), fps ok. Ora: verifica per mutazione, report, suite finale.",
     "reason": null,
     "review": null,
     "history": [
@@ -2305,6 +2305,14 @@
         "from": "IN_PROGRESS",
         "to": "IN_PROGRESS",
         "checkpoint": "Codice e test unitari verdi (Home, List, App). Ora: E2E, mutazioni, report."
+      },
+      {
+        "at": "2026-12-22T12:10:44.454Z",
+        "agent": "claude-dev-904-a",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "checkpoint": "E2E corretti e verdi (mirati), fps ok. Ora: verifica per mutazione, report, suite finale."
       }
     ]
   },
