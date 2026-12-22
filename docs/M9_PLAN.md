@@ -73,3 +73,11 @@ Non cambiano: filtri per categoria e durata, solo Pausa e Salta durante il lavor
 | Zona accesa troppo estesa (burpee) | Rivedere `focus` in T-902 |
 | Cautele o istruzioni sbagliate nei nuovi esercizi | Fonte autorevole letta per intero per ogni esercizio, citata nel report |
 | Le combinazioni di livelli sbilanciano un allenamento | Test su 12 allenamenti × 3 livelli: durata, doppioni, zone |
+
+## Note dalle revisioni, da inserire nelle specifiche T-903…T-906
+
+- `Level` (T-901): i figli non hanno stato o animazioni CSS proprie. Passa la fase della figura come proprietà, uguale nei due strati.
+- `Level`: `:hover` e `:active` non si vedono sotto il colore. Riporta l’effetto della pressione sullo strato sopra.
+- `Level`: aggiungi il test con contenuto più alto dello schermo (`grid-template`, `min-height: 0`) alla prima schermata che lo usa.
+- Carattere: `→` e `←` non ci sono. Usa icone disegnate.
+- `BodyFigure` (T-902): tratta `title=""` come assente. Valuta il burpee in piccolo e gli arti lontani nel tema scuro.
