@@ -2051,12 +2051,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-22T09:44:16.130Z",
+    "updatedAt": "2026-12-22T09:49:20.314Z",
     "issue": 30,
     "branch": "claude/t-901",
     "commit": null,
     "pr": null,
-    "checkpoint": "Letti task, requisiti v1.3 e prototipo; avvio token, font e componente Level",
+    "checkpoint": "Token, font e Level fatti; mutazioni ok; ora suite completa, misura fps e report",
     "reason": null,
     "review": null,
     "history": [
@@ -2082,6 +2082,14 @@
         "from": "IN_PROGRESS",
         "to": "IN_PROGRESS",
         "checkpoint": "Letti task, requisiti v1.3 e prototipo; avvio token, font e componente Level"
+      },
+      {
+        "at": "2026-12-22T09:49:20.314Z",
+        "agent": "claude-dev-901-a",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "checkpoint": "Token, font e Level fatti; mutazioni ok; ora suite completa, misura fps e report"
       }
     ]
   },
