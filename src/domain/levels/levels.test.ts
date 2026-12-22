@@ -173,7 +173,7 @@ describe('REQ-LEV-01: variante per livello', () => {
 });
 
 describe('REQ-LEV-01: adattare un workout', () => {
-  it('REQ-LEV-01: copia adattata, originale intatto, stessa misura senza cambiare quantità', () => {
+  it('REQ-LEV-01: copia adattata, originale intatto; a pari ritmo le quantità restano', () => {
     const c = only('PIA');
     const w = deepFreeze(workout([reps('x0', 7)], [time('x0', 33)]));
     const got = adaptWorkout(w, choice('I'), c);
@@ -293,10 +293,36 @@ describe('REQ-LEV-01: cambio di misura', () => {
     expect(adapt(time('x0', s), c)).toEqual(reps('x1', n));
   });
 
-  it('REQ-LEV-01: la misura ammessa dalla variante non cambia la quantità', () => {
-    expect(adapt(time('x0', 33), pair(2, { measure: 'time' }))).toEqual(time('x1', 33));
-    expect(adapt(reps('x0', 7), pair(2, { measure: 'reps' }))).toEqual(reps('x1', 7));
+  it('REQ-LEV-01: un passo a tempo che resta a tempo non cambia', () => {
+    for (const measure of ['time', undefined] as const) {
+      const c = pair(2, { secondsPerRep: 8, ...(measure ? { measure } : {}) });
+      expect(adapt(time('x0', 33), c)).toEqual(time('x1', 33));
+    }
   });
+
+  // ripetizioni, ritmo di partenza, ritmo della variante, per ciclo, ripetizioni attese
+  it.each([
+    [10, 2.5, 8, 1, 3], // 3,125
+    [12, 2.5, 7, 1, 4], // 4,3
+    [4, 7, 2.5, 1, 11], // 11,2
+    [10, 2.5, 4, 1, 6], // 6,25
+    [14, 3, 2, 2, 22], // 21 → pari, per eccesso
+    [8, 2.5, 2.5, 1, 8],
+    [25, 2.3, 5, 1, 12], // 11,5 → 12 anche se 25 × 2,3 in virgola mobile è inferiore
+    [1, 0.5, 10, 1, 1], // minimo un ciclo
+    [1, 0.5, 10, 2, 2],
+    [200, 10, 0.5, 1, 200], // limite
+    [200, 10, 0.5, 2, 200],
+  ] as const)(
+    'REQ-LEV-02 / REQ-LEV-01: %i ripetizioni a %f s → variante a %f s, %i per ciclo → %i',
+    (n, from, spr, repsPerCycle, expected) => {
+      const animation = { ...ex('z', 'principiante').animation, repsPerCycle };
+      for (const measure of ['reps', undefined] as const) {
+        const c = pair(from, { secondsPerRep: spr, animation, ...(measure ? { measure } : {}) });
+        expect(adapt(reps('x0', n), c)).toEqual(reps('x1', expected));
+      }
+    },
+  );
 
   it('REQ-LEV-01: senza cambio di variante il passo resta com’è, anche fuori misura', () => {
     const c = toCatalog([ex('a', 'principiante', { measure: 'time' })]);

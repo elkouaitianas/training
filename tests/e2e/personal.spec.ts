@@ -119,6 +119,21 @@ test('REQ-LEV-02: variante in un altro allenamento, sessione, annullamento', asy
   await expect(page.locator('.pre-list')).not.toContainText('Squat del gambero');
 });
 
+test('REQ-LEV-02 / D-077: la variante ha le sue ripetizioni; il ritorno le ripristina', async ({
+  page,
+}) => {
+  await home(page);
+  await open(page, 'Corpo intero rapido');
+  const row = page.locator('.pre-head').first();
+  await row.click();
+  const before = (await row.textContent())!;
+  expect(before).toContain('10 volte');
+  await button(page, 'Più difficile Squat del gambero').click();
+  await expect(row).toContainText('Squat del gambero 6 volte');
+  await button(page, 'Più facile Squat').click();
+  await expect(row).toContainText('Squat 10 volte');
+});
+
 test('D-076 / REQ-PRE-03: avviso solo se una quantità era cambiata', async ({ page }) => {
   await home(page);
   await open(page, 'Corpo intero rapido');

@@ -216,7 +216,7 @@ describe('Dettagli: varianti (REQ-LEV-02, REQ-PRE-02)', () => {
     expect(rows()[0]).toContain('Scelta personale');
   });
 
-  it('REQ-LEV-02: le quantità degli altri restano; andata e ritorno riporta la quantità', () => {
+  it('REQ-LEV-02 / D-077: la quantità a mano vale solo per il suo esercizio', () => {
     show();
     openRow(2);
     press('Volte: più');
@@ -233,10 +233,30 @@ describe('Dettagli: varianti (REQ-LEV-02, REQ-PRE-02)', () => {
     press('Giri: più');
     press(/^Più facile/);
     expect(rows()[1]).toContain('25 s');
-    // Stessa misura: la quantità cambiata a mano resta nell'esercizio sostituito.
+    // Stessa misura: la variante usa il valore calcolato, non quello a mano.
     openRow(0);
     press(/^Più difficile/);
-    expect(rows()[0]).toContain('Squat del gambero 11 volte');
+    expect(rows()[0]).toContain('Squat del gambero 6 volte');
+    press('Volte: più');
+    press(/^Più facile/);
+    expect(rows()[0]).toContain('Squat 11 volte');
+    expect(rows()[2]).toContain('7 volte');
+    press(/^Più difficile/);
+    expect(rows()[0]).toContain('Squat del gambero 7 volte');
+    // D-076: il livello riporta tutte le quantità, anche quelle non in vista.
+    press(/^Più facile/);
+    level('Intermedio');
+    expect(notice()).not.toBe('');
+    expect(rows()[0]).toContain('10 volte');
+  });
+
+  it('REQ-PRE-03 / D-077: la quantità a mano resta sul suo passo, non su quelli uguali', () => {
+    const one = workoutOf(SQUAT, PLANK, SQUAT);
+    show({ ...one, blocks: [one.blocks[0]!, one.blocks[0]!] });
+    openRow(0);
+    press('Volte: più');
+    expect(rows()[0]).toContain('11 volte');
+    expect(rows().filter((row) => row!.includes('11 volte'))).toHaveLength(1);
   });
 
   it('D-076: la scelta di una variante toglie l’avviso', () => {
