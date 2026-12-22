@@ -282,7 +282,8 @@ test.describe('doppio tocco su "Inizia"', () => {
   test('REQ-PRE-04: il secondo tocco non salta la preparazione', async ({ page }) => {
     await page.clock.install();
     await page.goto('./');
-    await page.locator('.card', { hasText: 'Corpo intero rapido' }).click();
+    await page.getByRole('button', { name: 'Vedi esercizi' }).click();
+    await expect(page.locator('.prestart')).toBeVisible();
     const start = page.getByRole('button', { name: 'Inizia' });
     await start.scrollIntoViewIfNeeded();
     const box = (await start.boundingBox())!;
