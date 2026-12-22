@@ -65,11 +65,11 @@ Solo l'Opus PM aggiorna questo file, dopo ogni review approvata.
 | REQ-AUD-05 | T-301 | U, M | `cues.test.ts` | IN REVISIONE (T-301 APPROVATO; M da fare) |
 | REQ-SUG-01 | T-105, T-505 | U, E | `suggest.test.ts`, `suggest.spec.ts` | APPROVATO (T-105, T-502, T-505; D-064) |
 | REQ-HIST-01 | T-403, T-506, T-601 | U, E | `history.test.ts`, `history.spec.ts` | APPROVATO (T-601, T-403, T-405, T-506) |
-| REQ-DATA-01 | T-601, T-801 | U, E | `db.test.ts`, `offline.spec.ts` | IN SVILUPPO (T-601 APPROVATO; T-801 da fare) |
+| REQ-DATA-01 | T-601, T-801 | U, E | `db.test.ts`, `offline.spec.ts` | APPROVATO (T-601, T-801) |
 | REQ-DATA-02 | T-602 | U, E | `backup.test.ts` | APPROVATO (T-602, T-504) |
-| REQ-NFR-01 | T-801 | E, M | `offline.spec.ts`, `pwa.spec.ts` | NON INIZIATO |
+| REQ-NFR-01 | T-801 | E, M | `offline.spec.ts` | IN SVILUPPO (T-801 APPROVATO; M in T-803) |
 | REQ-NFR-02 | T-402, T-502…T-506 | R | revisione dei testi | NON INIZIATO |
-| REQ-NFR-03 | T-801 | M | checklist manuale | NON INIZIATO |
+| REQ-NFR-03 | T-801 | M | checklist manuale | IN SVILUPPO (T-801 APPROVATO; M in T-803) |
 | REQ-NFR-04 | T-001, T-002 | R | workflow CI | IN REVISIONE (T-001, T-002 APPROVATI; CI reale da verificare sulla PR M0) |
 | REQ-NFR-05 | T-202, T-802 | C, E | `a11y.spec.ts` | IN SVILUPPO (T-202 APPROVATO per riduci animazioni; T-802 da fare) |
 
