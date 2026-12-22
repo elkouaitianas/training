@@ -3235,20 +3235,20 @@
       "T-917",
       "T-918"
     ],
-    "status": "IN_PROGRESS",
+    "status": "IN_REVIEW",
     "owner": "claude-dev-913-a",
     "developer": "claude-dev-913-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 1,
-    "updatedAt": "2026-12-22T19:56:58.373Z",
+    "updatedAt": "2026-12-22T19:57:12.408Z",
     "issue": 52,
     "branch": "claude/t-913",
-    "commit": "6e0334d16f9005b59560d49c35faf7959d94776b",
+    "commit": "5501acb9e7dc984a0e2047c80cbfff8e95861db4",
     "pr": null,
     "checkpoint": "Ritocchi r1 pronti: 5501acb, controlli verdi",
-    "reason": "Osservazioni r1: avvio se il database non risponde, numero della Home in orizzontale, pulizia",
+    "reason": null,
     "review": null,
     "history": [
       {
@@ -3316,6 +3316,14 @@
         "to": "IN_PROGRESS",
         "commit": "6e0334d16f9005b59560d49c35faf7959d94776b",
         "checkpoint": "Ritocchi r1 pronti: 5501acb, controlli verdi"
+      },
+      {
+        "at": "2026-12-22T19:57:12.408Z",
+        "agent": "claude-dev-913-a",
+        "command": "review",
+        "from": "IN_PROGRESS",
+        "to": "IN_REVIEW",
+        "commit": "5501acb9e7dc984a0e2047c80cbfff8e95861db4"
       }
     ]
   },
