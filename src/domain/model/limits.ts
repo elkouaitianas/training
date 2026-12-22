@@ -1,6 +1,6 @@
 /** Valori predefiniti (REQ-WK-04). */
 export const DEFAULTS = {
-  countdownSec: 3,
+  countdownSec: 10,
   transitionSec: 5,
   restBetweenStepsSec: 0,
   restBetweenRoundsSec: 30,
