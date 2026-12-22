@@ -1,6 +1,8 @@
 # T-912 · Dodici allenamenti per casa
 
-**Proposta Codex del 22 dicembre 2026. In attesa di approvazione.** Restano gli ID W1–W12 del piano e gli identificativi tecnici dei workout esistenti. Cambiano i titoli visibili e le sequenze. Il livello si sceglie separatamente.
+**Nomi e struttura dei 12 allenamenti approvati dall’utente il 22 dicembre 2026.** Riferimento per T-912 e REQ-EX-04. Proposta Codex approvata al commit `0905c59`.
+
+Restano gli ID W1–W12 del piano e gli identificativi tecnici dei workout esistenti. Cambiano i titoli visibili e le sequenze. Il livello si sceglie separatamente.
 
 Per ogni categoria puoi scegliere un circuito breve da 10–15 minuti o uno lungo da 20–30 minuti. Serve solo il tappetino. I tempi comprendono i 10 secondi iniziali, i cambi e i recuperi. I minuti effettivi dipendono anche dal ritmo delle ripetizioni.
 
