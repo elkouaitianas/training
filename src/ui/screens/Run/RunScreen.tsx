@@ -38,6 +38,14 @@ function restTime(ms: number): string {
   return s < 60 ? String(s) : `${Math.floor(s / 60)}:${pad(s % 60)}`;
 }
 
+/**
+ * Ripetizioni che restano, compresa quella in corso: da `reps` a 1 (D-079). Il residuo va al
+ * millisecondo: al confine la virgola mobile non tiene la ripetizione appena finita.
+ */
+function repsLeft(remainingMs: number, durationMs: number, reps: number): number {
+  return Math.max(1, Math.ceil(Math.round(remainingMs) / (durationMs / reps)));
+}
+
 /** "12 volte" oppure "40 secondi". */
 function goal(target: NonNullable<Segment['target']>): string {
   if ('seconds' in target) return `${target.seconds} secondi`;
@@ -109,7 +117,9 @@ export function RunScreen({
 
   let count: number | string = secondsLeft(remainingMs);
   if (kind === 'rest') count = restTime(remainingMs);
-  else if (kind === 'exercise' && reps !== null) count = reps;
+  else if (kind === 'exercise' && reps !== null) {
+    count = repsLeft(remainingMs, segment.durationMs, reps);
+  }
 
   let name = exercise.name;
   if (kind === 'countdown') name = 'Preparati';
@@ -119,7 +129,8 @@ export function RunScreen({
   if (kind === 'transition') sub = 'Preparati';
   else if (kind !== 'exercise') sub = `Dopo: ${exercise.name}, ${goal(target)}`;
 
-  const { length } = String(count);
+  // In una serie vale il totale: il corpo non cambia mentre il numero scende (100 -> 99).
+  const { length } = String(kind === 'exercise' && reps !== null ? reps : count);
   let countClass = 'run-count';
   if (length > 2) countClass += ' run-count-wide';
   // "10:00": oggi il riposo arriva a 9:57, ma un numero così non va tagliato.

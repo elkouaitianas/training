@@ -1,11 +1,15 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BodyFigure, breathAt, cycleSeconds } from '../../../animation';
-import type { Segment } from '../../../domain/compiler';
+import { EXERCISES } from '../../../content/exercises';
+import { workoutsAt } from '../../../content/workouts';
+import { compile, type Segment } from '../../../domain/compiler';
 import { exerciseOf, FixturePage, fixtures, snapshotOf, timeline } from './fixtures';
 import { RunScreen, type RunScreenProps } from './RunScreen';
 
 afterEach(cleanup);
+
+const byId = Object.fromEntries(EXERCISES.map((e) => [e.id, e]));
 
 const byKind = (kind: Segment['kind'], exerciseId: string): Segment =>
   timeline.find((s) => s.kind === kind && s.exerciseId === exerciseId)!;
@@ -49,9 +53,9 @@ function figureAt(id: string, phase: number, reducedMotion = false): string {
 describe('REQ-RUN-01 / REQ-RUN-16 esercizio', () => {
   it('REQ-RUN-01: esercizio a ripetizioni mostra solo giro, tempo, numero, nome e figura', () => {
     show();
-    expect(layer('empty').textContent).toBe('Giro 2 di 504:3210Flessioni');
+    expect(layer('empty').textContent).toBe('Giro 2 di 504:326Flessioni');
     expect(text('.run-meta')).toBe('Giro 2 di 504:32');
-    expect(text('.run-count')).toBe('10');
+    expect(text('.run-count')).toBe('6');
     expect(text('.run-name')).toBe('Flessioni');
     expect(screen.getByRole('img', { name: 'Flessioni' })).toBeInTheDocument();
     expect(document.querySelector('.run-orb')).toBeNull();
@@ -101,6 +105,113 @@ describe('REQ-RUN-01 / REQ-RUN-16 esercizio', () => {
     show({ reducedMotion: true });
     expect(figure()).toBe(expected);
   });
+});
+
+describe('REQ-RUN-03 / REQ-ANI-04 il numero delle ripetizioni scende (D-079)', () => {
+  const segment = byKind('exercise', 'flessioni'); // 10 ripetizioni da 2,4 s
+  const series = (reps: number, perRepMs: number): Segment => ({
+    ...segment,
+    durationMs: reps * perRepMs,
+    target: { reps },
+  });
+  const at = (of: Segment, remainingMs: number) => ({ ...snapshotOf(of, 0), remainingMs });
+  const count = () => text('.run-count');
+
+  it.each([
+    [25_000, '10'],
+    [22_501, '10'],
+    [22_500.6, '10'],
+    // Errore della virgola mobile sul confine: la ripetizione è già cambiata.
+    [22_500.000001, '9'],
+    [22_500, '9'],
+    [2501, '2'],
+    [2500, '1'],
+    [1, '1'],
+    [0, '1'],
+  ])('REQ-RUN-03: 10 ripetizioni da 2,5 s, residuo %f ms = %s', (remainingMs, expected) => {
+    show({ snapshot: at(series(10, 2500), remainingMs) });
+    expect(count()).toBe(expected);
+  });
+
+  it('REQ-RUN-03: la sequenza completa va da 10 a 1, senza 0 né salti', () => {
+    const of = series(10, 2500);
+    const { rerender, props } = show({ snapshot: at(of, of.durationMs) });
+    const seen: string[] = [];
+    for (let ms = of.durationMs; ms >= 0; ms -= 100) {
+      rerender(<RunScreen {...props} snapshot={at(of, ms)} />);
+      if (seen.at(-1) !== count()) seen.push(count()!);
+    }
+    expect(seen).toEqual(['10', '9', '8', '7', '6', '5', '4', '3', '2', '1']);
+  });
+
+  it('REQ-RUN-03: una sola ripetizione mostra 1 dall’inizio alla fine', () => {
+    const of = series(1, 2400);
+    const { rerender, props } = show({ snapshot: at(of, 2400) });
+    for (const ms of [2400, 1200, 0]) {
+      rerender(<RunScreen {...props} snapshot={at(of, ms)} />);
+      expect(count()).toBe('1');
+    }
+  });
+
+  it('REQ-RUN-03 / REQ-NFR-05: il nome del comando resta il totale mentre il numero scende', () => {
+    const { rerender, props } = show({ snapshot: at(segment, segment.durationMs) });
+    const button = finish()!;
+    rerender(<RunScreen {...props} snapshot={at(segment, 2400)} />);
+    expect(button).toHaveTextContent(/^1$/);
+    expect(button).toHaveAccessibleName(FINISH);
+    expect(document.querySelector('[aria-live]')).toBeNull();
+  });
+
+  it.each([100, 200])('REQ-RUN-13: da %i a 1 il corpo del numero non cambia', (reps) => {
+    const of = series(reps, 1000);
+    const { rerender, props } = show({ snapshot: at(of, of.durationMs) });
+    const className = document.querySelector('.run-count')!.className;
+    expect(className).toContain('run-count-wide');
+    rerender(<RunScreen {...props} snapshot={at(of, 1000)} />);
+    expect(count()).toBe('1');
+    expect(document.querySelector('.run-count')!.className).toBe(className);
+  });
+
+  it('REQ-ANI-04: ogni passo a ripetizioni del catalogo cambia numero a inizio ripetizione', () => {
+    const steps = new Map<string, Segment>();
+    for (const item of (['principiante', 'intermedio', 'avanzato'] as const).flatMap(workoutsAt)) {
+      for (const of of compile(item, byId)) {
+        if (of.kind !== 'exercise' || !('reps' in of.target!)) continue;
+        steps.set(`${of.exerciseId} ${of.target.reps}`, of);
+      }
+    }
+    const perCycle = new Set<number>();
+    const view = show();
+    for (const of of steps.values()) {
+      const exercise = byId[of.exerciseId!]!;
+      const { repsPerCycle, cycle } = exercise.animation;
+      const { reps } = of.target as { reps: number };
+      const perRep = of.durationMs / reps;
+      const cycleMs = cycleSeconds(exercise.secondsPerRep, exercise.animation) * 1000;
+      perCycle.add(repsPerCycle);
+      // Un ciclo dura `repsPerCycle` ripetizioni e ognuna parte da una posa chiave.
+      expect(cycleMs, of.exerciseId!).toBeCloseTo(repsPerCycle * perRep, 6);
+      expect(cycle.length % repsPerCycle, of.exerciseId!).toBe(0);
+      for (let done = 1; done < reps; done++) {
+        const boundary = of.durationMs - done * perRep;
+        for (const [remainingMs, expected] of [
+          [boundary + 1, reps - done + 1],
+          [boundary, reps - done],
+        ] as const) {
+          view.rerender(
+            <RunScreen
+              {...view.props}
+              exerciseOf={() => exercise}
+              snapshot={at(of, remainingMs)}
+              reducedMotion
+            />,
+          );
+          expect(count(), `${of.exerciseId} ${remainingMs}`).toBe(String(expected));
+        }
+      }
+    }
+    expect([...perCycle].sort()).toEqual([1, 2]);
+  }, 30_000);
 });
 
 describe('REQ-RUN-13 numeri lunghi', () => {
@@ -353,10 +464,10 @@ describe('REQ-RUN-03 / REQ-NFR-05 fine serie da tastiera', () => {
     [2, '2 ripetizioni, completa la serie'],
     [20, '20 ripetizioni, completa la serie'],
   ])('REQ-NFR-05 / REQ-RUN-03: con %i il nome è "%s"', (reps, name) => {
-    show({ snapshot: series(reps) });
+    show({ snapshot: { ...series(reps), remainingMs: series(reps).segment.durationMs } });
+    expect(text('.run-count')).toBe(String(reps));
     const button = screen.getByRole('button', { name });
     expect(button).toHaveClass('run-count');
-    expect(button).toHaveTextContent(String(reps));
     expect(button).toHaveAttribute('type', 'button');
   });
 
@@ -441,7 +552,7 @@ describe('pagine di prova (supporto ai test)', () => {
     render(<FixturePage name="reps" />);
     for (const button of screen.getAllByRole('button')) fireEvent.click(button);
     fireEvent.click(document.querySelector('.run')!);
-    expect(text('.run-count')).toBe('10');
+    expect(text('.run-count')).toBe('6');
   });
 
   it('un nome sconosciuto non monta la schermata', () => {
