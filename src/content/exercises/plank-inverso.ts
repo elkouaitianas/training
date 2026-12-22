@@ -1,0 +1,57 @@
+import type { Exercise } from '../../domain/model/types';
+
+export const plankInverso: Exercise = {
+  id: 'plank-inverso',
+  name: 'Plank inverso',
+  spokenName: 'Plènk inverso',
+  description: 'Sostieni il corpo sui talloni e sulle mani. Alleni glutei, spalle e addome.',
+  muscles: ['Glutei', 'Femorali', 'Spalle', 'Core'],
+  instructions: [
+    'Siediti con le gambe distese.',
+    'Appoggia le mani poco dietro il bacino.',
+    'Spingi su mani e talloni.',
+    'Solleva il bacino in linea con spalle e talloni.',
+    'Respira senza far scendere i fianchi.',
+    'Fermati se senti dolore ai polsi o alle spalle.',
+  ],
+  commonErrors: ['Bacino basso.', 'Collo piegato indietro.', 'Respiro trattenuto.'],
+  level: 'intermedio',
+  equipment: 'tappetino',
+  secondsPerRep: 4,
+  measure: 'time',
+  animation: {
+    poses: {
+      inhale: {
+        label: 'Inspira',
+        hip: [0, 36],
+        torso: 158,
+        head: 153,
+        legN: { ik: [79, 5], bend: 1 },
+        legF: { ik: [80, 5], bend: 1 },
+        footN: 55,
+        footF: 58,
+        armN: { ik: [-51, 0], bend: -1 },
+        armF: { ik: [-54, 0], bend: -1 },
+      },
+      exhale: {
+        label: 'Espira',
+        hip: [0, 33.5],
+        torso: 155,
+        head: 150,
+        legN: { ik: [79, 5], bend: 1 },
+        legF: { ik: [80, 5], bend: 1 },
+        footN: 55,
+        footF: 58,
+        armN: { ik: [-51, 0], bend: -1 },
+        armF: { ik: [-54, 0], bend: -1 },
+      },
+    },
+    cycle: [
+      { pose: 'inhale', hold: 0.1 },
+      { pose: 'exhale', hold: 0.1 },
+    ],
+    repsPerCycle: 1,
+    mat: true,
+    focus: ['torso', 'thigh', 'upperArm'],
+  },
+};

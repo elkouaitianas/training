@@ -1,0 +1,57 @@
+import type { Exercise } from '../../domain/model/types';
+
+export const nuotoDaProni: Exercise = {
+  id: 'nuoto-da-proni',
+  name: 'Nuoto da proni',
+  spokenName: 'Nuoto da proni',
+  description: 'Alterni braccio e gamba opposti a pancia in giù. Alleni la schiena.',
+  muscles: ['Zona lombare', 'Glutei', 'Spalle'],
+  instructions: [
+    'Stenditi a pancia in giù con le braccia avanti.',
+    'Solleva appena il petto e gli arti.',
+    'Alza il braccio destro e la gamba sinistra.',
+    'Alterna i lati con piccoli movimenti.',
+    'Fermati se senti dolore lombare.',
+  ],
+  commonErrors: ['Schiena troppo inarcata.', 'Testa rovesciata indietro.', 'Bacino che ruota.'],
+  level: 'intermedio',
+  equipment: 'tappetino',
+  secondsPerRep: 1,
+  measure: 'time',
+  easierId: 'superman',
+  animation: {
+    poses: {
+      right: {
+        label: 'Braccio destro e gamba sinistra',
+        hip: [0, 10],
+        torso: 8,
+        head: 4,
+        armN: { fk: [12, 14] },
+        armF: { fk: [-6, -5] },
+        legN: { fk: [180, 180] },
+        legF: { fk: [169, 169] },
+        footN: 182,
+        footF: 170,
+      },
+      left: {
+        label: 'Braccio sinistro e gamba destra',
+        hip: [0, 10],
+        torso: 8,
+        head: 4,
+        armF: { fk: [12, 14] },
+        armN: { fk: [-6, -5] },
+        legF: { fk: [180, 180] },
+        legN: { fk: [169, 169] },
+        footF: 182,
+        footN: 170,
+      },
+    },
+    cycle: [
+      { pose: 'right', hold: 0.1 },
+      { pose: 'left', hold: 0.1 },
+    ],
+    repsPerCycle: 2,
+    mat: true,
+    focus: ['torso', 'thigh', 'upperArm'],
+  },
+};

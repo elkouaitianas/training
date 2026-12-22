@@ -17,7 +17,8 @@ export const flessioni: Exercise = {
   level: 'intermedio',
   equipment: 'nessuna',
   secondsPerRep: 2.5,
-  easierId: 'flessioni-sulle-ginocchia',
+  easierId: 'flessioni-lente-in-discesa',
+  harderId: 'flessioni-in-avanti',
   animation: {
     poses: {
       up: HIGH_PLANK,

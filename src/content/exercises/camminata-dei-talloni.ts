@@ -1,0 +1,77 @@
+import type { Exercise, Pose } from '../../domain/model/types';
+import { SUPINE_KNEES_BENT } from './poses';
+
+function passo(x: number, y: number, z: number, w: number): Pose {
+  return {
+    ...SUPINE_KNEES_BENT,
+    label: 'Passo sui talloni',
+    hip: [6.9, 27.8],
+    torso: 200,
+    legN: { ik: [x, y], bend: 1 },
+    legF: { ik: [z, w], bend: 1 },
+    footN: 30,
+    footF: 30,
+  };
+}
+
+export const camminataDeiTalloni: Exercise = {
+  id: 'camminata-dei-talloni',
+  name: 'Camminata dei talloni',
+  spokenName: 'Camminata dei talloni',
+  description: 'Muovi i talloni avanti e indietro in ponte. Alleni i muscoli dietro le cosce.',
+  muscles: ['Femorali', 'Glutei', 'Core'],
+  instructions: [
+    'Sdraiati sulla schiena con le ginocchia piegate.',
+    'Solleva il bacino e appoggia i talloni.',
+    'Allontana i piedi a piccoli passi alternati.',
+    'Torna con piccoli passi alla posizione iniziale.',
+    'Abbassa il bacino se senti un crampo dietro la coscia.',
+  ],
+  commonErrors: ['Bacino che cade.', 'Passi troppo lunghi.', 'Schiena inarcata.'],
+  level: 'intermedio',
+  equipment: 'tappetino',
+  secondsPerRep: 8,
+  measure: 'reps',
+  easierId: 'ponte-glutei',
+  harderId: 'ponte-su-una-gamba',
+  animation: {
+    poses: {
+      start: passo(50, 5, 47, 5),
+      out1: passo(59, 13, 47, 5),
+      first: passo(68, 5, 47, 5),
+      out2: passo(68, 5, 56, 13),
+      both: passo(68, 5, 65, 5),
+      out3: passo(77, 13, 65, 5),
+      third: passo(87, 5, 65, 5),
+      out4: passo(87, 5, 75, 13),
+      far: passo(87, 5, 84, 5),
+      in1: passo(77, 13, 84, 5),
+      back: passo(68, 5, 84, 5),
+      in2: passo(68, 5, 75, 13),
+      in3: passo(59, 13, 65, 5),
+      last: passo(50, 5, 65, 5),
+      in4: passo(50, 5, 56, 13),
+    },
+    cycle: [
+      'start',
+      'out1',
+      'first',
+      'out2',
+      'both',
+      'out3',
+      'third',
+      'out4',
+      'far',
+      'in1',
+      'back',
+      'in2',
+      'both',
+      'in3',
+      'last',
+      'in4',
+    ].map((pose) => ({ pose, hold: 0 })),
+    repsPerCycle: 1,
+    mat: true,
+    focus: ['thigh', 'torso'],
+  },
+};

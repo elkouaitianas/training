@@ -17,6 +17,7 @@ export const sollevamentiSuiPolpacci: Exercise = {
   level: 'principiante',
   equipment: 'nessuna',
   secondsPerRep: 2,
+  harderId: 'polpacci-su-una-gamba',
   animation: {
     poses: {
       down: { ...STANDING, label: 'Talloni a terra' },

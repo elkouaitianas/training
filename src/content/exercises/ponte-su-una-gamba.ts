@@ -21,7 +21,7 @@ export const ponteSuUnaGamba: Exercise = {
   level: 'intermedio',
   equipment: 'tappetino',
   secondsPerRep: 3,
-  easierId: 'ponte-glutei',
+  easierId: 'camminata-dei-talloni',
   animation: {
     poses: {
       down: SUPINE_KNEES_BENT,
