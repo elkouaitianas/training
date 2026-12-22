@@ -26,8 +26,6 @@ const CASES = [
   ['Cardio', 30, 'Cardio base', '30:33', [12]],
   ['Mobilità', 10, 'Risveglio mobilità', '09:08', [2]],
   ['Mobilità', 20, 'Allungamento completo', '20:43', [3]],
-  // Lacuna nota: nessun numero di giri porta la mobilità entro ±2 min da 30 (vedi report T-505).
-  ['Mobilità', 30, 'Risveglio mobilità', '27:48', [6]],
 ] as const;
 
 const seconds = (clock: string) => {
@@ -44,10 +42,7 @@ for (const [category, minutes, name, duration, rounds] of CASES) {
     await ask.getByRole('combobox', { name: 'Categoria (facoltativa)' }).selectOption(category);
     await expect(ask.locator('.card-name')).toHaveText(name);
     await expect(ask.locator('.pick-time')).toHaveText(duration);
-    const delta = Math.abs(seconds(duration) - minutes * 60);
-    const knownGap = category === 'Mobilità' && minutes === 30;
-    // La lacuna si chiude: questo confronto fallisce e il caso va aggiornato.
-    expect(delta <= 120).toBe(!knownGap);
+    expect(Math.abs(seconds(duration) - minutes * 60)).toBeLessThanOrEqual(120);
 
     await ask.getByRole('button', { name: 'Inizia' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
@@ -59,6 +54,31 @@ for (const [category, minutes, name, duration, rounds] of CASES) {
     await expect(page.locator('.run-meta')).toContainText(`Giro 1 di ${rounds[0]}`);
   });
 }
+
+test('REQ-SUG-01 / D-064: Mobilità e 30 minuti, proposta più vicina con la durata reale', async ({
+  page,
+}) => {
+  await page.clock.install();
+  await page.goto('./');
+  const ask = page.getByRole('region', { name: 'Ho X minuti' });
+  await ask.getByRole('button', { name: '30', exact: true }).click();
+  await ask.getByRole('combobox', { name: 'Categoria (facoltativa)' }).selectOption('Mobilità');
+  await expect(ask.locator('.card-name')).toHaveText('Risveglio mobilità');
+  // Nessun numero di giri rientra in ±2 min: la durata mostrata è quella reale.
+  await expect(ask.locator('.pick-time')).toHaveText('27:48');
+  // La proposta è un workout della categoria scelta.
+  await page.getByRole('combobox', { name: 'Filtra per categoria' }).selectOption('Mobilità');
+  await expect(page.locator('.card .card-name')).toContainText(['Risveglio mobilità']);
+
+  await ask.getByRole('button', { name: 'Inizia' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Risveglio mobilità');
+  await expect(page.getByTestId('duration')).toHaveText('27:48');
+  await expect(page.locator('.pre-sum span')).toContainText('6 giri da');
+
+  await page.getByRole('button', { name: 'Inizia' }).click();
+  await page.clock.runFor(4000);
+  await expect(page.locator('.run-meta')).toContainText('Giro 1 di 6');
+});
 
 test('REQ-SUG-01: con più blocchi i giri adattati valgono per ogni blocco', async ({ page }) => {
   await page.goto('./');
