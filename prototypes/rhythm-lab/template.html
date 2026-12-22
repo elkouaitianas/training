@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><title>Sentire il ritmo</title>
+<meta name="claude:search" content="Prototipo sonoro per un allenamento in casa. Confronta quattro modi di seguire il ritmo di flessioni, squat e ponte senza guardare lo schermo: nota che segue il corpo, respiro, conta a voce, battito. Figura animata su campo blu.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dfe7fb,#0a1230);--ink:light-dark(#0d1b4c,#e8edff);--l-ink:var(--ink);--l-far:light-dark(#97a6d6,#4c5d9c);--l-hot:light-dark(#c43e00,#ffd23f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Schibsted Grotesk',system-ui,sans-serif}
+main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);min-height:100vh}
+.phone{position:sticky;top:0;height:100vh;overflow:hidden}
+.face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:24px 16px;background:var(--bg)}
+.full{background:#1d3fbf;color:#fff;--l-ink:#fff;--l-far:#8ea2ea;--l-hot:#ffd23f}
+.n{font-size:min(30vh,42vw);line-height:.9;font-weight:800}
+.name{font-size:min(6vh,32px);font-weight:600}
+.fig{flex:1;min-height:0;width:100%;max-width:520px}
+.eyes{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0;background:#050a1c;color:#e8edff;font-size:24px}
+.eyes small{display:block;font-size:15px;margin-top:8px}
+.side{padding:32px 24px;display:grid;gap:18px;align-content:center;max-width:640px}
+h1{font-size:40px;line-height:1.05;margin:0}p{margin:0}
+button{font:inherit;color:inherit;min-height:48px;padding:10px 16px;border:2px solid var(--l-far);border-radius:12px;background:none;cursor:pointer}
+button:focus-visible{outline:3px solid var(--l-hot);outline-offset:2px}
+.modes{display:grid;gap:8px}.modes button{text-align:start;display:grid}.modes b{font-size:19px}
+[aria-pressed=true],.go{background:#1d3fbf;border-color:#1d3fbf;color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px}.go{font-weight:700;min-width:130px}
+label{display:flex;gap:10px;align-items:center;min-height:48px}input{width:24px;height:24px;flex:none}
+@media(max-width:700px){main{grid-template-columns:minmax(0,1fr)}.phone{position:sticky;z-index:1;height:42vh}.face{padding:10px}.n{font-size:13vh}.name{font-size:18px}.side{padding:20px 16px}h1{font-size:32px}}
+</style></head><body><div id="root"></div><script>/*APP*/</script></body></html>
