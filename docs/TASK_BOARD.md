@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-22 09:59 UTC · **29/48 integrati** · 3 disponibili · 0 inattivi
+Aggiornamento del 2026-12-22 09:59 UTC · **29/48 integrati** · 2 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -8,7 +8,6 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 
 - **T-704** · Tu · Ascolto dei nomi parlati sul telefono
 - **T-803** · Tu + Opus · Checklist manuale su Android
-- **T-915** · CORE · Conto iniziale di 10 s e niente schermo intero nell'app installata
 
 ## Piano
 
@@ -61,7 +60,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M9 · T-912 | — | TODO | — | T-910, T-911 | CORE · 12 allenamenti ai tre livelli |
 | M9 · T-913 | — | TODO | — | T-904, T-905, T-906, T-909 | UI · Livello e varianti nelle schermate |
 | M9 · T-914 | — | TODO | — | T-910, T-911 | Tu · Ascolto dei nomi nuovi sul telefono |
-| M9 · T-915 | — | TODO | — | — | CORE · Conto iniziale di 10 s e niente schermo intero nell'app installata |
+| M9 · T-915 | — | CLAIMED | claude-dev-915-a | — | CORE · Conto iniziale di 10 s e niente schermo intero nell'app installata |
 
 ## Consegne
 
@@ -99,6 +98,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-901 | claude-dev-901-a | claude-dev-901-a | — | — | 0 | — | — | — | 2026-12-22 09:57 |
 | T-902 | claude-dev-902-a | claude-dev-902-a | — | — | 0 | — | — | — | 2026-12-22 09:53 |
 | T-908 | claude-dev-908-a | claude-dev-908-a | — | — | 0 | — | — | — | 2026-12-22 09:52 |
+| T-915 | claude-dev-915-a | claude-dev-915-a | — | — | 0 | — | — | — | 2026-12-22 09:59 |
 
 ## Passaggi di consegne
 
@@ -136,6 +136,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-901 | claude/t-901 | Commit f81667a sul branch locale; verifiche verdi; in attesa del PM | — |
 | T-902 | claude/t-902 | Commit locale pronto e report scritto; in attesa di consegna dal PM | — |
 | T-908 | claude/t-908 | Verifica per mutazione fatta; suite completa in corso | — |
+| T-915 | claude/t-915 | — | — |
 
 ## Attività per agente
 
@@ -162,6 +163,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | claude-dev-901-a | 1 | 1 | 0 | 0 | 0 |
 | claude-dev-902-a | 1 | 1 | 0 | 0 | 0 |
 | claude-dev-908-a | 1 | 1 | 0 | 0 | 0 |
+| claude-dev-915-a | 1 | 1 | 0 | 0 | 0 |
 | claude-pm | 0 | 0 | 1 | 0 | 19 |
 | claude-review-104-b | 0 | 0 | 1 | 0 | 0 |
 | claude-review-202-a | 0 | 0 | 1 | 0 | 0 |

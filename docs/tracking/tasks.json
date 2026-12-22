@@ -2523,21 +2523,30 @@
     "role": "CORE",
     "milestone": "M9",
     "deps": [],
-    "status": "TODO",
-    "owner": null,
-    "developer": null,
+    "status": "CLAIMED",
+    "owner": "claude-dev-915-a",
+    "developer": "claude-dev-915-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": null,
+    "updatedAt": "2026-12-22T09:59:05.339Z",
     "issue": null,
-    "branch": null,
+    "branch": "claude/t-915",
     "commit": null,
     "pr": null,
     "checkpoint": null,
     "reason": null,
     "review": null,
-    "history": []
+    "history": [
+      {
+        "at": "2026-12-22T09:59:05.339Z",
+        "agent": "claude-dev-915-a",
+        "command": "claim",
+        "from": "TODO",
+        "to": "CLAIMED",
+        "branch": "claude/t-915"
+      }
+    ]
   }
 ]
