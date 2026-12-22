@@ -1918,7 +1918,8 @@
       "T-905",
       "T-906",
       "T-907",
-      "T-908"
+      "T-908",
+      "T-909"
     ],
     "status": "TODO",
     "owner": null,
@@ -2007,7 +2008,8 @@
       "T-905",
       "T-906",
       "T-907",
-      "T-908"
+      "T-908",
+      "T-909"
     ],
     "status": "TODO",
     "owner": null,
@@ -2209,6 +2211,31 @@
     "role": "CORE",
     "milestone": "M9",
     "deps": [],
+    "status": "TODO",
+    "owner": null,
+    "developer": null,
+    "reviewer": null,
+    "completedBy": null,
+    "integratedBy": null,
+    "rounds": 0,
+    "updatedAt": null,
+    "issue": null,
+    "branch": null,
+    "commit": null,
+    "pr": null,
+    "checkpoint": null,
+    "reason": null,
+    "review": null,
+    "history": []
+  },
+  {
+    "id": "T-909",
+    "title": "Salvataggio e backup di livello e scelte",
+    "role": "CORE",
+    "milestone": "M9",
+    "deps": [
+      "T-908"
+    ],
     "status": "TODO",
     "owner": null,
     "developer": null,
