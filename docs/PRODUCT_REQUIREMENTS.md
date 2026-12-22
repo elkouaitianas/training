@@ -122,7 +122,7 @@ Principio (D-014): durante il workout **solo** le informazioni essenziali, leggi
 
 | ID | Requisito | Priorità | Criteri di accettazione | Dipendenze | Verifica |
 |---|---|---|---|---|---|
-| REQ-SUG-01 | L'utente indica i minuti (e se vuole una categoria); l'app propone il workout pronto più vicino, adattando i giri (D-026) | MUST | Durata proposta entro ± 2 min; almeno 1 giro | REQ-WK-05 | U, E |
+| REQ-SUG-01 | L'utente indica i minuti (e se vuole una categoria); l'app propone il workout pronto più vicino, adattando i giri (D-026) | MUST | Durata proposta entro ± 2 min quando un numero di giri lo permette; altrimenti la proposta più vicina, con la durata reale mostrata (D-064); almeno 1 giro | REQ-WK-05 | U, E |
 
 ## 10. Storico
 
