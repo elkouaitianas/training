@@ -2044,22 +2044,31 @@
     "role": "UI",
     "milestone": "M9",
     "deps": [],
-    "status": "TODO",
-    "owner": null,
-    "developer": null,
+    "status": "CLAIMED",
+    "owner": "claude-dev-901-a",
+    "developer": "claude-dev-901-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": null,
+    "updatedAt": "2026-12-22T09:42:43.698Z",
     "issue": null,
-    "branch": null,
+    "branch": "claude/t-901",
     "commit": null,
     "pr": null,
     "checkpoint": null,
     "reason": null,
     "review": null,
-    "history": []
+    "history": [
+      {
+        "at": "2026-12-22T09:42:43.698Z",
+        "agent": "claude-dev-901-a",
+        "command": "claim",
+        "from": "TODO",
+        "to": "CLAIMED",
+        "branch": "claude/t-901"
+      }
+    ]
   },
   {
     "id": "T-902",
