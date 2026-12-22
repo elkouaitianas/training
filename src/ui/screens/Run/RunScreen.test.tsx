@@ -78,6 +78,8 @@ describe('REQ-RUN-01 / REQ-RUN-16 esercizio', () => {
     show({ snapshot: snapshotOf(byKind('exercise', 'squat'), ms / 40_000) });
     expect(text('.run-count')).toBe(expected);
     expect(text('.run-name')).toBe('Squat');
+    // Senza ripetizioni il corpo segue il numero mostrato.
+    expect(document.querySelector('.run-count')).not.toHaveClass('run-count-wide');
   });
 
   it.each([
