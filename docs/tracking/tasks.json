@@ -1929,21 +1929,21 @@
       "T-918",
       "T-919"
     ],
-    "status": "IN_REVIEW",
+    "status": "IN_PROGRESS",
     "owner": "claude-dev-802-a",
     "developer": "claude-dev-802-a",
-    "reviewer": null,
+    "reviewer": "claude-review-802-a",
     "completedBy": null,
     "integratedBy": null,
-    "rounds": 0,
-    "updatedAt": "2026-12-22T22:32:32.321Z",
+    "rounds": 1,
+    "updatedAt": "2026-12-22T22:51:11.242Z",
     "issue": 56,
     "branch": "claude/t-802",
     "commit": "ae2c91c5ecd68068860a47d2d814ae61cf2d4213",
     "pr": null,
     "checkpoint": "Mutazioni superate, statici e unitari verdi. Suite E2E completa in corso.",
-    "reason": null,
-    "review": null,
+    "reason": "Immagini diverse con il browser della CI; comandi fuori schermo e testo tagliato in altezza non rilevati",
+    "review": "docs/reviews/T-802-r1.md",
     "history": [
       {
         "at": "2026-12-22T21:48:47.021Z",
@@ -1985,8 +1985,19 @@
         "from": "IN_PROGRESS",
         "to": "IN_REVIEW",
         "commit": "ae2c91c5ecd68068860a47d2d814ae61cf2d4213"
+      },
+      {
+        "at": "2026-12-22T22:51:11.242Z",
+        "agent": "claude-review-802-a",
+        "command": "reject",
+        "from": "IN_REVIEW",
+        "reason": "Immagini diverse con il browser della CI; comandi fuori schermo e testo tagliato in altezza non rilevati",
+        "to": "IN_PROGRESS",
+        "commit": "ae2c91c5ecd68068860a47d2d814ae61cf2d4213",
+        "review": "docs/reviews/T-802-r1.md"
       }
-    ]
+    ],
+    "rejections": 1
   },
   {
     "id": "T-803",

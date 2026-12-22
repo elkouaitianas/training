@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-22 22:32 UTC · **47/52 integrati** · 3 disponibili · 0 inattivi
+Aggiornamento del 2026-12-22 22:51 UTC · **47/52 integrati** · 3 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -44,7 +44,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M7 · T-703 | [#23](https://github.com/elkouaitianas/training/issues/23) | DONE | claude-dev-703-a | T-702 | CORE · 12 workout |
 | M7 · T-704 | — | TODO | — | T-702 | Tu · Ascolto dei nomi parlati sul telefono |
 | M8 · T-801 | [#28](https://github.com/elkouaitianas/training/issues/28) | DONE | claude-dev-801-a | T-502 | CORE · PWA&#58; manifest, icone, service worker, offline |
-| M8 · T-802 | [#56](https://github.com/elkouaitianas/training/issues/56) | IN_REVIEW | claude-dev-802-a | T-001, T-002, T-101, T-102, T-103, T-104, T-105, T-201, T-202, T-203, T-301, T-302, T-401, T-402, T-403, T-404, T-405, T-501, T-502, T-503, T-504, T-505, T-506, T-601, T-602, T-701, T-702, T-703, T-801, T-901, T-902, T-903, T-904, T-905, T-906, T-907, T-908, T-909, T-910, T-911, T-912, T-913, T-915, T-916, T-917, T-918, T-919 | TEST · Suite E2E completa, viewport, visivi, accessibilità di base |
+| M8 · T-802 | [#56](https://github.com/elkouaitianas/training/issues/56) | IN_PROGRESS | claude-dev-802-a | T-001, T-002, T-101, T-102, T-103, T-104, T-105, T-201, T-202, T-203, T-301, T-302, T-401, T-402, T-403, T-404, T-405, T-501, T-502, T-503, T-504, T-505, T-506, T-601, T-602, T-701, T-702, T-703, T-801, T-901, T-902, T-903, T-904, T-905, T-906, T-907, T-908, T-909, T-910, T-911, T-912, T-913, T-915, T-916, T-917, T-918, T-919 | TEST · Suite E2E completa, viewport, visivi, accessibilità di base |
 | M8 · T-803 | — | TODO | — | T-801 | Tu + Opus · Checklist manuale su Android |
 | M8 · T-804 | — | TODO | — | T-001, T-002, T-101, T-102, T-103, T-104, T-105, T-201, T-202, T-203, T-301, T-302, T-401, T-402, T-403, T-404, T-405, T-501, T-502, T-503, T-504, T-505, T-506, T-601, T-602, T-701, T-702, T-703, T-704, T-801, T-802, T-803, T-901, T-902, T-903, T-904, T-905, T-906, T-907, T-908, T-909, T-910, T-911, T-912, T-913, T-914, T-915, T-916, T-917, T-918, T-919 | REVIEWER · Validazione finale |
 | M9 · T-901 | [#30](https://github.com/elkouaitianas/training/issues/30) | DONE | claude-dev-901-a | — | UI · Token blu, carattere e componente Livello |
@@ -100,7 +100,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-702 | codex-dev-702-a → claude-dev-702-a | claude-dev-702-a | claude-review-702-b | 2 | 1 | claude-dev-702-a | claude-pm | — | 2026-12-21 22:58 |
 | T-703 | claude-dev-703-a | claude-dev-703-a | claude-review-703-a | 1 | 0 | claude-dev-703-a | claude-pm | — | 2026-12-21 23:08 |
 | T-801 | claude-dev-801-a | claude-dev-801-a | claude-review-801-b | 2 | 1 | claude-dev-801-a | claude-pm | — | 2026-12-22 07:44 |
-| T-802 | claude-dev-802-a | claude-dev-802-a | — | — | 0 | — | — | — | 2026-12-22 22:32 |
+| T-802 | claude-dev-802-a | claude-dev-802-a | claude-review-802-a | 1 | 1 | — | — | — | 2026-12-22 22:51 |
 | T-901 | claude-dev-901-a | claude-dev-901-a | claude-review-901-a | 1 | 0 | claude-dev-901-a | claude-pm | — | 2026-12-22 10:48 |
 | T-902 | claude-dev-902-a | claude-dev-902-a | claude-review-902-a | 1 | 0 | claude-dev-902-a | claude-pm | — | 2026-12-22 10:48 |
 | T-903 | claude-dev-903-a | claude-dev-903-a | claude-review-903-a | 2 | 1 | claude-dev-903-a | claude-pm | — | 2026-12-22 13:04 |
@@ -153,7 +153,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-702 | claude/t-702 | — | — |
 | T-703 | claude/t-703 | — | — |
 | T-801 | claude/t-801 | — | — |
-| T-802 | claude/t-802 | Mutazioni superate, statici e unitari verdi. Suite E2E completa in corso. | — |
+| T-802 | claude/t-802 | Mutazioni superate, statici e unitari verdi. Suite E2E completa in corso. | Immagini diverse con il browser della CI; comandi fuori schermo e testo tagliato in altezza non rilevati |
 | T-901 | claude/t-901 | Commit f81667a sul branch locale; verifiche verdi; in attesa del PM | — |
 | T-902 | claude/t-902 | Commit locale pronto e report scritto; in attesa di consegna dal PM | — |
 | T-903 | claude/t-903 | Round 2 pronto per la revisione&#58; 552238f711ef04a842069f1cf5f2a71f0a24381c | — |
@@ -228,6 +228,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | claude-review-702-b | 0 | 0 | 1 | 0 | 0 |
 | claude-review-703-a | 0 | 0 | 1 | 0 | 0 |
 | claude-review-801-b | 0 | 0 | 1 | 0 | 0 |
+| claude-review-802-a | 0 | 0 | 1 | 0 | 0 |
 | claude-review-901-a | 0 | 0 | 1 | 0 | 0 |
 | claude-review-902-a | 0 | 0 | 1 | 0 | 0 |
 | claude-review-903-a | 0 | 0 | 1 | 0 | 0 |
