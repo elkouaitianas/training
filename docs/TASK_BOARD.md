@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-22 11:56 UTC · **33/48 integrati** · 7 disponibili · 0 inattivi
+Aggiornamento del 2026-12-22 11:57 UTC · **33/48 integrati** · 7 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -53,8 +53,8 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M8 · T-804 | — | TODO | — | T-001, T-002, T-101, T-102, T-103, T-104, T-105, T-201, T-202, T-203, T-301, T-302, T-401, T-402, T-403, T-404, T-405, T-501, T-502, T-503, T-504, T-505, T-506, T-601, T-602, T-701, T-702, T-703, T-704, T-801, T-802, T-803, T-901, T-902, T-903, T-904, T-905, T-906, T-907, T-908, T-909, T-910, T-911, T-912, T-913, T-914, T-915 | REVIEWER · Validazione finale |
 | M9 · T-901 | [#30](https://github.com/elkouaitianas/training/issues/30) | DONE | claude-dev-901-a | — | UI · Token blu, carattere e componente Livello |
 | M9 · T-902 | [#31](https://github.com/elkouaitianas/training/issues/31) | DONE | claude-dev-902-a | — | ANIM · Figura a capsule con zona accesa |
-| M9 · T-903 | — | IN_PROGRESS | claude-dev-903-a | T-901, T-902 | UI · Nuova grafica&#58; allenamento, pausa, riepilogo |
-| M9 · T-904 | — | IN_PROGRESS | claude-dev-904-a | T-901, T-902 | UI · Nuova Home Ho X minuti ed elenco |
+| M9 · T-903 | [#36](https://github.com/elkouaitianas/training/issues/36) | IN_PROGRESS | claude-dev-903-a | T-901, T-902 | UI · Nuova grafica&#58; allenamento, pausa, riepilogo |
+| M9 · T-904 | [#37](https://github.com/elkouaitianas/training/issues/37) | IN_PROGRESS | claude-dev-904-a | T-901, T-902 | UI · Nuova Home Ho X minuti ed elenco |
 | M9 · T-905 | — | TODO | — | T-901, T-902 | UI · Nuova grafica&#58; dettagli dell'allenamento |
 | M9 · T-906 | — | TODO | — | T-901 | UI · Nuova grafica&#58; storico e impostazioni |
 | M9 · T-907 | — | TODO | — | T-903, T-904, T-905, T-906 | CORE · Icona blu e pulizia del vecchio stile |
