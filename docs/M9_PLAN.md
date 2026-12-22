@@ -88,3 +88,10 @@ Non cambiano: filtri per categoria e durata, solo Pausa e Salta durante il lavor
 - T-912: evita due varianti della stessa scala nello stesso blocco. Così le scelte dell’utente e il livello Principiante funzionano sempre. Controlla le ripetizioni dispari negli esercizi per lato.
 - T-913: se la variante scelta è già nel blocco, il pulsante spiega perché non ha effetto.
 - Squat: il modello ammette una sola catena, senza bivi. T-910 decide l’ordine tra gambero e salto secondo la proposta approvata.
+
+## Note dalla revisione di T-904, da chiudere prima della PR di M9a (T-907)
+
+- Un doppio tocco su una voce del pannello della categoria può arrivare su Inizia. Ignora i tocchi sulla Home per 500 ms dopo la chiusura.
+- A 640×300 i pulsanti − e + sono tagliati. Sotto 320 px di altezza la Home deve scorrere o ridursi.
+- Le pastiglie dell’elenco ripartono da sinistra al ritorno. La pastiglia scelta deve restare visibile.
+- `BreathCircle` non è più usato: toglilo.
