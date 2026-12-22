@@ -35,7 +35,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M5 · T-502 | [#21](https://github.com/elkouaitianas/training/issues/21) | DONE | claude-dev-502-a | T-501, T-102 | UI · Home con categorie e filtro durata |
 | M5 · T-503 | [#22](https://github.com/elkouaitianas/training/issues/22) | DONE | claude-dev-503-a | T-501, T-402 | UI · Prima della partenza&#58; dettagli, istruzioni, modifica parametri, Inizia + 3-2-1 |
 | M5 · T-504 | — | IN_PROGRESS | claude-dev-504-a | T-501, T-601 | UI · Impostazioni&#58; tema, suoni, voce, vibrazione |
-| M5 · T-505 | — | CLAIMED | claude-dev-505-a | T-501, T-105 | UI · "Ho X minuti" |
+| M5 · T-505 | — | IN_PROGRESS | claude-dev-505-a | T-501, T-105 | UI · "Ho X minuti" |
 | M5 · T-506 | — | TODO | — | T-501, T-601 | UI · Storico |
 | M6 · T-601 | [#9](https://github.com/elkouaitianas/training/issues/9) | DONE | claude-dev-601-a | T-101 | CORE · Database Dexie, repository impostazioni e storico, storage persistente |
 | M6 · T-602 | [#12](https://github.com/elkouaitianas/training/issues/12) | DONE | claude-dev-602-a | T-601 | CORE · Esportazione e importazione JSON |
