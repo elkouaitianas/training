@@ -3404,17 +3404,17 @@
     "deps": [
       "T-907"
     ],
-    "status": "IN_PROGRESS",
+    "status": "IN_REVIEW",
     "owner": "claude-dev-917-a",
     "developer": "claude-dev-917-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-22T18:03:09.175Z",
+    "updatedAt": "2026-12-22T18:10:51.846Z",
     "issue": 50,
     "branch": "claude/t-917",
-    "commit": null,
+    "commit": "79b9c7f9e6de0576834d468f4116497ba0565f7d",
     "pr": null,
     "checkpoint": "E2E completo in corso; restano report e commit",
     "reason": null,
@@ -3458,6 +3458,14 @@
         "from": "IN_PROGRESS",
         "to": "IN_PROGRESS",
         "checkpoint": "E2E completo in corso; restano report e commit"
+      },
+      {
+        "at": "2026-12-22T18:10:51.846Z",
+        "agent": "claude-dev-917-a",
+        "command": "review",
+        "from": "IN_PROGRESS",
+        "to": "IN_REVIEW",
+        "commit": "79b9c7f9e6de0576834d468f4116497ba0565f7d"
       }
     ]
   },
