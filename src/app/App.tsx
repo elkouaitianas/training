@@ -12,7 +12,8 @@ import {
   type HistoryRepo,
   type Settings,
 } from '../storage';
-import { BackButton, HOME_CHOICES, HomeScreen, type HomeChoices } from '../ui/screens/Home';
+import { HistoryScreen } from '../ui/screens/History';
+import { HOME_CHOICES, HomeScreen, type HomeChoices } from '../ui/screens/Home';
 import { PreStartFlow } from '../ui/screens/PreStart';
 import { SettingsScreen } from '../ui/screens/Settings';
 import type { BackHandler } from '../ui/screens/Workout';
@@ -24,18 +25,6 @@ export interface AppProps {
   catalog?: Catalog;
   history?: HistoryRepo;
   feedback?: Feedback;
-}
-
-/** Schermata non ancora pronta: titolo e Indietro. */
-function Placeholder({ title, onBack }: { title: string; onBack: () => void }) {
-  return (
-    <main className="home">
-      <div className="ask-bar">
-        <BackButton onClick={onBack} />
-        <h1 className="ask-title">{title}</h1>
-      </div>
-    </main>
-  );
 }
 
 export function App({
@@ -118,6 +107,8 @@ export function App({
         />
       );
     case 'history':
-      return <Placeholder title="Storico" onBack={back} />;
+      return (
+        <HistoryScreen history={historyRepo} workouts={workouts} catalog={catalog} onBack={back} />
+      );
   }
 }

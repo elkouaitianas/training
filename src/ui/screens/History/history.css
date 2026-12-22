@@ -1,0 +1,61 @@
+/* Storico della bozza approvata (D-062). Intestazione ed elenco come nella home. */
+.home.history {
+  overflow-y: auto;
+}
+
+.history .ask-title {
+  font-size: 2.25rem;
+}
+
+.history-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.history-entry {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 0;
+  border-top: 2px solid var(--band);
+}
+
+.history .card-name {
+  font-size: 1.45rem;
+  overflow-wrap: anywhere;
+}
+
+.history-time {
+  font-size: 1.75rem;
+  font-weight: 900;
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Due strisce sovrapposte: sotto l'allenamento intero, sopra la parte fatta. */
+.history-strip {
+  display: grid;
+}
+
+.history-strip > * {
+  grid-area: 1 / 1;
+}
+
+/* Il colore del tratto è nello stile dell'elemento: serve !important. */
+.history-todo rect {
+  fill: var(--band) !important;
+}
+
+.history-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 1.0625rem;
+  font-weight: 500;
+}
+
+.history-meta .muted {
+  color: var(--muted);
+}

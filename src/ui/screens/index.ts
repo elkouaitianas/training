@@ -12,3 +12,5 @@ export { HomeScreen } from './Home';
 export type { HomeScreenProps } from './Home';
 export { SettingsScreen } from './Settings';
 export type { SettingsScreenProps } from './Settings';
+export { HistoryScreen } from './History';
+export type { HistoryScreenProps } from './History';
