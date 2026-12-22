@@ -112,7 +112,7 @@ interface Block { rounds: number; steps: Step[]; restBetweenStepsSec: number; re
 interface Workout {
   id: string; name: string; description: string;
   categories: Category[]; level: Level; equipment: "nessuna" | "tappetino";
-  countdownSec: number;       // default 3   (REQ-WK-04)
+  countdownSec: number;       // default 10  (REQ-WK-04)
   transitionSec: number;      // default 5
   blocks: Block[];
 }
@@ -156,7 +156,7 @@ Regole di compilazione:
 Esempio: Full Body, 2 giri di [Flessioni 10, Squat 10], riposo tra giri 30 s:
 
 ```
-countdown 3s → Flessioni → transition 5s → Squat → rest 25s → transition 5s → Flessioni → transition 5s → Squat → fine
+countdown 10s → Flessioni → transition 5s → Squat → rest 25s → transition 5s → Flessioni → transition 5s → Squat → fine
 ```
 
 ## 6. Motore (`domain/engine`)
