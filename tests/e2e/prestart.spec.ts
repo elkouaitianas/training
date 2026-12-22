@@ -114,6 +114,24 @@ test('REQ-UI-01 / REQ-NFR-05: contrasti e contorno del fuoco nei due temi', asyn
   }
 });
 
+test('REQ-NFR-05: al limite il fuoco resta sul pulsante', async ({ page }) => {
+  await page.goto('./?fixture=prestart');
+  const duration = page.getByTestId('duration');
+  for (const name of ['Riposo tra giri, secondi: meno', 'Giri: meno']) {
+    const button = page.getByRole('button', { name });
+    await button.focus();
+    for (let i = 0; i < 80 && (await button.getAttribute('aria-disabled')) !== 'true'; i++)
+      await page.keyboard.press('Enter');
+    await expect(button).toHaveAttribute('aria-disabled', 'true');
+    await expect(button).toBeFocused();
+    await expect(button).toHaveCSS('opacity', '0.35');
+    const before = await duration.textContent();
+    await page.keyboard.press('Enter');
+    await expect(duration).toHaveText(before!);
+    await expect(button).toBeFocused();
+  }
+});
+
 test('REQ-PRE-04: Inizia, poi 3-2-1, poi il primo esercizio', async ({ page }) => {
   await page.clock.install();
   await page.goto('./?fixture=prestart');

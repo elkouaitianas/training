@@ -316,14 +316,54 @@ describe('PreStartScreen', () => {
     expect(screen.getByText('4 + 3 giri da 4 esercizi')).toBeInTheDocument();
   });
 
-  it('REQ-WK-04: sul limite il pulsante è disattivato', () => {
-    mount();
-    expect(button('Riposo tra esercizi, secondi: meno')).toBeDisabled();
-    expect(button('Riposo tra esercizi, secondi: più')).toBeEnabled();
-    expect(button('Giri: meno')).toBeEnabled();
+  it('REQ-WK-04 / REQ-NFR-05: sul limite il pulsante risulta spento e non fa nulla', () => {
+    const { onChange } = mount();
+    const off = (name: string) => button(name).getAttribute('aria-disabled');
+    expect(off('Riposo tra esercizi, secondi: meno')).toBe('true');
+    expect(off('Riposo tra esercizi, secondi: più')).toBe('false');
+    expect(off('Giri: meno')).toBe('false');
+    // Resta raggiungibile con la tastiera: niente `disabled`.
+    expect(button('Riposo tra esercizi, secondi: meno')).toBeEnabled();
+    press('Riposo tra esercizi, secondi: meno');
+    expect(onChange).not.toHaveBeenCalled();
     for (let i = 0; i < 16; i++) press('Giri: più');
-    expect(button('Giri: più')).toBeDisabled();
-    expect(button('Giri: meno')).toBeEnabled();
+    expect(off('Giri: più')).toBe('true');
+    expect(off('Giri: meno')).toBe('false');
+    press('Giri: più');
+    expect(onChange).toHaveBeenCalledTimes(16);
+  });
+
+  it('REQ-PRE-02 / REQ-PRE-03 / REQ-NFR-05: con 2 blocchi riga, volte e nomi restano distinti', () => {
+    const { onChange } = mount({
+      source: { ...workout, blocks: [workout.blocks[0]!, workout.blocks[0]!] },
+    });
+    // I pulsanti dei giri hanno lo stesso nome: li distingue il gruppo "Blocco N".
+    for (const name of ['Blocco 1', 'Blocco 2']) {
+      const group = within(screen.getByRole('group', { name }));
+      expect(group.getByRole('button', { name: 'Giri: meno' })).toBeInTheDocument();
+    }
+    const rows = () => [...document.querySelectorAll('.pre-head')];
+    const expanded = () => rows().map((row) => row.getAttribute('aria-expanded'));
+
+    fireEvent.click(rows()[2]!);
+    expect(expanded()).toEqual(['false', 'false', 'true', 'false']);
+    press('Volte: più');
+    const reps = () =>
+      onChange.mock.lastCall![0].blocks.map((block) =>
+        block.steps.map((step) => (step.kind === 'reps' ? step.reps : step.seconds)),
+      );
+    expect(reps()).toEqual([
+      [10, 40],
+      [11, 40],
+    ]);
+
+    fireEvent.click(rows()[3]!);
+    expect(expanded()).toEqual(['false', 'false', 'false', 'true']);
+    press('Secondi: più');
+    expect(reps()).toEqual([
+      [10, 40],
+      [11, 45],
+    ]);
   });
 
   it('REQ-PRE-04: "Inizia" avvia e "Indietro" esce', () => {

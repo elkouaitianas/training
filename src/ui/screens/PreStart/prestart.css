@@ -32,7 +32,7 @@
   outline-offset: 3px;
 }
 
-.prestart button:disabled {
+.prestart button[aria-disabled='true'] {
   opacity: 0.35;
   cursor: default;
 }

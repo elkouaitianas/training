@@ -95,8 +95,9 @@ export function PreStartScreen({
         <button
           type="button"
           aria-label={`${label}: meno`}
-          disabled={less === workout}
-          onClick={() => onChange(less)}
+          // `aria-disabled` e non `disabled`: il fuoco della tastiera resta qui.
+          aria-disabled={less === workout}
+          onClick={() => less !== workout && onChange(less)}
         >
           −
         </button>
@@ -104,8 +105,8 @@ export function PreStartScreen({
         <button
           type="button"
           aria-label={`${label}: più`}
-          disabled={more === workout}
-          onClick={() => onChange(more)}
+          aria-disabled={more === workout}
+          onClick={() => more !== workout && onChange(more)}
         >
           +
         </button>
