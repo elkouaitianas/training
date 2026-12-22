@@ -2647,22 +2647,31 @@
       "T-905",
       "T-906"
     ],
-    "status": "TODO",
-    "owner": null,
-    "developer": null,
+    "status": "CLAIMED",
+    "owner": "claude-dev-907-a",
+    "developer": "claude-dev-907-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": null,
+    "updatedAt": "2026-12-22T14:38:29.921Z",
     "issue": null,
-    "branch": null,
+    "branch": "claude/t-907",
     "commit": null,
     "pr": null,
     "checkpoint": null,
     "reason": null,
     "review": null,
-    "history": []
+    "history": [
+      {
+        "at": "2026-12-22T14:38:29.921Z",
+        "agent": "claude-dev-907-a",
+        "command": "claim",
+        "from": "TODO",
+        "to": "CLAIMED",
+        "branch": "claude/t-907"
+      }
+    ]
   },
   {
     "id": "T-908",
