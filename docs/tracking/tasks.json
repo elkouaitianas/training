@@ -2284,12 +2284,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-22T09:46:11.150Z",
+    "updatedAt": "2026-12-22T09:52:30.375Z",
     "issue": 32,
     "branch": "claude/t-908",
     "commit": null,
     "pr": null,
-    "checkpoint": "Dominio levels, validatore, legami e test scritti; in verifica",
+    "checkpoint": "Verifica per mutazione fatta; suite completa in corso",
     "reason": null,
     "review": null,
     "history": [
@@ -2315,6 +2315,14 @@
         "from": "IN_PROGRESS",
         "to": "IN_PROGRESS",
         "checkpoint": "Dominio levels, validatore, legami e test scritti; in verifica"
+      },
+      {
+        "at": "2026-12-22T09:52:30.375Z",
+        "agent": "claude-dev-908-a",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "checkpoint": "Verifica per mutazione fatta; suite completa in corso"
       }
     ]
   },

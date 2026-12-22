@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-22 09:49 UTC · **29/47 integrati** · 2 disponibili · 0 inattivi
+Aggiornamento del 2026-12-22 09:52 UTC · **29/47 integrati** · 2 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -96,7 +96,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-801 | claude-dev-801-a | claude-dev-801-a | claude-review-801-b | 2 | 1 | claude-dev-801-a | claude-pm | — | 2026-12-22 07:44 |
 | T-901 | claude-dev-901-a | claude-dev-901-a | — | — | 0 | — | — | — | 2026-12-22 09:49 |
 | T-902 | claude-dev-902-a | claude-dev-902-a | — | — | 0 | — | — | — | 2026-12-22 09:47 |
-| T-908 | claude-dev-908-a | claude-dev-908-a | — | — | 0 | — | — | — | 2026-12-22 09:46 |
+| T-908 | claude-dev-908-a | claude-dev-908-a | — | — | 0 | — | — | — | 2026-12-22 09:52 |
 
 ## Passaggi di consegne
 
@@ -133,7 +133,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-801 | claude/t-801 | — | — |
 | T-901 | claude/t-901 | Token, font e Level fatti; mutazioni ok; ora suite completa, misura fps e report | — |
 | T-902 | claude/t-902 | Figura a capsule, test e immagini fatti; verifica per mutazione in corso, poi suite completa, report e commit | — |
-| T-908 | claude/t-908 | Dominio levels, validatore, legami e test scritti; in verifica | — |
+| T-908 | claude/t-908 | Verifica per mutazione fatta; suite completa in corso | — |
 
 ## Attività per agente
 
