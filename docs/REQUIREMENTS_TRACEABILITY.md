@@ -43,8 +43,8 @@ Solo l'Opus PM aggiorna questo file, dopo ogni review approvata.
 | REQ-RUN-09 | T-103, T-403 | U, E | `engine.test.ts`, `PauseScreen.test.tsx`, `WorkoutSession.test.tsx`, `pause.spec.ts` | APPROVATO (T-103, T-403, T-405, T-503) |
 | REQ-RUN-10 | T-103, T-104, T-404 | U | `engine.prop.test.ts`, `drift.test.ts`, `runner.test.ts` | APPROVATO (T-103, T-104, T-404) |
 | REQ-RUN-11 | T-302 | U, M | `wakeLock.test.ts` | IN REVISIONE (T-302 APPROVATO; M da fare) |
-| REQ-RUN-12 | T-302 | U, M | `fullscreen.test.ts` | IN REVISIONE (T-302 APPROVATO; M da fare) · T-915 PASS (`docs/reviews/T-915-r1.md`) |
-| REQ-RUN-13 | T-402, T-802 | E, V | `run.visual.spec.ts`, `viewports.spec.ts` | IN SVILUPPO (T-402 APPROVATO; T-802 da fare) |
+| REQ-RUN-12 | T-302, T-802, T-915 | U, E, M | `fullscreen.test.ts`, `fullscreen.spec.ts` | APPROVATO (T-302, T-915, T-802); M da fare (T-803) |
+| REQ-RUN-13 | T-402, T-802 | E, V | `run.visual.spec.ts`, `viewport.spec.ts`, `visual/run.spec.ts` | APPROVATO (T-402, T-802) |
 | REQ-RUN-14 | T-302, T-404 | U, E | `visibility.test.ts`, `runner.test.ts`, `pause.spec.ts` | APPROVATO (T-302, T-404, T-405) |
 | REQ-RUN-15 | T-403 | C, E | `SummaryScreen.test.tsx`, `summary.test.ts`, `run.spec.ts` | APPROVATO (T-403, T-405) · v1.3 APPROVATO (T-903, `docs/reviews/T-903-r2.md`) |
 | REQ-RUN-16 | T-402 | C, V | `RunScreen.test.tsx` | APPROVATO (T-402) · v1.3 APPROVATO (T-903, `docs/reviews/T-903-r2.md`) |
@@ -63,6 +63,7 @@ Solo l'Opus PM aggiorna questo file, dopo ogni review approvata.
 | REQ-AUD-03 | T-301 | U, M | `cues.test.ts` | IN REVISIONE (T-301 APPROVATO; M da fare) |
 | REQ-AUD-04 | T-301, T-504 | U, E | `cues.test.ts`, `settings.spec.ts` | APPROVATO (T-301, T-504) |
 | REQ-AUD-05 | T-301 | U, M | `cues.test.ts` | IN REVISIONE (T-301 APPROVATO; M da fare) |
+| REQ-AUD-06 | T-921 | U, E, M | — | DA SVILUPPARE |
 | REQ-SUG-01 | T-105, T-505 | U, E | `suggest.test.ts`, `suggest.spec.ts` | APPROVATO (T-105, T-502, T-505; D-064) |
 | REQ-HIST-01 | T-403, T-506, T-601 | U, E | `history.test.ts`, `history.spec.ts` | APPROVATO (T-601, T-403, T-405, T-506) · v1.3 VERIFICATO (T-906) |
 | REQ-DATA-01 | T-601, T-801 | U, E | `db.test.ts`, `offline.spec.ts` | APPROVATO (T-601, T-801) |
@@ -71,7 +72,7 @@ Solo l'Opus PM aggiorna questo file, dopo ogni review approvata.
 | REQ-NFR-02 | T-402, T-502…T-506 | R | revisione dei testi | NON INIZIATO |
 | REQ-NFR-03 | T-801 | M | checklist manuale | IN SVILUPPO (T-801 APPROVATO; M in T-803) |
 | REQ-NFR-04 | T-001, T-002 | R | workflow CI | IN REVISIONE (T-001, T-002 APPROVATI; CI reale da verificare sulla PR M0) |
-| REQ-NFR-05 | T-202, T-802 | C, E | `a11y.spec.ts` | IN SVILUPPO (T-202 APPROVATO per riduci animazioni; T-802 da fare) · T-917 |
+| REQ-NFR-05 | T-202, T-802, T-917 | C, E | `viewport.spec.ts`, `home.spec.ts`, `run.spec.ts` | APPROVATO (T-202, T-917, T-802) |
 
 Requisiti futuri (LATER-01…07): nessun task in questa versione.
 
