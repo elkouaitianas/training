@@ -2723,22 +2723,38 @@
       "T-902",
       "T-908"
     ],
-    "status": "TODO",
-    "owner": null,
-    "developer": null,
+    "status": "IN_PROGRESS",
+    "owner": "codex-dev-910-a",
+    "developer": "codex-dev-910-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": null,
+    "updatedAt": "2026-12-22T14:10:47.312Z",
     "issue": null,
-    "branch": null,
+    "branch": "codex/t-910",
     "commit": null,
     "pr": null,
     "checkpoint": null,
     "reason": null,
     "review": null,
-    "history": []
+    "history": [
+      {
+        "at": "2026-12-22T14:10:47.311Z",
+        "agent": "codex-dev-910-a",
+        "command": "claim",
+        "from": "TODO",
+        "to": "CLAIMED",
+        "branch": "codex/t-910"
+      },
+      {
+        "at": "2026-12-22T14:10:47.312Z",
+        "agent": "codex-dev-910-a",
+        "command": "start",
+        "from": "CLAIMED",
+        "to": "IN_PROGRESS"
+      }
+    ]
   },
   {
     "id": "T-911",
@@ -2749,22 +2765,38 @@
       "T-902",
       "T-908"
     ],
-    "status": "TODO",
-    "owner": null,
-    "developer": null,
+    "status": "IN_PROGRESS",
+    "owner": "codex-dev-911-a",
+    "developer": "codex-dev-911-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": null,
+    "updatedAt": "2026-12-22T14:10:47.313Z",
     "issue": null,
-    "branch": null,
+    "branch": "codex/t-911",
     "commit": null,
     "pr": null,
     "checkpoint": null,
     "reason": null,
     "review": null,
-    "history": []
+    "history": [
+      {
+        "at": "2026-12-22T14:10:47.312Z",
+        "agent": "codex-dev-911-a",
+        "command": "claim",
+        "from": "TODO",
+        "to": "CLAIMED",
+        "branch": "codex/t-911"
+      },
+      {
+        "at": "2026-12-22T14:10:47.313Z",
+        "agent": "codex-dev-911-a",
+        "command": "start",
+        "from": "CLAIMED",
+        "to": "IN_PROGRESS"
+      }
+    ]
   },
   {
     "id": "T-912",
