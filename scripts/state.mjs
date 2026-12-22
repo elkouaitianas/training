@@ -1,6 +1,6 @@
 // La prenotazione scade solo per segnalazione. Il PM decide se riassegnare.
 const active = ['CLAIMED', 'IN_PROGRESS', 'IN_REVIEW'];
-const manual = ['T-501', 'T-701', 'T-704', 'T-803'];
+const manual = ['T-501', 'T-701', 'T-704', 'T-803', 'T-914'];
 // D-053: solo la sessione principale del PM può usare --pm.
 export const pmAgent = 'claude-pm';
 
@@ -42,6 +42,79 @@ function branch(options) {
     'Branch non valido.',
   );
   return name;
+}
+
+// Aggiunge un task approvato nel piano. Non tocca lo stato e la storia degli altri task.
+export function add(tasks, id, options) {
+  const agent = required(options, 'agent');
+  check(
+    options.pm === true && agent === pmAgent,
+    'Serve la conferma del PM (--pm, solo ' + pmAgent + ').',
+  );
+  check(/^T-\d{3}$/.test(id ?? ''), 'ID non valido. Usa T-000.');
+  check(!tasks.some((t) => t.id === id), 'Task già presente: ' + id);
+  const title = required(options, 'title');
+  const role = required(options, 'role');
+  // L'approvazione resta nel messaggio del commit: la storia parte con la prenotazione.
+  required(options, 'approval');
+  const list = (key) =>
+    options[key] == null
+      ? []
+      : required(options, key)
+          .split(',')
+          .map((x) => x.trim());
+  const deps = list('deps');
+  const blocks = list('blocks');
+  for (const x of [...deps, ...blocks])
+    check(
+      tasks.some((t) => t.id === x),
+      'Task sconosciuto: ' + x,
+    );
+  check(new Set(deps).size === deps.length, 'Dipendenza ripetuta.');
+  // Un task che dipende, anche indirettamente, da un task bloccato creerebbe un ciclo.
+  const seen = new Set();
+  const visit = (x) => {
+    if (seen.has(x)) return;
+    seen.add(x);
+    tasks.find((t) => t.id === x)?.deps.forEach(visit);
+  };
+  deps.forEach(visit);
+  for (const x of blocks) {
+    check(!seen.has(x), 'Dipendenza ciclica con ' + x);
+    check(
+      tasks.find((t) => t.id === x).status === 'TODO',
+      x + ' è già iniziato: non aggiungere dipendenze.',
+    );
+  }
+  for (const x of blocks) {
+    const t = tasks.find((y) => y.id === x);
+    if (!t.deps.includes(id)) t.deps = [...t.deps, id];
+  }
+  const task = {
+    id,
+    title,
+    role,
+    milestone: 'M' + id[2],
+    deps,
+    status: 'TODO',
+    owner: null,
+    developer: null,
+    reviewer: null,
+    completedBy: null,
+    integratedBy: null,
+    rounds: 0,
+    updatedAt: null,
+    issue: null,
+    branch: null,
+    commit: null,
+    pr: null,
+    checkpoint: null,
+    reason: null,
+    review: null,
+    history: [],
+  };
+  tasks.push(task);
+  return task;
 }
 
 // Applica tutte le modifiche insieme. Un errore non lascia uno stato parziale.

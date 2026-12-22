@@ -1,13 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { compile } from '../../domain/compiler/compile';
 import { plannedDurationMs } from '../../domain/compiler/duration';
+import { createEngine, start, tick } from '../../domain/engine';
+import { DEFAULTS, LIMITS } from '../../domain/model/limits';
 import { validateCatalog, validateWorkout } from '../../domain/model/validate';
+import { suggest } from '../../domain/suggest';
+import { cueFor, DEFAULT_FEEDBACK_SETTINGS } from '../../feedback/cues';
 import type { Block, Category, Level, Step } from '../../domain/model/types';
 import { CATALOG } from '..';
 import { EXERCISES } from '../exercises';
 import { WORKOUTS } from '.';
 
-// Copia di docs/CONTENT_PLAN.md v1.1 §3, scritta a mano.
+// Copia di docs/CONTENT_PLAN.md v1.1 §3 (durate aggiornate con D-072), scritta a mano.
 // Passi: "esercizio 12" = ripetizioni, "esercizio 30s" = tempo.
 type BlockRow = [rounds: number, restBetweenRoundsSec: number, steps: string[]];
 interface Row {
@@ -26,7 +30,7 @@ const PLAN: Row[] = [
     name: 'Corpo intero rapido',
     category: 'full-body',
     level: 'principiante',
-    duration: '11:33',
+    duration: '11:40',
     filter: '10-15',
     blocks: [
       [
@@ -47,7 +51,7 @@ const PLAN: Row[] = [
     name: 'Corpo intero completo',
     category: 'full-body',
     level: 'intermedio',
-    duration: '22:45',
+    duration: '22:52',
     filter: '20-30',
     blocks: [
       [
@@ -70,7 +74,7 @@ const PLAN: Row[] = [
     name: 'Braccia e spalle base',
     category: 'parte-alta',
     level: 'principiante',
-    duration: '12:23',
+    duration: '12:30',
     filter: '10-15',
     blocks: [
       [
@@ -85,7 +89,7 @@ const PLAN: Row[] = [
     name: 'Parte alta forza',
     category: 'parte-alta',
     level: 'intermedio',
-    duration: '22:42',
+    duration: '22:49',
     filter: '20-30',
     blocks: [
       [6, 45, ['flessioni 12', 'flessioni-a-piramide 8', 'superman 15', 'bruco 6', 'plank 40s']],
@@ -96,7 +100,7 @@ const PLAN: Row[] = [
     name: 'Gambe base',
     category: 'parte-bassa',
     level: 'principiante',
-    duration: '12:37',
+    duration: '12:44',
     filter: '10-15',
     blocks: [
       [4, 30, ['squat 15', 'affondi 12', 'ponte-glutei 15', 'sollevamenti-sui-polpacci 20']],
@@ -107,7 +111,7 @@ const PLAN: Row[] = [
     name: 'Gambe di fuoco',
     category: 'parte-bassa',
     level: 'avanzato',
-    duration: '22:33',
+    duration: '22:40',
     filter: '20-30',
     blocks: [
       [
@@ -128,7 +132,7 @@ const PLAN: Row[] = [
     name: 'Core breve',
     category: 'core',
     level: 'principiante',
-    duration: '13:01',
+    duration: '13:08',
     filter: '10-15',
     blocks: [
       [4, 30, ['crunch 15', 'sollevamento-gambe 12', 'dead-bug 12', 'plank 30s', 'barchetta 20s']],
@@ -139,7 +143,7 @@ const PLAN: Row[] = [
     name: 'Core avanzato',
     category: 'core',
     level: 'avanzato',
-    duration: '24:48',
+    duration: '24:55',
     filter: '20-30',
     blocks: [
       [
@@ -161,7 +165,7 @@ const PLAN: Row[] = [
     name: 'Cardio base',
     category: 'cardio',
     level: 'principiante',
-    duration: '12:28',
+    duration: '12:35',
     filter: '10-15',
     blocks: [[5, 30, ['skip-alto 30s', 'calciata-ai-glutei 30s', 'squat 12', 'scalatore 20s']]],
   },
@@ -170,7 +174,7 @@ const PLAN: Row[] = [
     name: 'Cardio HIIT',
     category: 'cardio',
     level: 'avanzato',
-    duration: '21:11',
+    duration: '21:18',
     filter: '20-30',
     blocks: [
       [
@@ -191,7 +195,7 @@ const PLAN: Row[] = [
     name: 'Risveglio mobilità',
     category: 'mobilita',
     level: 'principiante',
-    duration: '13:48',
+    duration: '13:55',
     filter: '10-15',
     blocks: [
       [
@@ -213,7 +217,7 @@ const PLAN: Row[] = [
     name: 'Allungamento completo',
     category: 'mobilita',
     level: 'principiante',
-    duration: '20:43',
+    duration: '20:50',
     filter: '20-30',
     blocks: [
       [
@@ -277,7 +281,7 @@ describe('Catalogo dei workout', () => {
     expect(w.categories).toEqual([row.category]);
     expect(w.level).toBe(row.level);
     expect(w.equipment).toBe('tappetino');
-    expect(w.countdownSec).toBe(3);
+    expect(w.countdownSec).toBe(10);
     expect(w.transitionSec).toBe(5);
     expect(w.blocks.map((b) => b.restBetweenStepsSec)).toEqual(row.blocks.map(() => 0));
     expect(w.blocks.map(blockRow)).toEqual(row.blocks);
@@ -296,5 +300,46 @@ describe('Catalogo dei workout', () => {
       WORKOUTS.flatMap((w) => w.blocks.flatMap((b) => b.steps.map((s) => s.exerciseId))),
     );
     expect(EXERCISES.filter((e) => !used.has(e.id)).map((e) => e.id)).toEqual([]);
+  });
+});
+
+describe('Conto iniziale di 10 secondi (D-072)', () => {
+  it('REQ-WK-04: predefinito 10 s, limiti 0–10', () => {
+    expect(DEFAULTS.countdownSec).toBe(10);
+    expect(LIMITS.countdownSec).toEqual({ min: 0, max: 10 });
+  });
+
+  // Durate reali: a parità di giri, 7 s in più rispetto al conto di 3 s.
+  it.each([
+    [10, 'cardio-base', [4], 600_000],
+    [15, 'parte-alta-forza', [4], 901_000],
+    [20, 'core-avanzato', [4], 1_192_000],
+    [25, 'cardio-hiit', [7], 1_496_000],
+    [30, 'core-avanzato', [6], 1_798_000],
+  ])('REQ-SUG-01: %i minuti -> %s', (minutes, id, rounds, plannedMs) => {
+    const s = suggest(minutes, WORKOUTS, CATALOG.exercises)!;
+    expect(s.base.id).toBe(id);
+    expect(s.workout.blocks.map((b) => b.rounds)).toEqual(rounds);
+    expect(s.plannedMs).toBe(plannedMs);
+    expect(s.deltaMs).toBe(plannedMs - minutes * 60_000);
+  });
+
+  it('REQ-PRE-04: un solo annuncio all’inizio, bip solo a 3, 2, 1', () => {
+    const engine = createEngine(compile(byId('corpo-intero-rapido'), CATALOG.exercises));
+    let { state, events } = start(engine, 0);
+    const heard: [number, string][] = [];
+    for (let now = 0; now < 10_000; now += 100) {
+      if (now > 0) ({ state, events } = tick(state, now));
+      for (const event of events) {
+        const cue = cueFor(event, CATALOG.exercises, DEFAULT_FEEDBACK_SETTINGS);
+        if (cue) heard.push([now, cue.speak ?? cue.sound!]);
+      }
+    }
+    expect(heard).toEqual([
+      [0, CATALOG.exercises['squat']!.spokenName],
+      [7000, 'tick'],
+      [8000, 'tick'],
+      [9000, 'tick'],
+    ]);
   });
 });

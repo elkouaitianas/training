@@ -19,7 +19,7 @@ Solo l'Opus PM aggiorna questo file, dopo ogni review approvata.
 | REQ-WK-01 | T-101 | U | `validate.test.ts` | APPROVATO |
 | REQ-WK-02 | T-101 | U | `validate.test.ts` | APPROVATO |
 | REQ-WK-03 | T-101 | U | `validate.test.ts` | APPROVATO |
-| REQ-WK-04 | T-102 | U | `compile.test.ts` | APPROVATO |
+| REQ-WK-04 | T-102 | U | `compile.test.ts` | APPROVATO · T-915 PASS (`docs/reviews/T-915-r1.md`) |
 | REQ-WK-05 | T-102 | U | `compile.test.ts` | APPROVATO |
 | REQ-WK-06 | T-102 | U | `compile.test.ts` | APPROVATO |
 | REQ-WK-07 | T-102 | U | `duration.test.ts` | APPROVATO |
@@ -31,7 +31,7 @@ Solo l'Opus PM aggiorna questo file, dopo ogni review approvata.
 | REQ-PRE-01 | T-503 | C, E | `PreWorkout.test.tsx` | APPROVATO (T-503) |
 | REQ-PRE-02 | T-503 | C, E | `PreWorkout.test.tsx`, `prestart.spec.ts` | APPROVATO (T-503) |
 | REQ-PRE-03 | T-503 | C, E | `prestart.spec.ts` | APPROVATO (T-503) |
-| REQ-PRE-04 | T-503 | E | `prestart.spec.ts` | APPROVATO (T-503) |
+| REQ-PRE-04 | T-503 | E | `prestart.spec.ts` | APPROVATO (T-503) · T-915 PASS (`docs/reviews/T-915-r1.md`) |
 | REQ-RUN-01 | T-402 | C, V | `RunScreen.test.tsx`, `run.visual.spec.ts` | APPROVATO (T-402) |
 | REQ-RUN-02 | T-401, T-402 | U, V | `contrast.test.ts`, `run.visual.spec.ts` | APPROVATO (T-401, T-402) |
 | REQ-RUN-03 | T-103, T-404 | U, E | `engine.test.ts`, `runner.test.ts`, `run.spec.ts` | APPROVATO (T-103, T-404, T-405) |
@@ -43,7 +43,7 @@ Solo l'Opus PM aggiorna questo file, dopo ogni review approvata.
 | REQ-RUN-09 | T-103, T-403 | U, E | `engine.test.ts`, `PauseScreen.test.tsx`, `WorkoutSession.test.tsx`, `pause.spec.ts` | APPROVATO (T-103, T-403, T-405, T-503) |
 | REQ-RUN-10 | T-103, T-104, T-404 | U | `engine.prop.test.ts`, `drift.test.ts`, `runner.test.ts` | APPROVATO (T-103, T-104, T-404) |
 | REQ-RUN-11 | T-302 | U, M | `wakeLock.test.ts` | IN REVISIONE (T-302 APPROVATO; M da fare) |
-| REQ-RUN-12 | T-302 | U, M | `fullscreen.test.ts` | IN REVISIONE (T-302 APPROVATO; M da fare) |
+| REQ-RUN-12 | T-302 | U, M | `fullscreen.test.ts` | IN REVISIONE (T-302 APPROVATO; M da fare) · T-915 PASS (`docs/reviews/T-915-r1.md`) |
 | REQ-RUN-13 | T-402, T-802 | E, V | `run.visual.spec.ts`, `viewports.spec.ts` | IN SVILUPPO (T-402 APPROVATO; T-802 da fare) |
 | REQ-RUN-14 | T-302, T-404 | U, E | `visibility.test.ts`, `runner.test.ts`, `pause.spec.ts` | APPROVATO (T-302, T-404, T-405) |
 | REQ-RUN-15 | T-403 | C, E | `SummaryScreen.test.tsx`, `summary.test.ts`, `run.spec.ts` | APPROVATO (T-403, T-405) |

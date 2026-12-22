@@ -70,7 +70,7 @@ const has = (msgs: string[], text: string) => msgs.some((m) => m.includes(text))
 describe('REQ-WK-04: valori predefiniti e limiti', () => {
   it('REQ-WK-04: DEFAULTS e LIMITS corrispondono alla tabella', () => {
     expect(DEFAULTS).toEqual({
-      countdownSec: 3,
+      countdownSec: 10,
       transitionSec: 5,
       restBetweenStepsSec: 0,
       restBetweenRoundsSec: 30,

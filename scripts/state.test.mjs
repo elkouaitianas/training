@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { available, stale, transition } from './state.mjs';
+import { add, available, stale, transition } from './state.mjs';
 
 const commit = 'a'.repeat(40);
 const branch = 'claude/task';
@@ -151,7 +151,7 @@ test('Solo il revisore indipendente approva lo SHA esatto. FAIL riapre il lavoro
 });
 
 test('I task con verifica utente richiedono un riferimento di approvazione', () => {
-  for (const id of ['T-501', 'T-701', 'T-704', 'T-803']) {
+  for (const id of ['T-501', 'T-701', 'T-704', 'T-803', 'T-914']) {
     const { t, run, fail } = scenario(id);
     run('claim', { branch });
     run('start');
@@ -435,4 +435,52 @@ test('Un titolare precedente (da reassign) non può essere revisore', () => {
   fail('reject', { ...reviewer, agent: 'codex-x', reason });
   fail('approve', { ...reviewer, agent: dev.agent });
   run('approve', reviewer);
+});
+
+test('add aggiunge un task e le dipendenze inverse senza toccare il resto', () => {
+  const make = () => [
+    { id: 'T-801', status: 'DONE', deps: [], history: [{ command: 'claim' }] },
+    { id: 'T-802', status: 'TODO', deps: ['T-801'], history: [] },
+    { id: 'T-803', status: 'TODO', deps: ['T-802'], history: [] },
+  ];
+  const ok = {
+    agent: 'claude-pm',
+    pm: true,
+    title: 'Titolo',
+    role: 'UI',
+    approval: 'D-071',
+    deps: 'T-801',
+    blocks: 'T-802',
+  };
+  const tasks = make();
+  const task = add(tasks, 'T-901', ok);
+  assert.equal(tasks.at(-1), task);
+  assert.equal(task.milestone, 'M9');
+  assert.equal(task.status, 'TODO');
+  assert.deepEqual(task.deps, ['T-801']);
+  assert.deepEqual(task.history, []);
+  assert.deepEqual(tasks[1].deps, ['T-801', 'T-901']);
+  assert.deepEqual([tasks[0], tasks[2]], [make()[0], make()[2]]);
+  assert.deepEqual(add(tasks, 'T-902', { ...ok, deps: undefined, blocks: undefined }).deps, []);
+
+  const bad = {
+    'senza --pm': [{ pm: undefined }],
+    'altro agente': [{ agent: 'codex-pm' }],
+    'senza titolo': [{ title: undefined }],
+    'senza ruolo': [{ role: ' ' }],
+    'senza approvazione': [{ approval: undefined }],
+    'ID già presente': [{}, 'T-801'],
+    'ID non valido': [{}, 'T-90'],
+    'dipendenza sconosciuta': [{ deps: 'T-999' }],
+    'dipendenza ripetuta': [{ deps: 'T-801,T-801' }],
+    'blocco sconosciuto': [{ blocks: 'T-999' }],
+    'ciclo diretto': [{ deps: 'T-802', blocks: 'T-802' }],
+    'ciclo indiretto': [{ deps: 'T-803', blocks: 'T-802' }],
+    'blocco già iniziato': [{ deps: undefined, blocks: 'T-801' }],
+  };
+  for (const [name, [extra, id = 'T-901']] of Object.entries(bad)) {
+    const before = make();
+    assert.throws(() => add(before, id, { ...ok, ...extra }), Error, name);
+    assert.deepEqual(before, make(), name);
+  }
 });

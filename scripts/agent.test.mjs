@@ -172,3 +172,17 @@ test('Da riga di comando: aiuto, errore con codice di uscita 1, nessuna esecuzio
   assert.notEqual(bad.stderr, '');
   assert.equal(bad.stdout, '');
 });
+
+test('add pubblica il nuovo task con l’approvazione nel messaggio', () => {
+  const tasks = [{ id: 'T-801', status: 'DONE', deps: [], history: [] }];
+  const args = ['add', 'T-901', '--agent', 'claude-pm', '--role', 'UI', '--title', 'Titolo'];
+  const calls = [];
+  const deps = {
+    readRegistry: () => ({ base: 'x', tasks }),
+    publish: (snapshot, message) => (calls.push([snapshot.tasks.length, message]), 'sha'),
+  };
+  assert.throws(() => run([...args, '--approval', 'D-071'], deps), /conferma del PM/);
+  assert.deepEqual(calls, []);
+  assert.deepEqual(run([...args, '--approval', 'D-071', '--pm'], deps), ['T-901 TODO - sha']);
+  assert.deepEqual(calls, [[2, 'T-901 add · claude-pm · D-071']]);
+});

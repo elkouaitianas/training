@@ -71,22 +71,22 @@ Ogni esercizio avrà anche descrizione, muscoli, istruzioni, errori comuni e var
 
 ## 3. Workout (12, 2 per categoria)
 
-Valori comuni salvo indicazione: preparazione 3 s, transizione 5 s, riposo tra esercizi 0 s, riposo tra giri 30 s. Le durate nella tabella sono calcolate dal compilatore sui valori iniziali (REQ-HOME-03). In T-703 verifica di nuovo che ogni workout resti nel suo filtro (10–15 o 20–30 min). Tutti i workout contengono almeno un esercizio che richiede il tappetino. Imposta quindi l’attrezzatura di ogni scheda su Tappetino.
+Valori comuni salvo indicazione: preparazione 10 s, transizione 5 s, riposo tra esercizi 0 s, riposo tra giri 30 s. Le durate nella tabella sono calcolate dal compilatore sui valori iniziali (REQ-HOME-03). In T-703 verifica di nuovo che ogni workout resti nel suo filtro (10–15 o 20–30 min). Tutti i workout contengono almeno un esercizio che richiede il tappetino. Imposta quindi l’attrezzatura di ogni scheda su Tappetino.
 
 | # | Nome | Categoria | Livello | Struttura | Durata prevista |
 |---|---|---|---|---|---|
-| W1 | Corpo intero rapido | Full Body | B | 4 giri: Squat 12 · Flessioni sulle ginocchia 8 · Ponte glutei 12 · Scalatore 30 s · Plank 20 s | 11:33 |
-| W2 | Corpo intero completo | Full Body | I | A, 3 giri: Squat con salto 10 · Flessioni 12 · Affondi 12 · Bruco 6 · Burpee 8 · Barchetta 30 s — B, 3 giri: Scalatore 40 s · Ponte su una gamba 20 · Plank 40 s · Superman 12 | 22:45 |
-| W3 | Braccia e spalle base | Parte alta | B | 5 giri: Flessioni sulle ginocchia 10 · Superman 12 · Flessioni a piramide 6 · Plank 30 s | 12:23 |
-| W4 | Parte alta forza | Parte alta | I | 6 giri: Flessioni 12 · Flessioni a piramide 8 · Superman 15 · Bruco 6 · Plank 40 s — riposo tra giri 45 s | 22:42 |
-| W5 | Gambe base | Parte bassa | B | 4 giri: Squat 15 · Affondi 12 · Ponte glutei 15 · Polpacci 20 | 12:37 |
-| W6 | Gambe di fuoco | Parte bassa | A | 5 giri: Squat 20 · Affondi 16 · Squat con salto 10 · Ponte su una gamba 12 · Polpacci 25 — riposo tra giri 45 s | 22:33 |
-| W7 | Core breve | Core | B | 4 giri: Crunch 15 · Sollevamento gambe 12 · Dead bug 12 · Plank 30 s · Barchetta 20 s | 13:01 |
-| W8 | Core avanzato | Core | A | 5 giri: Bicicletta 20 · Sollevamento gambe 15 · Barchetta 40 s · Plank 45 s · Scalatore 30 s · Dead bug 16 | 24:48 |
-| W9 | Cardio base | Cardio | B | 5 giri: Skip alto 30 s · Calciata ai glutei 30 s · Squat 12 · Scalatore 20 s | 12:28 |
-| W10 | Cardio HIIT | Cardio | A | 6 giri: Burpee 8 · Skip alto 30 s · Squat con salto 12 · Scalatore 30 s · Calciata ai glutei 30 s — riposo tra giri 40 s | 21:11 |
-| W11 | Risveglio mobilità | Mobilità | B | 3 giri: Gatto e mucca 45 s · Cobra 30 s · Posizione del bambino 45 s · Cane a testa in giù 30 s · Affondo basso 60 s · Cerchi con le braccia 30 s — riposo tra giri 15 s | 13:48 |
-| W12 | Allungamento completo | Mobilità | B | 3 giri: Cerchi con le braccia 45 s · Gatto e mucca 60 s · Cane a testa in giù 45 s · Cobra 45 s · Affondo basso 120 s · Posizione del bambino 60 s — riposo tra giri 20 s | 20:43 |
+| W1 | Corpo intero rapido | Full Body | B | 4 giri: Squat 12 · Flessioni sulle ginocchia 8 · Ponte glutei 12 · Scalatore 30 s · Plank 20 s | 11:40 |
+| W2 | Corpo intero completo | Full Body | I | A, 3 giri: Squat con salto 10 · Flessioni 12 · Affondi 12 · Bruco 6 · Burpee 8 · Barchetta 30 s — B, 3 giri: Scalatore 40 s · Ponte su una gamba 20 · Plank 40 s · Superman 12 | 22:52 |
+| W3 | Braccia e spalle base | Parte alta | B | 5 giri: Flessioni sulle ginocchia 10 · Superman 12 · Flessioni a piramide 6 · Plank 30 s | 12:30 |
+| W4 | Parte alta forza | Parte alta | I | 6 giri: Flessioni 12 · Flessioni a piramide 8 · Superman 15 · Bruco 6 · Plank 40 s — riposo tra giri 45 s | 22:49 |
+| W5 | Gambe base | Parte bassa | B | 4 giri: Squat 15 · Affondi 12 · Ponte glutei 15 · Polpacci 20 | 12:44 |
+| W6 | Gambe di fuoco | Parte bassa | A | 5 giri: Squat 20 · Affondi 16 · Squat con salto 10 · Ponte su una gamba 12 · Polpacci 25 — riposo tra giri 45 s | 22:40 |
+| W7 | Core breve | Core | B | 4 giri: Crunch 15 · Sollevamento gambe 12 · Dead bug 12 · Plank 30 s · Barchetta 20 s | 13:08 |
+| W8 | Core avanzato | Core | A | 5 giri: Bicicletta 20 · Sollevamento gambe 15 · Barchetta 40 s · Plank 45 s · Scalatore 30 s · Dead bug 16 | 24:55 |
+| W9 | Cardio base | Cardio | B | 5 giri: Skip alto 30 s · Calciata ai glutei 30 s · Squat 12 · Scalatore 20 s | 12:35 |
+| W10 | Cardio HIIT | Cardio | A | 6 giri: Burpee 8 · Skip alto 30 s · Squat con salto 12 · Scalatore 30 s · Calciata ai glutei 30 s — riposo tra giri 40 s | 21:18 |
+| W11 | Risveglio mobilità | Mobilità | B | 3 giri: Gatto e mucca 45 s · Cobra 30 s · Posizione del bambino 45 s · Cane a testa in giù 30 s · Affondo basso 60 s · Cerchi con le braccia 30 s — riposo tra giri 15 s | 13:55 |
+| W12 | Allungamento completo | Mobilità | B | 3 giri: Cerchi con le braccia 45 s · Gatto e mucca 60 s · Cane a testa in giù 45 s · Cobra 45 s · Affondo basso 120 s · Posizione del bambino 60 s — riposo tra giri 20 s | 20:50 |
 
 Ogni esercizio della lista è usato in almeno un workout.
 
