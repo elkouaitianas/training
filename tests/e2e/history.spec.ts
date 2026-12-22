@@ -9,7 +9,8 @@ test('REQ-HIST-01: un allenamento terminato è nello storico, anche dopo il rica
   await expect(page.getByText(/Nessun allenamento nello storico/)).toBeVisible();
   await page.getByRole('button', { name: 'Indietro' }).click();
 
-  await page.locator('.card', { hasText: 'Corpo intero rapido' }).click();
+  await page.getByRole('button', { name: 'Tutti gli allenamenti' }).click();
+  await page.locator('.all-row', { hasText: 'Corpo intero rapido' }).click();
   await page.getByRole('button', { name: 'Inizia' }).click();
   await expect(page.locator('main.run')).toBeVisible();
   await page.clock.runFor(8000);

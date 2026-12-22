@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { CATALOG } from '../content';
 import type { Catalog, Workout } from '../domain/model';
 import { createFeedback, DEFAULT_FEEDBACK_SETTINGS, type Feedback } from '../feedback';
@@ -13,7 +14,8 @@ import {
   type Settings,
 } from '../storage';
 import { HistoryScreen } from '../ui/screens/History';
-import { HOME_CHOICES, HomeScreen, type HomeChoices } from '../ui/screens/Home';
+import { HOME_CHOICES, HomeScreen } from '../ui/screens/Home';
+import { LIST_FILTERS, ListScreen } from '../ui/screens/List';
 import { PreStartFlow } from '../ui/screens/PreStart';
 import { SettingsScreen } from '../ui/screens/Settings';
 import type { BackHandler } from '../ui/screens/Workout';
@@ -64,9 +66,10 @@ export function App({
     if (result.ok) setSettings(await settingsRepo.get());
     return result;
   };
-  // Le scelte della home restano quando si torna indietro.
+  // Le scelte di home ed elenco restano quando si torna indietro.
   const [choices, setChoices] = useState(HOME_CHOICES);
-  const scrollRef = useRef({ page: 0, list: 0 });
+  const [filters, setFilters] = useState(LIST_FILTERS);
+  const listScroll = useRef(0);
 
   switch (route.screen) {
     case 'home':
@@ -75,11 +78,28 @@ export function App({
           workouts={workouts}
           catalog={catalog}
           choices={choices}
-          scrollRef={scrollRef}
-          onChoose={(change: Partial<HomeChoices>) => setChoices({ ...choices, ...change })}
-          onOpen={(workout) => go({ screen: 'prestart', workout })}
+          onChoose={(change) => setChoices((now) => ({ ...now, ...change }))}
+          categoryOpen={route.sheet === true}
+          onOpenCategory={() => go({ screen: 'home', sheet: true })}
+          onCloseCategory={back}
+          // `flushSync`: la sessione nasce e parte dentro il tocco su "Inizia" (REQ-PRE-04).
+          onStart={(workout) => flushSync(() => go({ screen: 'session', workout }))}
+          onDetails={(workout) => go({ screen: 'prestart', workout })}
+          onList={() => go({ screen: 'list' })}
           onHistory={() => go({ screen: 'history' })}
           onSettings={() => go({ screen: 'settings' })}
+        />
+      );
+    case 'list':
+      return (
+        <ListScreen
+          workouts={workouts}
+          catalog={catalog}
+          filters={filters}
+          scrollRef={listScroll}
+          onFilter={(change) => setFilters((now) => ({ ...now, ...change }))}
+          onOpen={(workout) => go({ screen: 'prestart', workout })}
+          onBack={back}
         />
       );
     // `PreStartFlow` monta da sé la sessione: le due schermate usano lo stesso elemento.
@@ -94,6 +114,7 @@ export function App({
           onStart={() => go({ screen: 'session', workout: route.workout })}
           onExit={back}
           backRef={sessionBack}
+          direct={route.screen === 'session'}
         />
       );
     case 'settings':

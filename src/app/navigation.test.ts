@@ -115,6 +115,16 @@ describe('navigation', () => {
     },
   );
 
+  it.each([{ screen: 'list' }, prestart, { screen: 'settings' }])(
+    'REQ-RUN-09: l’uscita da una sessione finita non si ferma su $screen',
+    (state) => {
+      const { result, back } = inSession(false);
+      pop(state);
+      expect(back).toHaveBeenCalledTimes(1);
+      expect(result.current.route).toEqual(session);
+    },
+  );
+
   it('REQ-RUN-09: fuori dalla sessione Indietro non interroga la sessione', () => {
     const handler = vi.fn(() => true);
     const ref = { current: handler };

@@ -1,0 +1,26 @@
+/* Scelte a pastiglia: pannello della categoria e filtri dell'elenco. */
+.level-chip {
+  box-sizing: border-box;
+  flex: none;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 24px;
+  font: inherit;
+  font-weight: 650;
+  white-space: nowrap;
+  color: inherit;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  cursor: pointer;
+}
+
+.level-chip[aria-pressed='true'] {
+  color: var(--l-bg);
+  background: var(--l-ink);
+}
+
+.level-chip:focus-visible {
+  outline: 3px solid var(--l-ink);
+  outline-offset: 3px;
+}

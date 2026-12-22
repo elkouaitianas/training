@@ -90,7 +90,8 @@ test('REQ-PRE-04: Inizia, poi 3-2-1, poi il primo esercizio', async ({ page }) =
 
 test('REQ-RUN-09: Home, Prima della partenza, Inizia, Indietro, pausa', async ({ page }) => {
   await page.goto('./');
-  await page.locator('.card', { hasText: 'Corpo intero rapido' }).click();
+  await page.getByRole('button', { name: 'Tutti gli allenamenti' }).click();
+  await page.locator('.all-row', { hasText: 'Corpo intero rapido' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Corpo intero rapido');
   await page.getByRole('button', { name: 'Inizia' }).click();
   await expect(page.locator('main.run')).toBeVisible();
@@ -112,6 +113,6 @@ test('REQ-RUN-09: Home, Prima della partenza, Inizia, Indietro, pausa', async ({
   await page.getByRole('button', { name: 'Termina allenamento' }).click();
   await page.getByRole('button', { name: 'Sì, termina' }).click();
   await page.getByRole('button', { name: 'Fine' }).click();
-  await expect(page.locator('.card')).toHaveCount(12);
+  await expect(page.getByRole('button', { name: 'Tutti gli allenamenti' })).toBeVisible();
   await expect.poll(entry).toBe('home');
 });

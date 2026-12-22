@@ -79,7 +79,8 @@ test('REQ-SET-01 / REQ-UI-01 / REQ-AUD-04: le scelte restano dopo il ricaricamen
 test('REQ-DATA-02: esporta e reimporta, dati identici', async ({ page }) => {
   await page.goto('./');
   // Una voce di storico vera: avvia un allenamento e torna alla home con un ricaricamento.
-  await page.locator('.card').first().click();
+  await page.getByRole('button', { name: 'Tutti gli allenamenti' }).click();
+  await page.locator('.all-row').first().click();
   await button(page, 'Inizia').click();
   await expect.poll(async () => ((await stored(page))[1] as unknown[]).length).toBe(1);
   await page.goto('./');

@@ -1,86 +1,70 @@
-import { useLayoutEffect, useMemo, useRef, type ReactNode, type RefObject } from 'react';
-import { compile, plannedDurationMs } from '../../../domain/compiler';
-import type { Catalog, Category, Level, Workout } from '../../../domain/model';
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent,
+  type PointerEvent,
+  type ReactNode,
+} from 'react';
+import { BodyFigure, cycleSeconds } from '../../../animation';
+import type { Catalog, Category, Workout } from '../../../domain/model';
 import { suggest } from '../../../domain/suggest';
-import { WorkoutStrip } from '../../components';
+import { Level } from '../../components';
+import { prefersReducedMotion } from '../Workout/session';
 import { formatDuration } from '../Workout/summary';
+import { CATEGORIES } from './categories';
 import './home.css';
-
-export type DurationFilter = 'all' | 'short' | 'long';
+import './chips.css';
+import './level-home.css';
 
 export interface HomeChoices {
   minutes: number;
-  /** Categoria facoltativa di "Ho X minuti". */
-  suggestCategory: Category | 'all';
+  /** Categoria della proposta. */
   category: Category | 'all';
-  duration: DurationFilter;
 }
 
-export const HOME_CHOICES: HomeChoices = {
-  minutes: 20,
-  suggestCategory: 'all',
-  category: 'all',
-  duration: 'all',
-};
-
-/** Scorrimento della pagina (verticale) e della colonna dell'elenco (orizzontale). */
-export interface HomeScroll {
-  page: number;
-  list: number;
-}
+export const HOME_CHOICES: HomeChoices = { minutes: 20, category: 'all' };
 
 export interface HomeScreenProps {
   /** Già validati. */
   workouts: readonly Workout[];
   catalog: Catalog;
   choices: HomeChoices;
-  /** Conserva lo scorrimento quando la home si smonta. */
-  scrollRef: RefObject<HomeScroll>;
   onChoose: (change: Partial<HomeChoices>) => void;
-  onOpen: (workout: Workout) => void;
+  /** Il pannello della categoria è aperto: è una voce di cronologia, gestita da fuori. */
+  categoryOpen: boolean;
+  onOpenCategory: () => void;
+  onCloseCategory: () => void;
+  /** Avvia subito. Chiamata dentro il tocco su "Inizia". */
+  onStart: (workout: Workout) => void;
+  onDetails: (workout: Workout) => void;
+  onList: () => void;
   onHistory: () => void;
   onSettings: () => void;
 }
 
-const CATEGORIES: [Category, string][] = [
-  ['full-body', 'Full Body'],
-  ['parte-alta', 'Parte alta'],
-  ['parte-bassa', 'Parte bassa'],
-  ['core', 'Core'],
-  ['cardio', 'Cardio'],
-  ['mobilita', 'Mobilità'],
-];
+const MIN = 10;
+const MAX = 30;
+const STEP = 5;
+/** Altezza del colore a 10 e a 30 minuti (REQ-HOME-05). */
+const LOW = 0.42;
+const HIGH = 0.89;
+/** Mentre si trascina, il colore segue il dito un poco oltre i limiti. */
+const DRAG_LOW = 0.3;
+const DRAG_HIGH = 0.94;
+/** Sotto questa distanza in verticale il gesto è un tocco. */
+const SLOP_PX = 8;
 
-/** Intervalli in minuti, estremi compresi (REQ-HOME-03, D-018). */
-const DURATIONS: Record<DurationFilter, [string, number, number]> = {
-  all: ['Ogni durata', 0, Infinity],
-  short: ['10–15 min', 10, 15],
-  long: ['20–30 min', 20, 30],
-};
+const clamp = (n: number, low: number, high: number) => Math.min(Math.max(n, low), high);
 
-const MINUTES = [10, 15, 20, 25, 30];
-/** La larghezza piena delle schede vale 25 minuti: le strisce si confrontano a colpo d'occhio. */
-const STRIP_SCALE_MS = 25 * 60_000;
-const LEVELS: Record<Level, string> = {
-  principiante: 'principiante',
-  intermedio: 'intermedio',
-  avanzato: 'avanzato',
-};
+export const levelOf = (minutes: number): number =>
+  LOW + ((minutes - MIN) / (MAX - MIN)) * (HIGH - LOW);
 
-const stepsOf = (workout: Workout) => workout.blocks.flatMap((block) => block.steps);
-
-/** I gruppi muscolari vengono dagli esercizi, senza doppioni. */
-function musclesOf(workout: Workout, catalog: Catalog): string {
-  const names = stepsOf(workout).flatMap((step) => catalog[step.exerciseId]!.muscles);
-  const text = [...new Set(names.map((name) => name.toLowerCase()))].join(', ');
-  return text.charAt(0).toUpperCase() + text.slice(1);
-}
-
-function factsOf(workout: Workout): string {
-  const count = stepsOf(workout).length;
-  const exercises = count === 1 ? '1 esercizio' : `${count} esercizi`;
-  const equipment = workout.equipment === 'nessuna' ? 'attrezzatura: nessuna' : 'con tappetino';
-  return `${exercises}, livello ${LEVELS[workout.level]}, ${equipment}`;
+/** I minuti (passi di 5) scelti da un colore alto `level`. */
+export function minutesAt(level: number): number {
+  const exact = MIN + ((level - LOW) / (HIGH - LOW)) * (MAX - MIN);
+  return clamp(Math.round(exact / STEP) * STEP, MIN, MAX);
 }
 
 function Icon({ children }: { children: ReactNode }) {
@@ -101,212 +85,322 @@ export function BackButton({ onClick }: { onClick: () => void }) {
   );
 }
 
-function Select<T extends string>(props: {
-  label: string;
-  value: T;
-  options: [T, string][];
-  onChange: (value: T) => void;
+/**
+ * `Level` con il tempo dell'animazione. Solo questa parte si ridisegna a ogni fotogramma.
+ * Il tempo arriva ai figli come proprietà: è uguale nei due strati.
+ */
+function LiveLevel({
+  value,
+  still,
+  children,
+}: {
+  value: number;
+  still: boolean;
+  children: (elapsedMs: number) => ReactNode;
 }) {
+  const [elapsedMs, setElapsedMs] = useState(0);
+  useEffect(() => {
+    if (still) return;
+    let start: number | null = null;
+    let frame = requestAnimationFrame(function loop(now) {
+      start ??= now;
+      setElapsedMs(now - start);
+      frame = requestAnimationFrame(loop);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [still]);
   return (
-    <select
-      aria-label={props.label}
-      value={props.value}
-      onChange={(event) => props.onChange(event.target.value as T)}
-    >
-      {props.options.map(([value, name]) => (
-        <option key={value} value={value}>
-          {name}
-        </option>
-      ))}
-    </select>
+    <Level value={value} tone="work">
+      {children(elapsedMs)}
+    </Level>
   );
 }
 
-/** Home C (D-062): "Ho X minuti" in alto, poi filtri ed elenco. */
+/** Pannello modale della categoria, fuori da `Level`. */
+function CategorySheet({
+  open,
+  value,
+  onSelect,
+  onClosed,
+}: {
+  open: boolean;
+  value: HomeChoices['category'];
+  onSelect: (value: HomeChoices['category']) => void;
+  /** Chiamata a pannello chiuso, in qualunque modo. */
+  onClosed: () => void;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const node = dialog.current!;
+    if (open && !node.open) node.showModal();
+    if (!open && node.open) node.close();
+  }, [open]);
+  const close = () => dialog.current!.close();
+  return (
+    // Esc e Indietro di Android chiudono un <dialog> modale da soli: basta `onClose`.
+    <dialog
+      ref={dialog}
+      className="home-sheet l-empty"
+      aria-labelledby="home-sheet-title"
+      onClose={onClosed}
+      // Un tocco sullo sfondo scuro arriva al <dialog>, uno sul pannello ai suoi figli.
+      onClick={(event) => event.target === event.currentTarget && close()}
+    >
+      <div className="home-sheet-body">
+        <h2 id="home-sheet-title">Per cosa ti alleni?</h2>
+        <div className="home-sheet-options">
+          {CATEGORIES.map(([key, name]) => (
+            <button
+              key={key}
+              type="button"
+              className="level-chip"
+              aria-pressed={key === value}
+              onClick={() => {
+                onSelect(key);
+                close();
+              }}
+            >
+              {key === 'all' ? 'Qualsiasi' : name}
+            </button>
+          ))}
+        </div>
+      </div>
+    </dialog>
+  );
+}
+
+/** Home "Ho X minuti" (D-067, D-068): il colore è il tempo e si trascina. */
 export function HomeScreen({
   workouts,
   catalog,
   choices,
-  scrollRef,
   onChoose,
-  onOpen,
+  categoryOpen,
+  onOpenCategory,
+  onCloseCategory,
+  onStart,
+  onDetails,
+  onList,
   onHistory,
   onSettings,
 }: HomeScreenProps) {
-  const { minutes, suggestCategory, category, duration } = choices;
-  const list = useRef<HTMLDivElement>(null);
-  const page = useRef<HTMLElement>(null);
-  const column = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const main = page.current!;
-    const side = column.current;
-    main.scrollTop = scrollRef.current.page;
-    if (side) side.scrollTop = scrollRef.current.list;
-    return () => {
-      scrollRef.current = { page: main.scrollTop, list: side?.scrollTop ?? 0 };
-    };
-  }, [scrollRef]);
-  const cards = useMemo(
-    () =>
-      workouts.map((workout) => {
-        const segments = compile(workout, catalog);
-        return { workout, segments, ms: plannedDurationMs(segments) };
-      }),
-    [workouts, catalog],
-  );
-  const proposal = useMemo(() => {
-    const found = suggest(
-      minutes,
-      workouts,
-      catalog,
-      suggestCategory === 'all' ? undefined : suggestCategory,
-    );
-    return found && { ...found, segments: compile(found.workout, catalog) };
-  }, [minutes, workouts, catalog, suggestCategory]);
-
-  const [, from, to] = DURATIONS[duration];
-  const shown = cards.filter(
-    ({ workout, ms }) =>
-      (category === 'all' || workout.categories.includes(category)) &&
-      ms >= from * 60_000 &&
-      ms <= to * 60_000,
+  const { minutes, category } = choices;
+  const [still] = useState(prefersReducedMotion);
+  /** Altezza del colore sotto il dito; `null` fuori dal trascinamento. */
+  const [drag, setDrag] = useState<number | null>(null);
+  /** Pulsante premuto: `:active` non si vede sotto il colore. */
+  const [pressed, setPressed] = useState<string | null>(null);
+  const gesture = useRef<{ id: number; y: number; level: number; moved: boolean } | null>(null);
+  /** Il tocco in corso è un trascinamento: il suo clic non vale. */
+  const dragged = useRef(false);
+  const root = useRef<HTMLElement>(null);
+  const proposal = useMemo(
+    () => suggest(minutes, workouts, catalog, category === 'all' ? undefined : category),
+    [minutes, workouts, catalog, category],
   );
 
-  const links = (
-    <>
-      <button type="button" className="icon-button" aria-label="Storico" onClick={onHistory}>
+  const bar = (
+    <div className="home-bar">
+      <button type="button" aria-label="Storico" data-key="history" onClick={onHistory}>
         <Icon>
-          <circle cx="12" cy="12" r="8.5" />
-          <path d="M12 7.5V12l3 2" />
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7v5l3.5 2" />
         </Icon>
       </button>
-      <button type="button" className="icon-button" aria-label="Impostazioni" onClick={onSettings}>
+      <button type="button" aria-label="Impostazioni" data-key="settings" onClick={onSettings}>
         <Icon>
-          <path d="M4 7h9M19 7h1M4 17h1M11 17h9" />
-          <circle cx="16" cy="7" r="3" />
-          <circle cx="8" cy="17" r="3" />
+          <path d="M4 7h8M18 7h2M4 17h2M12 17h8" />
+          <circle cx="15" cy="7" r="3" />
+          <circle cx="9" cy="17" r="3" />
         </Icon>
       </button>
-    </>
+    </div>
   );
 
   if (workouts.length === 0) {
     return (
-      <main className="home" ref={page}>
+      <main className="level-home l-empty">
         <h1 className="sr-only">Home Workout</h1>
-        <div className="ask-bar end">{links}</div>
-        <p className="empty">Nessun allenamento disponibile. Il catalogo è in costruzione.</p>
+        <div className="home-page">
+          {bar}
+          <p>Nessun allenamento disponibile. Il catalogo è in costruzione.</p>
+        </div>
       </main>
     );
   }
 
+  const word = CATEGORIES.find(([key]) => key === category)![2];
+  const exercise = proposal && catalog[proposal.workout.blocks[0]!.steps[0]!.exerciseId]!;
+  const change = (step: number) => {
+    const next = clamp(minutes + step, MIN, MAX);
+    if (next !== minutes) onChoose({ minutes: next });
+  };
+  const press = (key: string) => ({
+    'data-key': key,
+    'data-pressed': pressed === key || undefined,
+  });
+
+  const down = (event: PointerEvent) => {
+    // Un solo dito alla volta: il secondo non è `isPrimary`.
+    if (!event.isPrimary || event.button !== 0) return;
+    dragged.current = false;
+    gesture.current = {
+      id: event.pointerId,
+      y: event.clientY,
+      level: levelOf(minutes),
+      moved: false,
+    };
+    setPressed((event.target as Element).closest('button')?.dataset['key'] ?? null);
+  };
+  const move = (event: PointerEvent<HTMLElement>) => {
+    const from = gesture.current;
+    if (!from || event.pointerId !== from.id) return;
+    const up = from.y - event.clientY;
+    if (!from.moved) {
+      if (Math.abs(up) < SLOP_PX) return;
+      from.moved = dragged.current = true;
+      // Il dito può essere partito da un elemento che poi cambia: gli eventi restano qui.
+      event.currentTarget.setPointerCapture?.(from.id);
+      setPressed(null);
+    }
+    const level = clamp(from.level + up / event.currentTarget.clientHeight, DRAG_LOW, DRAG_HIGH);
+    setDrag(level);
+    const next = minutesAt(level);
+    if (next !== minutes) onChoose({ minutes: next });
+  };
+  const end = (event: PointerEvent) => {
+    if (event.pointerId !== gesture.current?.id) return;
+    gesture.current = null;
+    setDrag(null);
+    setPressed(null);
+  };
+  const swallow = (event: MouseEvent) => {
+    // `detail` è 0 per i clic da tastiera: quelli valgono sempre.
+    if (dragged.current && event.detail !== 0) event.stopPropagation();
+  };
+
   return (
-    <main className="home" ref={page}>
-      <h1 className="sr-only">Home Workout</h1>
-      <div className="home-split">
-        <section className="home-col ask" aria-label="Ho X minuti">
-          <div className="ask-bar">
-            <h2 className="ask-title">
-              Ho <b>{minutes}</b> minuti
-            </h2>
-            {links}
-          </div>
-          <div className="quick" role="group" aria-label="Minuti">
-            {MINUTES.map((value) => (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={value === minutes}
-                onClick={() => onChoose({ minutes: value })}
-              >
-                {value}
-              </button>
-            ))}
-          </div>
-          {proposal ? (
-            <button type="button" className="pick" onClick={() => onOpen(proposal.workout)}>
-              <span className="card-head">
-                <span className="card-name">{proposal.workout.name}</span>
-                <span className="pick-time">{formatDuration(proposal.plannedMs)}</span>
-              </span>
-              <WorkoutStrip segments={proposal.segments} />
-            </button>
-          ) : (
-            <p className="pick">Nessun allenamento in questa categoria.</p>
+    <>
+      <main
+        ref={root}
+        className="level-home"
+        data-dragging={drag !== null || undefined}
+        onPointerDown={down}
+        onPointerMove={move}
+        onPointerUp={end}
+        onPointerCancel={end}
+        onClickCapture={swallow}
+        onKeyDown={(event) => {
+          const step = { ArrowUp: STEP, ArrowDown: -STEP }[event.key];
+          if (!step) return;
+          event.preventDefault();
+          change(step);
+        }}
+      >
+        <h1 className="sr-only">Home Workout</h1>
+        <p className="sr-only" role="status">
+          {minutes} minuti.{' '}
+          {proposal ? proposal.workout.name : 'Nessun allenamento in questa categoria.'}
+        </p>
+        <LiveLevel value={drag ?? levelOf(minutes)} still={still}>
+          {(elapsedMs) => (
+            <div className="home-page">
+              {bar}
+              <div className="home-ask">
+                <p className="home-say">Ho</p>
+                <div className="home-minutes">{minutes}</div>
+                <p className="home-say">
+                  minuti per{' '}
+                  <button
+                    type="button"
+                    className="home-word"
+                    aria-haspopup="dialog"
+                    aria-label={`${word}: cambia categoria`}
+                    {...press('category')}
+                    onClick={onOpenCategory}
+                  >
+                    {word}
+                  </button>
+                </p>
+                <div className="home-steps">
+                  <button
+                    type="button"
+                    aria-label="5 minuti in meno"
+                    // `aria-disabled` e non `disabled`: il fuoco della tastiera resta qui.
+                    aria-disabled={minutes <= MIN}
+                    {...press('less')}
+                    onClick={() => change(-STEP)}
+                  >
+                    −
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="5 minuti in più"
+                    aria-disabled={minutes >= MAX}
+                    {...press('more')}
+                    onClick={() => change(STEP)}
+                  >
+                    +
+                  </button>
+                  <span>o trascina il colore</span>
+                </div>
+              </div>
+              <div className="home-proposal">
+                <div className="home-stage">
+                  {exercise && (
+                    <BodyFigure
+                      clip={exercise.animation}
+                      phase={
+                        elapsedMs / 1000 / cycleSeconds(exercise.secondsPerRep, exercise.animation)
+                      }
+                    />
+                  )}
+                </div>
+                {proposal ? (
+                  <>
+                    <h2>{proposal.workout.name}</h2>
+                    <p>{formatDuration(proposal.plannedMs)}</p>
+                  </>
+                ) : (
+                  <p>Nessun allenamento in questa categoria.</p>
+                )}
+                <button
+                  type="button"
+                  className="home-start"
+                  disabled={!proposal}
+                  {...press('start')}
+                  onClick={() => onStart(proposal!.workout)}
+                >
+                  Inizia
+                </button>
+                <div className="home-links">
+                  <button
+                    type="button"
+                    disabled={!proposal}
+                    {...press('details')}
+                    onClick={() => onDetails(proposal!.workout)}
+                  >
+                    Vedi esercizi
+                  </button>
+                  <button type="button" {...press('list')} onClick={onList}>
+                    Tutti gli allenamenti
+                  </button>
+                </div>
+              </div>
+            </div>
           )}
-          <div className="go">
-            <Select
-              label="Categoria (facoltativa)"
-              value={suggestCategory}
-              options={[['all', 'Qualsiasi categoria'], ...CATEGORIES]}
-              onChange={(value) => onChoose({ suggestCategory: value })}
-            />
-            <button
-              type="button"
-              className="start"
-              disabled={!proposal}
-              onClick={() => onOpen(proposal!.workout)}
-            >
-              <Icon>
-                <path d="M7 4.5v15l12-7.5z" />
-              </Icon>
-              Inizia
-            </button>
-          </div>
-        </section>
-        <div className="home-col" ref={column}>
-          <button
-            type="button"
-            className="jump"
-            onClick={() => list.current!.scrollIntoView({ block: 'start' })}
-          >
-            Tutti gli allenamenti
-            <Icon>
-              <path d="M5 9l7 7 7-7" />
-            </Icon>
-          </button>
-          <div className="filters" ref={list}>
-            <Select
-              label="Filtra per categoria"
-              value={category}
-              options={[['all', 'Tutte le categorie'], ...CATEGORIES]}
-              onChange={(value) => onChoose({ category: value })}
-            />
-            <Select
-              label="Filtra per durata"
-              value={duration}
-              options={(Object.keys(DURATIONS) as DurationFilter[]).map((key) => [
-                key,
-                DURATIONS[key][0],
-              ])}
-              onChange={(value) => onChoose({ duration: value })}
-            />
-          </div>
-          <div className="list">
-            {shown.map(({ workout, segments, ms }) => (
-              <button
-                key={workout.id}
-                type="button"
-                className="card"
-                onClick={() => onOpen(workout)}
-              >
-                <span className="card-head">
-                  <span className="card-name">{workout.name}</span>
-                  <b className="card-minutes">
-                    {Math.round(ms / 60_000)}
-                    <small> min</small>
-                  </b>
-                </span>
-                <WorkoutStrip segments={segments} scaleMs={STRIP_SCALE_MS} />
-                <span className="line">{workout.description}</span>
-                <span className="line">{musclesOf(workout, catalog)}</span>
-                <span className="line muted">{factsOf(workout)}</span>
-              </button>
-            ))}
-            {shown.length === 0 && <p className="empty">Nessun allenamento. Cambia i filtri.</p>}
-          </div>
-        </div>
-      </div>
-    </main>
+        </LiveLevel>
+      </main>
+      <CategorySheet
+        open={categoryOpen}
+        value={category}
+        onSelect={(value) => onChoose({ category: value })}
+        onClosed={() => {
+          // Ancora aperto per la cronologia: chiuso da Esc, sfondo o scelta.
+          if (categoryOpen) onCloseCategory();
+          root.current!.querySelector<HTMLElement>('.l-empty .home-word')!.focus();
+        }}
+      />
+    </>
   );
 }
