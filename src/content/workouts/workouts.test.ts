@@ -393,6 +393,20 @@ describe('Catalogo dei workout', () => {
             label,
           ).toEqual(stepsOf(w).map((s, j) => (j === k ? variant : s.exerciseId)));
           expect(validateWorkout(changed, CATALOG.exercises), label).toEqual([]);
+          // D-077: a ripetizioni la durata del passo resta, a meno di mezzo ciclo.
+          const after = stepsOf(changed)[k]!;
+          if (after.kind === 'reps') {
+            const from = CATALOG.exercises[step.exerciseId]!;
+            const to = CATALOG.exercises[variant]!;
+            const unit = to.animation.repsPerCycle;
+            expect(after.reps % unit, label).toBe(0);
+            const before = step.kind === 'reps' ? step.reps * from.secondsPerRep : step.seconds;
+            if (after.reps > unit && after.reps < LIMITS.reps.max) {
+              expect(Math.abs(after.reps * to.secondsPerRep - before), label).toBeLessThanOrEqual(
+                (unit * to.secondsPerRep) / 2 + 1e-9,
+              );
+            }
+          }
           const [min, max] = FILTERS_SEC[row.filter];
           expect(seconds(changed), label).toBeGreaterThanOrEqual(min);
           expect(seconds(changed), label).toBeLessThanOrEqual(max);

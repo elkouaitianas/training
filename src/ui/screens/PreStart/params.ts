@@ -70,15 +70,18 @@ type Timing = Pick<Block, BlockField>;
 export interface Edits {
   /** Giri e riposi, per indice di blocco. */
   timing: Readonly<Record<number, Timing>>;
-  /** Passi con la quantità cambiata, per "blocco-passo". */
+  /** Passi con la quantità cambiata, per "blocco-passo-esercizio" (D-077). */
   amounts: Readonly<Record<string, Step>>;
 }
+
+const amountKey = (block: number, step: number, { exerciseId }: Step): string =>
+  `${block}-${step}-${exerciseId}`;
 
 export const NO_EDITS: Edits = { timing: {}, amounts: {} };
 
 /**
- * Il workout con le modifiche. Una quantità vale solo se la misura è la stessa del passo
- * calcolato: con un'altra variante torna buona quando torna la misura.
+ * Il workout con le modifiche. Una quantità vale solo per l'esercizio su cui è stata cambiata:
+ * con un'altra variante torna buona quando torna l'esercizio.
  */
 export function applyEdits(workout: Workout, { timing, amounts }: Edits): Workout {
   return {
@@ -86,11 +89,7 @@ export function applyEdits(workout: Workout, { timing, amounts }: Edits): Workou
     blocks: workout.blocks.map((block, i) => ({
       ...block,
       ...timing[i],
-      steps: block.steps.map((step, j): Step => {
-        const amount = amounts[`${i}-${j}`];
-        if (amount?.kind !== step.kind) return step;
-        return { ...amount, exerciseId: step.exerciseId };
-      }),
+      steps: block.steps.map((step, j) => amounts[amountKey(i, j, step)] ?? step),
     })),
   };
 }
@@ -104,9 +103,10 @@ export function recordEdits(edits: Edits, computed: Workout, shown: Workout, nex
     timing[i] = { rounds, restBetweenRoundsSec, restBetweenStepsSec };
     block.steps.forEach((step, j) => {
       if (targetOf(step) === targetOf(shown.blocks[i]!.steps[j]!)) return;
+      const key = amountKey(i, j, step);
       // Tornata al valore calcolato: non è più una modifica.
-      if (targetOf(step) === targetOf(computed.blocks[i]!.steps[j]!)) delete amounts[`${i}-${j}`];
-      else amounts[`${i}-${j}`] = step;
+      if (targetOf(step) === targetOf(computed.blocks[i]!.steps[j]!)) delete amounts[key];
+      else amounts[key] = step;
     });
   });
   return { timing, amounts };
