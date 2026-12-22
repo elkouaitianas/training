@@ -1197,14 +1197,14 @@
       "T-501",
       "T-601"
     ],
-    "status": "APPROVED",
+    "status": "DONE",
     "owner": "claude-dev-504-a",
     "developer": "claude-dev-504-a",
     "reviewer": "claude-review-504-a",
     "completedBy": "claude-dev-504-a",
-    "integratedBy": null,
+    "integratedBy": "claude-pm",
     "rounds": 1,
-    "updatedAt": "2026-12-22T05:26:06.085Z",
+    "updatedAt": "2026-12-22T05:33:30.860Z",
     "issue": 24,
     "branch": "claude/t-504",
     "commit": "5ae4dcd3e417839dc251fc54e4ca3bd581f5a882",
@@ -1244,6 +1244,14 @@
         "to": "APPROVED",
         "commit": "5ae4dcd3e417839dc251fc54e4ca3bd581f5a882",
         "review": "docs/reviews/T-504-r1.md"
+      },
+      {
+        "at": "2026-12-22T05:33:30.860Z",
+        "agent": "claude-pm",
+        "command": "done",
+        "from": "APPROVED",
+        "to": "DONE",
+        "commit": "5ae4dcd3e417839dc251fc54e4ca3bd581f5a882"
       }
     ]
   },
