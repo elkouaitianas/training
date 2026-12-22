@@ -1912,7 +1912,8 @@
       "T-704",
       "T-801",
       "T-901",
-      "T-902"
+      "T-902",
+      "T-903"
     ],
     "status": "TODO",
     "owner": null,
@@ -1995,7 +1996,8 @@
       "T-802",
       "T-803",
       "T-901",
-      "T-902"
+      "T-902",
+      "T-903"
     ],
     "status": "TODO",
     "owner": null,
@@ -2043,6 +2045,32 @@
     "role": "ANIM",
     "milestone": "M9",
     "deps": [],
+    "status": "TODO",
+    "owner": null,
+    "developer": null,
+    "reviewer": null,
+    "completedBy": null,
+    "integratedBy": null,
+    "rounds": 0,
+    "updatedAt": null,
+    "issue": null,
+    "branch": null,
+    "commit": null,
+    "pr": null,
+    "checkpoint": null,
+    "reason": null,
+    "review": null,
+    "history": []
+  },
+  {
+    "id": "T-903",
+    "title": "Nuova grafica: allenamento, pausa, riepilogo",
+    "role": "UI",
+    "milestone": "M9",
+    "deps": [
+      "T-901",
+      "T-902"
+    ],
     "status": "TODO",
     "owner": null,
     "developer": null,
