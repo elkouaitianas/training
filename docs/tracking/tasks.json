@@ -1798,21 +1798,21 @@
     "deps": [
       "T-502"
     ],
-    "status": "IN_REVIEW",
+    "status": "IN_PROGRESS",
     "owner": "claude-dev-801-a",
     "developer": "claude-dev-801-a",
-    "reviewer": null,
+    "reviewer": "claude-review-801-a",
     "completedBy": null,
     "integratedBy": null,
-    "rounds": 0,
-    "updatedAt": "2026-12-22T07:03:14.475Z",
+    "rounds": 1,
+    "updatedAt": "2026-12-22T07:19:46.474Z",
     "issue": 28,
     "branch": "claude/t-801",
     "commit": "671c21cc7707cffbcba7f740a31f87522474b36d",
     "pr": null,
     "checkpoint": null,
-    "reason": null,
-    "review": null,
+    "reason": "Test mancanti: offline con query string, aggiornamento reale; ID requisito errato nel test del manifest",
+    "review": "docs/reviews/T-801-r1.md",
     "history": [
       {
         "at": "2026-12-22T06:46:59.760Z",
@@ -1836,8 +1836,19 @@
         "from": "IN_PROGRESS",
         "to": "IN_REVIEW",
         "commit": "671c21cc7707cffbcba7f740a31f87522474b36d"
+      },
+      {
+        "at": "2026-12-22T07:19:46.474Z",
+        "agent": "claude-review-801-a",
+        "command": "reject",
+        "from": "IN_REVIEW",
+        "reason": "Test mancanti: offline con query string, aggiornamento reale; ID requisito errato nel test del manifest",
+        "to": "IN_PROGRESS",
+        "commit": "671c21cc7707cffbcba7f740a31f87522474b36d",
+        "review": "docs/reviews/T-801-r1.md"
       }
-    ]
+    ],
+    "rejections": 1
   },
   {
     "id": "T-802",
