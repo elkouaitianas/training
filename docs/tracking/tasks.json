@@ -2654,12 +2654,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-22T14:38:32.420Z",
+    "updatedAt": "2026-12-22T14:43:15.934Z",
     "issue": 44,
     "branch": "claude/t-907",
     "commit": null,
     "pr": null,
-    "checkpoint": null,
+    "checkpoint": "Parti A e B scritte: pannello (difetto riprodotto in E2E e corretto), tocco doppio, pastiglie, fuoco, pulizia vecchio stile. Resta: Home sotto 320 px, E2E, mutazioni, report",
     "reason": null,
     "review": null,
     "history": [
@@ -2677,6 +2677,14 @@
         "command": "start",
         "from": "CLAIMED",
         "to": "IN_PROGRESS"
+      },
+      {
+        "at": "2026-12-22T14:43:15.934Z",
+        "agent": "claude-dev-907-a",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "checkpoint": "Parti A e B scritte: pannello (difetto riprodotto in E2E e corretto), tocco doppio, pastiglie, fuoco, pulizia vecchio stile. Resta: Home sotto 320 px, E2E, mutazioni, report"
       }
     ]
   },
