@@ -3878,12 +3878,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-22T23:38:08.218Z",
+    "updatedAt": "2026-12-22T23:41:59.941Z",
     "issue": 58,
     "branch": "claude/t-920",
-    "commit": "9227e673958de96eae24d70ab546f2c6da490051",
+    "commit": "9494551fede0a2ff75f76f73ea912acebd76666f",
     "pr": null,
-    "checkpoint": "Implementazione e test mirati verdi; restano mutazioni, suite completa e report",
+    "checkpoint": "Branch di sviluppo unito; controlli statici, unitari e mutazioni verdi; in corso suite E2E completa",
     "reason": null,
     "review": null,
     "history": [
@@ -3910,6 +3910,15 @@
         "to": "IN_PROGRESS",
         "commit": "9227e673958de96eae24d70ab546f2c6da490051",
         "checkpoint": "Implementazione e test mirati verdi; restano mutazioni, suite completa e report"
+      },
+      {
+        "at": "2026-12-22T23:41:59.941Z",
+        "agent": "claude-dev-920-a",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "commit": "9494551fede0a2ff75f76f73ea912acebd76666f",
+        "checkpoint": "Branch di sviluppo unito; controlli statici, unitari e mutazioni verdi; in corso suite E2E completa"
       }
     ]
   },
