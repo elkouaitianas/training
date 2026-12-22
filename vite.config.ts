@@ -1,9 +1,45 @@
 import react from '@vitejs/plugin-react';
+import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vitest/config';
+
+// --bg del tema scuro (src/ui/theme/tokens.css). L'E2E `offline.spec.ts` controlla che coincidano.
+const DARK_BG = '#2b2140';
 
 export default defineConfig({
   base: '/training/',
-  plugins: [react()],
+  plugins: [
+    react(),
+    // Precache di tutta la build. `prompt` senza richiesta di aggiornamento: la nuova versione
+    // si attiva solo quando l'app è stata chiusa, quindi mai durante un allenamento.
+    VitePWA({
+      registerType: 'prompt',
+      injectRegister: false, // la registrazione è in src/main.tsx
+      includeManifestIcons: false, // le icone sono già in globPatterns
+      // Il manifest lo aggiunge già il plugin.
+      workbox: { globPatterns: ['**/*'], globIgnores: ['manifest.webmanifest'] },
+      manifest: {
+        name: 'Home Workout',
+        short_name: 'Workout',
+        lang: 'it',
+        display: 'standalone',
+        orientation: 'any',
+        start_url: '/training/',
+        scope: '/training/',
+        theme_color: DARK_BG,
+        background_color: DARK_BG,
+        icons: [
+          { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
+          {
+            src: 'icon-maskable-512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable',
+          },
+        ],
+      },
+    }),
+  ],
   test: {
     // jsdom per tutti i test (più semplice); i test .ts del dominio non usano il DOM.
     environment: 'jsdom',

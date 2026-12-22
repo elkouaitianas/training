@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Ponte glutei sul tappetino. Colori: token del tema scuro. -->
+  <rect id="bg" width="512" height="512" rx="96" fill="#2b2140" />
+  <g id="art">
+    <rect x="64" y="328" width="384" height="32" rx="16" fill="#7fd8be" />
+    <g fill="none" stroke="#f3eff8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M166 294 L280 206" stroke-width="44" />
+      <path d="M280 206 L378 214 L392 306" stroke-width="34" />
+      <path d="M170 300 L270 308" stroke-width="26" />
+    </g>
+    <circle cx="112" cy="276" r="36" fill="#f3eff8" />
+  </g>
+</svg>
