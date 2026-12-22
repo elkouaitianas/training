@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-22 15:50 UTC · **37/50 integrati** · 2 disponibili · 0 inattivi
+Aggiornamento del 2026-12-22 15:52 UTC · **37/50 integrati** · 2 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -103,7 +103,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-904 | claude-dev-904-a | claude-dev-904-a | claude-review-904-a | 1 | 0 | claude-dev-904-a | claude-pm | — | 2026-12-22 12:47 |
 | T-905 | claude-dev-905-a | claude-dev-905-a | claude-review-905-a | 2 | 1 | claude-dev-905-a | claude-pm | — | 2026-12-22 14:36 |
 | T-906 | claude-dev-906-a | claude-dev-906-a | claude-review-906-a | 1 | 0 | claude-dev-906-a | claude-pm | — | 2026-12-22 14:36 |
-| T-907 | claude-dev-907-a | claude-dev-907-a | claude-review-907-a | 1 | 1 | — | — | — | 2026-12-22 15:50 |
+| T-907 | claude-dev-907-a | claude-dev-907-a | claude-review-907-a | 1 | 1 | — | — | — | 2026-12-22 15:52 |
 | T-908 | claude-dev-908-a | claude-dev-908-a | claude-review-908-a | 1 | 0 | claude-dev-908-a | claude-pm | — | 2026-12-22 10:48 |
 | T-909 | codex-dev-909-a | codex-dev-909-a | codex-review-909-b | 1 | 0 | codex-dev-909-a | — | [#46](https://github.com/elkouaitianas/training/pull/46) | 2026-12-22 14:50 |
 | T-910 | codex-dev-910-a | codex-dev-910-a | codex-review-910-b | 1 | 0 | codex-dev-910-a | — | [#42](https://github.com/elkouaitianas/training/pull/42) | 2026-12-22 14:20 |
@@ -149,7 +149,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-904 | claude/t-904 | Commit 617142a pronto, controlli verdi. Attende revisione e consegna del PM. | — |
 | T-905 | claude/t-905 | Round 2&#58; commit locale pronto, suite verde, nessun push | — |
 | T-906 | claude/t-906 | Commit locale 0af843f, verifiche verdi, in attesa di consegna dal PM | — |
-| T-907 | claude/t-907 | Parti A, B, C nel commit 1f87b0b, tutto verde in locale. Pronto per consegna | Il test del pannello modale è instabile&#58; il primo Tab può precedere la Home |
+| T-907 | claude/t-907 | Correzione round 1 nel commit a7e5a01&#58; pannello modale 90/90 | Il test del pannello modale è instabile&#58; il primo Tab può precedere la Home |
 | T-908 | claude/t-908 | Commit locale 77451bd, controlli verdi; pronto per la consegna | — |
 | T-909 | codex/t-909 | — | — |
 | T-910 | codex/t-910 | — | — |

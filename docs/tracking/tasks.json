@@ -2658,12 +2658,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 1,
-    "updatedAt": "2026-12-22T15:50:37.823Z",
+    "updatedAt": "2026-12-22T15:52:38.469Z",
     "issue": 44,
     "branch": "claude/t-907",
     "commit": "1f87b0b559a86ded703c402156ed0e138f162b8b",
     "pr": null,
-    "checkpoint": "Parti A, B, C nel commit 1f87b0b, tutto verde in locale. Pronto per consegna",
+    "checkpoint": "Correzione round 1 nel commit a7e5a01: pannello modale 90/90",
     "reason": "Il test del pannello modale è instabile: il primo Tab può precedere la Home",
     "review": "docs/reviews/T-907-r1.md",
     "history": [
@@ -2739,6 +2739,15 @@
         "to": "IN_PROGRESS",
         "commit": "1f87b0b559a86ded703c402156ed0e138f162b8b",
         "review": "docs/reviews/T-907-r1.md"
+      },
+      {
+        "at": "2026-12-22T15:52:38.469Z",
+        "agent": "claude-dev-907-a",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "commit": "1f87b0b559a86ded703c402156ed0e138f162b8b",
+        "checkpoint": "Correzione round 1 nel commit a7e5a01: pannello modale 90/90"
       }
     ],
     "rejections": 1
