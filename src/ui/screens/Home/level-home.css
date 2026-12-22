@@ -65,21 +65,28 @@
 .home-bar {
   display: flex;
   flex: none;
-  justify-content: flex-end;
   gap: 8px;
-  margin: -6px -6px -30px;
+  margin: -12px -6px 0;
 }
 
-/* La barra è sopra il testo "Ho", che occupa tutta la riga. */
+/* Il livello a sinistra, storico e impostazioni a destra. */
+.home-bar .home-level {
+  margin-right: auto;
+}
+
+/* La barra sta sopra il testo "Ho", che occupa tutta la riga. */
 .home-bar button {
   position: relative;
   z-index: 1;
+}
+
+.home-bar button:not(.level-button) {
   width: 48px;
   height: 48px;
   padding: 12px;
 }
 
-.home-bar svg {
+.home-bar button:not(.level-button) svg {
   display: block;
   width: 100%;
   height: 100%;
@@ -100,7 +107,7 @@
 }
 
 .home-minutes {
-  margin: 8px 0 12px -0.03em;
+  margin: 2px 0 6px -0.03em;
   font-size: min(58vw, 28dvh, 260px);
   font-weight: 800;
   line-height: 0.84;
@@ -148,7 +155,7 @@
   position: relative;
   flex: 1;
   min-height: 0;
-  margin: 8px 0;
+  margin: 4px 0;
   pointer-events: none;
 }
 
@@ -166,7 +173,7 @@
 .home-page .home-start {
   flex: none;
   height: 64px;
-  margin-top: 12px;
+  margin-top: 8px;
   border-radius: 14px;
   font-size: 24px;
   font-weight: 750;
@@ -193,40 +200,6 @@
   gap: 48px;
 }
 
-.home-sheet {
-  box-sizing: border-box;
-  width: min(100%, 460px);
-  max-width: 100%;
-  max-height: 92%;
-  margin: auto auto 0;
-  padding: 0;
-  border: 0;
-  border-radius: 20px 20px 0 0;
-  font-size: 17px;
-}
-
-.home-sheet::backdrop {
-  background: #0009;
-}
-
-.home-sheet-body {
-  padding: 22px 16px 18px;
-}
-
-.home-sheet h2 {
-  margin: 0;
-  font-size: 25px;
-  font-weight: 750;
-  line-height: 1.15;
-}
-
-.home-sheet-options {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 10px;
-}
-
 /*
  * Verticale basso (es. 360x560, 320x568): il numero e gli spazi si riducono, così la figura
  * resta alta almeno 72 px. I pulsanti restano 48 px. Da 640 px di altezza non cambia nulla.
@@ -236,17 +209,17 @@
     padding-block: 10px 6px;
   }
 
+  .home-bar {
+    margin-top: -8px;
+  }
+
   .home-minutes {
     margin-block: 2px 4px;
-    font-size: min(58vw, 20dvh);
+    font-size: min(58vw, 16dvh);
   }
 
   .home-steps {
     margin-top: 4px;
-  }
-
-  .home-page .home-stage {
-    margin-block: 4px;
   }
 
   .home-page .home-start {
@@ -263,11 +236,22 @@
     padding: 16px;
   }
 
+  /* Il livello in alto a sinistra, i due pulsanti in alto a destra. */
   .home-bar {
     position: absolute;
     top: 12px;
     right: 16px;
+    left: 16px;
     margin: 0;
+    pointer-events: none;
+  }
+
+  .home-bar > * {
+    pointer-events: auto;
+  }
+
+  .home-ask {
+    padding-top: 46px;
   }
 
   .home-ask,
@@ -276,8 +260,10 @@
     min-width: 0;
   }
 
+  /* 255 px: barra, testi e pulsanti della colonna. Il numero prende il resto. */
   .home-minutes {
-    font-size: min(44dvh, 30vw);
+    margin-block: 8px 12px;
+    font-size: min(max(30dvh, min(100dvh - 255px, 44dvh)), 30vw);
   }
 
   /* La figura sta sotto i pulsanti in alto a destra. */
@@ -304,9 +290,17 @@
     padding-block: 8px;
   }
 
+  .home-bar {
+    top: 6px;
+  }
+
+  .home-ask {
+    padding-top: 48px;
+  }
+
   .home-minutes {
-    margin-block: 4px 6px;
-    font-size: min(30dvh, 30vw);
+    margin-block: 2px 4px;
+    font-size: min(max(22dvh, min(100dvh - 210px, 44dvh)), 30vw);
   }
 
   .home-page .home-say {
@@ -328,6 +322,17 @@
   .home-page .home-start {
     height: 48px;
     margin-top: 6px;
+  }
+}
+
+/* Orizzontale minimo (es. 568x260): il numero si riduce ancora. */
+@media (orientation: landscape) and (max-height: 279px) {
+  .home-minutes {
+    font-size: min(18dvh, 30vw);
+  }
+
+  .home-steps {
+    margin-top: 3px;
   }
 }
 

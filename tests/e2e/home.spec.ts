@@ -35,8 +35,8 @@ test("REQ-HOME-01: all'apertura c'è la proposta, senza schermate intermedie", a
   await expect(proposal(page)).toHaveText('Gambe e glutei');
   await expect(button(page, 'Inizia')).toBeEnabled();
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  // Il livello arriva con T-913: nessun controllo finto.
-  await expect(page.locator('main')).not.toContainText(/livello|principiante/i);
+  // Il livello iniziale, in alto a sinistra (REQ-LEV-01).
+  await expect(button(page, 'Livello: Principiante')).toBeVisible();
 });
 
 test('REQ-HOME-02 / REQ-HOME-03 / REQ-HOME-04: i filtri sui 12 workout veri', async ({ page }) => {
@@ -180,6 +180,7 @@ test('REQ-SUG-01 / REQ-UI-02: il pannello è modale, si chiude e rende il fuoco'
   const dialog = page.getByRole('dialog', { name: 'Per cosa ti alleni?' });
   // Ordine del fuoco.
   for (const name of [
+    'Livello: Principiante',
     'Storico',
     'Impostazioni',
     'allenarmi: cambia categoria',
@@ -623,7 +624,7 @@ function figureAndButtons(page: Page) {
     const names = new Set<string>();
     for (let category = 0; category < 7; category++) {
       q('.home-word').click();
-      document.querySelectorAll<HTMLElement>('.home-sheet .level-chip')[category]!.click();
+      document.querySelectorAll<HTMLElement>('.sheet .level-chip')[category]!.click();
       for (const key of ['less', 'less', 'less', 'less', 'more', 'more', 'more', 'more']) {
         q(`[data-key=${key}]`).click();
         await settle();
@@ -651,6 +652,7 @@ for (const [width, height, least] of [
   [640, 300, 72],
   [640, 360, 72],
   [800, 1280, 600],
+  [915, 412, 72],
   [1920, 1080, 400],
 ] as const) {
   for (const theme of ['light', 'dark'] as const) {
@@ -673,6 +675,10 @@ for (const [width, height, least] of [
         await expect(minutes(page)).toHaveCSS('font-size', '179.2px');
       if (width === 640 && height === 360)
         await expect(minutes(page)).toHaveCSS('margin-top', '8px');
+      // In orizzontale il numero si riduce solo quanto serve.
+      if (width === 640 && height === 300)
+        await expect(minutes(page)).toHaveCSS('font-size', '90px');
+      if (width === 915) await expect(minutes(page)).toHaveCSS('font-size', '157px');
       if (height > 600) return;
       // I nomi di `LONGEST` sono quelli di 20 minuti.
       await page.reload();

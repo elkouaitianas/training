@@ -3,16 +3,15 @@ import type { Workout } from '../domain/model';
 import type { BackHandler } from '../ui/screens/Workout';
 
 /**
- * Schermate dell'app. `prestart` e `session` hanno il workout scelto. `sheet` è la home con il
- * pannello della categoria aperto: così Indietro lo chiude.
+ * Schermate dell'app. `prestart` e `session` hanno il workout scelto. `sheet` è la home o i
+ * dettagli con un pannello aperto: così Indietro lo chiude.
  */
 export type Route =
   | { screen: 'home'; sheet?: boolean }
   | { screen: 'list' | 'settings' | 'history' }
-  | { screen: 'prestart' | 'session'; workout: Workout };
+  | { screen: 'prestart' | 'session'; workout: Workout; sheet?: boolean };
 
 export const HOME: Route = { screen: 'home' };
-const SHEET: Route = { screen: 'home', sheet: true };
 
 /** La voce di cronologia senza schermata (quella di apertura) è la home. */
 export function routeOf(state: unknown): Route {
@@ -86,7 +85,7 @@ export function useNavigation(sessionBack?: RefObject<BackHandler | null>) {
 
   // Aprire e chiudere il pannello non aggiunge e non toglie voci in più, anche in rapida successione.
   // Se la sua voce c'è già (chiuso da Esc, evento `close` in ritardo), `go` la sostituisce.
-  const openSheet = useCallback(() => go(SHEET), [go]);
+  const openSheet = useCallback(() => go({ ...current.current, sheet: true } as Route), [go]);
   const closeSheet = useCallback(() => {
     if (closing.current) {
       closing.current.next = null;
