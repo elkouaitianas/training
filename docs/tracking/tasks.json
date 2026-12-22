@@ -2224,12 +2224,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-22T12:12:23.559Z",
+    "updatedAt": "2026-12-22T12:22:06.373Z",
     "issue": 36,
     "branch": "claude/t-903",
     "commit": null,
     "pr": null,
-    "checkpoint": "Schermate Run/Pausa/Riepilogo realizzate; unit UI ed E2E run/pausa/level verdi. Restano: fotogrammi CPU 4x, mutazioni, suite completa, report, commit.",
+    "checkpoint": "Lint, typecheck, unit, mutazioni ok; suite E2E completa eseguita. Restano report e commit.",
     "reason": null,
     "review": null,
     "history": [
@@ -2255,6 +2255,14 @@
         "from": "IN_PROGRESS",
         "to": "IN_PROGRESS",
         "checkpoint": "Schermate Run/Pausa/Riepilogo realizzate; unit UI ed E2E run/pausa/level verdi. Restano: fotogrammi CPU 4x, mutazioni, suite completa, report, commit."
+      },
+      {
+        "at": "2026-12-22T12:22:06.373Z",
+        "agent": "claude-dev-903-a",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "checkpoint": "Lint, typecheck, unit, mutazioni ok; suite E2E completa eseguita. Restano report e commit."
       }
     ]
   },
