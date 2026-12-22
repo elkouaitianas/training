@@ -67,6 +67,6 @@ export const burpee: Exercise = {
     ],
     repsPerCycle: 1,
     mat: false,
-    focus: ['torso', 'thigh', 'shin', 'upperArm', 'forearm'],
+    focus: ['thigh', 'upperArm'],
   },
 };
