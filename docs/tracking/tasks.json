@@ -1197,22 +1197,31 @@
       "T-501",
       "T-601"
     ],
-    "status": "TODO",
-    "owner": null,
-    "developer": null,
+    "status": "CLAIMED",
+    "owner": "claude-dev-504-a",
+    "developer": "claude-dev-504-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": null,
+    "updatedAt": "2026-12-22T05:06:30.847Z",
     "issue": null,
-    "branch": null,
+    "branch": "claude/t-504",
     "commit": null,
     "pr": null,
     "checkpoint": null,
     "reason": null,
     "review": null,
-    "history": []
+    "history": [
+      {
+        "at": "2026-12-22T05:06:30.847Z",
+        "agent": "claude-dev-504-a",
+        "command": "claim",
+        "from": "TODO",
+        "to": "CLAIMED",
+        "branch": "claude/t-504"
+      }
+    ]
   },
   {
     "id": "T-505",
