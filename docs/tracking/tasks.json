@@ -2217,14 +2217,14 @@
       "T-901",
       "T-902"
     ],
-    "status": "APPROVED",
+    "status": "DONE",
     "owner": "claude-dev-903-a",
     "developer": "claude-dev-903-a",
     "reviewer": "claude-review-903-a",
     "completedBy": "claude-dev-903-a",
-    "integratedBy": null,
+    "integratedBy": "claude-pm",
     "rounds": 2,
-    "updatedAt": "2026-12-22T12:53:40.545Z",
+    "updatedAt": "2026-12-22T13:04:53.717Z",
     "issue": 36,
     "branch": "claude/t-903",
     "commit": "552238f711ef04a842069f1cf5f2a71f0a24381c",
@@ -2315,6 +2315,14 @@
         "to": "APPROVED",
         "commit": "552238f711ef04a842069f1cf5f2a71f0a24381c",
         "review": "docs/reviews/T-903-r2.md"
+      },
+      {
+        "at": "2026-12-22T13:04:53.717Z",
+        "agent": "claude-pm",
+        "command": "done",
+        "from": "APPROVED",
+        "to": "DONE",
+        "commit": "552238f711ef04a842069f1cf5f2a71f0a24381c"
       }
     ],
     "rejections": 1
