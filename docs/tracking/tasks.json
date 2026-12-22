@@ -1929,22 +1929,31 @@
       "T-918",
       "T-919"
     ],
-    "status": "TODO",
-    "owner": null,
-    "developer": null,
+    "status": "CLAIMED",
+    "owner": "claude-dev-802-a",
+    "developer": "claude-dev-802-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": null,
+    "updatedAt": "2026-12-22T21:48:47.021Z",
     "issue": null,
-    "branch": null,
+    "branch": "claude/t-802",
     "commit": null,
     "pr": null,
     "checkpoint": null,
     "reason": null,
     "review": null,
-    "history": []
+    "history": [
+      {
+        "at": "2026-12-22T21:48:47.021Z",
+        "agent": "claude-dev-802-a",
+        "command": "claim",
+        "from": "TODO",
+        "to": "CLAIMED",
+        "branch": "claude/t-802"
+      }
+    ]
   },
   {
     "id": "T-803",
