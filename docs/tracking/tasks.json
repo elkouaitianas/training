@@ -1281,22 +1281,31 @@
       "T-501",
       "T-601"
     ],
-    "status": "TODO",
-    "owner": null,
-    "developer": null,
+    "status": "CLAIMED",
+    "owner": "claude-dev-506-a",
+    "developer": "claude-dev-506-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": null,
+    "updatedAt": "2026-12-22T05:06:41.728Z",
     "issue": null,
-    "branch": null,
+    "branch": "claude/t-506",
     "commit": null,
     "pr": null,
     "checkpoint": null,
     "reason": null,
     "review": null,
-    "history": []
+    "history": [
+      {
+        "at": "2026-12-22T05:06:41.728Z",
+        "agent": "claude-dev-506-a",
+        "command": "claim",
+        "from": "TODO",
+        "to": "CLAIMED",
+        "branch": "claude/t-506"
+      }
+    ]
   },
   {
     "id": "T-601",
