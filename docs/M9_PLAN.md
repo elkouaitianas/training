@@ -105,6 +105,7 @@ Non cambiano: filtri per categoria e durata, solo Pausa e Salta durante il lavor
 3. T-912 segue `docs/T-912-PROPOSTA.md` del ramo `codex/proposta-t-912` (commit `b3e1d7f`), da unire con il punto 2.
 4. T-913 parte dal prototipo del ramo `codex/audit-m9-prototipo` (commit `07a9780`).
 
-Rilievi dell’audit Codex da assegnare con l’approvazione dell’utente:
-- Animazioni: Burpee (scatto dei gomiti), Bruco (mani sospese insieme), Gatto e mucca (schiena rigida). Poi Bicicletta, Skip alto, Calciata ai glutei, appoggi.
-- Interfaccia: serie non concludibile da tastiera, figura assente nella Home sotto circa 560 px di altezza, zoom a due dita bloccato nella Home, fuoco perso dopo Annulla in pausa.
+Rilievi dell’audit Codex (D-074), dopo M9a:
+- **T-916, animazioni:** Burpee (scatto dei gomiti), Bruco (mani sospese insieme), Gatto e mucca (schiena rigida). Dipende da T-910 e T-911. Precede T-912.
+- **T-917, interfaccia:** serie non concludibile da tastiera, figura assente nella Home sotto circa 560 px di altezza, zoom a due dita bloccato nella Home, fuoco perso dopo Annulla in pausa. Dipende da T-907. Precede T-913.
+- **Senza task:** Bicicletta, Skip alto, Calciata ai glutei, appoggi e posizioni distese.
