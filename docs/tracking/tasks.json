@@ -2318,12 +2318,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-22T09:52:30.375Z",
+    "updatedAt": "2026-12-22T10:00:50.613Z",
     "issue": 32,
     "branch": "claude/t-908",
     "commit": null,
     "pr": null,
-    "checkpoint": "Verifica per mutazione fatta; suite completa in corso",
+    "checkpoint": "Unit verdi; E2E da ripetere: porta 4173 occupata da altro worktree",
     "reason": null,
     "review": null,
     "history": [
@@ -2357,6 +2357,14 @@
         "from": "IN_PROGRESS",
         "to": "IN_PROGRESS",
         "checkpoint": "Verifica per mutazione fatta; suite completa in corso"
+      },
+      {
+        "at": "2026-12-22T10:00:50.613Z",
+        "agent": "claude-dev-908-a",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "checkpoint": "Unit verdi; E2E da ripetere: porta 4173 occupata da altro worktree"
       }
     ]
   },
