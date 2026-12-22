@@ -54,7 +54,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M9 · T-901 | [#30](https://github.com/elkouaitianas/training/issues/30) | DONE | claude-dev-901-a | — | UI · Token blu, carattere e componente Livello |
 | M9 · T-902 | [#31](https://github.com/elkouaitianas/training/issues/31) | DONE | claude-dev-902-a | — | ANIM · Figura a capsule con zona accesa |
 | M9 · T-903 | — | IN_PROGRESS | claude-dev-903-a | T-901, T-902 | UI · Nuova grafica&#58; allenamento, pausa, riepilogo |
-| M9 · T-904 | — | CLAIMED | claude-dev-904-a | T-901, T-902 | UI · Nuova Home Ho X minuti ed elenco |
+| M9 · T-904 | — | IN_PROGRESS | claude-dev-904-a | T-901, T-902 | UI · Nuova Home Ho X minuti ed elenco |
 | M9 · T-905 | — | TODO | — | T-901, T-902 | UI · Nuova grafica&#58; dettagli dell'allenamento |
 | M9 · T-906 | — | TODO | — | T-901 | UI · Nuova grafica&#58; storico e impostazioni |
 | M9 · T-907 | — | TODO | — | T-903, T-904, T-905, T-906 | CORE · Icona blu e pulizia del vecchio stile |
