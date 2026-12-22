@@ -2442,12 +2442,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-22T14:01:38.829Z",
+    "updatedAt": "2026-12-22T14:09:00.756Z",
     "issue": 38,
     "branch": "claude/t-905",
     "commit": null,
     "pr": null,
-    "checkpoint": "Mutazioni fatte; suite completa, build, E2E e report",
+    "checkpoint": "Commit locale pronto, non pushato; suite verde",
     "reason": null,
     "review": null,
     "history": [
@@ -2481,6 +2481,14 @@
         "from": "IN_PROGRESS",
         "to": "IN_PROGRESS",
         "checkpoint": "Mutazioni fatte; suite completa, build, E2E e report"
+      },
+      {
+        "at": "2026-12-22T14:09:00.756Z",
+        "agent": "claude-dev-905-a",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "checkpoint": "Commit locale pronto, non pushato; suite verde"
       }
     ]
   },
