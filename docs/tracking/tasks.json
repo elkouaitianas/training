@@ -3871,22 +3871,31 @@
     "deps": [
       "T-802"
     ],
-    "status": "TODO",
-    "owner": null,
-    "developer": null,
+    "status": "CLAIMED",
+    "owner": "claude-dev-920-a",
+    "developer": "claude-dev-920-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": null,
+    "updatedAt": "2026-12-22T23:26:10.388Z",
     "issue": null,
-    "branch": null,
+    "branch": "claude/t-920",
     "commit": null,
     "pr": null,
     "checkpoint": null,
     "reason": null,
     "review": null,
-    "history": []
+    "history": [
+      {
+        "at": "2026-12-22T23:26:10.388Z",
+        "agent": "claude-dev-920-a",
+        "command": "claim",
+        "from": "TODO",
+        "to": "CLAIMED",
+        "branch": "claude/t-920"
+      }
+    ]
   },
   {
     "id": "T-921",
