@@ -1,5 +1,8 @@
 /// <reference lib="dom" />
 import { readdir, readFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { extname } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 
 /** Attende il service worker attivo: a quel punto il precache è completo. */
@@ -61,6 +64,17 @@ test('REQ-NFR-01, REQ-DATA-01: senza rete un workout completo finisce nello stor
   await expect(entry).not.toContainText('Interrotto');
 });
 
+test('REQ-NFR-01: senza rete si aprono anche gli indirizzi con query string', async ({ page }) => {
+  await page.goto('./');
+  await installed(page);
+  await page.context().setOffline(true);
+
+  await page.goto('./?x=1');
+  await expect(page.getByRole('button', { name: 'Storico' })).toBeVisible();
+  await page.goto('./?fixture=session');
+  await expect(page.getByRole('button', { name: 'Inizia' })).toBeVisible();
+});
+
 test('REQ-DATA-01: nessuna richiesta verso host esterni', async ({ page, baseURL }) => {
   const urls: string[] = [];
   page.context().on('request', (request) => urls.push(request.url()));
@@ -82,7 +96,7 @@ test('REQ-DATA-01: nessuna richiesta verso host esterni', async ({ page, baseURL
   );
 });
 
-test('REQ-NFR-03: manifest installabile con icone delle dimensioni dichiarate', async ({
+test('REQ-NFR-01: manifest installabile con icone delle dimensioni dichiarate', async ({
   page,
 }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
@@ -124,10 +138,107 @@ test('REQ-NFR-03: manifest installabile con icone delle dimensioni dichiarate', 
   }
 });
 
-test('la nuova versione non si attiva mentre l’app è aperta', async () => {
-  const worker = await readFile('dist/sw.js', 'utf8');
-  // Solo su messaggio esplicito (che l'app non manda): niente attivazione immediata.
-  expect(worker).not.toContain('clientsClaim');
-  expect(worker.match(/skipWaiting\(\)/g)).toHaveLength(1);
-  expect(worker).toContain('"SKIP_WAITING"===');
+/**
+ * Serve `dist/` senza modificarlo. `publish()` simula una versione nuova: cambia il titolo di
+ * index.html e la sua revisione in sw.js.
+ */
+async function serveBuild() {
+  let updated = false;
+  const types: Record<string, string> = {
+    '.css': 'text/css',
+    '.html': 'text/html',
+    '.js': 'text/javascript',
+    '.png': 'image/png',
+    '.svg': 'image/svg+xml',
+    '.webmanifest': 'application/manifest+json',
+    '.woff2': 'font/woff2',
+  };
+  const change = (text: string, from: RegExp, to: string) => {
+    if (!from.test(text)) throw new Error(`Testo non trovato: ${from}`);
+    return text.replace(from, to);
+  };
+  const read = async (file: string) => {
+    const body = await readFile(`dist/${file}`);
+    if (updated && file === 'index.html') {
+      return change(body.toString(), /<title>Home Workout/, '<title>Home Workout v2');
+    }
+    if (updated && file === 'sw.js') {
+      return change(body.toString(), /(url:"index\.html",revision:")\w+/, '$1v2');
+    }
+    return body;
+  };
+  const server = createServer((request, response) => {
+    const { pathname } = new URL(request.url!, 'http://localhost');
+    const file = pathname.replace(/^\/training\//, '') || 'index.html';
+    read(file).then(
+      (body) => {
+        response.writeHead(200, {
+          'Content-Type': types[extname(file)] ?? 'application/octet-stream',
+          'Cache-Control': 'no-cache',
+        });
+        response.end(body);
+      },
+      () => response.writeHead(404).end(),
+    );
+  });
+  await new Promise<void>((resolve) => server.listen(0, 'localhost', resolve));
+  return {
+    url: `http://localhost:${(server.address() as AddressInfo).port}/training/`,
+    publish: () => void (updated = true),
+    close: () => {
+      server.closeAllConnections();
+      server.close();
+    },
+  };
+}
+
+test('REQ-NFR-01: la nuova versione non interrompe l’allenamento e si attiva alla riapertura', async ({
+  page,
+  context,
+}) => {
+  const site = await serveBuild();
+  try {
+    await page.clock.install({ time: new Date('2026-03-01T09:00:00Z') });
+    await page.goto(site.url);
+    await installed(page);
+    // Il primo caricamento non è controllato dal service worker: ricarica.
+    await page.reload();
+    await page.locator('.card', { hasText: 'Corpo intero rapido' }).click();
+    await page.getByRole('button', { name: 'Inizia' }).click();
+    await expect(page.locator('main.run')).toBeVisible();
+    // Il segno sparisce se la pagina si ricarica.
+    await page.evaluate(() => void (document.body.dataset['aperta'] = 'si'));
+
+    site.publish();
+    const waiting = () =>
+      page.evaluate(async () => {
+        const registration = await navigator.serviceWorker.getRegistration();
+        await registration!.update();
+        return registration!.waiting?.state;
+      });
+    await expect.poll(waiting).toBe('installed');
+
+    const meta = page.locator('.run-meta');
+    const before = await meta.textContent();
+    await page.clock.fastForward(30_000);
+    await expect(meta).not.toHaveText(before!);
+    expect(await waiting()).toBe('installed');
+    await expect(page.locator('body')).toHaveAttribute('data-aperta', 'si');
+    await expect(page.locator('main.run')).toBeVisible();
+    await expect(page).toHaveTitle('Home Workout');
+
+    // Chiude l'app e la riapre. L'attivazione segue la chiusura: riprova senza attese fisse.
+    await page.close();
+    await expect(async () => {
+      const reopened = await context.newPage();
+      try {
+        await reopened.goto(site.url);
+        await expect(reopened).toHaveTitle('Home Workout v2', { timeout: 500 });
+      } finally {
+        await reopened.close();
+      }
+    }).toPass();
+  } finally {
+    site.close();
+  }
 });
