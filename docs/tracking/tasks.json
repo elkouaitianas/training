@@ -2266,12 +2266,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-22T11:56:40.162Z",
+    "updatedAt": "2026-12-22T12:01:46.827Z",
     "issue": 37,
     "branch": "claude/t-904",
     "commit": null,
     "pr": null,
-    "checkpoint": null,
+    "checkpoint": "Home, elenco, pannello e navigazione scritti; typecheck e lint verdi. Ora: screenshot e test.",
     "reason": null,
     "review": null,
     "history": [
@@ -2289,6 +2289,14 @@
         "command": "start",
         "from": "CLAIMED",
         "to": "IN_PROGRESS"
+      },
+      {
+        "at": "2026-12-22T12:01:46.827Z",
+        "agent": "claude-dev-904-a",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "checkpoint": "Home, elenco, pannello e navigazione scritti; typecheck e lint verdi. Ora: screenshot e test."
       }
     ]
   },
