@@ -96,7 +96,7 @@ Principio (D-014): durante il workout **solo** le informazioni essenziali, leggi
 |---|---|---|---|---|---|
 | REQ-UI-01 | Tema **Scuro**, **Chiaro** e **Automatico** (segue il telefono) (D-032, D-036) | MUST | Tutti i colori passano da variabili di tema; scelta salvata | REQ-DATA-01 | C, E |
 | REQ-UI-02 | Home, schermata prima della partenza, storico e impostazioni usano lo stesso linguaggio visivo di "Il livello" (D-068) | MUST | Bozze approvate dall'utente prima dello sviluppo di queste schermate (T-501) | REQ-RUN-16 | R |
-| REQ-SET-01 | Impostazioni: livello, tema, suoni, voce, vibrazione | MUST | Ogni impostazione si applica subito e resta dopo il riavvio | REQ-DATA-01 | C, E |
+| REQ-SET-01 | Impostazioni: livello, tema, suoni, voce, vibrazione, ritmo delle ripetizioni (D-080) | MUST | Ogni impostazione si applica subito e resta dopo il riavvio | REQ-DATA-01 | C, E |
 
 ## 7. Animazioni
 
@@ -117,6 +117,7 @@ Principio (D-014): durante il workout **solo** le informazioni essenziali, leggi
 | REQ-AUD-03 | Vibrazione sugli stessi eventi | SHOULD | — | — | M |
 | REQ-AUD-04 | Suoni, voce e vibrazione attivi di default e disattivabili singolarmente | MUST | Scelte salvate | REQ-SET-01 | U, E |
 | REQ-AUD-05 | Set di suoni A · Classico (D-027): beep generati, nessun file audio | MUST | Uguali al prototipo `prototypes/sound-lab/`, set A | — | M |
+| REQ-AUD-06 | Ritmo delle ripetizioni: un suono segue il movimento e la voce annuncia le ultime tre. Opzioni: Onda (iniziale), Respiro, Battito, Conta, Come prima (D-080) | MUST | Scarto tra suono e figura < 100 ms; il suono si ferma con pausa, salta e fine; "Come prima" dà gli stessi segnali di prima; scelta salvata | REQ-ANI-04, REQ-SET-01 | U, E, M |
 
 ## 9. Suggerimento "Ho X minuti"
 
