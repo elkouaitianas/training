@@ -1,4 +1,4 @@
-import type { MouseEvent } from 'react';
+import type { KeyboardEvent, MouseEvent } from 'react';
 import { BodyFigure } from '../../../animation/BodyFigure';
 import { breathAt } from '../../../animation/breath';
 import { cycleSeconds } from '../../../animation/pose';
@@ -42,6 +42,22 @@ function restTime(ms: number): string {
 function goal(target: NonNullable<Segment['target']>): string {
   if ('seconds' in target) return `${target.seconds} secondi`;
   return `${target.reps} ${target.reps === 1 ? 'volta' : 'volte'}`;
+}
+
+/** Il tasto tenuto premuto ripete il clic: vale solo la prima pressione. */
+function ignoreRepeat(event: KeyboardEvent) {
+  if (event.repeat) event.preventDefault();
+}
+
+/**
+ * Quando il comando di fine serie sparisce, il fuoco passa alla schermata e non a `BODY`.
+ * Funzione fissa: React la richiama solo quando il pulsante nasce o muore.
+ */
+function keepFocus(button: HTMLButtonElement) {
+  const screen = button.closest('main')!;
+  return () => {
+    if (document.activeElement === button) screen.focus({ preventScroll: true });
+  };
 }
 
 /** Cerchio del respiro guidato nel riposo (REQ-RUN-07). Lo stato viene solo dal tempo. */
@@ -110,7 +126,8 @@ export function RunScreen({
   if (length > 4) countClass += ' run-count-longest';
 
   return (
-    <main className={`run run-${kind}`} onClick={handleTap}>
+    // `tabIndex={-1}`: riceve il fuoco solo da `keepFocus`, non entra nell'ordine del Tab.
+    <main className={`run run-${kind}`} tabIndex={-1} onClick={handleTap}>
       <Level value={levelValue(snapshot)} tone={kind === 'exercise' ? 'work' : 'rest'}>
         <div className="run-screen">
           <div className="run-meta">
@@ -119,7 +136,23 @@ export function RunScreen({
             </span>
             <span>{formatDuration(workoutElapsedMs)}</span>
           </div>
-          <div className={countClass}>{count}</div>
+          {kind === 'exercise' && reps !== null ? (
+            // Serie a ripetizioni: il numero è il comando per la tastiera. `key`: una serie
+            // nuova è un pulsante nuovo, così un tasto premuto non chiude anche quella.
+            <button
+              key={snapshot.state.index}
+              ref={keepFocus}
+              type="button"
+              className={countClass}
+              aria-label={`${reps} ${reps === 1 ? 'ripetizione' : 'ripetizioni'}, completa la serie`}
+              onKeyDown={ignoreRepeat}
+              onClick={onCompleteReps}
+            >
+              {count}
+            </button>
+          ) : (
+            <div className={countClass}>{count}</div>
+          )}
           <div className="run-namebox">
             <div className={name.length > 14 ? 'run-name run-name-long' : 'run-name'}>{name}</div>
             {sub && <div className="run-sub">{sub}</div>}

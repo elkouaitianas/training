@@ -34,6 +34,23 @@
   color: color-mix(in srgb, var(--l-ink) 93%, var(--l-bg));
 }
 
+/* Fine serie: sembra il numero di sempre. Il contorno del fuoco è quello di `Level`. */
+:where(button.run-count) {
+  box-sizing: content-box;
+  min-width: 48px;
+  padding: 0;
+  border: 0;
+  font-family: inherit;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+}
+
+/* Il fuoco parcheggiato sulla schermata non si vede: non è un comando. */
+.run:focus {
+  outline: none;
+}
+
 .run-count {
   margin-top: 14px;
   padding-top: 0.04em;

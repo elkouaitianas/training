@@ -408,6 +408,54 @@ describe('HomeScreen: trascinamento', () => {
     expect(both('.home-minutes')).toEqual(['25', '25']);
   });
 
+  const second = { isPrimary: false, pointerId: 8 };
+
+  it('REQ-HOME-05 / REQ-NFR-05: il secondo dito annulla il trascinamento: minuti di partenza', () => {
+    const { onChoose, onStart } = setup();
+    down(button('Inizia'), 500);
+    move(300);
+    expect(both('.home-minutes')).toEqual(['30', '30']);
+    down(main(), 200, second);
+    expect(onChoose.mock.calls).toEqual([[{ minutes: 30 }], [{ minutes: 20 }]]);
+    expect(both('.home-minutes')).toEqual(['20', '20']);
+    expect(dragging()).toBe(false);
+    expect(fill()).toBeCloseTo(levelOf(20), 6);
+    // Le dita che si muovono ancora non contano.
+    move(100);
+    move(100, second);
+    up();
+    click(button('Inizia'));
+    expect(onChoose).toHaveBeenCalledTimes(2);
+    expect(onStart).not.toHaveBeenCalled();
+    // Il gesto nuovo vale.
+    down(button('Inizia'), 500);
+    up();
+    click(button('Inizia'));
+    expect(onStart).toHaveBeenCalledOnce();
+  });
+
+  it('REQ-HOME-05: il secondo dito su un tocco fermo: niente avvio e niente scelta', () => {
+    const { onChoose, onStart } = setup();
+    down(button('Inizia'), 500);
+    down(main(), 200, second);
+    expect(inMain('[data-pressed]')).toEqual([]);
+    up();
+    click(button('Inizia'));
+    expect(onStart).not.toHaveBeenCalled();
+    expect(onChoose).not.toHaveBeenCalled();
+    // La tastiera vale sempre.
+    fireEvent.click(button('Inizia'));
+    expect(onStart).toHaveBeenCalledOnce();
+  });
+
+  it('REQ-HOME-05: un dito non primario da solo non sceglie', () => {
+    const { onChoose } = setup();
+    down(main(), 500, second);
+    move(100, second);
+    expect(onChoose).not.toHaveBeenCalled();
+    expect(dragging()).toBe(false);
+  });
+
   it('REQ-HOME-05: un solo dito alla volta, e solo il pulsante principale', () => {
     const { onChoose } = setup();
     down(main(), 500, { isPrimary: false, pointerId: 8 });
@@ -416,7 +464,6 @@ describe('HomeScreen: trascinamento', () => {
     move(100);
     expect(onChoose).not.toHaveBeenCalled();
     down(main(), 500);
-    down(main(), 100, { isPrimary: false, pointerId: 8 });
     move(100, { pointerId: 8 });
     expect(onChoose).not.toHaveBeenCalled();
     move(420);
