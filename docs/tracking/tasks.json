@@ -1929,17 +1929,17 @@
       "T-918",
       "T-919"
     ],
-    "status": "IN_PROGRESS",
+    "status": "IN_REVIEW",
     "owner": "claude-dev-802-a",
     "developer": "claude-dev-802-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-22T22:23:02.083Z",
+    "updatedAt": "2026-12-22T22:32:32.321Z",
     "issue": 56,
     "branch": "claude/t-802",
-    "commit": "cb8ef56af5519d07f11197bbd9680af1939850e3",
+    "commit": "ae2c91c5ecd68068860a47d2d814ae61cf2d4213",
     "pr": null,
     "checkpoint": "Mutazioni superate, statici e unitari verdi. Suite E2E completa in corso.",
     "reason": null,
@@ -1977,6 +1977,14 @@
         "to": "IN_PROGRESS",
         "commit": "cb8ef56af5519d07f11197bbd9680af1939850e3",
         "checkpoint": "Mutazioni superate, statici e unitari verdi. Suite E2E completa in corso."
+      },
+      {
+        "at": "2026-12-22T22:32:32.321Z",
+        "agent": "claude-dev-802-a",
+        "command": "review",
+        "from": "IN_PROGRESS",
+        "to": "IN_REVIEW",
+        "commit": "ae2c91c5ecd68068860a47d2d814ae61cf2d4213"
       }
     ]
   },
