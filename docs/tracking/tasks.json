@@ -2792,22 +2792,38 @@
     "deps": [
       "T-908"
     ],
-    "status": "TODO",
-    "owner": null,
-    "developer": null,
+    "status": "IN_PROGRESS",
+    "owner": "codex-dev-909-a",
+    "developer": "codex-dev-909-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": null,
+    "updatedAt": "2026-12-22T14:44:19.698Z",
     "issue": null,
-    "branch": null,
+    "branch": "codex/t-909",
     "commit": null,
     "pr": null,
     "checkpoint": null,
     "reason": null,
     "review": null,
-    "history": []
+    "history": [
+      {
+        "at": "2026-12-22T14:44:19.697Z",
+        "agent": "codex-dev-909-a",
+        "command": "claim",
+        "from": "TODO",
+        "to": "CLAIMED",
+        "branch": "codex/t-909"
+      },
+      {
+        "at": "2026-12-22T14:44:19.698Z",
+        "agent": "codex-dev-909-a",
+        "command": "start",
+        "from": "CLAIMED",
+        "to": "IN_PROGRESS"
+      }
+    ]
   },
   {
     "id": "T-910",

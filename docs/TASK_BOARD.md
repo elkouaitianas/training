@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-22 14:43 UTC · **37/48 integrati** · 3 disponibili · 0 inattivi
+Aggiornamento del 2026-12-22 14:44 UTC · **37/48 integrati** · 2 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -8,7 +8,6 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 
 - **T-704** · Tu · Ascolto dei nomi parlati sul telefono
 - **T-803** · Tu + Opus · Checklist manuale su Android
-- **T-909** · CORE · Salvataggio e backup di livello e scelte
 
 ## Piano
 
@@ -55,7 +54,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M9 · T-906 | [#39](https://github.com/elkouaitianas/training/issues/39) | DONE | claude-dev-906-a | T-901 | UI · Nuova grafica&#58; storico e impostazioni |
 | M9 · T-907 | [#44](https://github.com/elkouaitianas/training/issues/44) | IN_PROGRESS | claude-dev-907-a | T-903, T-904, T-905, T-906 | CORE · Icona blu e pulizia del vecchio stile |
 | M9 · T-908 | [#32](https://github.com/elkouaitianas/training/issues/32) | DONE | claude-dev-908-a | — | CORE · Scale, livello e scelta della variante |
-| M9 · T-909 | — | TODO | — | T-908 | CORE · Salvataggio e backup di livello e scelte |
+| M9 · T-909 | — | IN_PROGRESS | codex-dev-909-a | T-908 | CORE · Salvataggio e backup di livello e scelte |
 | M9 · T-910 | [#40](https://github.com/elkouaitianas/training/issues/40) | PR_OPEN | codex-dev-910-a | T-902, T-908 | ANIM · Esercizi nuovi, gruppo 1&#58; forza |
 | M9 · T-911 | [#41](https://github.com/elkouaitianas/training/issues/41) | PR_OPEN | codex-dev-911-a | T-902, T-908 | ANIM · Esercizi nuovi, gruppo 2&#58; core, cardio, mobilità |
 | M9 · T-912 | — | TODO | — | T-910, T-911 | CORE · 12 allenamenti ai tre livelli |
@@ -104,6 +103,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-906 | claude-dev-906-a | claude-dev-906-a | claude-review-906-a | 1 | 0 | claude-dev-906-a | claude-pm | — | 2026-12-22 14:36 |
 | T-907 | claude-dev-907-a | claude-dev-907-a | — | — | 0 | — | — | — | 2026-12-22 14:43 |
 | T-908 | claude-dev-908-a | claude-dev-908-a | claude-review-908-a | 1 | 0 | claude-dev-908-a | claude-pm | — | 2026-12-22 10:48 |
+| T-909 | codex-dev-909-a | codex-dev-909-a | — | — | 0 | — | — | — | 2026-12-22 14:44 |
 | T-910 | codex-dev-910-a | codex-dev-910-a | codex-review-910-b | 1 | 0 | codex-dev-910-a | — | [#42](https://github.com/elkouaitianas/training/pull/42) | 2026-12-22 14:20 |
 | T-911 | codex-dev-911-a | codex-dev-911-a | codex-review-911-b | 1 | 0 | codex-dev-911-a | — | [#43](https://github.com/elkouaitianas/training/pull/43) | 2026-12-22 14:20 |
 | T-915 | claude-dev-915-a | claude-dev-915-a | claude-review-915-a | 1 | 0 | claude-dev-915-a | claude-pm | — | 2026-12-22 10:47 |
@@ -149,6 +149,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-906 | claude/t-906 | Commit locale 0af843f, verifiche verdi, in attesa di consegna dal PM | — |
 | T-907 | claude/t-907 | Parti A e B scritte&#58; pannello (difetto riprodotto in E2E e corretto), tocco doppio, pastiglie, fuoco, pulizia vecchio stile. Resta&#58; Home sotto 320 px, E2E, mutazioni, report | — |
 | T-908 | claude/t-908 | Commit locale 77451bd, controlli verdi; pronto per la consegna | — |
+| T-909 | codex/t-909 | — | — |
 | T-910 | codex/t-910 | — | — |
 | T-911 | codex/t-911 | — | — |
 | T-915 | claude/t-915 | Codice e unit verdi; E2E in corso | — |
@@ -212,6 +213,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | claude-review-915-a | 0 | 0 | 1 | 0 | 0 |
 | codex-content-701-a | 0 | 1 | 0 | 1 | 0 |
 | codex-dev-401-a | 0 | 1 | 0 | 1 | 0 |
+| codex-dev-909-a | 1 | 1 | 0 | 0 | 0 |
 | codex-dev-910-a | 1 | 1 | 0 | 1 | 0 |
 | codex-dev-911-a | 1 | 1 | 0 | 1 | 0 |
 | codex-review-701-b | 0 | 0 | 1 | 0 | 0 |
