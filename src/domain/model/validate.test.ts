@@ -437,6 +437,57 @@ describe('REQ-ANI-01: validazione dei dati di animazione', () => {
   });
 });
 
+describe('REQ-ANI-01: campi facoltativi del movimento', () => {
+  const errors = (p: Record<string, unknown>, step: Record<string, unknown> = {}): string[] => {
+    const base = ex('squat');
+    return validateExercise({
+      ...base,
+      animation: {
+        ...base.animation,
+        poses: { su: { ...pose('Su'), ...p }, giu: pose('Giù', -20) },
+        cycle: [
+          { pose: 'su', hold: 0.1, ...step },
+          { pose: 'giu', hold: 0 },
+        ],
+      },
+    });
+  };
+  const armN = (arcX: unknown) => ({ armN: { ik: [10, 0], bend: 1, arcX } });
+
+  it('REQ-ANI-01: valori validi e campi assenti sono accettati', () => {
+    expect(errors({})).toEqual([]);
+    expect(errors({ ...armN(0), spine: -9 }, { ease: 'in' })).toEqual([]);
+    expect(errors(armN(40), { ease: 'out', moves: { armN: [0, 1], legF: [0.2, 0.3] } })).toEqual(
+      [],
+    );
+  });
+
+  it.each([-1, Number.NaN, '3'])('REQ-ANI-01: arcX %o è rifiutato', (v) => {
+    expect(has(errors(armN(v)), 'armN.arcX deve essere un numero ≥ 0')).toBe(true);
+  });
+
+  it('REQ-ANI-01: spine non finito è rifiutato', () => {
+    expect(has(errors({ spine: Number.NaN }), 'spine non è un numero finito')).toBe(true);
+  });
+
+  it('REQ-ANI-01: ease sconosciuto è rifiutato', () => {
+    expect(has(errors({}, { ease: 'linear' }), 'ease deve essere "in" oppure "out"')).toBe(true);
+  });
+
+  it.each([
+    [null, 'moves non valido'],
+    [{ tail: [0, 1] }, 'moves.tail non è un arto'],
+    [{ armN: [0] }, 'moves.armN deve essere [inizio, fine]'],
+    [{ armN: [-0.1, 1] }, 'moves.armN deve essere'],
+    [{ armN: [0, 1.1] }, 'moves.armN deve essere'],
+    [{ armN: [0.5, 0.5] }, 'moves.armN deve essere'],
+    [{ armN: [0.6, 0.4] }, 'moves.armN deve essere'],
+    [{ armN: ['0', '1'] }, 'moves.armN deve essere'],
+  ])('REQ-ANI-01: moves %o è rifiutato', (moves, message) => {
+    expect(has(errors({}, { moves }), message)).toBe(true);
+  });
+});
+
 describe('REQ-EX-01: validazione del catalogo', () => {
   it('REQ-EX-01: catalogo valido passa', () => {
     const c: Catalog = { a: ex('a', { harderId: 'b' }), b: ex('b', { easierId: 'a' }) };

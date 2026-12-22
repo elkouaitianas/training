@@ -1,4 +1,4 @@
-import type { AnimationClip, LimbSpec, Pose, Vec2 } from '../domain/model/types';
+import type { AnimationClip, CycleStep, LimbSpec, Pose, Vec2 } from '../domain/model/types';
 import { addPolar, solveLimb } from './ik';
 import { RIG } from './rig';
 
@@ -21,15 +21,24 @@ export interface Skeleton {
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 /** easeInOutSine */
 const ease = (t: number): number => 0.5 - 0.5 * Math.cos(Math.PI * t);
+const EASE = {
+  in: (t: number): number => 1 - Math.cos((Math.PI * t) / 2),
+  out: (t: number): number => Math.sin((Math.PI * t) / 2),
+};
+/** Avanzamento di un arto che si muove solo nel tratto `span` del passo. */
+const within = (t: number, span: readonly [number, number] | undefined): number =>
+  span ? ease(Math.min(1, Math.max(0, (t - span[0]) / (span[1] - span[0])))) : t;
 const lerpVec = (a: Vec2, b: Vec2, t: number): Vec2 => [lerp(a[0], b[0], t), lerp(a[1], b[1], t)];
 
 function lerpLimb(a: LimbSpec, b: LimbSpec, t: number): LimbSpec {
   if ('ik' in a) {
     if (!('ik' in b)) throw new Error('Un arto non può mescolare ik e fk tra le pose');
-    // arc: sollevamento a metà traiettoria, max(arcA, arcB) × sin(πt)
-    const arc = Math.max(a.arc ?? 0, b.arc ?? 0) * Math.sin(Math.PI * t);
+    // arc e arcX: scostamento a metà traiettoria, max(A, B) × sin(πt)
+    const bulge = Math.sin(Math.PI * t);
+    const arc = Math.max(a.arc ?? 0, b.arc ?? 0) * bulge;
+    const arcX = Math.max(a.arcX ?? 0, b.arcX ?? 0) * bulge;
     return {
-      ik: [lerp(a.ik[0], b.ik[0], t), lerp(a.ik[1], b.ik[1], t) + arc],
+      ik: [lerp(a.ik[0], b.ik[0], t) + arcX, lerp(a.ik[1], b.ik[1], t) + arc],
       bend: a.bend,
     };
   }
@@ -37,19 +46,23 @@ function lerpLimb(a: LimbSpec, b: LimbSpec, t: number): LimbSpec {
   return { fk: lerpVec(a.fk, b.fk, t) };
 }
 
-/** Interpolazione lineare tra due pose (t ∈ [0,1], senza easing). */
-export function lerpPose(a: Pose, b: Pose, t: number): Pose {
+/** Interpolazione lineare tra due pose (t ∈ [0,1], senza easing). `moves`: vedi `CycleStep`. */
+export function lerpPose(a: Pose, b: Pose, t: number, moves: CycleStep['moves'] = {}): Pose {
+  const limb = (k: 'armN' | 'armF' | 'legN' | 'legF') => lerpLimb(a[k], b[k], within(t, moves[k]));
   return {
     label: t < 0.5 ? a.label : b.label,
     hip: lerpVec(a.hip, b.hip, t),
     torso: lerp(a.torso, b.torso, t),
     head: lerp(a.head, b.head, t),
-    armN: lerpLimb(a.armN, b.armN, t),
-    armF: lerpLimb(a.armF, b.armF, t),
-    legN: lerpLimb(a.legN, b.legN, t),
-    legF: lerpLimb(a.legF, b.legF, t),
+    armN: limb('armN'),
+    armF: limb('armF'),
+    legN: limb('legN'),
+    legF: limb('legF'),
     footN: lerp(a.footN, b.footN, t),
     footF: lerp(a.footF, b.footF, t),
+    ...((a.spine !== undefined || b.spine !== undefined) && {
+      spine: lerp(a.spine ?? 0, b.spine ?? 0, t),
+    }),
   };
 }
 
@@ -96,11 +109,12 @@ export function poseAt(clip: AnimationClip, u: number): { pose: Pose; label: str
   const cur = clip.cycle[i]!;
   const next = clip.cycle[(i + 1) % n]!;
   const hold = cur.hold;
-  const t = local < hold ? 0 : ease((local - hold) / (1 - hold));
+  const curve = cur.ease ? EASE[cur.ease] : ease;
+  const t = local < hold ? 0 : curve((local - hold) / (1 - hold));
   const a = poseOf(clip, cur.pose);
   const b = poseOf(clip, next.pose);
   return {
-    pose: lerpPose(a, b, t),
+    pose: lerpPose(a, b, t, cur.moves),
     label: local < hold || t < 0.5 ? a.label : b.label,
   };
 }

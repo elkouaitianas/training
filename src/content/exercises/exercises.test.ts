@@ -575,9 +575,13 @@ describe('clip (REQ-ANI-01, REQ-EX-03)', () => {
           const [from, to] = [a[limb], b[limb]];
           if (!('ik' in from) || !('ik' in to) || dist(from.ik, to.ik) === 0) continue;
           if (!from.arc && !to.arc) continue;
-          const mid = at(clip, (i + c.hold + (1 - c.hold) / 2) / n)[end];
+          // Con `moves` l'arto si alza nel suo tratto, non a metà del passo: conta il punto più alto.
+          const times = c.moves?.[limb] ? Array.from({ length: 101 }, (_, j) => j / 101) : [0.5];
+          const top = Math.max(
+            ...times.map((t) => at(clip, (i + c.hold + (1 - c.hold) * t) / n)[end][1]),
+          );
           const line = (skeleton(a)[end][1] + skeleton(b)[end][1]) / 2;
-          expect(mid[1], `${limb} passo ${i + 1}`).toBeGreaterThan(line + 4);
+          expect(top, `${limb} passo ${i + 1}`).toBeGreaterThan(line + 4);
         }
       });
     });
@@ -697,5 +701,142 @@ describe('T-911: alternanza, appoggi e ritmo', () => {
     expect(at(split, 0.65).ankleF[0]).toBeGreaterThan(35);
     expect(at(balance, 0).ankleF[1]).toBeGreaterThan(80);
     expect(at(balance, 0.5).ankleN[1]).toBeGreaterThan(80);
+  });
+});
+
+describe('T-916: burpee, bruco, gatto e mucca', () => {
+  const N = 600;
+  const frames = (id: string): Skeleton[] =>
+    Array.from({ length: N }, (_, i) => at(clipOf(id), i / N));
+  /** Spostamento massimo di un punto fra campioni vicini, compresa la chiusura del ciclo. */
+  const maxStep = (s: Skeleton[], k: Point): number =>
+    Math.max(...s.map((f, i) => dist(f[k], s[(i + 1) % N]![k])));
+
+  it.each([
+    ['burpee', 4],
+    ['bruco', 3],
+    ['gatto-e-mucca', 0.5],
+  ] as const)('REQ-ANI-01: %s, gomiti e mani senza scatti (600 campioni)', (id, limit) => {
+    const s = frames(id);
+    for (const k of [...ELBOWS, ...HANDS]) expect(maxStep(s, k), k).toBeLessThanOrEqual(limit);
+  });
+
+  // La linea di terra ha centro SVG 6 e spessore 2: il bordo alto è a quota -5.
+  it.each(['burpee', 'bruco', 'gatto-e-mucca'])(
+    'REQ-ANI-02: %s, nessuna capsula entra nella linea di terra',
+    (id) => {
+      const radius: Partial<Record<Point, number>> = {
+        hip: 9.6,
+        shoulder: 11,
+        elbowN: 5,
+        elbowF: 5,
+        wristN: 4.2,
+        wristF: 4.2,
+        kneeN: 6.6,
+        kneeF: 6.6,
+        ankleN: 4.4,
+        ankleF: 4.4,
+        toeN: 4,
+        toeF: 4,
+      };
+      for (const [i, s] of frames(id).entries()) {
+        for (const [k, r] of Object.entries(radius)) {
+          expect(s[k as Point][1] - r, `${k} campione ${i}`).toBeGreaterThanOrEqual(-5);
+        }
+      }
+    },
+  );
+
+  it('REQ-EX-01: burpee, nel salto e nel rientro i polsi girano davanti alle spalle', () => {
+    const s = frames('burpee').slice((N * 4) / 6);
+    for (const [wrist, side] of [
+      ['wristN', 'N'],
+      ['wristF', 'F'],
+    ] as const) {
+      let level = 0;
+      for (const f of s) {
+        // Braccio mai chiuso: la corda spalla–polso resta lunga.
+        expect(dist(f.shoulder, f[wrist]), side).toBeGreaterThanOrEqual(30);
+        if (Math.abs(f[wrist][1] - f.shoulder[1]) < 5) {
+          expect(f[wrist][0] - f.shoulder[0], side).toBeGreaterThan(30);
+          level++;
+        }
+      }
+      expect(level).toBeGreaterThan(0);
+    }
+  });
+
+  /** Mano che avanza fra due campioni: '' se ferme entrambe, 'NF' se si muovono insieme. */
+  const moving = (a: Skeleton, b: Skeleton): string =>
+    (dist(a.wristN, b.wristN) > 0.05 ? 'N' : '') + (dist(a.wristF, b.wristF) > 0.05 ? 'F' : '');
+
+  it('REQ-EX-03: bruco, una mano alla volta, e l’altra resta ferma a terra', () => {
+    const s = frames('bruco');
+    const order: string[] = [];
+    let last = '';
+    // Dal primo passo (posa `fold`) all'ultimo (ritorno a `fold`).
+    for (let i = N / 6; i < (N * 5) / 6; i++) {
+      const m = moving(s[i]!, s[i + 1]!);
+      expect(m, `campione ${i}`).not.toBe('NF');
+      for (const [hand, wrist] of [
+        ['N', 'wristN'],
+        ['F', 'wristF'],
+      ] as const) {
+        if (m !== '' && m !== hand) expect(s[i]![wrist][1], `campione ${i}`).toBeCloseTo(4, 1);
+      }
+      if (m !== '' && m !== last) order.push(m);
+      last = m;
+    }
+    // Quattro passi all'andata, quattro al ritorno in ordine inverso.
+    expect(order.join('')).toBe('NFNFFNFN');
+  });
+
+  it('REQ-EX-03: bruco, ogni passo di mano solleva il polso', () => {
+    const s = frames('bruco').slice(N / 6, (N * 5) / 6);
+    for (const wrist of HANDS) {
+      let lifts = 0;
+      s.forEach((f, i) => {
+        if (i > 0 && f[wrist][1] > 8 && s[i - 1]![wrist][1] <= 8) lifts++;
+      });
+      expect(lifts, wrist).toBe(4);
+    }
+  });
+
+  it('REQ-ANI-01: bruco, il corpo non si ferma fra un passo di mano e il successivo', () => {
+    const clip = clipOf('bruco');
+    // Andata e ritorno, esclusi gli estremi e la tenuta in plank (0,5 … 0,525).
+    for (const [from, to] of [
+      [1 / 6, 0.5],
+      [0.525, 5 / 6],
+    ] as const) {
+      for (let u = from + 0.04; u < to - 0.04; u += 1 / N) {
+        expect(dist(at(clip, u).shoulder, at(clip, u + 1 / N).shoulder), `u=${u}`).toBeGreaterThan(
+          0.1,
+        );
+      }
+    }
+  });
+
+  it('REQ-EX-03: gatto e mucca, curvature opposte e graduali del dorso', () => {
+    const clip = clipOf('gatto-e-mucca');
+    const bend = (u: number): number => poseAt(clip, u).pose.spine!;
+    expect(bend(0)).toBeGreaterThanOrEqual(10);
+    expect(bend(0.5)).toBeLessThanOrEqual(-8);
+    for (let i = 0; i < N; i++) {
+      expect(Math.abs(bend((i + 1) / N) - bend(i / N)), `campione ${i}`).toBeLessThan(0.2);
+    }
+  });
+
+  it('REQ-EX-03: le altre clip non usano i campi nuovi (dorso diritto, andatura di sempre)', () => {
+    const own: Record<string, string> = {
+      burpee: 'arcX',
+      bruco: 'ease moves',
+      'gatto-e-mucca': 'spine',
+    };
+    for (const { id, animation } of EXERCISES) {
+      const json = JSON.stringify(animation);
+      const used = ['arcX', 'ease', 'moves', 'spine'].filter((k) => json.includes(`"${k}":`));
+      expect(used.join(' '), id).toBe(own[id] ?? '');
+    }
   });
 });
