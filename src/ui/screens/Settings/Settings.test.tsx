@@ -1,0 +1,193 @@
+import 'fake-indexeddb/auto';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { useState } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  createSettingsRepo,
+  DEFAULT_SETTINGS,
+  openDatabase,
+  type ImportResult,
+  type Settings,
+} from '../../../storage';
+import { SettingsScreen, type SettingsScreenProps } from './SettingsScreen';
+
+const repo = createSettingsRepo(openDatabase('settings-screen'));
+const blobs: Blob[] = [];
+const downloads: [string, string][] = [];
+
+beforeEach(async () => {
+  await repo.update(DEFAULT_SETTINGS);
+  blobs.length = 0;
+  downloads.length = 0;
+  URL.createObjectURL = vi.fn((blob) => `blob:${blobs.push(blob as Blob)}`);
+  URL.revokeObjectURL = vi.fn();
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+    this: HTMLAnchorElement,
+  ) {
+    downloads.push([this.download, this.getAttribute('href')!]);
+  });
+});
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+  vi.useRealTimers();
+});
+
+function show(props: Partial<SettingsScreenProps> = {}) {
+  const all: SettingsScreenProps = {
+    settings: DEFAULT_SETTINGS,
+    onChange: vi.fn(),
+    onExport: vi.fn(() => Promise.resolve('{}')),
+    onImport: vi.fn((): Promise<ImportResult> => Promise.resolve({ ok: true, historyCount: 0 })),
+    onBack: vi.fn(),
+    ...props,
+  };
+  render(<SettingsScreen {...all} />);
+  return all;
+}
+const button = (name: string) => screen.getByRole('button', { name });
+const toggle = (name: string) => screen.getByRole('switch', { name });
+const input = () => screen.getByLabelText<HTMLInputElement>('File di backup');
+const file = (text = '{"a":1}') => new File([text], 'dati.json', { type: 'application/json' });
+const choose = (chosen: File = file()) =>
+  fireEvent.change(input(), { target: { files: [chosen] } });
+const confirm = () =>
+  act(async () => {
+    fireEvent.click(button('Sì, importa'));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  });
+
+describe('Impostazioni', () => {
+  it('REQ-SET-01 / REQ-AUD-04 / REQ-UI-01: ogni scelta si applica subito e viene salvata', async () => {
+    let saved = Promise.resolve<Settings>(DEFAULT_SETTINGS);
+    function Saved() {
+      const [settings, setSettings] = useState(DEFAULT_SETTINGS);
+      return (
+        <SettingsScreen
+          settings={settings}
+          onChange={(patch) => {
+            setSettings({ ...settings, ...patch });
+            saved = repo.update(patch);
+          }}
+          onExport={vi.fn()}
+          onImport={vi.fn()}
+          onBack={vi.fn()}
+        />
+      );
+    }
+    render(<Saved />);
+    for (const [name, key] of [
+      ['Suoni', 'sound'],
+      ['Voce', 'voice'],
+      ['Vibrazione', 'vibration'],
+    ] as const) {
+      expect(toggle(name)).toHaveAttribute('aria-checked', 'true');
+      for (const on of [false, true, false]) {
+        fireEvent.click(toggle(name));
+        expect(toggle(name)).toHaveAttribute('aria-checked', String(on));
+        expect((await saved)[key]).toBe(on);
+      }
+    }
+    expect(button('Automatico')).toHaveAttribute('aria-pressed', 'true');
+    for (const [name, theme] of [
+      ['Scuro', 'dark'],
+      ['Chiaro', 'light'],
+      ['Automatico', 'auto'],
+    ] as const) {
+      fireEvent.click(button(name));
+      expect(button(name)).toHaveAttribute('aria-pressed', 'true');
+      expect(screen.getAllByRole('button', { pressed: true })).toHaveLength(1);
+      expect((await saved).theme).toBe(theme);
+    }
+    expect(await repo.get()).toEqual({
+      theme: 'auto',
+      sound: false,
+      voice: false,
+      vibration: false,
+    });
+  });
+
+  it('REQ-SET-01: prima della lettura non mostra scelte; Indietro funziona', () => {
+    const { onBack } = show({ settings: null });
+    expect(screen.queryByRole('switch')).toBeNull();
+    fireEvent.click(button('Indietro'));
+    expect(onBack).toHaveBeenCalledTimes(1);
+  });
+
+  it('REQ-DATA-02: Esporta scarica il file JSON', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-22T10:00:00Z'));
+    show();
+    await act(async () => fireEvent.click(button('Esporta backup')));
+    expect(downloads).toEqual([['home-workout-backup-2026-12-22.json', 'blob:1']]);
+    expect(blobs[0]!.type).toBe('application/json');
+    expect(await blobs[0]!.text()).toBe('{}');
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:1');
+  });
+
+  it('REQ-DATA-02: un errore di esportazione si vede e sparisce al tentativo dopo', async () => {
+    const onExport = vi.fn().mockRejectedValueOnce(new Error('no')).mockResolvedValue('{}');
+    show({ onExport });
+    await act(async () => fireEvent.click(button('Esporta backup')));
+    expect(screen.getByRole('alert')).toHaveTextContent('Esportazione non riuscita.');
+    await act(async () => fireEvent.click(button('Esporta backup')));
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('REQ-DATA-02: Importa apre la scelta del file e chiede conferma', async () => {
+    const { onImport } = show();
+    const open = vi.spyOn(input(), 'click');
+    fireEvent.click(button('Importa backup'));
+    expect(open).toHaveBeenCalledTimes(1);
+    expect(input().accept).toContain('.json');
+    // Il campo si svuota: lo stesso file si può scegliere di nuovo.
+    const emptied = vi.fn();
+    Object.defineProperty(input(), 'value', { get: () => '', set: emptied });
+    choose();
+    expect(emptied).toHaveBeenCalledWith('');
+    expect(screen.getByText(/sostituisce tutti i dati.*dati\.json/)).toBeInTheDocument();
+    expect(button('Annulla')).toHaveFocus();
+    expect(onImport).not.toHaveBeenCalled();
+    fireEvent.click(button('Annulla'));
+    expect(screen.queryByRole('button', { name: 'Sì, importa' })).toBeNull();
+    expect(onImport).not.toHaveBeenCalled();
+
+    choose();
+    await confirm();
+    expect(onImport).toHaveBeenCalledExactlyOnceWith('{"a":1}');
+    expect(screen.getByRole('status')).toHaveTextContent('Backup importato.');
+    expect(screen.queryByRole('button', { name: 'Sì, importa' })).toBeNull();
+    // Un nuovo file toglie il messaggio precedente.
+    choose();
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('REQ-DATA-02: scelta del file annullata non chiede conferma', () => {
+    show();
+    fireEvent.change(input(), { target: { files: [] } });
+    expect(screen.queryByRole('button', { name: 'Sì, importa' })).toBeNull();
+  });
+
+  it.each([
+    [
+      () => Promise.resolve<ImportResult>({ ok: false, error: 'Il file non è un JSON valido.' }),
+      'Il file non è un JSON valido.',
+    ],
+    [() => Promise.reject(new Error('no')), 'Importazione non riuscita.'],
+  ])("REQ-DATA-02: mostra l'errore dell'import (%#)", async (onImport, text) => {
+    show({ onImport });
+    choose();
+    await confirm();
+    expect(screen.getByRole('alert')).toHaveTextContent(text);
+    expect(screen.queryByRole('status')).toBeNull();
+    await act(async () => fireEvent.click(button('Esporta backup')));
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('REQ-DATA-02: Esporta annulla la conferma aperta', async () => {
+    show();
+    choose();
+    await act(async () => fireEvent.click(button('Esporta backup')));
+    expect(screen.queryByRole('button', { name: 'Sì, importa' })).toBeNull();
+  });
+});

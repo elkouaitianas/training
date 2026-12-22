@@ -1,11 +1,22 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CATALOG } from '../content';
 import type { Catalog, Workout } from '../domain/model';
 import { createFeedback, DEFAULT_FEEDBACK_SETTINGS, type Feedback } from '../feedback';
-import { createHistoryRepo, openDatabase, type HistoryRepo } from '../storage';
+import {
+  createHistoryRepo,
+  createSettingsRepo,
+  DEFAULT_SETTINGS,
+  exportBackup,
+  importBackup,
+  openDatabase,
+  type HistoryRepo,
+  type Settings,
+} from '../storage';
 import { BackButton, HOME_CHOICES, HomeScreen, type HomeChoices } from '../ui/screens/Home';
 import { PreStartFlow } from '../ui/screens/PreStart';
+import { SettingsScreen } from '../ui/screens/Settings';
 import type { BackHandler } from '../ui/screens/Workout';
+import { applyTheme } from '../ui/theme';
 import { useNavigation } from './navigation';
 
 export interface AppProps {
@@ -35,11 +46,35 @@ export function App({
 }: AppProps) {
   const sessionBack = useRef<BackHandler | null>(null);
   const { route, go, back } = useNavigation(sessionBack);
-  const [historyRepo] = useState(() => history ?? createHistoryRepo(openDatabase()));
-  // Le impostazioni salvate si collegano con la loro schermata (T-504).
-  const [signals] = useState(
-    () => feedback ?? createFeedback({ catalog, getSettings: () => DEFAULT_FEEDBACK_SETTINGS }),
-  );
+  const [db] = useState(() => openDatabase());
+  const [historyRepo] = useState(() => history ?? createHistoryRepo(db));
+  const [settingsRepo] = useState(() => createSettingsRepo(db));
+  // `null` finché le impostazioni salvate non sono lette.
+  const [settings, setSettings] = useState<Settings | null>(null);
+  // I segnali leggono le scelte a ogni evento: copia fuori dallo stato di React.
+  const [live] = useState(() => {
+    let current = DEFAULT_FEEDBACK_SETTINGS;
+    return { get: () => current, set: (next: typeof current) => void (current = next) };
+  });
+  const [signals] = useState(() => feedback ?? createFeedback({ catalog, getSettings: live.get }));
+  useEffect(() => {
+    void settingsRepo.get().then(setSettings, () => setSettings(DEFAULT_SETTINGS));
+  }, [settingsRepo]);
+  useEffect(() => {
+    if (!settings) return;
+    live.set(settings);
+    applyTheme(settings.theme);
+  }, [live, settings]);
+  const changeSettings = (patch: Partial<Settings>) => {
+    setSettings({ ...settings!, ...patch });
+    // Se il salvataggio fallisce, la scelta vale fino alla chiusura.
+    void settingsRepo.update(patch).catch(() => {});
+  };
+  const importData = async (json: string) => {
+    const result = await importBackup(db, json);
+    if (result.ok) setSettings(await settingsRepo.get());
+    return result;
+  };
   // Le scelte della home restano quando si torna indietro.
   const [choices, setChoices] = useState(HOME_CHOICES);
   const scrollRef = useRef({ page: 0, list: 0 });
@@ -73,7 +108,15 @@ export function App({
         />
       );
     case 'settings':
-      return <Placeholder title="Impostazioni" onBack={back} />;
+      return (
+        <SettingsScreen
+          settings={settings}
+          onChange={changeSettings}
+          onExport={() => exportBackup(db, Date.now())}
+          onImport={importData}
+          onBack={back}
+        />
+      );
     case 'history':
       return <Placeholder title="Storico" onBack={back} />;
   }
