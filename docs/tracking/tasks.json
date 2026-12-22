@@ -3273,12 +3273,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-22T17:21:58.270Z",
+    "updatedAt": "2026-12-22T17:28:13.575Z",
     "issue": 49,
     "branch": "claude/t-916",
     "commit": null,
     "pr": null,
-    "checkpoint": "Implementate le tre correzioni (44 clip identiche), test mirati in corso; poi mutazioni e suite completa",
+    "checkpoint": "Test e mutazioni completati (53 uccise); eseguo suite completa, build ed E2E",
     "reason": null,
     "review": null,
     "history": [
@@ -3304,6 +3304,14 @@
         "from": "IN_PROGRESS",
         "to": "IN_PROGRESS",
         "checkpoint": "Implementate le tre correzioni (44 clip identiche), test mirati in corso; poi mutazioni e suite completa"
+      },
+      {
+        "at": "2026-12-22T17:28:13.575Z",
+        "agent": "claude-dev-916-a",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "checkpoint": "Test e mutazioni completati (53 uccise); eseguo suite completa, build ed E2E"
       }
     ]
   },
