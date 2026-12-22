@@ -2266,12 +2266,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-22T12:01:46.827Z",
+    "updatedAt": "2026-12-22T12:04:46.862Z",
     "issue": 37,
     "branch": "claude/t-904",
     "commit": null,
     "pr": null,
-    "checkpoint": "Home, elenco, pannello e navigazione scritti; typecheck e lint verdi. Ora: screenshot e test.",
+    "checkpoint": "Codice e test unitari verdi (Home, List, App). Ora: E2E, mutazioni, report.",
     "reason": null,
     "review": null,
     "history": [
@@ -2297,6 +2297,14 @@
         "from": "IN_PROGRESS",
         "to": "IN_PROGRESS",
         "checkpoint": "Home, elenco, pannello e navigazione scritti; typecheck e lint verdi. Ora: screenshot e test."
+      },
+      {
+        "at": "2026-12-22T12:04:46.862Z",
+        "agent": "claude-dev-904-a",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "checkpoint": "Codice e test unitari verdi (Home, List, App). Ora: E2E, mutazioni, report."
       }
     ]
   },
