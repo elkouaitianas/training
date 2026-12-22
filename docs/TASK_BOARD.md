@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-22 17:16 UTC · **42/51 integrati** · 3 disponibili · 0 inattivi
+Aggiornamento del 2026-12-22 17:17 UTC · **42/51 integrati** · 3 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -62,8 +62,8 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M9 · T-913 | — | TODO | — | T-904, T-905, T-906, T-909, T-917, T-918 | UI · Livello e varianti nelle schermate |
 | M9 · T-914 | — | TODO | — | T-910, T-911 | Tu · Ascolto dei nomi nuovi sul telefono |
 | M9 · T-915 | [#33](https://github.com/elkouaitianas/training/issues/33) | DONE | claude-dev-915-a | — | CORE · Conto iniziale di 10 s e niente schermo intero nell'app installata |
-| M9 · T-916 | — | IN_PROGRESS | claude-dev-916-a | T-910, T-911 | ANIM · Correzione animazioni&#58; Burpee, Bruco, Gatto e mucca |
-| M9 · T-917 | — | IN_PROGRESS | claude-dev-917-a | T-907 | UI · Rilievi dell'audit sull'interfaccia |
+| M9 · T-916 | [#49](https://github.com/elkouaitianas/training/issues/49) | IN_PROGRESS | claude-dev-916-a | T-910, T-911 | ANIM · Correzione animazioni&#58; Burpee, Bruco, Gatto e mucca |
+| M9 · T-917 | [#50](https://github.com/elkouaitianas/training/issues/50) | IN_PROGRESS | claude-dev-917-a | T-907 | UI · Rilievi dell'audit sull'interfaccia |
 | M9 · T-918 | [#48](https://github.com/elkouaitianas/training/issues/48) | DONE | claude-pm | T-905, T-907 | UI · Descrizione, muscoli e attrezzatura nei dettagli |
 
 ## Consegne
