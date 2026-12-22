@@ -1,5 +1,14 @@
 import { LIMITS } from './limits';
-import type { AnimationClip, Catalog, Exercise, Level, LimbSpec, Pose, Workout } from './types';
+import type {
+  AnimationClip,
+  Catalog,
+  Exercise,
+  Level,
+  LimbSpec,
+  Pose,
+  Vec2,
+  Workout,
+} from './types';
 
 /** I livelli, dal più facile al più difficile. */
 export const LEVELS: readonly Level[] = ['principiante', 'intermedio', 'avanzato'];
@@ -71,6 +80,8 @@ function validatePose(out: string[], where: string, pose: Pose): void {
   for (const f of ['torso', 'head', 'footN', 'footF'] as const) {
     if (!isNum(pose[f])) out.push(`${where}: ${f} non è un numero finito`);
   }
+  if (pose.spine !== undefined && !isNum(pose.spine))
+    out.push(`${where}: spine non è un numero finito`);
   for (const limb of LIMBS) {
     const spec = pose[limb];
     const mode = limbMode(spec);
@@ -80,10 +91,28 @@ function validatePose(out: string[], where: string, pose: Pose): void {
         out.push(`${where}: ${limb}.bend deve essere 1 oppure -1`);
       if (spec.arc !== undefined && !isNum(spec.arc))
         out.push(`${where}: ${limb}.arc non è un numero finito`);
+      if (spec.arcX !== undefined && !(isNum(spec.arcX) && spec.arcX >= 0))
+        out.push(`${where}: ${limb}.arcX deve essere un numero ≥ 0`);
     } else if (mode === 'fk' && 'fk' in spec) {
       if (!isVec(spec.fk)) out.push(`${where}: ${limb}.fk non valido (servono due numeri finiti)`);
     } else {
       out.push(`${where}: ${limb} mancante o senza ik/fk`);
+    }
+  }
+}
+
+const isSpan = ([from, to]: Vec2): boolean => from >= 0 && to <= 1 && from < to;
+
+function validateMoves(out: string[], where: string, moves: unknown): void {
+  if (!isObj(moves)) {
+    out.push(`${where}: moves non valido`);
+    return;
+  }
+  for (const [limb, span] of Object.entries(moves as Record<string, unknown>)) {
+    if (!(LIMBS as readonly string[]).includes(limb)) {
+      out.push(`${where}: moves.${limb} non è un arto`);
+    } else if (!isVec(span) || !isSpan(span as Vec2)) {
+      out.push(`${where}: moves.${limb} deve essere [inizio, fine] con 0 ≤ inizio < fine ≤ 1`);
     }
   }
 }
@@ -110,6 +139,10 @@ function validateAnimation(out: string[], id: unknown, anim: AnimationClip): voi
     if (!isNum(c.hold) || c.hold < 0 || c.hold >= 1) {
       out.push(`${w}: hold deve essere un numero in [0, 1) (valore ${show(c.hold)})`);
     }
+    if (c.ease !== undefined && c.ease !== 'in' && c.ease !== 'out') {
+      out.push(`${w}: ease deve essere "in" oppure "out" (valore ${show(c.ease)})`);
+    }
+    if (c.moves !== undefined) validateMoves(out, w, c.moves);
   });
   if (anim.repsPerCycle !== 1 && anim.repsPerCycle !== 2) {
     out.push(`${base}: repsPerCycle deve essere 1 oppure 2`);

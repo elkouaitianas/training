@@ -227,3 +227,67 @@ describe('BodyFigure', () => {
     });
   });
 });
+
+describe('dorso curvo (REQ-ANI-02)', () => {
+  const cat = exerciseById('gatto-e-mucca')!.animation;
+  const torsoAt = (clip: AnimationClip, phase: number): string =>
+    render(<BodyFigure clip={clip} phase={phase} />)
+      .container.querySelector('[data-part="torso"]')!
+      .getAttribute('d')!;
+
+  /** Catena attesa: 8 capsule sulla parabola che passa a `bend` unità dal centro del tronco. */
+  function curved(clip: AnimationClip, phase: number): { d: string; top: number } {
+    const { pose } = poseAt(clip, phase);
+    const s = skeleton(pose);
+    const bend = pose.spine!;
+    const angle = (pose.torso * Math.PI) / 180;
+    const points: Point[] = Array.from({ length: 9 }, (_, i) => {
+      const u = i / 8;
+      const off = 4 * u * (1 - u) * bend;
+      return [
+        s.hip[0] + (s.shoulder[0] - s.hip[0]) * u - Math.sin(angle) * off,
+        -(s.hip[1] + (s.shoulder[1] - s.hip[1]) * u + Math.cos(angle) * off),
+      ];
+    });
+    // Raggi da 9,6 (bacino) a 11 (spalle), a passi uguali.
+    const r = [9.6, 9.775, 9.95, 10.125, 10.3, 10.475, 10.65, 10.825, 11];
+    return {
+      d: chain({ pts: points, r }),
+      top: Math.min(...points.map((p) => p[1])) - 11 - 2.5,
+    };
+  }
+
+  it.each([0, 0.3, 0.5, 0.8])(
+    'REQ-ANI-02 gatto e mucca a fase %f: tronco pieno, acceso e con il contorno',
+    (phase) => {
+      const { container } = render(<BodyFigure clip={cat} phase={phase} />);
+      const torso = container.querySelector('[data-part="torso"]')!;
+      expect(torso.getAttribute('d')).toBe(curved(cat, phase).d);
+      expect(torso).toHaveAttribute('fill', 'var(--l-hot)');
+      expect(torso).toHaveAttribute('paint-order', 'stroke');
+    },
+  );
+
+  it('REQ-ANI-02 con spine = 0 il tronco è la capsula di sempre', () => {
+    const flat: AnimationClip = {
+      ...cat,
+      poses: Object.fromEntries(Object.entries(cat.poses).map(([k, p]) => [k, { ...p, spine: 0 }])),
+    };
+    const g = geometry(flat, 0);
+    expect(torsoAt(flat, 0)).toBe(chain(g.torso));
+  });
+
+  it('REQ-ANI-02 il riquadro comprende il dorso, anche se sale più della testa', () => {
+    const high: AnimationClip = {
+      ...cat,
+      poses: Object.fromEntries(
+        Object.entries(cat.poses).map(([k, p]) => [k, { ...p, spine: 60 }]),
+      ),
+    };
+    const { container } = render(<BodyFigure clip={high} phase={0} />);
+    const [, y] = viewOf(container);
+    let need = Infinity;
+    for (let i = 0; i < 120; i++) need = Math.min(need, curved(high, i / 120).top);
+    expect(y).toBe(Math.floor(need));
+  });
+});

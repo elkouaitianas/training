@@ -21,6 +21,11 @@ interface BodyFigureProps {
 const LEG = [9.5, 6.6, 4.4, 4] as const;
 const ARM = [6, 5, 4.2] as const;
 const TORSO = [9.6, 11] as const;
+/** Tratti di capsula di un tronco curvo. */
+const SPINE_STEPS = 8;
+const SPINE_RADII = Array.from({ length: SPINE_STEPS + 1 }, (_, i) =>
+  Number((TORSO[0] + ((TORSO[1] - TORSO[0]) * i) / SPINE_STEPS).toFixed(3)),
+);
 const HEAD_R = 12.8;
 /** Distanza tra la spalla e il bordo della testa: la testa è staccata dal busto. */
 const HEAD_GAP = 10.5;
@@ -37,9 +42,29 @@ const CUT_PROPS = {
   paintOrder: 'stroke',
 } as const;
 
+/**
+ * Asse del tronco in coordinate SVG. Con `bend` = 0 sono i due estremi. Altrimenti è una
+ * parabola che passa a `bend` unità dal centro della retta bacino–spalle.
+ */
+function spineOf(hip: Point, shoulder: Point, bend: number): Point[] {
+  if (bend === 0) return [hip, shoulder];
+  const dx = shoulder[0] - hip[0];
+  const dy = shoulder[1] - hip[1];
+  const len = Math.hypot(dx, dy);
+  // Normale a sinistra del verso bacino → spalle (y del disegno verso il basso).
+  const nx = dy / len;
+  const ny = -dx / len;
+  return SPINE_RADII.map((_, i) => {
+    const u = i / SPINE_STEPS;
+    const off = 4 * u * (1 - u) * bend;
+    return [hip[0] + dx * u + nx * off, hip[1] + dy * u + ny * off];
+  });
+}
+
 /** Punti della figura in coordinate SVG. */
 function bodyAt(clip: AnimationClip, phase: number) {
-  const s = skeleton(poseAt(clip, phase).pose);
+  const { pose } = poseAt(clip, phase);
+  const s = skeleton(pose);
   const w = ([x, y]: Point): Point => [x, -y];
   const hip = w(s.hip);
   const shoulder = w(s.shoulder);
@@ -50,7 +75,7 @@ function bodyAt(clip: AnimationClip, phase: number) {
     shoulder[1] + (c[1] - shoulder[1]) * k,
   ];
   return {
-    torso: [hip, shoulder],
+    torso: spineOf(hip, shoulder, pose.spine ?? 0),
     legN: [hip, w(s.kneeN), w(s.ankleN), w(s.toeN)],
     legF: [hip, w(s.kneeF), w(s.ankleF), w(s.toeF)],
     armN: [shoulder, w(s.elbowN), w(s.wristN)],
@@ -67,15 +92,19 @@ const chain = (pts: Point[], r: readonly number[]): string =>
     .join('');
 
 /**
- * `frameView`, alzato quanto serve alla testa (più grande e più lontana di quella del rig).
+ * `frameView`, alzato quanto serve alla testa (più grande e più lontana di quella del rig)
+ * e al dorso arrotondato.
  * Sui lati e in basso i margini di `frameView` bastano: lo controllano i test su ogni esercizio.
  */
 function bodyView(clip: AnimationClip): ViewBox {
   const v = frameView(clip);
   let top = v.y;
+  const curved = Object.values(clip.poses).some((p) => p.spine);
   for (let i = 0; i < SAMPLES; i++) {
-    const headTop = bodyAt(clip, i / SAMPLES).head[1] - HEAD_R - CUT / 2;
-    top = Math.min(top, Math.floor(headTop));
+    const b = bodyAt(clip, i / SAMPLES);
+    const headTop = b.head[1] - HEAD_R - CUT / 2;
+    const backTop = curved ? Math.min(...b.torso.map((p) => p[1])) - TORSO[1] - CUT / 2 : headTop;
+    top = Math.min(top, Math.floor(headTop), Math.floor(backTop));
   }
   return { x: v.x, y: top, width: v.width, height: v.y + v.height - top };
 }
@@ -122,7 +151,7 @@ export function BodyFigure({
       <path
         data-part="torso"
         data-zone={on('torso') ? 'torso' : undefined}
-        d={chain(b.torso, TORSO)}
+        d={chain(b.torso, b.torso.length > 2 ? SPINE_RADII : TORSO)}
         fill={on('torso') ? 'var(--l-hot)' : 'var(--l-ink)'}
         {...CUT_PROPS}
       />
