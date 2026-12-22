@@ -1,0 +1,23 @@
+/*
+ * I due strati occupano la stessa cella: hanno sempre la stessa misura, quella del
+ * contenitore. Così la frazione piena non dipende da quanto è lungo il contenuto.
+ */
+.level {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  height: 100%;
+}
+
+.level > * {
+  grid-area: 1 / 1;
+  min-height: 0;
+  /* Un figlio con z-index non deve passare sopra il colore. */
+  isolation: isolate;
+}
+
+/* Il secondo selettore è il gemello, nello strato sopra, dell'elemento con il fuoco. */
+.level > .l-empty :focus-visible,
+.level > .l-full [data-l-focus] {
+  outline: 3px solid var(--l-ink);
+  outline-offset: 3px;
+}
