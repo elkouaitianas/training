@@ -2883,14 +2883,14 @@
     "deps": [
       "T-908"
     ],
-    "status": "PR_OPEN",
+    "status": "DONE",
     "owner": "codex-dev-909-a",
     "developer": "codex-dev-909-a",
     "reviewer": "codex-review-909-b",
     "completedBy": "codex-dev-909-a",
-    "integratedBy": null,
+    "integratedBy": "claude-pm",
     "rounds": 1,
-    "updatedAt": "2026-12-22T14:50:05.629Z",
+    "updatedAt": "2026-12-22T16:29:54.541Z",
     "issue": 45,
     "branch": "codex/t-909",
     "commit": "c41715b068e9126496ff236c7f33d8ec52ec43d3",
@@ -2939,6 +2939,14 @@
         "to": "PR_OPEN",
         "commit": "c41715b068e9126496ff236c7f33d8ec52ec43d3",
         "pr": 46
+      },
+      {
+        "at": "2026-12-22T16:29:54.541Z",
+        "agent": "claude-pm",
+        "command": "done",
+        "from": "PR_OPEN",
+        "to": "DONE",
+        "commit": "c41715b068e9126496ff236c7f33d8ec52ec43d3"
       }
     ]
   },
