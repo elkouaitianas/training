@@ -3871,17 +3871,17 @@
     "deps": [
       "T-802"
     ],
-    "status": "IN_PROGRESS",
+    "status": "IN_REVIEW",
     "owner": "claude-dev-920-a",
     "developer": "claude-dev-920-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-22T23:41:59.941Z",
+    "updatedAt": "2026-12-22T23:53:36.606Z",
     "issue": 58,
     "branch": "claude/t-920",
-    "commit": "9494551fede0a2ff75f76f73ea912acebd76666f",
+    "commit": "cd281813f0e0b555d32ecee757f62940be0659aa",
     "pr": null,
     "checkpoint": "Branch di sviluppo unito; controlli statici, unitari e mutazioni verdi; in corso suite E2E completa",
     "reason": null,
@@ -3919,6 +3919,14 @@
         "to": "IN_PROGRESS",
         "commit": "9494551fede0a2ff75f76f73ea912acebd76666f",
         "checkpoint": "Branch di sviluppo unito; controlli statici, unitari e mutazioni verdi; in corso suite E2E completa"
+      },
+      {
+        "at": "2026-12-22T23:53:36.606Z",
+        "agent": "claude-dev-920-a",
+        "command": "review",
+        "from": "IN_PROGRESS",
+        "to": "IN_REVIEW",
+        "commit": "cd281813f0e0b555d32ecee757f62940be0659aa"
       }
     ]
   },
