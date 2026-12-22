@@ -107,6 +107,22 @@ describe('Impostazioni', () => {
     });
   });
 
+  it('REQ-UI-02 / REQ-SET-01: Tema, poi Durante l’allenamento, poi Backup; nessun livello', () => {
+    show();
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
+      'Tema',
+      'Durante l’allenamento',
+      'Backup',
+    ]);
+    const theme = screen.getByRole('group', { name: 'Tema' });
+    expect([...theme.querySelectorAll('button')].map((b) => b.textContent)).toEqual([
+      'Automatico',
+      'Chiaro',
+      'Scuro',
+    ]);
+    expect(screen.queryByText(/livello/i)).toBeNull();
+  });
+
   it('REQ-SET-01: prima della lettura non mostra scelte; Indietro funziona', () => {
     const { onBack } = show({ settings: null });
     expect(screen.queryByRole('switch')).toBeNull();
