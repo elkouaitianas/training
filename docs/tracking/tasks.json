@@ -2476,22 +2476,31 @@
     "deps": [
       "T-901"
     ],
-    "status": "TODO",
-    "owner": null,
-    "developer": null,
+    "status": "CLAIMED",
+    "owner": "claude-dev-906-a",
+    "developer": "claude-dev-906-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": null,
+    "updatedAt": "2026-12-22T13:53:30.063Z",
     "issue": null,
-    "branch": null,
+    "branch": "claude/t-906",
     "commit": null,
     "pr": null,
     "checkpoint": null,
     "reason": null,
     "review": null,
-    "history": []
+    "history": [
+      {
+        "at": "2026-12-22T13:53:30.063Z",
+        "agent": "claude-dev-906-a",
+        "command": "claim",
+        "from": "TODO",
+        "to": "CLAIMED",
+        "branch": "claude/t-906"
+      }
+    ]
   },
   {
     "id": "T-907",
