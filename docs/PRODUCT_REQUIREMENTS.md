@@ -71,7 +71,7 @@ Principio (D-014): durante il workout **solo** le informazioni essenziali, leggi
 
 | ID | Requisito | Priorità | Criteri di accettazione | Dipendenze | Verifica |
 |---|---|---|---|---|---|
-| REQ-RUN-01 | La schermata esercizio mostra solo: numero (ripetizioni o secondi), nome, animazione, fascia di avanzamento, Pausa, Salta, e **in piccolo** giro corrente/totale e tempo trascorso (D-038) | MUST | Nessun testo di istruzioni durante l'esercizio; giro e tempo in colore attenuato, in alto | REQ-ANI-01 | C, R |
+| REQ-RUN-01 | La schermata esercizio mostra solo: numero (ripetizioni o secondi), nome, animazione, campo di colore (REQ-RUN-18), Pausa, Salta, e **in piccolo** giro corrente/totale e tempo trascorso (D-038) | MUST | Nessun testo di istruzioni durante l'esercizio; giro e tempo in colore attenuato, in alto | REQ-ANI-01 | C, R |
 | REQ-RUN-02 | Leggibilità a distanza | MUST | Numero ≥ 18% dell'altezza dello schermo in verticale; nome ≥ 5%; contrasto testo ≥ 7:1, numeri colorati ≥ 6:1, in entrambi i temi | REQ-UI-01 | C, M |
 | REQ-RUN-03 | Esercizio a ripetizioni: avanza da solo dopo il tempo stimato; un tocco ovunque (fuori dai pulsanti) lo chiude prima (D-016) | MUST | Avanzamento al secondo previsto ± 100 ms; il tocco passa subito alla fase successiva | REQ-WK-05 | U, E |
 | REQ-RUN-04 | Esercizio a tempo: conto alla rovescia, avanzamento automatico allo zero | MUST | ± 100 ms rispetto all'orologio di sistema | — | U |
