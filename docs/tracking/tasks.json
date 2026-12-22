@@ -2574,14 +2574,14 @@
     "role": "CORE",
     "milestone": "M9",
     "deps": [],
-    "status": "APPROVED",
+    "status": "DONE",
     "owner": "claude-dev-915-a",
     "developer": "claude-dev-915-a",
     "reviewer": "claude-review-915-a",
     "completedBy": "claude-dev-915-a",
-    "integratedBy": null,
+    "integratedBy": "claude-pm",
     "rounds": 1,
-    "updatedAt": "2026-12-22T10:39:13.314Z",
+    "updatedAt": "2026-12-22T10:47:15.370Z",
     "issue": 33,
     "branch": "claude/t-915",
     "commit": "830daaf71d4f6ca089cd698bc050aa14986b66ac",
@@ -2629,6 +2629,14 @@
         "to": "APPROVED",
         "commit": "830daaf71d4f6ca089cd698bc050aa14986b66ac",
         "review": "docs/reviews/T-915-r1.md"
+      },
+      {
+        "at": "2026-12-22T10:47:15.370Z",
+        "agent": "claude-pm",
+        "command": "done",
+        "from": "APPROVED",
+        "to": "DONE",
+        "commit": "830daaf71d4f6ca089cd698bc050aa14986b66ac"
       }
     ]
   }
