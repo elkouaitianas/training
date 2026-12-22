@@ -3243,7 +3243,7 @@
     "integratedBy": null,
     "rounds": 0,
     "updatedAt": "2026-12-22T18:52:11.628Z",
-    "issue": null,
+    "issue": 52,
     "branch": "claude/t-913",
     "commit": null,
     "pr": null,
