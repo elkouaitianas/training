@@ -26,7 +26,7 @@ Solo l'Opus PM aggiorna questo file, dopo ogni review approvata.
 | REQ-EX-01 | T-101, T-702 | U | `exercises.test.ts` | APPROVATO (T-101, T-702) |
 | REQ-EX-02 | T-701, T-702 | R | revisione dei contenuti | APPROVATO (T-701, T-702; revisione visiva T-702-r1/r2) |
 | REQ-EX-03 | T-702 | U | `exercises.test.ts` | APPROVATO (T-702) |
-| REQ-EX-04 | T-701, T-702, T-703 | U | `exercises.test.ts`, `workouts.test.ts` | APPROVATO (T-701, T-702, T-703) |
+| REQ-EX-04 | T-701, T-702, T-703, T-910, T-911, T-912 | U | `exercises.test.ts`, `workouts.test.ts` | APPROVATO (T-701, T-702, T-703) · v1.3 APPROVATO (T-910, T-911, T-912) |
 | REQ-EX-05 | T-101, T-702, T-704 | U, M | `exercises.test.ts` | IN SVILUPPO (T-101, T-702 APPROVATI; M in T-704) |
 | REQ-PRE-01 | T-503 | C, E | `PreWorkout.test.tsx` | APPROVATO (T-503) · v1.3 PARZIALE (T-905 fatto, manca T-913) |
 | REQ-PRE-02 | T-503 | C, E | `PreWorkout.test.tsx`, `prestart.spec.ts` | APPROVATO (T-503) · v1.3 PARZIALE (T-905 fatto, manca T-913) |
@@ -83,5 +83,5 @@ Requisiti futuri (LATER-01…07): nessun task in questa versione.
 
 | ID | Task | Verifica | Test | Stato |
 |---|---|---|---|---|
-| REQ-LEV-01 | T-908, T-909, T-912, T-913 | U, E | `levels.test.ts`, `settingsRepo.test.ts` | IN SVILUPPO (T-908, T-909 APPROVATI) |
+| REQ-LEV-01 | T-908, T-909, T-912, T-913 | U, E | `levels.test.ts`, `settingsRepo.test.ts`, `workouts.test.ts` | IN SVILUPPO (T-908, T-909, T-912 APPROVATI) |
 | REQ-LEV-02 | T-908, T-909, T-913 | U, C, E | `levels.test.ts`, `settingsRepo.test.ts` | IN SVILUPPO (T-908, T-909 APPROVATI) |
