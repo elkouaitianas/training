@@ -58,7 +58,7 @@ export function Sheet({
   onClosing,
   onClosed,
   title,
-  closable = false,
+  closable,
   children,
 }: SheetProps & {
   title: string;

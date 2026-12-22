@@ -498,7 +498,7 @@ describe('App', () => {
     expect(screen.getByRole('button', { name: 'Livello: Avanzato' })).toBeInTheDocument();
   });
 
-  it('REQ-LEV-01: il livello scelto dalla Home vale in elenco e dettagli, e resta', async () => {
+  it('REQ-LEV-01 / REQ-HOME-04: il livello scelto dalla Home vale in elenco e dettagli, e resta', async () => {
     await real();
     openList();
     const before = rowTimes();
@@ -526,7 +526,9 @@ describe('App', () => {
     expect(document.querySelector('dialog')!.open).toBe(false);
     expect(window.history.state).not.toHaveProperty('sheet');
     expect(document.querySelector('main.prestart')).not.toBeNull();
+    expect(document.querySelector('.pre-list')).not.toHaveTextContent('avanzato');
     await pickLevel('Avanzato');
+    expect(document.querySelector('.pre-list')).toHaveTextContent('avanzato');
     expect((await stored()).level).toBe('avanzato');
     expect(document.querySelector('.pre-sum span')!.textContent).toBe(rounds);
   });
@@ -535,11 +537,17 @@ describe('App', () => {
     await real();
     click('5 minuti in più');
     click('5 minuti in più');
+    const name = document.querySelector('.l-empty .home-proposal h2')!.textContent!;
     click('Vedi esercizi');
     const summary = () => document.querySelector('.pre-sum span')!.textContent;
     const rounds = summary();
     await pickLevel('Avanzato');
     expect(summary()).toBe(rounds);
+    // Sono quelli dei minuti, non quelli del workout nell'elenco.
+    await androidBack();
+    openList();
+    click(new RegExp(`^ ?${name} `));
+    expect(summary()).not.toBe(rounds);
   });
 
   it('REQ-LEV-02: la variante scelta nei dettagli si salva e cambia la proposta', async () => {

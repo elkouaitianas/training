@@ -682,4 +682,12 @@ describe('HomeScreen: livello', () => {
     press('Livello: Principiante');
     expect(screen.getByRole('dialog', { name: 'Livello generale' })).toBe(dialog());
   });
+
+  it('REQ-LEV-01: le barre piene dicono il livello', () => {
+    show();
+    const bars = () =>
+      [...level().querySelectorAll('rect')].map((bar) => bar.getAttribute('opacity'));
+    expect(level()).toHaveTextContent('Principiante');
+    expect(bars()).toEqual(['1', '0.35', '0.35']);
+  });
 });

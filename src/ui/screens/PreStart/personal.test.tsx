@@ -229,12 +229,24 @@ describe('Dettagli: varianti (REQ-LEV-02, REQ-PRE-02)', () => {
     press(/^Più difficile/);
     expect(rows()[1]).toContain('10 volte');
     expect(rows()[2]).toContain('7 volte');
+    // Un'altra modifica non cancella la quantità messa da parte.
+    press('Giri: più');
     press(/^Più facile/);
     expect(rows()[1]).toContain('25 s');
     // Stessa misura: la quantità cambiata a mano resta nell'esercizio sostituito.
     openRow(0);
     press(/^Più difficile/);
     expect(rows()[0]).toContain('Squat del gambero 11 volte');
+  });
+
+  it('D-076: la scelta di una variante toglie l’avviso', () => {
+    show();
+    openRow(0);
+    press('Volte: più');
+    level('Intermedio');
+    expect(notice()).not.toBe('');
+    press(/^Più difficile/);
+    expect(notice()).toBe('');
   });
 
   it('REQ-LEV-02: una variante già nel blocco resta visibile, non agisce e dice perché', () => {
