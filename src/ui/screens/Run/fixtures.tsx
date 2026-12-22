@@ -1,11 +1,12 @@
 /* Pagine di prova per Playwright (`?fixture=<nome>`). Non fanno parte dell'app. */
-import { useReducer } from 'react';
+import { useEffect, useReducer, useState } from 'react';
 import { compile, type Segment } from '../../../domain/compiler';
 import { createEngine } from '../../../domain/engine';
 import { createFeedback } from '../../../feedback';
 import type { AnimationClip, Exercise, Pose, Workout } from '../../../domain/model/types';
 import type { RunnerSnapshot } from '../../../runner';
 import { createHistoryRepo, DEFAULT_SETTINGS, openDatabase } from '../../../storage';
+import { Level } from '../../components';
 import { PauseScreen } from '../Pause';
 import { PreStartFlow } from '../PreStart';
 import { SummaryScreen } from '../Summary';
@@ -221,7 +222,70 @@ function SessionPage() {
   );
 }
 
+/**
+ * "Il livello" (`?fixture=level&value=0.5&tone=rest`). Con `&animate` il valore cambia a ogni
+ * fotogramma: serve per misurare la fluidità.
+ */
+function LevelPage() {
+  const query = new URLSearchParams(location.search);
+  const animate = query.has('animate');
+  const [value, setValue] = useState(Number(query.get('value') ?? 0.5));
+  const [clicks, click] = useReducer((n: number) => n + 1, 0);
+
+  useEffect(() => {
+    if (!animate) return;
+    let frame = requestAnimationFrame(function step(time) {
+      setValue((time / 4000) % 1);
+      frame = requestAnimationFrame(step);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [animate]);
+
+  const button = { minWidth: 96, minHeight: 56, border: 0, borderRadius: 14, font: 'inherit' };
+  return (
+    <div style={{ position: 'fixed', inset: 0 }}>
+      <Level value={value} tone={query.get('tone') === 'rest' ? 'rest' : 'work'}>
+        <div
+          style={{
+            height: '100%',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            padding: 16,
+            boxSizing: 'border-box',
+          }}
+        >
+          <strong style={{ fontSize: 'min(40vw, 28dvh)', fontWeight: 800, lineHeight: 0.85 }}>
+            12
+          </strong>
+          <span style={{ fontSize: 28, fontWeight: 750 }}>Flessioni</span>
+          <svg viewBox="0 0 100 60" style={{ flex: 1, minHeight: 0, width: '100%' }} aria-hidden>
+            <path d="M10 50 50 30 90 50" fill="none" stroke="var(--l-far)" strokeWidth="6" />
+            <path d="M15 45 55 20 85 45" fill="none" stroke="currentColor" strokeWidth="6" />
+            <circle cx="55" cy="20" r="6" fill="var(--l-hot)" />
+          </svg>
+          <div style={{ display: 'flex', gap: 24 }}>
+            <button
+              type="button"
+              onClick={click}
+              style={{ ...button, background: 'var(--l-act)', color: 'var(--l-on)' }}
+            >
+              Pausa
+            </button>
+            <button type="button" style={{ ...button, background: 'none', color: 'inherit' }}>
+              Salta
+            </button>
+          </div>
+          <output>Tocchi: {clicks}</output>
+        </div>
+      </Level>
+    </div>
+  );
+}
+
 export function FixturePage({ name }: { name: string }) {
+  if (name === 'level') return <LevelPage />;
   if (name === 'session') return <SessionPage />;
   if (name === 'pause') {
     // La conferma di "Termina" si apre con il pulsante, come nell'app.
