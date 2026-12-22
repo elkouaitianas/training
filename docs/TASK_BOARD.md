@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-22 15:25 UTC · **37/48 integrati** · 2 disponibili · 0 inattivi
+Aggiornamento del 2026-12-22 15:27 UTC · **37/49 integrati** · 2 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -43,9 +43,9 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M7 · T-703 | [#23](https://github.com/elkouaitianas/training/issues/23) | DONE | claude-dev-703-a | T-702 | CORE · 12 workout |
 | M7 · T-704 | — | TODO | — | T-702 | Tu · Ascolto dei nomi parlati sul telefono |
 | M8 · T-801 | [#28](https://github.com/elkouaitianas/training/issues/28) | DONE | claude-dev-801-a | T-502 | CORE · PWA&#58; manifest, icone, service worker, offline |
-| M8 · T-802 | — | TODO | — | T-001, T-002, T-101, T-102, T-103, T-104, T-105, T-201, T-202, T-203, T-301, T-302, T-401, T-402, T-403, T-404, T-405, T-501, T-502, T-503, T-504, T-505, T-506, T-601, T-602, T-701, T-702, T-703, T-704, T-801, T-901, T-902, T-903, T-904, T-905, T-906, T-907, T-908, T-909, T-910, T-911, T-912, T-913, T-914, T-915 | TEST · Suite E2E completa, viewport, visivi, accessibilità di base |
+| M8 · T-802 | — | TODO | — | T-001, T-002, T-101, T-102, T-103, T-104, T-105, T-201, T-202, T-203, T-301, T-302, T-401, T-402, T-403, T-404, T-405, T-501, T-502, T-503, T-504, T-505, T-506, T-601, T-602, T-701, T-702, T-703, T-704, T-801, T-901, T-902, T-903, T-904, T-905, T-906, T-907, T-908, T-909, T-910, T-911, T-912, T-913, T-914, T-915, T-916 | TEST · Suite E2E completa, viewport, visivi, accessibilità di base |
 | M8 · T-803 | — | TODO | — | T-801 | Tu + Opus · Checklist manuale su Android |
-| M8 · T-804 | — | TODO | — | T-001, T-002, T-101, T-102, T-103, T-104, T-105, T-201, T-202, T-203, T-301, T-302, T-401, T-402, T-403, T-404, T-405, T-501, T-502, T-503, T-504, T-505, T-506, T-601, T-602, T-701, T-702, T-703, T-704, T-801, T-802, T-803, T-901, T-902, T-903, T-904, T-905, T-906, T-907, T-908, T-909, T-910, T-911, T-912, T-913, T-914, T-915 | REVIEWER · Validazione finale |
+| M8 · T-804 | — | TODO | — | T-001, T-002, T-101, T-102, T-103, T-104, T-105, T-201, T-202, T-203, T-301, T-302, T-401, T-402, T-403, T-404, T-405, T-501, T-502, T-503, T-504, T-505, T-506, T-601, T-602, T-701, T-702, T-703, T-704, T-801, T-802, T-803, T-901, T-902, T-903, T-904, T-905, T-906, T-907, T-908, T-909, T-910, T-911, T-912, T-913, T-914, T-915, T-916 | REVIEWER · Validazione finale |
 | M9 · T-901 | [#30](https://github.com/elkouaitianas/training/issues/30) | DONE | claude-dev-901-a | — | UI · Token blu, carattere e componente Livello |
 | M9 · T-902 | [#31](https://github.com/elkouaitianas/training/issues/31) | DONE | claude-dev-902-a | — | ANIM · Figura a capsule con zona accesa |
 | M9 · T-903 | [#36](https://github.com/elkouaitianas/training/issues/36) | DONE | claude-dev-903-a | T-901, T-902 | UI · Nuova grafica&#58; allenamento, pausa, riepilogo |
@@ -57,10 +57,11 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M9 · T-909 | [#45](https://github.com/elkouaitianas/training/issues/45) | PR_OPEN | codex-dev-909-a | T-908 | CORE · Salvataggio e backup di livello e scelte |
 | M9 · T-910 | [#40](https://github.com/elkouaitianas/training/issues/40) | PR_OPEN | codex-dev-910-a | T-902, T-908 | ANIM · Esercizi nuovi, gruppo 1&#58; forza |
 | M9 · T-911 | [#41](https://github.com/elkouaitianas/training/issues/41) | PR_OPEN | codex-dev-911-a | T-902, T-908 | ANIM · Esercizi nuovi, gruppo 2&#58; core, cardio, mobilità |
-| M9 · T-912 | — | TODO | — | T-910, T-911 | CORE · 12 allenamenti ai tre livelli |
+| M9 · T-912 | — | TODO | — | T-910, T-911, T-916 | CORE · 12 allenamenti ai tre livelli |
 | M9 · T-913 | — | TODO | — | T-904, T-905, T-906, T-909 | UI · Livello e varianti nelle schermate |
 | M9 · T-914 | — | TODO | — | T-910, T-911 | Tu · Ascolto dei nomi nuovi sul telefono |
 | M9 · T-915 | [#33](https://github.com/elkouaitianas/training/issues/33) | DONE | claude-dev-915-a | — | CORE · Conto iniziale di 10 s e niente schermo intero nell'app installata |
+| M9 · T-916 | — | TODO | — | T-910, T-911 | ANIM · Correzione animazioni&#58; Burpee, Bruco, Gatto e mucca |
 
 ## Consegne
 
