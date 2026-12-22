@@ -2483,12 +2483,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-22T13:53:32.615Z",
+    "updatedAt": "2026-12-22T13:56:55.916Z",
     "issue": 39,
     "branch": "claude/t-906",
     "commit": null,
     "pr": null,
-    "checkpoint": null,
+    "checkpoint": "UI Storico/Impostazioni e TopBar fatte, unit verdi; in corso E2E e screenshot",
     "reason": null,
     "review": null,
     "history": [
@@ -2506,6 +2506,14 @@
         "command": "start",
         "from": "CLAIMED",
         "to": "IN_PROGRESS"
+      },
+      {
+        "at": "2026-12-22T13:56:55.916Z",
+        "agent": "claude-dev-906-a",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "checkpoint": "UI Storico/Impostazioni e TopBar fatte, unit verdi; in corso E2E e screenshot"
       }
     ]
   },
