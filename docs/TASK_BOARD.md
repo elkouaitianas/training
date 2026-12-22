@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-22 19:40 UTC · **45/51 integrati** · 3 disponibili · 0 inattivi
+Aggiornamento del 2026-12-22 19:56 UTC · **45/51 integrati** · 3 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -111,7 +111,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-910 | codex-dev-910-a | codex-dev-910-a | codex-review-910-b | 1 | 0 | codex-dev-910-a | claude-pm | [#42](https://github.com/elkouaitianas/training/pull/42) | 2026-12-22 16:29 |
 | T-911 | codex-dev-911-a | codex-dev-911-a | codex-review-911-b | 1 | 0 | codex-dev-911-a | claude-pm | [#43](https://github.com/elkouaitianas/training/pull/43) | 2026-12-22 16:30 |
 | T-912 | claude-dev-912-a | claude-dev-912-a | claude-review-912-a | 2 | 1 | claude-dev-912-a | claude-pm | — | 2026-12-22 18:38 |
-| T-913 | claude-dev-913-a | claude-dev-913-a | — | 1 | 0 | — | — | — | 2026-12-22 19:40 |
+| T-913 | claude-dev-913-a | claude-dev-913-a | — | 1 | 0 | — | — | — | 2026-12-22 19:56 |
 | T-915 | claude-dev-915-a | claude-dev-915-a | claude-review-915-a | 1 | 0 | claude-dev-915-a | claude-pm | — | 2026-12-22 10:47 |
 | T-916 | claude-dev-916-a | claude-dev-916-a | claude-review-916-a | 1 | 0 | claude-dev-916-a | claude-pm | — | 2026-12-22 17:47 |
 | T-917 | claude-dev-917-a | claude-dev-917-a | claude-review-917-a | 1 | 0 | claude-dev-917-a | claude-pm | — | 2026-12-22 18:52 |
@@ -162,7 +162,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-910 | codex/t-910 | — | — |
 | T-911 | codex/t-911 | — | — |
 | T-912 | claude/t-912 | Correzioni r1 nel commit locale 313c25375b0c755d443ed7b05a7d876633d3f89d, pronto per la consegna | — |
-| T-913 | claude/t-913 | Consegna pronta&#58; 6e0334d, tutti i controlli verdi | Osservazioni r1&#58; avvio se il database non risponde, numero della Home in orizzontale, pulizia |
+| T-913 | claude/t-913 | Ritocchi r1 pronti&#58; 5501acb, controlli verdi | Osservazioni r1&#58; avvio se il database non risponde, numero della Home in orizzontale, pulizia |
 | T-915 | claude/t-915 | Codice e unit verdi; E2E in corso | — |
 | T-916 | claude/t-916 | Commit locale pronto ab95fe2&#58; suite, build ed E2E verdi; in attesa di revisione | — |
 | T-917 | claude/t-917 | E2E completo in corso; restano report e commit | — |

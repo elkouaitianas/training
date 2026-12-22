@@ -3242,12 +3242,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 1,
-    "updatedAt": "2026-12-22T19:40:57.127Z",
+    "updatedAt": "2026-12-22T19:56:58.373Z",
     "issue": 52,
     "branch": "claude/t-913",
     "commit": "6e0334d16f9005b59560d49c35faf7959d94776b",
     "pr": null,
-    "checkpoint": "Consegna pronta: 6e0334d, tutti i controlli verdi",
+    "checkpoint": "Ritocchi r1 pronti: 5501acb, controlli verdi",
     "reason": "Osservazioni r1: avvio se il database non risponde, numero della Home in orizzontale, pulizia",
     "review": null,
     "history": [
@@ -3307,6 +3307,15 @@
         "reason": "Osservazioni r1: avvio se il database non risponde, numero della Home in orizzontale, pulizia",
         "to": "IN_PROGRESS",
         "commit": "6e0334d16f9005b59560d49c35faf7959d94776b"
+      },
+      {
+        "at": "2026-12-22T19:56:58.373Z",
+        "agent": "claude-dev-913-a",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "commit": "6e0334d16f9005b59560d49c35faf7959d94776b",
+        "checkpoint": "Ritocchi r1 pronti: 5501acb, controlli verdi"
       }
     ]
   },
