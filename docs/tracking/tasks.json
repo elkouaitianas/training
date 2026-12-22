@@ -3707,12 +3707,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-22T20:22:42.598Z",
+    "updatedAt": "2026-12-22T20:38:00.081Z",
     "issue": 54,
     "branch": "claude/t-919",
-    "commit": null,
+    "commit": "9d1bbd83058f042daee9ebfcf793aa871287c739",
     "pr": null,
-    "checkpoint": null,
+    "checkpoint": "Codice e test pronti; params.test.ts (non ammesso) ha 2 test della regola vecchia; verifiche in corso",
     "reason": null,
     "review": null,
     "history": [
@@ -3730,6 +3730,15 @@
         "command": "start",
         "from": "CLAIMED",
         "to": "IN_PROGRESS"
+      },
+      {
+        "at": "2026-12-22T20:38:00.081Z",
+        "agent": "claude-dev-919-a",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "commit": "9d1bbd83058f042daee9ebfcf793aa871287c739",
+        "checkpoint": "Codice e test pronti; params.test.ts (non ammesso) ha 2 test della regola vecchia; verifiche in corso"
       }
     ]
   }

@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-22 20:24 UTC · **46/52 integrati** · 3 disponibili · 0 inattivi
+Aggiornamento del 2026-12-22 20:38 UTC · **46/52 integrati** · 3 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -117,7 +117,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-916 | claude-dev-916-a | claude-dev-916-a | claude-review-916-a | 1 | 0 | claude-dev-916-a | claude-pm | — | 2026-12-22 17:47 |
 | T-917 | claude-dev-917-a | claude-dev-917-a | claude-review-917-a | 1 | 0 | claude-dev-917-a | claude-pm | — | 2026-12-22 18:52 |
 | T-918 | claude-pm | claude-pm | claude-review-918-a | 1 | 0 | claude-pm | claude-pm | — | 2026-12-22 16:11 |
-| T-919 | claude-dev-919-a | claude-dev-919-a | — | — | 0 | — | — | — | 2026-12-22 20:22 |
+| T-919 | claude-dev-919-a | claude-dev-919-a | — | — | 0 | — | — | — | 2026-12-22 20:38 |
 
 ## Passaggi di consegne
 
@@ -169,7 +169,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-916 | claude/t-916 | Commit locale pronto ab95fe2&#58; suite, build ed E2E verdi; in attesa di revisione | — |
 | T-917 | claude/t-917 | E2E completo in corso; restano report e commit | — |
 | T-918 | claude/t-918 | — | — |
-| T-919 | claude/t-919 | — | — |
+| T-919 | claude/t-919 | Codice e test pronti; params.test.ts (non ammesso) ha 2 test della regola vecchia; verifiche in corso | — |
 
 ## Attività per agente
 
