@@ -872,21 +872,21 @@
       "T-403",
       "T-404"
     ],
-    "status": "IN_REVIEW",
+    "status": "IN_PROGRESS",
     "owner": "claude-dev-405-a",
     "developer": "claude-dev-405-a",
-    "reviewer": null,
+    "reviewer": "claude-review-405-a",
     "completedBy": null,
     "integratedBy": null,
-    "rounds": 0,
-    "updatedAt": "2026-12-21T23:15:30.144Z",
+    "rounds": 1,
+    "updatedAt": "2026-12-22T00:01:31.106Z",
     "issue": 20,
     "branch": "claude/t-405",
     "commit": "66ba0b0d50bf045ced0b9335d3c1a133d07aa1a7",
     "pr": null,
     "checkpoint": null,
-    "reason": null,
-    "review": null,
+    "reason": "Mancano E2E per RUN-03, RUN-05 completo e startedAt di HIST-01",
+    "review": "docs/reviews/T-405-r1.md",
     "history": [
       {
         "at": "2026-12-21T22:42:16.314Z",
@@ -910,8 +910,19 @@
         "from": "IN_PROGRESS",
         "to": "IN_REVIEW",
         "commit": "66ba0b0d50bf045ced0b9335d3c1a133d07aa1a7"
+      },
+      {
+        "at": "2026-12-22T00:01:31.106Z",
+        "agent": "claude-review-405-a",
+        "command": "reject",
+        "from": "IN_REVIEW",
+        "reason": "Mancano E2E per RUN-03, RUN-05 completo e startedAt di HIST-01",
+        "to": "IN_PROGRESS",
+        "commit": "66ba0b0d50bf045ced0b9335d3c1a133d07aa1a7",
+        "review": "docs/reviews/T-405-r1.md"
       }
-    ]
+    ],
+    "rejections": 1
   },
   {
     "id": "T-501",
