@@ -2800,7 +2800,7 @@
     "integratedBy": null,
     "rounds": 0,
     "updatedAt": "2026-12-22T14:44:19.698Z",
-    "issue": null,
+    "issue": 45,
     "branch": "codex/t-909",
     "commit": null,
     "pr": null,
