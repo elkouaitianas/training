@@ -2319,14 +2319,14 @@
       "T-901",
       "T-902"
     ],
-    "status": "APPROVED",
+    "status": "DONE",
     "owner": "claude-dev-904-a",
     "developer": "claude-dev-904-a",
     "reviewer": "claude-review-904-a",
     "completedBy": "claude-dev-904-a",
-    "integratedBy": null,
+    "integratedBy": "claude-pm",
     "rounds": 1,
-    "updatedAt": "2026-12-22T12:47:18.571Z",
+    "updatedAt": "2026-12-22T12:47:24.074Z",
     "issue": 37,
     "branch": "claude/t-904",
     "commit": "617142a39594bd1e88d7cf00a4adc3b013aff9e1",
@@ -2398,6 +2398,14 @@
         "to": "APPROVED",
         "commit": "617142a39594bd1e88d7cf00a4adc3b013aff9e1",
         "review": "docs/reviews/T-904-r1.md"
+      },
+      {
+        "at": "2026-12-22T12:47:24.074Z",
+        "agent": "claude-pm",
+        "command": "done",
+        "from": "APPROVED",
+        "to": "DONE",
+        "commit": "617142a39594bd1e88d7cf00a4adc3b013aff9e1"
       }
     ]
   },
