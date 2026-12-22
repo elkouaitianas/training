@@ -264,6 +264,7 @@ describe('REQ-LEV-01: cambio di misura', () => {
   it.each([
     [10, 3, 30],
     [9, 2.5, 25], // 22,5 → 25
+    [25, 2.3, 60], // 57,5 s anche se 25 × 2,3 in virgola mobile è inferiore
     [7, 3, 20], // 21 → 20
     [23, 1, 25], // 23 → 25
     [2, 2, 10], // minimo 10
@@ -277,6 +278,7 @@ describe('REQ-LEV-01: cambio di misura', () => {
   // secondi, ritmo della variante, ripetizioni per ciclo, ripetizioni attese
   it.each([
     [30, 3, 1, 10],
+    [25, 2.5, 2, 10],
     [30, 4, 1, 8], // 7,5 → 8
     [29, 4, 1, 7], // 7,25 → 7
     [5, 10, 1, 1], // 0,5 → 1

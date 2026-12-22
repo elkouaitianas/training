@@ -32,6 +32,30 @@ const PLAN: Row[] = [
   ['ponte-su-una-gamba', 'Ponte su una gamba', 'Ponte su una gamba', 3, 'I', true],
   ['sollevamenti-sui-polpacci', 'Sollevamenti sui polpacci', 'Polpacci', 2, 'B', false],
   ['squat-con-salto', 'Squat con salto', 'Scuòt con salto', 3, 'A', false],
+  [
+    'flessioni-lente-in-discesa',
+    'Flessioni lente in discesa',
+    'Flessioni lente in discesa',
+    7,
+    'B',
+    true,
+  ],
+  [
+    'flessioni-in-avanti',
+    'Flessioni in avanti (pseudo planche)',
+    'Flessioni in avanti',
+    3,
+    'A',
+    false,
+  ],
+  ['nuoto-da-proni', 'Nuoto da proni', 'Nuoto da proni', 1, 'I', true],
+  ['plank-inverso', 'Plank inverso', 'Plènk inverso', 4, 'I', true],
+  ['affondi-sul-posto', 'Affondi sul posto (split squat)', 'Affondi sul posto', 4, 'B', false],
+  ['affondi-saltati', 'Affondi saltati', 'Affondi saltati', 2, 'A', false],
+  ['squat-del-gambero', 'Squat del gambero', 'Scuòt del gambero', 4, 'A', true],
+  ['stacco-su-una-gamba', 'Stacco su una gamba', 'Stacco su una gamba', 4, 'I', false],
+  ['camminata-dei-talloni', 'Camminata dei talloni', 'Camminata dei talloni', 8, 'I', true],
+  ['polpacci-su-una-gamba', 'Polpacci su una gamba', 'Polpacci su una gamba', 3, 'I', false],
   ['plank', 'Plank', 'Plènk', 4, 'B', true],
   ['crunch', 'Crunch', 'Crànch', 2, 'B', true],
   ['sollevamento-gambe', 'Sollevamento gambe', 'Sollevamento gambe', 3, 'I', true],
@@ -60,7 +84,18 @@ const PLAN: Row[] = [
 const LEVEL = { B: 'principiante', I: 'intermedio', A: 'avanzato' } as const;
 const PER_SIDE = ['affondi', 'ponte-su-una-gamba', 'dead-bug', 'bicicletta', 'affondo-basso'];
 /** Clip a due ripetizioni per ciclo: lati, più le corse a gambe alterne (prototipo). */
-const TWO_REPS = [...PER_SIDE, 'skip-alto', 'calciata-ai-glutei', 'scalatore'];
+const TWO_REPS = [
+  ...PER_SIDE,
+  'skip-alto',
+  'calciata-ai-glutei',
+  'scalatore',
+  'nuoto-da-proni',
+  'affondi-sul-posto',
+  'affondi-saltati',
+  'squat-del-gambero',
+  'stacco-su-una-gamba',
+  'polpacci-su-una-gamba',
+];
 
 type Point = keyof Skeleton;
 const FEET: Point[] = ['ankleN', 'ankleF', 'toeN', 'toeF'];
@@ -84,6 +119,16 @@ const SUPPORT: Record<string, { fixed: Point[]; contacts: number }> = {
   'ponte-su-una-gamba': { fixed: [...ELBOWS, ...HANDS], contacts: 24 },
   'sollevamenti-sui-polpacci': { fixed: TOES, contacts: 4 },
   'squat-con-salto': { fixed: [], contacts: 8 },
+  'flessioni-lente-in-discesa': { fixed: [...HANDS, ...TOES], contacts: 32 },
+  'flessioni-in-avanti': { fixed: [...HANDS, ...TOES], contacts: 8 },
+  'nuoto-da-proni': { fixed: [], contacts: 0 },
+  'plank-inverso': { fixed: [...HANDS, 'ankleN', 'ankleF'], contacts: 8 },
+  'affondi-sul-posto': { fixed: [], contacts: 28 },
+  'affondi-saltati': { fixed: [], contacts: 12 },
+  'squat-del-gambero': { fixed: [], contacts: 8 },
+  'stacco-su-una-gamba': { fixed: [], contacts: 16 },
+  'camminata-dei-talloni': { fixed: [...HANDS, ...ELBOWS], contacts: 80 },
+  'polpacci-su-una-gamba': { fixed: [], contacts: 12 },
   plank: { fixed: [...ELBOWS, ...HANDS, ...TOES], contacts: 12 },
   crunch: { fixed: FEET, contacts: 8 },
   'sollevamento-gambe': { fixed: [...ELBOWS, ...HANDS], contacts: 8 },
@@ -183,7 +228,7 @@ function supportRuns(clip: AnimationClip): { contacts: number; drift: number; wo
 }
 
 describe('catalogo (REQ-EX-01…05)', () => {
-  it('REQ-EX-04, REQ-EX-05: i 27 esercizi (con i nomi parlati) coincidono con il piano, in ordine', () => {
+  it('REQ-EX-04, REQ-EX-05: gli esercizi (con i nomi parlati) coincidono con il piano, in ordine', () => {
     const actual = EXERCISES.map((e) => [
       e.id,
       e.name,
@@ -201,8 +246,8 @@ describe('catalogo (REQ-EX-01…05)', () => {
       mat ? 'tappetino' : 'nessuna',
     ]);
     expect(actual).toEqual(expected);
-    expect(EXERCISES).toHaveLength(27);
-    expect(new Set(EXERCISES.map((e) => e.id)).size).toBe(27);
+    expect(EXERCISES).toHaveLength(PLAN.length);
+    expect(new Set(EXERCISES.map((e) => e.id)).size).toBe(PLAN.length);
   });
 
   it('REQ-EX-01: ogni esercizio supera validate senza errori', () => {
@@ -237,24 +282,80 @@ describe('catalogo (REQ-EX-01…05)', () => {
     expect(actual.sort()).toEqual(expected);
   });
 
-  it('REQ-LEV-02: sono collegate solo le tre scale di T-908, nei due versi', () => {
+  it('REQ-LEV-02: sono collegate solo le scale previste, nei due versi', () => {
     const links = EXERCISES.flatMap((e) => [
       ...(e.easierId === undefined ? [] : [`${e.id} easier ${e.easierId}`]),
       ...(e.harderId === undefined ? [] : [`${e.id} harder ${e.harderId}`]),
     ]);
-    expect(links.sort()).toEqual([
-      'flessioni easier flessioni-sulle-ginocchia',
-      'flessioni-sulle-ginocchia harder flessioni',
-      'ponte-glutei harder ponte-su-una-gamba',
-      'ponte-su-una-gamba easier ponte-glutei',
-      'squat harder squat-con-salto',
-      'squat-con-salto easier squat',
-    ]);
+    // Le due PR arrivano separatamente. PLAN verifica anche la presenza di ogni gruppo.
+    const forza = exerciseById('flessioni-lente-in-discesa')
+      ? [
+          'flessioni-sulle-ginocchia harder flessioni-lente-in-discesa',
+          'flessioni-lente-in-discesa easier flessioni-sulle-ginocchia',
+          'flessioni-lente-in-discesa harder flessioni',
+          'flessioni easier flessioni-lente-in-discesa',
+          'flessioni harder flessioni-in-avanti',
+          'flessioni-in-avanti easier flessioni',
+          'superman harder nuoto-da-proni',
+          'nuoto-da-proni easier superman',
+          'squat harder squat-del-gambero',
+          'squat-del-gambero easier squat',
+          'squat-del-gambero harder squat-con-salto',
+          'squat-con-salto easier squat-del-gambero',
+          'affondi-sul-posto harder affondi',
+          'affondi easier affondi-sul-posto',
+          'affondi harder affondi-saltati',
+          'affondi-saltati easier affondi',
+          'ponte-glutei harder camminata-dei-talloni',
+          'camminata-dei-talloni easier ponte-glutei',
+          'camminata-dei-talloni harder ponte-su-una-gamba',
+          'ponte-su-una-gamba easier camminata-dei-talloni',
+          'sollevamenti-sui-polpacci harder polpacci-su-una-gamba',
+          'polpacci-su-una-gamba easier sollevamenti-sui-polpacci',
+        ]
+      : [
+          'flessioni easier flessioni-sulle-ginocchia',
+          'flessioni-sulle-ginocchia harder flessioni',
+          'ponte-glutei harder ponte-su-una-gamba',
+          'ponte-su-una-gamba easier ponte-glutei',
+          'squat harder squat-con-salto',
+          'squat-con-salto easier squat',
+        ];
+    const altri = exerciseById('bird-dog')
+      ? [
+          'plank harder plank-tocco-spalle',
+          'plank-tocco-spalle easier plank',
+          'barchetta-raccolta harder barchetta',
+          'barchetta easier barchetta-raccolta',
+          'crunch harder v-up-raccolto',
+          'v-up-raccolto easier crunch',
+          'v-up-raccolto harder v-up',
+          'v-up easier v-up-raccolto',
+          'marcia-ginocchia-alte harder skip-alto',
+          'skip-alto easier marcia-ginocchia-alte',
+          'scalatore-a-passi harder scalatore',
+          'scalatore easier scalatore-a-passi',
+          'burpee-a-passi harder burpee',
+          'burpee easier burpee-a-passi',
+        ]
+      : [];
+    const expected = [...forza, ...altri];
+    expect(links.sort()).toEqual(expected.sort());
   });
 
-  it('REQ-LEV-01: solo Plank e Barchetta hanno una misura obbligata, a tempo', () => {
+  it('REQ-LEV-01: le misure obbligate seguono il piano', () => {
     const measured = EXERCISES.filter((e) => e.measure !== undefined);
     expect(measured.map((e) => [e.id, e.measure])).toEqual([
+      ['flessioni-lente-in-discesa', 'reps'],
+      ['flessioni-in-avanti', 'reps'],
+      ['nuoto-da-proni', 'time'],
+      ['plank-inverso', 'time'],
+      ['affondi-sul-posto', 'reps'],
+      ['affondi-saltati', 'reps'],
+      ['squat-del-gambero', 'reps'],
+      ['stacco-su-una-gamba', 'reps'],
+      ['camminata-dei-talloni', 'reps'],
+      ['polpacci-su-una-gamba', 'reps'],
       ['plank', 'time'],
       ['barchetta', 'time'],
     ]);
@@ -495,12 +596,16 @@ describe('REQ-LEV-01, REQ-SUG-01: i 12 workout reali', () => {
   it('REQ-LEV-01: le tre scale reali per livello', () => {
     const of = (id: string) =>
       LEVELS.map((level) => resolveExercise(id, { level, chosen: [] }, exercises));
-    expect(of('flessioni')).toEqual(['flessioni-sulle-ginocchia', 'flessioni', 'flessioni']);
-    expect(of('squat')).toEqual(['squat', 'squat', 'squat-con-salto']);
+    expect(of('flessioni')).toEqual([
+      'flessioni-lente-in-discesa',
+      'flessioni',
+      'flessioni-in-avanti',
+    ]);
+    expect(of('squat')).toEqual(['squat', 'squat', 'squat-del-gambero']);
     expect(of('ponte-glutei')).toEqual([
       'ponte-glutei',
-      'ponte-su-una-gamba',
-      'ponte-su-una-gamba',
+      'camminata-dei-talloni',
+      'camminata-dei-talloni',
     ]);
   });
 });

@@ -20,6 +20,7 @@ export const superman: Exercise = {
   level: 'principiante',
   equipment: 'tappetino',
   secondsPerRep: 3,
+  harderId: 'nuoto-da-proni',
   animation: {
     poses: {
       down: {

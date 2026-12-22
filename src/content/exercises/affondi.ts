@@ -22,6 +22,8 @@ export const affondi: Exercise = {
   level: 'principiante',
   equipment: 'nessuna',
   secondsPerRep: 3,
+  easierId: 'affondi-sul-posto',
+  harderId: 'affondi-saltati',
   animation: {
     poses: {
       stand: STANDING,
