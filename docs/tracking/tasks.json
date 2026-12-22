@@ -2959,14 +2959,14 @@
       "T-902",
       "T-908"
     ],
-    "status": "PR_OPEN",
+    "status": "DONE",
     "owner": "codex-dev-910-a",
     "developer": "codex-dev-910-a",
     "reviewer": "codex-review-910-b",
     "completedBy": "codex-dev-910-a",
-    "integratedBy": null,
+    "integratedBy": "claude-pm",
     "rounds": 1,
-    "updatedAt": "2026-12-22T14:20:01.408Z",
+    "updatedAt": "2026-12-22T16:29:58.200Z",
     "issue": 40,
     "branch": "codex/t-910",
     "commit": "b258ccf3c0565fd8edc0d73378b49037e1bb4365",
@@ -3015,6 +3015,14 @@
         "to": "PR_OPEN",
         "commit": "b258ccf3c0565fd8edc0d73378b49037e1bb4365",
         "pr": 42
+      },
+      {
+        "at": "2026-12-22T16:29:58.200Z",
+        "agent": "claude-pm",
+        "command": "done",
+        "from": "PR_OPEN",
+        "to": "DONE",
+        "commit": "b258ccf3c0565fd8edc0d73378b49037e1bb4365"
       }
     ]
   },
