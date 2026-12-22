@@ -17,6 +17,7 @@ export const scalatore: Exercise = {
   level: 'intermedio',
   equipment: 'tappetino',
   secondsPerRep: 0.9,
+  easierId: 'scalatore-a-passi',
   animation: {
     poses: {
       nearIn: {

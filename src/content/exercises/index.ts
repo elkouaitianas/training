@@ -1,3 +1,13 @@
+import { birdDog } from './bird-dog';
+import { plankToccoSpalle } from './plank-tocco-spalle';
+import { barchettaRaccolta } from './barchetta-raccolta';
+import { vUpRaccolto } from './v-up-raccolto';
+import { vUp } from './v-up';
+import { marciaGinocchiaAlte } from './marcia-ginocchia-alte';
+import { scalatoreAPassi } from './scalatore-a-passi';
+import { burpeeAPassi } from './burpee-a-passi';
+import { mezzaSpaccata } from './mezza-spaccata';
+import { guerrieroIii } from './guerriero-iii';
 import type { Exercise } from '../../domain/model/types';
 import { flessioni } from './flessioni';
 import { flessioniSulleGinocchia } from './flessioni-sulle-ginocchia';
@@ -27,7 +37,7 @@ import { cobra } from './cobra';
 import { affondoBasso } from './affondo-basso';
 import { cerchiConLeBraccia } from './cerchi-con-le-braccia';
 
-/** I 27 esercizi della v1, nell'ordine di docs/CONTENT_PLAN.md §2 (REQ-EX-04). */
+/** Esercizi della v1 e aggiunte di M9 (REQ-EX-04). */
 export const EXERCISES: readonly Exercise[] = [
   flessioni,
   flessioniSulleGinocchia,
@@ -56,6 +66,16 @@ export const EXERCISES: readonly Exercise[] = [
   cobra,
   affondoBasso,
   cerchiConLeBraccia,
+  birdDog,
+  plankToccoSpalle,
+  barchettaRaccolta,
+  vUpRaccolto,
+  vUp,
+  marciaGinocchiaAlte,
+  scalatoreAPassi,
+  burpeeAPassi,
+  mezzaSpaccata,
+  guerrieroIii,
 ];
 
 const BY_ID = new Map(EXERCISES.map((e) => [e.id, e]));

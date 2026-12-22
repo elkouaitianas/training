@@ -480,6 +480,15 @@ describe('REQ-LEV-02: scale del catalogo', () => {
     expect(validateCatalog(c)).toEqual([]);
   });
 
+  it('REQ-LEV-02: il ritorno verso un altro esercizio è rifiutato', () => {
+    const msgs = validateCatalog({
+      a: ex('a', { harderId: 'b' }),
+      b: ex('b', { easierId: 'c' }),
+      c: ex('c', { harderId: 'b' }),
+    });
+    expect(msgs).toEqual(['esercizio "a": harderId "b" non è ricambiato da easierId']);
+  });
+
   it('REQ-LEV-02: harderId o easierId non ricambiati sono rifiutati', () => {
     expect(validateCatalog({ a: ex('a', { harderId: 'b' }), b: ex('b') })).toEqual([
       'esercizio "a": harderId "b" non è ricambiato da easierId',
