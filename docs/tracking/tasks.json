@@ -3871,14 +3871,14 @@
     "deps": [
       "T-802"
     ],
-    "status": "CLAIMED",
+    "status": "IN_PROGRESS",
     "owner": "claude-dev-920-a",
     "developer": "claude-dev-920-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-22T23:26:10.388Z",
+    "updatedAt": "2026-12-22T23:26:22.852Z",
     "issue": null,
     "branch": "claude/t-920",
     "commit": null,
@@ -3894,6 +3894,13 @@
         "from": "TODO",
         "to": "CLAIMED",
         "branch": "claude/t-920"
+      },
+      {
+        "at": "2026-12-22T23:26:22.852Z",
+        "agent": "claude-dev-920-a",
+        "command": "start",
+        "from": "CLAIMED",
+        "to": "IN_PROGRESS"
       }
     ]
   },
