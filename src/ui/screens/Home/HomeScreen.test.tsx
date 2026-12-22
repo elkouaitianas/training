@@ -27,6 +27,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 function workout(id: string, category: Category, exerciseId = 'plank'): Workout {
@@ -463,7 +464,8 @@ describe('HomeScreen: categoria', () => {
     press('allenarmi: cambia categoria');
     expect(onOpenCategory).toHaveBeenCalledOnce();
     expect(word()).toHaveAttribute('aria-haspopup', 'dialog');
-    expect(dialog().open).toBe(false);
+    // Aperto subito, anche se la rotta non è ancora cambiata.
+    expect(dialog().open).toBe(true);
     setOpen(true);
     expect(dialog().showModal).toHaveBeenCalledOnce();
     expect(dialog().closest('main')).toBeNull();
@@ -500,6 +502,74 @@ describe('HomeScreen: categoria', () => {
     expect(dialog().open).toBe(false);
     expect(onCloseCategory).toHaveBeenCalledOnce();
     expect(onChoose).not.toHaveBeenCalled();
+  });
+
+  const finger = { pointerId: 7, isPrimary: true, button: 0 };
+  const main = () => document.querySelector('main')!;
+  /** Dito o mouse su "Inizia": giù, eventuale spostamento, su, clic con `detail` 1. */
+  const tap = (name: string, toY = 500) => {
+    fireEvent.pointerDown(button(name), { ...finger, clientY: 500 });
+    fireEvent.pointerMove(main(), { ...finger, clientY: toY });
+    fireEvent.pointerUp(main(), finger);
+    fireEvent.click(button(name), { detail: 1 });
+  };
+
+  it.each([
+    ['una scelta', () => press('Cardio')],
+    ['lo sfondo', () => fireEvent.click(dialog())],
+    ['Indietro', (setOpen: (open: boolean) => void) => setOpen(false)],
+  ])(
+    'REQ-SUG-01 / REQ-UI-02: chiuso con %s, i tocchi sulla Home non valgono per 500 ms',
+    (_, shut) => {
+      let now = 1000;
+      vi.spyOn(performance, 'now').mockImplementation(() => now);
+      const { onStart, onChoose, setOpen } = show(WORKOUTS, { categoryOpen: true });
+      shut(setOpen);
+      onChoose.mockClear();
+      for (const at of [1000, 1499]) {
+        now = at;
+        tap('Inizia');
+        // Neanche un trascinamento.
+        tap('Inizia', 300);
+      }
+      expect(onStart).not.toHaveBeenCalled();
+      expect(onChoose).not.toHaveBeenCalled();
+      // Tastiera e lettore di schermo restano attivi.
+      fireEvent.click(button('Inizia'));
+      expect(onStart).toHaveBeenCalledOnce();
+      now = 1500;
+      tap('Inizia');
+      expect(onStart).toHaveBeenCalledTimes(2);
+    },
+  );
+
+  it('REQ-SUG-01: i tocchi non valgono anche prima dell’evento `close`', () => {
+    const { onStart } = show(WORKOUTS, { categoryOpen: true });
+    // Il browser manda `close` più tardi.
+    HTMLDialogElement.prototype.close = vi.fn(function (this: HTMLDialogElement) {
+      this.open = false;
+    });
+    press('Cardio');
+    tap('Inizia');
+    expect(onStart).not.toHaveBeenCalled();
+  });
+
+  it('REQ-SUG-01: senza pannello chiuso i tocchi valgono subito', () => {
+    vi.spyOn(performance, 'now').mockReturnValue(0);
+    const { onStart } = show();
+    tap('Inizia');
+    expect(onStart).toHaveBeenCalledOnce();
+  });
+
+  it('REQ-SUG-01 / REQ-UI-02: un evento `close` superato dalla riapertura non conta', () => {
+    const { onCloseCategory, onStart } = show(WORKOUTS, { categoryOpen: true });
+    fireEvent(dialog(), new Event('close'));
+    expect(dialog().open).toBe(true);
+    expect(onCloseCategory).not.toHaveBeenCalled();
+    expect(word()).not.toHaveFocus();
+    // Non è una chiusura: la Home non ignora i tocchi.
+    tap('Inizia');
+    expect(onStart).toHaveBeenCalledOnce();
   });
 
   it('REQ-HOME-06: chiuso da Indietro (cronologia): non chiede un altro passo indietro', () => {

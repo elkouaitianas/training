@@ -51,6 +51,12 @@ export function ListScreen({
   const page = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
     const main = page.current!;
+    // Al ritorno le file di pastiglie ripartono da sinistra: porta in vista quelle scelte.
+    for (const chip of main.querySelectorAll('[aria-pressed="true"]')) {
+      // `?.` sul metodo: jsdom non lo ha.
+      chip.scrollIntoView?.({ block: 'nearest' });
+    }
+    // Dopo: `scrollIntoView` può muovere anche la pagina.
     main.scrollTop = scrollRef.current;
     return () => {
       scrollRef.current = main.scrollTop;

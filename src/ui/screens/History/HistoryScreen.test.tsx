@@ -36,14 +36,7 @@ async function show(entries: HistoryEntry[] | Error) {
     finish: vi.fn(),
     list: () => (entries instanceof Error ? Promise.reject(entries) : Promise.resolve(entries)),
   };
-  render(
-    <HistoryScreen
-      history={history}
-      workouts={CATALOG.workouts}
-      catalog={CATALOG.exercises}
-      onBack={onBack}
-    />,
-  );
+  render(<HistoryScreen history={history} onBack={onBack} />);
   await act(async () => {});
 }
 const rows = () => screen.queryAllByRole('listitem');
@@ -86,9 +79,7 @@ describe('HistoryScreen', () => {
         entry({ workoutName: name, startedAt: at(2026, 12, day, 8, 0), id: undefined }),
       );
     }
-    render(
-      <HistoryScreen history={repo} workouts={[]} catalog={CATALOG.exercises} onBack={onBack} />,
-    );
+    render(<HistoryScreen history={repo} onBack={onBack} />);
     await screen.findAllByRole('listitem');
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
       'Oggi',
@@ -132,6 +123,14 @@ describe('HistoryScreen', () => {
     await show([]);
     expect(screen.getByText(/Nessun allenamento nello storico/)).toBeInTheDocument();
     expect(screen.queryByRole('list')).toBeNull();
+  });
+
+  it.each([
+    ['pieno', [entry({ id: 1 })]],
+    ['vuoto', []],
+  ])('REQ-HIST-01: con lo storico %s non c’è il messaggio di errore', async (_, entries) => {
+    await show(entries);
+    expect(screen.queryByText(/non si può leggere/)).toBeNull();
   });
 
   it('REQ-HIST-01: se la lettura fallisce lo dice', async () => {

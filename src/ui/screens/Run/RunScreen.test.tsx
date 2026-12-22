@@ -193,9 +193,15 @@ describe('REQ-RUN-06 / REQ-RUN-07 riposo', () => {
     expect(breathAt(5000).word).toBe('Espira');
   });
 
-  it('REQ-NFR-05: con "riduci animazioni" il cerchio non cambia', () => {
-    show({ snapshot: fixtures.rest, reducedMotion: true });
-    expect(orb().style.transform).toBe('scale(1)');
+  it('REQ-NFR-05: con "riduci animazioni" il cerchio non cambia e la parola resta', () => {
+    const segment = byKind('rest', 'flessioni');
+    const at = (ms: number) => snapshotOf(segment, ms / segment.durationMs);
+    const { rerender, props } = show({ snapshot: at(0), reducedMotion: true });
+    for (const ms of [0, 2000, 4000]) {
+      rerender(<RunScreen {...props} snapshot={at(ms)} />);
+      expect(orb().style.transform).toBe('scale(1)');
+      expect(orb().textContent).toBe(breathAt(ms).word);
+    }
   });
 });
 

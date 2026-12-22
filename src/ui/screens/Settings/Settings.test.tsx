@@ -167,10 +167,12 @@ describe('Impostazioni', () => {
     fireEvent.click(button('Annulla'));
     expect(screen.queryByRole('button', { name: 'Sì, importa' })).toBeNull();
     expect(onImport).not.toHaveBeenCalled();
+    expect(button('Importa backup')).toHaveFocus();
 
     choose();
     await confirm();
     expect(onImport).toHaveBeenCalledExactlyOnceWith('{"a":1}');
+    expect(button('Importa backup')).toHaveFocus();
     expect(screen.getByRole('status')).toHaveTextContent('Backup importato.');
     expect(screen.queryByRole('button', { name: 'Sì, importa' })).toBeNull();
     // Un nuovo file toglie il messaggio precedente.

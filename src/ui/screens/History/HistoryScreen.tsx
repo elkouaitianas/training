@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import type { Catalog, Workout } from '../../../domain/model';
 import type { HistoryEntry, HistoryRepo } from '../../../storage';
 import { TopBar } from '../../components';
 import { formatDuration } from '../Workout/summary';
@@ -7,9 +6,6 @@ import './history.css';
 
 export interface HistoryScreenProps {
   history: HistoryRepo;
-  /** Passati dall'app, ma non più letti: la voce mostra solo ciò che ha salvato. */
-  workouts: readonly Workout[];
-  catalog: Catalog;
   onBack: () => void;
 }
 

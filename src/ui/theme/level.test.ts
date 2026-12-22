@@ -6,16 +6,27 @@ const rules = Array.from(sheet.cssRules).filter(
   (rule): rule is CSSStyleRule => rule instanceof CSSStyleRule,
 );
 
+/** Quota di testo pieno nel colore di giro e tempo (run.css). */
+const metaShare =
+  /\.run-meta \{[^}]*color: color-mix\(in srgb, var\(--l-ink\) (\d+)%, var\(--l-bg\)\)/.exec(
+    readFileSync('src/ui/screens/Run/run.css', 'utf8'),
+  )?.[1];
+
 type Theme = 'light' | 'dark';
 type Tone = 'work' | 'rest';
 type Layer = 'l-empty' | 'l-full';
 
 /** Cascata dei token di uno strato: regola di base, poi quella del tono. */
 function color(layer: Layer, tone: Tone, theme: Theme, token: string): string {
-  const selectors = [`.${layer}`, ...(tone === 'rest' ? [`.${layer}[data-tone='rest']`] : [])];
+  const selectors = [
+    layer === 'l-empty' ? ':root, .l-empty' : '.l-full',
+    ...(tone === 'rest' ? [`.${layer}[data-tone='rest']`] : []),
+  ];
   let value = '';
   for (const selector of selectors) {
-    const rule = rules.find((r) => r.selectorText.replaceAll('"', "'") === selector);
+    const rule = rules.find(
+      (r) => r.selectorText.replaceAll('"', "'").replace(/,\s*/, ', ') === selector,
+    );
     if (!rule) throw new Error(`Regola assente: ${selector}`);
     value = rule.style.getPropertyValue(token).trim() || value;
   }
@@ -65,6 +76,22 @@ describe.each(table)('%s, %s, %s', (layer, tone, theme, values) => {
     ['--l-hot', '--l-bg', 3],
   ])('REQ-NFR-05: %s su %s ≥ %s:1', (front, back, minimum) => {
     expect(contrast(get(front), get(back))).toBeGreaterThanOrEqual(minimum);
+  });
+
+  it('REQ-RUN-02: il testo ha contrasto ≥ 7:1 sullo sfondo', () => {
+    expect(contrast(get('--l-ink'), get('--l-bg'))).toBeGreaterThanOrEqual(7);
+  });
+
+  it('REQ-RUN-01 / REQ-RUN-02: giro e tempo sono attenuati e restano ≥ 7:1', () => {
+    const [ink, back] = [get('--l-ink'), get('--l-bg')];
+    const share = Number(metaShare) / 100;
+    const channel = (hex: string, at: number) => parseInt(hex.slice(at, at + 2), 16);
+    const mixed = `#${[1, 3, 5]
+      .map((at) => Math.round(channel(ink, at) * share + channel(back, at) * (1 - share)))
+      .map((value) => value.toString(16).padStart(2, '0'))
+      .join('')}`;
+    expect(contrast(mixed, back)).toBeLessThan(contrast(ink, back));
+    expect(contrast(mixed, back)).toBeGreaterThanOrEqual(7);
   });
 });
 

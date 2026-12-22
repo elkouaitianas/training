@@ -21,7 +21,7 @@
   list-style: none;
 }
 
-.l-page :where(button) {
+:where(.l-page button) {
   box-sizing: border-box;
   padding: 0;
   border: 0;

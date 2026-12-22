@@ -1,26 +1,23 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
 
+// Token del documento (level.css).
 const palette = {
   dark: {
-    bg: '#2b2140',
-    band: '#382b52',
-    ink: '#f3eff8',
-    muted: '#cdc4dc',
-    work: '#7fd8be',
-    prep: '#ffb38a',
-    rest: '#b9a7ff',
-    onaccent: '#2b2140',
+    bg: '#0a1230',
+    ink: '#e8edff',
+    far: '#4c5d9c',
+    hot: '#ffd23f',
+    act: '#e8edff',
+    on: '#0a1230',
   },
   light: {
-    bg: '#f6f4fa',
-    band: '#e7e1f1',
-    ink: '#2b2140',
-    muted: '#4b4059',
-    work: '#08624c',
-    prep: '#97391a',
-    rest: '#5236c8',
-    onaccent: '#ffffff',
+    bg: '#dfe7fb',
+    ink: '#0d1b4c',
+    far: '#97a6d6',
+    hot: '#c43e00',
+    act: '#0d1b4c',
+    on: '#dfe7fb',
   },
 };
 
@@ -33,7 +30,7 @@ async function checkTheme(page: Page, theme: keyof typeof palette) {
     const probe = document.createElement('span');
     document.body.append(probe);
     const values = names.map((name) => {
-      probe.style.color = 'var(--' + name + ')';
+      probe.style.color = 'var(--l-' + name + ')';
       return getComputedStyle(probe).color;
     });
     probe.remove();
@@ -71,29 +68,22 @@ test('REQ-UI-01 / REQ-RUN-02: segue il sistema e rispetta la scelta esplicita', 
   await checkTheme(page, 'light');
 });
 
-test('REQ-DATA-01: carica Big Shoulders Display dalla build locale', async ({ page }) => {
+test('REQ-DATA-01: carica Schibsted Grotesk dalla build locale', async ({ page }) => {
   const requests: string[] = [];
   page.on('request', (request) => {
     if (request.resourceType() === 'font') requests.push(request.url());
   });
   await page.goto('./');
-  await expect(page.getByRole('heading', { name: 'Home Workout' })).toHaveCSS(
-    'font-family',
-    /^"Big Shoulders Display", sans-serif$/,
-  );
+  for (const text of [
+    page.getByRole('heading', { name: 'Home Workout' }),
+    page.locator('main .l-empty'),
+  ]) {
+    await expect(text).toHaveCSS('font-family', /^"Schibsted Grotesk"/);
+  }
   const fonts = await page.evaluate(async () => {
-    const loaded = await document.fonts.load('900 32px "Big Shoulders Display"', '123');
+    const loaded = await document.fonts.load('900 32px "Schibsted Grotesk"', '123');
     return loaded.map((face) => [face.status, face.weight]);
   });
-  expect(fonts).toEqual([['loaded', '100 900']]);
-  // La Home usa il carattere di "Il livello" (D-068): anche questo viene dalla build.
-  await expect(page.locator('main.l-empty, main .l-empty')).toHaveCSS(
-    'font-family',
-    /^"Schibsted Grotesk"/,
-  );
-  expect(requests.sort()).toEqual(
-    ['BigShouldersDisplay', 'SchibstedGrotesk'].map(
-      (font) => new URL(`/training/fonts/${font}.woff2`, page.url()).href,
-    ),
-  );
+  expect(fonts).toEqual([['loaded', '400 900']]);
+  expect(requests).toEqual([new URL('/training/fonts/SchibstedGrotesk.woff2', page.url()).href]);
 });

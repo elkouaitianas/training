@@ -36,7 +36,7 @@ export function App({
   feedback,
 }: AppProps) {
   const sessionBack = useRef<BackHandler | null>(null);
-  const { route, go, back } = useNavigation(sessionBack);
+  const { route, go, back, openSheet, closeSheet } = useNavigation(sessionBack);
   const [db] = useState(() => openDatabase());
   const [historyRepo] = useState(() => history ?? createHistoryRepo(db));
   const [settingsRepo] = useState(() => createSettingsRepo(db));
@@ -80,8 +80,8 @@ export function App({
           choices={choices}
           onChoose={(change) => setChoices((now) => ({ ...now, ...change }))}
           categoryOpen={route.sheet === true}
-          onOpenCategory={() => go({ screen: 'home', sheet: true })}
-          onCloseCategory={back}
+          onOpenCategory={openSheet}
+          onCloseCategory={closeSheet}
           // `flushSync`: la sessione nasce e parte dentro il tocco su "Inizia" (REQ-PRE-04).
           onStart={(workout) => flushSync(() => go({ screen: 'session', workout }))}
           onDetails={(workout) => go({ screen: 'prestart', workout })}
@@ -128,8 +128,6 @@ export function App({
         />
       );
     case 'history':
-      return (
-        <HistoryScreen history={historyRepo} workouts={workouts} catalog={catalog} onBack={back} />
-      );
+      return <HistoryScreen history={historyRepo} onBack={back} />;
   }
 }

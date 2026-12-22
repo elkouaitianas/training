@@ -7,6 +7,8 @@
   --l-font: 'Schibsted Grotesk', system-ui, sans-serif;
 }
 
+/* `:root`: gli stessi colori per lo sfondo del documento. */
+:root,
 .l-empty {
   --l-bg: light-dark(#dfe7fb, #0a1230);
   --l-ink: light-dark(#0d1b4c, #e8edff);

@@ -128,6 +128,46 @@ test('REQ-UI-01 / REQ-UI-02: controlli almeno 48x48 nelle viste piccole', async 
   }
 });
 
+test('REQ-UI-02 / REQ-NFR-05: il pallino è a sinistra se spento, a destra se acceso', async ({
+  page,
+}) => {
+  await page.goto('./');
+  await open(page);
+  // Spazio a sinistra del pallino dentro la pista.
+  const offset = () =>
+    toggle(page, 'Suoni')
+      .locator('i')
+      .evaluate((el) => getComputedStyle(el, '::after').marginLeft);
+  await expect.poll(offset).toBe('24px');
+  await toggle(page, 'Suoni').click();
+  await expect(toggle(page, 'Suoni')).not.toBeChecked();
+  await expect.poll(offset).toBe('0px');
+});
+
+test('REQ-DATA-02 / REQ-NFR-05: dopo Annulla o "Sì, importa" il fuoco torna su "Importa backup"', async ({
+  page,
+}) => {
+  await page.goto('./');
+  await open(page);
+  const text = await exportFile(page);
+  for (const answer of ['Annulla', 'Sì, importa']) {
+    const [chooser] = await Promise.all([
+      page.waitForEvent('filechooser'),
+      button(page, 'Importa backup').press('Enter'),
+    ]);
+    await chooser.setFiles({
+      name: 'b.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(text),
+    });
+    await button(page, answer).press('Enter');
+    await expect(button(page, answer)).toBeHidden();
+    await expect(button(page, 'Importa backup')).toBeFocused();
+  }
+  await expect(page.getByRole('status')).toHaveText('Backup importato.');
+  await expect(button(page, 'Importa backup')).toBeFocused();
+});
+
 /** Contrasto WCAG tra due colori, anche con trasparenza, sopra lo sfondo della pagina. */
 function ratios(page: Page) {
   return page.evaluate(() => {

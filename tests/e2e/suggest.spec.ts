@@ -44,6 +44,8 @@ async function ask(page: Page, minutes: number, category: string) {
   await page.getByRole('button', { name: /cambia categoria/ }).click();
   await page.getByRole('dialog').getByRole('button', { name: category }).click();
   await expect(page.getByRole('dialog')).toBeHidden();
+  // Per 500 ms la Home ignora i tocchi.
+  await page.waitForTimeout(600);
 }
 
 const proposed = (page: Page) => page.getByRole('heading', { level: 2 });

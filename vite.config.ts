@@ -2,8 +2,8 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vitest/config';
 
-// --bg del tema scuro (src/ui/theme/tokens.css). L'E2E `offline.spec.ts` controlla che coincidano.
-const DARK_BG = '#2b2140';
+// --l-bg del tema scuro (src/ui/theme/level.css). L'E2E `offline.spec.ts` controlla che coincidano.
+const DARK_BG = '#0a1230';
 
 export default defineConfig({
   base: '/training/',
