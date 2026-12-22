@@ -1921,7 +1921,8 @@
       "T-908",
       "T-909",
       "T-910",
-      "T-911"
+      "T-911",
+      "T-912"
     ],
     "status": "TODO",
     "owner": null,
@@ -2013,7 +2014,8 @@
       "T-908",
       "T-909",
       "T-910",
-      "T-911"
+      "T-911",
+      "T-912"
     ],
     "status": "TODO",
     "owner": null,
@@ -2291,6 +2293,32 @@
     "deps": [
       "T-902",
       "T-908"
+    ],
+    "status": "TODO",
+    "owner": null,
+    "developer": null,
+    "reviewer": null,
+    "completedBy": null,
+    "integratedBy": null,
+    "rounds": 0,
+    "updatedAt": null,
+    "issue": null,
+    "branch": null,
+    "commit": null,
+    "pr": null,
+    "checkpoint": null,
+    "reason": null,
+    "review": null,
+    "history": []
+  },
+  {
+    "id": "T-912",
+    "title": "12 allenamenti ai tre livelli",
+    "role": "CORE",
+    "milestone": "M9",
+    "deps": [
+      "T-910",
+      "T-911"
     ],
     "status": "TODO",
     "owner": null,
