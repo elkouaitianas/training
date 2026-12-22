@@ -1,4 +1,4 @@
-import type { Workout } from '../../domain/model/types';
+import type { Level, Workout } from '../../domain/model/types';
 import { corpoInteroRapido } from './corpo-intero-rapido';
 import { corpoInteroCompleto } from './corpo-intero-completo';
 import { bracciaESpalleBase } from './braccia-e-spalle-base';
@@ -12,8 +12,8 @@ import { cardioHiit } from './cardio-hiit';
 import { risveglioMobilita } from './risveglio-mobilita';
 import { allungamentoCompleto } from './allungamento-completo';
 
-/** I 12 workout della v1, nell'ordine di docs/CONTENT_PLAN.md §3 (W1…W12). */
-export const WORKOUTS: readonly Workout[] = [
+/** Nell'ordine di docs/T-912-PROPOSTA.md (W1…W12). */
+const ALL = [
   corpoInteroRapido,
   corpoInteroCompleto,
   bracciaESpalleBase,
@@ -27,3 +27,9 @@ export const WORKOUTS: readonly Workout[] = [
   risveglioMobilita,
   allungamentoCompleto,
 ];
+
+/** I 12 workout di un livello, sempre nello stesso ordine. */
+export const workoutsAt = (level: Level): readonly Workout[] => ALL.map((v) => v[level]);
+
+/** L'elenco usato dall'app: le versioni del livello iniziale (REQ-LEV-01). */
+export const WORKOUTS: readonly Workout[] = workoutsAt('principiante');

@@ -69,39 +69,19 @@ Gli esercizi a tempo di sola tenuta (plank, barchetta, posizione del bambino, co
 
 Ogni esercizio avrà anche descrizione, muscoli, istruzioni, errori comuni e varianti (REQ-EX-01). Questi testi saranno scritti in T-702 e mostrati solo prima della partenza. Il Reviewer li controlla.
 
-## 3. Workout (12, 2 per categoria)
+## 3. Workout (12, 2 per categoria, ai tre livelli)
 
-Valori comuni salvo indicazione: preparazione 10 s, transizione 5 s, riposo tra esercizi 0 s, riposo tra giri 30 s. Le durate nella tabella sono calcolate dal compilatore sui valori iniziali (REQ-HOME-03). In T-703 verifica di nuovo che ogni workout resti nel suo filtro (10–15 o 20–30 min). Tutti i workout contengono almeno un esercizio che richiede il tappetino. Imposta quindi l’attrezzatura di ogni scheda su Tappetino.
+Nomi, sequenze, quantità, giri, riposi e durate delle 36 versioni sono in [T-912-PROPOSTA.md](T-912-PROPOSTA.md), approvata dall’utente il 22 dicembre 2026. Le tabelle non sono copiate qui.
 
-| # | Nome | Categoria | Livello | Struttura | Durata prevista |
-|---|---|---|---|---|---|
-| W1 | Corpo intero rapido | Full Body | B | 4 giri: Squat 12 · Flessioni sulle ginocchia 8 · Ponte glutei 12 · Scalatore 30 s · Plank 20 s | 11:40 |
-| W2 | Corpo intero completo | Full Body | I | A, 3 giri: Squat con salto 10 · Flessioni 12 · Affondi 12 · Bruco 6 · Burpee 8 · Barchetta 30 s — B, 3 giri: Scalatore 40 s · Ponte su una gamba 20 · Plank 40 s · Superman 12 | 22:52 |
-| W3 | Braccia e spalle base | Parte alta | B | 5 giri: Flessioni sulle ginocchia 10 · Superman 12 · Flessioni a piramide 6 · Plank 30 s | 12:30 |
-| W4 | Parte alta forza | Parte alta | I | 6 giri: Flessioni 12 · Flessioni a piramide 8 · Superman 15 · Bruco 6 · Plank 40 s — riposo tra giri 45 s | 22:49 |
-| W5 | Gambe base | Parte bassa | B | 4 giri: Squat 15 · Affondi 12 · Ponte glutei 15 · Polpacci 20 | 12:44 |
-| W6 | Gambe di fuoco | Parte bassa | A | 5 giri: Squat 20 · Affondi 16 · Squat con salto 10 · Ponte su una gamba 12 · Polpacci 25 — riposo tra giri 45 s | 22:40 |
-| W7 | Core breve | Core | B | 4 giri: Crunch 15 · Sollevamento gambe 12 · Dead bug 12 · Plank 30 s · Barchetta 20 s | 13:08 |
-| W8 | Core avanzato | Core | A | 5 giri: Bicicletta 20 · Sollevamento gambe 15 · Barchetta 40 s · Plank 45 s · Scalatore 30 s · Dead bug 16 | 24:55 |
-| W9 | Cardio base | Cardio | B | 5 giri: Skip alto 30 s · Calciata ai glutei 30 s · Squat 12 · Scalatore 20 s | 12:35 |
-| W10 | Cardio HIIT | Cardio | A | 6 giri: Burpee 8 · Skip alto 30 s · Squat con salto 12 · Scalatore 30 s · Calciata ai glutei 30 s — riposo tra giri 40 s | 21:18 |
-| W11 | Risveglio mobilità | Mobilità | B | 3 giri: Gatto e mucca 45 s · Cobra 30 s · Posizione del bambino 45 s · Cane a testa in giù 30 s · Affondo basso 60 s · Cerchi con le braccia 30 s — riposo tra giri 15 s | 13:55 |
-| W12 | Allungamento completo | Mobilità | B | 3 giri: Cerchi con le braccia 45 s · Gatto e mucca 60 s · Cane a testa in giù 45 s · Cobra 45 s · Affondo basso 120 s · Posizione del bambino 60 s — riposo tra giri 20 s | 20:50 |
+Valori comuni: preparazione 10 s, transizione 5 s. Ogni workout ha un solo blocco. Solo W10 ha un riposo tra esercizi (10 s). Le durate sono calcolate dal compilatore sui valori iniziali (REQ-HOME-03). Imposta l’attrezzatura di ogni scheda su Tappetino.
 
-Ogni esercizio della lista è usato in almeno un workout.
+L’app usa le versioni Principiante, il livello iniziale (REQ-LEV-01). La scelta del livello nelle schermate è prevista in T-913.
+
+Ogni esercizio della lista è usato in almeno una delle 36 versioni.
 
 ### Varianti facilitate
 
-In T-702, descrivi le seguenti varianti nelle istruzioni dell’anteprima. Mantieni i 27 esercizi e i target originali. Le varianti non aggiungono passi o nuovi elementi al catalogo.
-
-| Workout | Esercizio | Variante facilitata |
-|---|---|---|
-| W1, W9 | Scalatore | Porta un ginocchio avanti alla volta, lentamente. |
-| W3 | Flessioni a piramide | Riduci l’ampiezza della discesa. |
-| W7 | Sollevamento gambe | Piega le ginocchia. |
-| W7 | Barchetta | Tieni le ginocchia piegate. |
-| W2 | Squat con salto | Esegui lo squat senza salto. |
-| W2 | Burpee | Porta indietro un piede alla volta. Riporta avanti i piedi uno alla volta. Alzati senza salto e senza flessione. |
+Le alternative più facili sono i livelli e le scale degli esercizi. Le istruzioni di Squat con salto e Burpee descrivono inoltre una variante facilitata. La variante non aggiunge passi o elementi al catalogo.
 
 ## 4. Approvazione e controlli successivi
 
