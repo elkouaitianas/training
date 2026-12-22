@@ -3112,17 +3112,17 @@
       "T-911",
       "T-916"
     ],
-    "status": "IN_PROGRESS",
+    "status": "IN_REVIEW",
     "owner": "claude-dev-912-a",
     "developer": "claude-dev-912-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-22T18:06:11.758Z",
+    "updatedAt": "2026-12-22T18:06:34.896Z",
     "issue": 51,
     "branch": "claude/t-912",
-    "commit": null,
+    "commit": "b04687b3e68212fc3302dfb1394275203403c885",
     "pr": null,
     "checkpoint": "Commit locale b04687b3e68212fc3302dfb1394275203403c885, pronto per la consegna del PM",
     "reason": null,
@@ -3166,6 +3166,14 @@
         "from": "IN_PROGRESS",
         "to": "IN_PROGRESS",
         "checkpoint": "Commit locale b04687b3e68212fc3302dfb1394275203403c885, pronto per la consegna del PM"
+      },
+      {
+        "at": "2026-12-22T18:06:34.896Z",
+        "agent": "claude-dev-912-a",
+        "command": "review",
+        "from": "IN_PROGRESS",
+        "to": "IN_REVIEW",
+        "commit": "b04687b3e68212fc3302dfb1394275203403c885"
       }
     ]
   },
