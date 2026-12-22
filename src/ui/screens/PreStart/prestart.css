@@ -1,18 +1,19 @@
-/* Prima della partenza, variante A (prototypes/screens-lab). Colori solo dai token. */
+/* Prima della partenza (prototipo "Il livello"). Colori e carattere dai token `--l-*`. */
 .prestart {
   position: fixed;
   inset: 0;
   display: flex;
   flex-direction: column;
-  font-size: 1.125rem;
-  font-weight: 600;
-  letter-spacing: 0.015em;
-  color: var(--ink);
-  background: var(--bg);
+  font-size: 17px;
+  line-height: 1.35;
+  -webkit-tap-highlight-color: transparent;
+  /* Margine laterale: il contenuto resta al centro, largo al massimo 428 px. */
+  --pre-side: max(16px, calc(50% - 214px));
 }
 
 .prestart :is(h1, h2, h3, p, ol, ul) {
   margin: 0;
+  padding: 0;
 }
 
 .prestart button {
@@ -20,15 +21,15 @@
   padding: 0;
   border: 0;
   font: inherit;
-  letter-spacing: inherit;
   color: inherit;
   background: none;
   cursor: pointer;
+  touch-action: manipulation;
 }
 
 .prestart button:focus-visible {
-  outline: 3px solid var(--ink);
-  outline-offset: 2px;
+  outline: 3px solid var(--l-ink);
+  outline-offset: 3px;
 }
 
 .prestart button:disabled {
@@ -36,64 +37,44 @@
   cursor: default;
 }
 
-.prestart svg {
-  display: block;
-}
-
-.pre-scroll {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 12px max(16px, calc(50% - 22rem)) 20px;
-  overflow-y: auto;
-}
-
-.pre-scroll > * {
-  flex: none;
-}
-
 .pre-bar {
+  flex: none;
   display: flex;
   align-items: center;
   gap: 8px;
+  padding: 10px var(--pre-side) 6px;
 }
 
 .pre-bar h1 {
   flex: 1;
   min-width: 0;
-  font-size: 2.25rem;
-  font-weight: 900;
-  line-height: 1;
+  font-size: 27px;
+  font-weight: 750;
+  line-height: 1.08;
   overflow-wrap: anywhere;
 }
 
 .prestart .pre-back {
   flex: none;
-  display: grid;
-  place-items: center;
   width: 48px;
   height: 48px;
-  margin-left: -12px;
-  border-radius: 12px;
+  margin-left: -6px;
+  padding: 10px;
+  border-radius: 8px;
 }
 
 .pre-back svg {
-  width: 26px;
-  height: 26px;
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
-.pre-split,
-.pre-col {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  min-width: 0;
-}
-
-.pre-col > * {
-  flex: none;
+/* Stretto: scorre tutto il blocco centrale. */
+.pre-split {
+  flex: 1;
+  min-height: 0;
+  padding: 6px var(--pre-side) 12px;
+  overflow-y: auto;
 }
 
 .pre-sum {
@@ -101,237 +82,171 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0 12px;
+  font-size: 18px;
 }
 
 .pre-sum b {
-  font-size: 4.5rem;
-  font-weight: 900;
-  line-height: 0.9;
-  font-variant-numeric: tabular-nums;
-}
-
-.pre-sum span {
-  font-size: 1.35rem;
-}
-
-.pre-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 16px;
-  font-size: 1rem;
-}
-
-.pre-legend span {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.pre-legend span::before {
-  content: '';
-  width: 12px;
-  height: 5px;
-}
-
-.pre-legend .pre-legend-work::before {
-  height: 12px;
-  background: var(--work);
-}
-
-.pre-legend-change::before {
-  background: var(--prep);
-}
-
-.pre-legend-rest::before {
-  background: var(--rest);
-}
-
-.pre-row {
-  border-top: 2px solid var(--band);
-}
-
-.prestart .pre-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  min-height: 68px;
-  padding: 6px 0;
-  text-align: left;
-}
-
-.pre-col:first-child .pre-head {
-  min-height: 56px;
-}
-
-.pre-thumb {
-  flex: none;
-  width: 68px;
-  height: 52px;
-}
-
-.pre-name {
-  flex: 1;
-  min-width: 0;
-  font-size: 1.35rem;
+  font-size: 46px;
   font-weight: 800;
-  line-height: 1.05;
+  letter-spacing: -0.02em;
 }
 
-.pre-head b {
-  font-size: 1.5rem;
-  font-weight: 900;
-  white-space: nowrap;
-}
-
-.pre-chevron {
-  flex: none;
-  width: 20px;
-  height: 20px;
-  transition: transform 0.2s;
-}
-
-.pre-head[aria-expanded='true'] .pre-chevron {
-  transform: rotate(180deg);
-}
-
-.pre-body,
-.pre-group {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.pre-body {
-  padding-bottom: 16px;
-}
-
-.pre-body h3 {
-  font-size: 1.05rem;
-  font-weight: 800;
-}
-
-.pre-body :is(ol, ul) {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding-left: 20px;
-  font-weight: 500;
-  line-height: 1.25;
-}
-
-.pre-preview {
-  height: 136px;
-  border-bottom: 8px solid var(--band);
-}
-
-/* La linea sotto l'anteprima fa da tappetino. */
-.pre-preview .figure-mat,
-.pre-thumb .figure-mat {
-  display: none;
+.prestart h2.pre-block {
+  margin: 16px 0 4px;
+  font-size: 19px;
+  font-weight: 750;
 }
 
 .pre-stepper {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 52px;
+  min-height: 60px;
 }
 
 .pre-stepper span {
   flex: 1;
-  line-height: 1.1;
+  min-width: 0;
+  font-size: 18px;
+  line-height: 1.2;
 }
 
 .pre-stepper output {
-  min-width: 52px;
+  min-width: 44px;
   text-align: center;
-  font-size: 2rem;
-  font-weight: 900;
+  font-size: 21px;
+  font-weight: 750;
   font-variant-numeric: tabular-nums;
 }
 
 .prestart .pre-stepper button {
+  flex: none;
   width: 48px;
   height: 48px;
-  border-radius: 8px;
-  font-size: 1.8rem;
-  font-weight: 800;
-  line-height: 1;
-  background: var(--btn);
+  border-radius: 50%;
+  font-size: 26px;
+  line-height: 24px;
+  background: color-mix(in srgb, currentColor 18%, transparent);
+}
+
+.prestart .pre-list {
+  list-style: none;
+}
+
+.pre-list > li {
+  border-bottom: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+}
+
+.pre-list h2 {
+  font-size: inherit;
+  font-weight: 400;
+}
+
+.prestart .pre-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 12px 0;
+  text-align: left;
+  scroll-margin-block: 6px;
+}
+
+.pre-thumb {
+  flex: none;
+  width: 84px;
+  height: 64px;
+}
+
+.pre-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pre-text b {
+  display: block;
+  font-size: 20px;
+  font-weight: 750;
+  line-height: 1.2;
+}
+
+.pre-body {
+  padding: 4px 0 16px;
+}
+
+.pre-preview {
+  height: 190px;
+}
+
+.prestart .pre-body h3 {
+  margin: 20px 0 6px;
+  font-size: 19px;
+  font-weight: 750;
+}
+
+.prestart .pre-body :is(ol, ul) {
+  padding-left: 22px;
+}
+
+.pre-body li {
+  margin: 4px 0;
 }
 
 .pre-dock {
   flex: none;
   display: flex;
-  padding: 10px max(16px, calc(50% - 22rem)) 12px;
-  border-top: 2px solid var(--band);
+  padding: 8px var(--pre-side) 16px;
 }
 
 .prestart .pre-start {
   flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-height: 60px;
-  border-radius: 8px;
-  font-size: 1.75rem;
-  font-weight: 900;
-  color: var(--onaccent);
-  background: var(--work);
+  min-height: 64px;
+  border-radius: 14px;
+  font-size: 24px;
+  font-weight: 750;
+  color: var(--l-on);
+  background: var(--l-act);
 }
 
-.pre-start svg {
-  width: 20px;
-  height: 20px;
-}
+/* Schermi larghi, anche bassi e orizzontali: due colonne che scorrono da sole. */
+@media (min-width: 720px), (orientation: landscape) and (max-height: 520px) and (min-width: 560px) {
+  .prestart {
+    --pre-side: max(16px, calc(50% - 444px));
+  }
 
-/* Orizzontale basso (es. 640x360): due colonne che scorrono da sole. */
-@media (orientation: landscape) and (max-height: 500px) {
-  .pre-scroll {
-    gap: 8px;
-    padding-top: 10px;
-    padding-bottom: 0;
+  .pre-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    column-gap: 20px;
     overflow: hidden;
   }
 
-  .pre-bar h1 {
-    font-size: 1.8rem;
-  }
-
-  .pre-scroll > .pre-split {
-    flex: 1;
-    min-height: 0;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-    grid-template-rows: minmax(0, 1fr);
-    column-gap: 24px;
-  }
-
+  /* Il margine interno lascia posto al contorno del fuoco. */
   .pre-col {
-    gap: 8px;
     min-height: 0;
-    padding-bottom: 12px;
+    padding: 0 6px 6px;
     overflow-y: auto;
-  }
-
-  .pre-sum b {
-    font-size: 2.75rem;
-  }
-
-  .pre-sum span {
-    font-size: 1.1rem;
-  }
-
-  .pre-dock {
-    padding-top: 8px;
-    padding-bottom: 8px;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .pre-chevron {
-    transition: none;
+@media (orientation: landscape) and (max-height: 520px) {
+  .pre-bar {
+    padding-top: 4px;
+    padding-bottom: 2px;
+  }
+
+  .pre-preview {
+    height: 150px;
+  }
+
+  .pre-dock {
+    padding-top: 6px;
+    padding-bottom: 8px;
+  }
+
+  .prestart .pre-start {
+    min-height: 52px;
   }
 }
