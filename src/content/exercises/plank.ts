@@ -16,6 +16,7 @@ export const plank: Exercise = {
   level: 'principiante',
   equipment: 'tappetino',
   secondsPerRep: 4,
+  measure: 'time',
   animation: {
     poses: {
       exhale: {

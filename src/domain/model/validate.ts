@@ -1,7 +1,8 @@
 import { LIMITS } from './limits';
-import type { AnimationClip, Catalog, Exercise, LimbSpec, Pose, Workout } from './types';
+import type { AnimationClip, Catalog, Exercise, Level, LimbSpec, Pose, Workout } from './types';
 
-const LEVELS = ['principiante', 'intermedio', 'avanzato'];
+/** I livelli, dal più facile al più difficile. */
+export const LEVELS: readonly Level[] = ['principiante', 'intermedio', 'avanzato'];
 const CATEGORIES = ['full-body', 'parte-alta', 'parte-bassa', 'core', 'cardio', 'mobilita'];
 const EQUIPMENT = ['nessuna', 'tappetino'];
 const LIMBS = ['armN', 'armF', 'legN', 'legF'] as const;
@@ -137,6 +138,9 @@ export function validateExercise(ex: Exercise): string[] {
   if (!LEVELS.includes(ex.level)) out.push(`${where}: level non valido`);
   if (!EQUIPMENT.includes(ex.equipment)) out.push(`${where}: equipment non valido`);
   checkInt(out, where, 'secondsPerRep', ex.secondsPerRep, LIMITS.secondsPerRep, false);
+  if (ex.measure !== undefined && ex.measure !== 'reps' && ex.measure !== 'time') {
+    out.push(`${where}: measure non valido (atteso "reps" o "time")`);
+  }
   if (ex.easierId !== undefined && ex.easierId === ex.id) {
     out.push(`${where}: easierId non può coincidere con l'id stesso`);
   }
@@ -208,7 +212,43 @@ export function validateWorkout(w: Workout, catalog: Catalog): string[] {
   return out;
 }
 
-/** Valida il catalogo: ogni esercizio, chiavi coerenti, varianti presenti, nomi parlati. */
+/** Scale (REQ-LEV-02): legami reciproci, senza cicli, con il livello che non scende. */
+function validateScales(out: string[], c: Catalog): void {
+  const linked = (ref: unknown): Exercise | undefined => {
+    const ex = hasKey(c, ref) ? c[ref as string] : undefined;
+    return isObj(ex) ? ex : undefined;
+  };
+  const inCycle = new Set<Exercise>();
+  for (const ex of Object.values(c)) {
+    if (!isObj(ex)) continue;
+    const where = `esercizio "${show(ex.id)}"`;
+    for (const [f, back] of [
+      ['easierId', 'harderId'],
+      ['harderId', 'easierId'],
+    ] as const) {
+      const other = linked(ex[f]);
+      if (other && other[back] !== ex.id) {
+        out.push(`${where}: ${f} "${show(ex[f])}" non è ricambiato da ${back}`);
+      }
+    }
+    const next = linked(ex.harderId);
+    if (next && LEVELS.indexOf(next.level) < LEVELS.indexOf(ex.level)) {
+      out.push(`${where}: il livello scende passando a "${show(ex.harderId)}"`);
+    }
+    const seen = new Set<Exercise>();
+    let step = next;
+    while (step && step !== ex && !seen.has(step)) {
+      seen.add(step);
+      step = linked(step.harderId);
+    }
+    if (step === ex && !inCycle.has(ex)) {
+      out.push(`${where}: la scala forma un ciclo`);
+      for (const member of seen) inCycle.add(member);
+    }
+  }
+}
+
+/** Valida il catalogo: ogni esercizio, chiavi coerenti, varianti e scale, nomi parlati. */
 export function validateCatalog(c: Catalog): string[] {
   if (!isObj(c)) return ['catalogo: dati non validi'];
   const out: string[] = [];
@@ -230,5 +270,6 @@ export function validateCatalog(c: Catalog): string[] {
       }
     }
   }
+  validateScales(out, c);
   return out;
 }

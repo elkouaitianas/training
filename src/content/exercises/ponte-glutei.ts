@@ -17,6 +17,7 @@ export const ponteGlutei: Exercise = {
   level: 'principiante',
   equipment: 'tappetino',
   secondsPerRep: 2.5,
+  harderId: 'ponte-su-una-gamba',
   animation: {
     poses: {
       down: SUPINE_KNEES_BENT,

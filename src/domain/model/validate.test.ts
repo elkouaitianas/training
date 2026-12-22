@@ -462,6 +462,78 @@ describe('REQ-EX-01: validazione del catalogo', () => {
   });
 });
 
+describe('REQ-LEV-02: scale del catalogo', () => {
+  const scale = (levels: Exercise['level'][]): Catalog =>
+    Object.fromEntries(
+      levels.map((level, i) => {
+        const id = `x${i}`;
+        const links = {
+          ...(i > 0 ? { easierId: `x${i - 1}` } : {}),
+          ...(i < levels.length - 1 ? { harderId: `x${i + 1}` } : {}),
+        };
+        return [id, ex(id, { level, ...links })];
+      }),
+    );
+
+  it('REQ-LEV-02: una scala reciproca con livelli pari o crescenti è valida', () => {
+    const c = scale(['principiante', 'principiante', 'intermedio', 'avanzato']);
+    expect(validateCatalog(c)).toEqual([]);
+  });
+
+  it('REQ-LEV-02: harderId o easierId non ricambiati sono rifiutati', () => {
+    expect(validateCatalog({ a: ex('a', { harderId: 'b' }), b: ex('b') })).toEqual([
+      'esercizio "a": harderId "b" non è ricambiato da easierId',
+    ]);
+    expect(validateCatalog({ a: ex('a'), b: ex('b', { easierId: 'a' }) })).toEqual([
+      'esercizio "b": easierId "a" non è ricambiato da harderId',
+    ]);
+  });
+
+  it('REQ-LEV-02: il livello non può scendere lungo la scala', () => {
+    expect(validateCatalog(scale(['intermedio', 'principiante']))).toEqual([
+      'esercizio "x0": il livello scende passando a "x1"',
+    ]);
+    expect(validateCatalog(scale(['principiante', 'avanzato', 'intermedio']))).toEqual([
+      'esercizio "x1": il livello scende passando a "x2"',
+    ]);
+  });
+
+  it('REQ-LEV-02: un ciclo è segnalato una volta sola, anche con legami reciproci', () => {
+    const c: Catalog = {
+      a: ex('a', { harderId: 'b', easierId: 'c' }),
+      b: ex('b', { harderId: 'c', easierId: 'a' }),
+      c: ex('c', { harderId: 'a', easierId: 'b' }),
+    };
+    expect(validateCatalog(c)).toEqual(['esercizio "a": la scala forma un ciclo']);
+  });
+
+  it('REQ-LEV-02: un ramo che entra in un ciclo non blocca il validatore', () => {
+    const c: Catalog = {
+      t: ex('t', { harderId: 'a' }),
+      a: ex('a', { harderId: 'b', easierId: 'b' }),
+      b: ex('b', { harderId: 'a', easierId: 'a' }),
+    };
+    expect(validateCatalog(c).filter((m) => m.includes('ciclo'))).toEqual([
+      'esercizio "a": la scala forma un ciclo',
+    ]);
+  });
+
+  it.each([null, 5])('REQ-LEV-02: un legame verso la voce %s dà un solo errore', (bad) => {
+    const c = { a: ex('a', { harderId: 'b' }), b: bad } as unknown as Catalog;
+    expect(validateCatalog(c)).toEqual(['catalogo: la voce "b" non è un esercizio valido']);
+  });
+
+  it.each(['reps', 'time'] as const)('REQ-LEV-01: measure "%s" è ammessa', (measure) => {
+    expect(validateExercise(ex('a', { measure }))).toEqual([]);
+  });
+
+  it('REQ-LEV-01: una measure sconosciuta è rifiutata', () => {
+    expect(validateExercise(ex('a', { measure: 'metri' as never }))).toEqual([
+      'esercizio "a": measure non valido (atteso "reps" o "time")',
+    ]);
+  });
+});
+
 describe('REQ-WK-01/EX-01: elementi null negli elenchi', () => {
   it('REQ-WK-01: blocco nullo è rifiutato senza eccezioni', () => {
     const w = workout({ blocks: [null as unknown as Workout['blocks'][0]] });
