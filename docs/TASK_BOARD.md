@@ -64,7 +64,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M9 · T-915 | [#33](https://github.com/elkouaitianas/training/issues/33) | DONE | claude-dev-915-a | — | CORE · Conto iniziale di 10 s e niente schermo intero nell'app installata |
 | M9 · T-916 | — | TODO | — | T-910, T-911 | ANIM · Correzione animazioni&#58; Burpee, Bruco, Gatto e mucca |
 | M9 · T-917 | — | TODO | — | T-907 | UI · Rilievi dell'audit sull'interfaccia |
-| M9 · T-918 | — | CLAIMED | claude-pm | T-905, T-907 | UI · Descrizione, muscoli e attrezzatura nei dettagli |
+| M9 · T-918 | — | IN_PROGRESS | claude-pm | T-905, T-907 | UI · Descrizione, muscoli e attrezzatura nei dettagli |
 
 ## Consegne
 
