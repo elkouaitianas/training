@@ -1920,7 +1920,8 @@
       "T-907",
       "T-908",
       "T-909",
-      "T-910"
+      "T-910",
+      "T-911"
     ],
     "status": "TODO",
     "owner": null,
@@ -2011,7 +2012,8 @@
       "T-907",
       "T-908",
       "T-909",
-      "T-910"
+      "T-910",
+      "T-911"
     ],
     "status": "TODO",
     "owner": null,
@@ -2258,6 +2260,32 @@
   {
     "id": "T-910",
     "title": "Esercizi nuovi, gruppo 1: forza",
+    "role": "ANIM",
+    "milestone": "M9",
+    "deps": [
+      "T-902",
+      "T-908"
+    ],
+    "status": "TODO",
+    "owner": null,
+    "developer": null,
+    "reviewer": null,
+    "completedBy": null,
+    "integratedBy": null,
+    "rounds": 0,
+    "updatedAt": null,
+    "issue": null,
+    "branch": null,
+    "commit": null,
+    "pr": null,
+    "checkpoint": null,
+    "reason": null,
+    "review": null,
+    "history": []
+  },
+  {
+    "id": "T-911",
+    "title": "Esercizi nuovi, gruppo 2: core, cardio, mobilità",
     "role": "ANIM",
     "milestone": "M9",
     "deps": [
