@@ -3,7 +3,7 @@ import { workout, reps, time } from './common';
 export const coreAvanzato = workout({
   id: 'core-avanzato',
   name: 'Core e controllo',
-  description: 'Molte serie e tenute lunghe per il core.',
+  description: 'Molte serie per il core.',
   categories: ['core'],
   rounds: 5,
   restBetweenRoundsSec: 40,

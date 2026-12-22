@@ -81,7 +81,16 @@ Ogni esercizio della lista è usato in almeno una delle 36 versioni.
 
 ### Varianti facilitate
 
-Le alternative più facili sono i livelli e le scale degli esercizi. Le istruzioni di Squat con salto e Burpee descrivono inoltre una variante facilitata. La variante non aggiunge passi o elementi al catalogo.
+Queste istruzioni degli esercizi descrivono una variante facilitata. La variante non aggiunge passi o elementi al catalogo.
+
+| Esercizio | Variante facilitata |
+|---|---|
+| Scalatore | Porta un ginocchio avanti alla volta, lentamente. |
+| Flessioni a piramide | Riduci l’ampiezza della discesa. |
+| Sollevamento gambe | Piega le ginocchia. |
+| Barchetta | Tieni le ginocchia piegate. |
+| Squat con salto | Esegui lo squat senza salto. |
+| Burpee | Porta indietro un piede alla volta, poi riporta avanti un piede alla volta. Alzati senza salto e senza flessione. |
 
 ## 4. Approvazione e controlli successivi
 

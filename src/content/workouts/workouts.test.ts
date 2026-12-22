@@ -162,7 +162,7 @@ const PLAN: Row[] = [
   {
     id: 'core-avanzato',
     name: 'Core e controllo',
-    description: 'Molte serie e tenute lunghe per il core.',
+    description: 'Molte serie per il core.',
     category: 'core',
     filter: '20-30',
     rounds: 5,
@@ -405,7 +405,10 @@ describe('Catalogo dei workout', () => {
 
 describe('"Ho X minuti" sulle 36 versioni (REQ-SUG-01)', () => {
   const MINUTES = Array.from({ length: 21 }, (_, i) => 10 + i);
-  const CASES = LEVELS.flatMap((level) => CATEGORIES.map((category) => ({ level, category })));
+  // `undefined` = "Qualsiasi categoria".
+  const CASES = LEVELS.flatMap((level) =>
+    [undefined, ...CATEGORIES].map((category) => ({ level, category })),
+  );
   /** La distanza migliore fra tutti i giri possibili dei workout della categoria. */
   const best = (list: readonly Workout[], targetMs: number): number =>
     Math.min(
@@ -420,8 +423,10 @@ describe('"Ho X minuti" sulle 36 versioni (REQ-SUG-01)', () => {
       ),
     );
 
-  it.each(CASES)('$level, $category: proposta più vicina da 10 a 30 minuti', (c) => {
-    const list = workoutsAt(c.level).filter((w) => w.categories.includes(c.category));
+  it.each(CASES)('$level, categoria $category: proposta più vicina da 10 a 30 minuti', (c) => {
+    const list = workoutsAt(c.level).filter(
+      (w) => c.category === undefined || w.categories.includes(c.category),
+    );
     for (const minutes of MINUTES) {
       const s = suggest(minutes, workoutsAt(c.level), CATALOG.exercises, c.category)!;
       expect(list).toContain(s.base);
