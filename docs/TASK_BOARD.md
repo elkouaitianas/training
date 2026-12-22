@@ -59,7 +59,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M9 · T-910 | [#40](https://github.com/elkouaitianas/training/issues/40) | DONE | codex-dev-910-a | T-902, T-908 | ANIM · Esercizi nuovi, gruppo 1&#58; forza |
 | M9 · T-911 | [#41](https://github.com/elkouaitianas/training/issues/41) | DONE | codex-dev-911-a | T-902, T-908 | ANIM · Esercizi nuovi, gruppo 2&#58; core, cardio, mobilità |
 | M9 · T-912 | [#51](https://github.com/elkouaitianas/training/issues/51) | DONE | claude-dev-912-a | T-910, T-911, T-916 | CORE · 12 allenamenti ai tre livelli |
-| M9 · T-913 | — | CLAIMED | claude-dev-913-a | T-904, T-905, T-906, T-909, T-917, T-918 | UI · Livello e varianti nelle schermate |
+| M9 · T-913 | — | IN_PROGRESS | claude-dev-913-a | T-904, T-905, T-906, T-909, T-917, T-918 | UI · Livello e varianti nelle schermate |
 | M9 · T-914 | — | TODO | — | T-910, T-911 | Tu · Ascolto dei nomi nuovi sul telefono |
 | M9 · T-915 | [#33](https://github.com/elkouaitianas/training/issues/33) | DONE | claude-dev-915-a | — | CORE · Conto iniziale di 10 s e niente schermo intero nell'app installata |
 | M9 · T-916 | [#49](https://github.com/elkouaitianas/training/issues/49) | DONE | claude-dev-916-a | T-910, T-911 | ANIM · Correzione animazioni&#58; Burpee, Bruco, Gatto e mucca |
