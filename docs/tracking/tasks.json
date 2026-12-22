@@ -3266,17 +3266,17 @@
       "T-910",
       "T-911"
     ],
-    "status": "IN_PROGRESS",
+    "status": "IN_REVIEW",
     "owner": "claude-dev-916-a",
     "developer": "claude-dev-916-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-22T17:36:14.129Z",
+    "updatedAt": "2026-12-22T17:36:24.994Z",
     "issue": 49,
     "branch": "claude/t-916",
-    "commit": null,
+    "commit": "ab95fe201b5834cf7b87e47bb18f679135dc3bd3",
     "pr": null,
     "checkpoint": "Commit locale pronto ab95fe2: suite, build ed E2E verdi; in attesa di revisione",
     "reason": null,
@@ -3320,6 +3320,14 @@
         "from": "IN_PROGRESS",
         "to": "IN_PROGRESS",
         "checkpoint": "Commit locale pronto ab95fe2: suite, build ed E2E verdi; in attesa di revisione"
+      },
+      {
+        "at": "2026-12-22T17:36:24.994Z",
+        "agent": "claude-dev-916-a",
+        "command": "review",
+        "from": "IN_PROGRESS",
+        "to": "IN_REVIEW",
+        "commit": "ab95fe201b5834cf7b87e47bb18f679135dc3bd3"
       }
     ]
   },
