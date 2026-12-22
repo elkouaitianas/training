@@ -6,14 +6,14 @@ Per ogni categoria puoi scegliere un circuito breve da 10–15 minuti o uno lung
 
 | ID | Categoria | Nome proposto | Principiante | Intermedio | Avanzato |
 |---|---|---|---:|---:|---:|
-| W1 | Full Body | Corpo intero rapido | 11:00 | 12:08 | 12:48 |
+| W1 | Full Body | Corpo intero rapido | 10:40 | 11:48 | 12:48 |
 | W2 | Full Body | Corpo intero completo | 22:37 | 24:01 | 24:01 |
-| W3 | Parte alta | Braccia e spalle | 12:10 | 12:26 | 12:58 |
-| W4 | Parte alta | Petto, spalle e schiena | 21:25 | 21:20 | 22:30 |
-| W5 | Parte bassa | Gambe e glutei | 11:11 | 12:07 | 11:11 |
-| W6 | Parte bassa | Gambe forti e stabili | 24:10 | 25:20 | 25:35 |
+| W3 | Parte alta | Braccia e spalle | 12:10 | 12:06 | 12:34 |
+| W4 | Parte alta | Petto, spalle e schiena | 22:05 | 21:20 | 22:30 |
+| W5 | Parte bassa | Gambe e glutei | 11:07 | 12:07 | 11:35 |
+| W6 | Parte bassa | Gambe forti e stabili | 23:20 | 24:50 | 24:35 |
 | W7 | Core | Addome in azione | 11:44 | 12:48 | 13:24 |
-| W8 | Core | Core e controllo | 24:00 | 25:15 | 26:00 |
+| W8 | Core | Core e controllo | 23:35 | 25:15 | 26:00 |
 | W9 | Cardio | Cardio rapido | 10:55 | 12:15 | 12:55 |
 | W10 | Cardio | Cardio a intervalli | 24:10 | 25:55 | 26:00 |
 | W11 | Mobilità | Risveglio in movimento | 13:25 | 13:25 | 13:25 |
@@ -32,8 +32,8 @@ Le tabelle rappresentano le impostazioni iniziali senza scelte personali. Una sc
 | Passo | Principiante | Intermedio | Avanzato |
 |---:|---|---|---|
 | 1 | Squat 10 | Squat 12 | Squat del gambero 8 |
-| 2 | Flessioni sulle ginocchia 8 | Flessioni 10 | Flessioni in avanti 8 |
-| 3 | Ponte glutei 12 | Camminata dei talloni 4 | Camminata dei talloni 4 |
+| 2 | Flessioni sulle ginocchia 8 | Flessioni 8 | Flessioni in avanti 8 |
+| 3 | Ponte glutei 10 | Camminata dei talloni 4 | Camminata dei talloni 4 |
 | 4 | Scalatore a passi 25 s | Scalatore 30 s | Scalatore 35 s |
 | 5 | Plank 20 s | Plank con tocco spalle 10 | Plank con tocco spalle 12 |
 
@@ -59,7 +59,7 @@ Le tabelle rappresentano le impostazioni iniziali senza scelte personali. Una sc
 | Passo | Principiante | Intermedio | Avanzato |
 |---:|---|---|---|
 | 1 | Cerchi con le braccia 30 s | Cerchi con le braccia 30 s | Cerchi con le braccia 30 s |
-| 2 | Flessioni sulle ginocchia 8 | Flessioni 10 | Flessioni in avanti 8 |
+| 2 | Flessioni sulle ginocchia 8 | Flessioni 8 | Flessioni in avanti 6 |
 | 3 | Superman 10 | Nuoto da proni 30 s | Nuoto da proni 35 s |
 | 4 | Plank 25 s | Plank con tocco spalle 12 | Plank con tocco spalle 14 |
 | 5 | Posizione del bambino 25 s | Posizione del bambino 25 s | Posizione del bambino 25 s |
@@ -73,7 +73,7 @@ Le tabelle rappresentano le impostazioni iniziali senza scelte personali. Una sc
 | 1 | Flessioni lente in discesa 4 | Flessioni 12 | Flessioni in avanti 10 |
 | 2 | Superman 12 | Nuoto da proni 35 s | Nuoto da proni 40 s |
 | 3 | Cane a testa in giù 30 s | Flessioni a piramide 10 | Flessioni a piramide 10 |
-| 4 | Bird dog 10 | Bird dog 10 | Bird dog 10 |
+| 4 | Bird dog 12 | Bird dog 10 | Bird dog 10 |
 | 5 | Plank 30 s | Plank con tocco spalle 14 | Plank con tocco spalle 16 |
 | 6 | Ponte glutei 12 | Plank inverso 30 s | Plank inverso 35 s |
 
@@ -85,8 +85,8 @@ Le tabelle rappresentano le impostazioni iniziali senza scelte personali. Una sc
 |---:|---|---|---|
 | 1 | Squat 12 | Squat 12 | Squat del gambero 8 |
 | 2 | Affondi sul posto 8 | Affondi sul posto 10 | Affondi saltati 12 |
-| 3 | Sollevamenti sui polpacci 16 | Polpacci su una gamba 12 | Polpacci su una gamba 12 |
-| 4 | Ponte glutei 12 | Camminata dei talloni 4 | Camminata dei talloni 4 |
+| 3 | Sollevamenti sui polpacci 18 | Polpacci su una gamba 12 | Polpacci su una gamba 14 |
+| 4 | Ponte glutei 10 | Camminata dei talloni 4 | Camminata dei talloni 4 |
 
 ## W6 · Gambe forti e stabili
 
@@ -98,7 +98,7 @@ Le tabelle rappresentano le impostazioni iniziali senza scelte personali. Una sc
 | 2 | Affondi 12 | Affondi 14 | Affondi saltati 14 |
 | 3 | Sollevamenti sui polpacci 18 | Polpacci su una gamba 14 | Polpacci su una gamba 16 |
 | 4 | Bird dog 10 | Stacco su una gamba 10 | Stacco su una gamba 12 |
-| 5 | Ponte glutei 16 | Ponte su una gamba 14 | Ponte su una gamba 16 |
+| 5 | Ponte glutei 12 | Ponte su una gamba 12 | Ponte su una gamba 12 |
 | 6 | Mezza spaccata 40 s | Mezza spaccata 40 s | Mezza spaccata 40 s |
 
 ## W7 · Addome in azione
@@ -124,7 +124,7 @@ Le tabelle rappresentano le impostazioni iniziali senza scelte personali. Una sc
 | 3 | Barchetta raccolta 30 s | Barchetta 35 s | Barchetta 35 s |
 | 4 | Bird dog 10 | Bicicletta 20 | Bicicletta 22 |
 | 5 | Plank 30 s | Plank con tocco spalle 16 | Plank con tocco spalle 16 |
-| 6 | Ponte glutei 14 | Sollevamento gambe 12 | Sollevamento gambe 12 |
+| 6 | Ponte glutei 12 | Sollevamento gambe 12 | Sollevamento gambe 12 |
 | 7 | Scalatore a passi 25 s | Scalatore 30 s | Scalatore 35 s |
 
 ## W9 · Cardio rapido
@@ -190,3 +190,11 @@ Le tabelle rappresentano le impostazioni iniziali senza scelte personali. Una sc
 Simulazione locale con i cataloghi delle PR [#42](https://github.com/elkouaitianas/training/pull/42) e [#43](https://github.com/elkouaitianas/training/pull/43). Per ogni colonna sono state fornite le quantità e le alternative previste. Sono stati eseguiti `adaptWorkout`, `validateWorkout`, `compile` e `plannedDurationMs`. Le 36 configurazioni rispettano le fasce di durata. Nessuna contiene due esercizi della stessa scala o un esercizio sopra il livello selezionato. Le ripetizioni alternate sono pari. Tutti i 47 esercizi compaiono almeno una volta.
 
 La proposta riguarda il contenuto. Non modifica l’app. Restano da verificare in T-912 le scelte personalizzate, i suggerimenti per minuti e la resa nelle schermate in T-913.
+
+## Cosa succede cambiando gli esercizi
+
+Nella simulazione con T-908 tutte le 195 sostituzioni singole mantengono la durata nella fascia della scheda e il conteggio pari nei movimenti alternati. Il calcolo parte da ciascuna delle 36 versioni e cambia una sola variante.
+
+Ho provato anche tutte le combinazioni delle scale disponibili per ogni versione, compresa quella iniziale. Il validatore accetta 2.978 configurazioni. In 207 casi con più sostituzioni la durata esce dalla fascia iniziale. Succede in W1, W2, W5, W6 e W8. Per esempio, una ripetizione della camminata dei talloni dura 8 secondi e una del ponte glutei ne dura 2,5.
+
+Propongo di rispettare sempre le scelte manuali e mostrare la durata ricalcolata. La funzione “Ho X minuti” può regolare i giri secondo le regole esistenti. Eviterei di cambiare di nascosto le ripetizioni scelte dall’utente.
