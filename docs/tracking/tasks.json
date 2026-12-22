@@ -3112,14 +3112,14 @@
       "T-911",
       "T-916"
     ],
-    "status": "APPROVED",
+    "status": "DONE",
     "owner": "claude-dev-912-a",
     "developer": "claude-dev-912-a",
     "reviewer": "claude-review-912-a",
     "completedBy": "claude-dev-912-a",
-    "integratedBy": null,
+    "integratedBy": "claude-pm",
     "rounds": 2,
-    "updatedAt": "2026-12-22T18:14:34.991Z",
+    "updatedAt": "2026-12-22T18:38:31.153Z",
     "issue": 51,
     "branch": "claude/t-912",
     "commit": "313c25375b0c755d443ed7b05a7d876633d3f89d",
@@ -3210,6 +3210,14 @@
         "to": "APPROVED",
         "commit": "313c25375b0c755d443ed7b05a7d876633d3f89d",
         "review": "docs/reviews/T-912-r2.md"
+      },
+      {
+        "at": "2026-12-22T18:38:31.153Z",
+        "agent": "claude-pm",
+        "command": "done",
+        "from": "APPROVED",
+        "to": "DONE",
+        "commit": "313c25375b0c755d443ed7b05a7d876633d3f89d"
       }
     ],
     "rejections": 1
