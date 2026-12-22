@@ -19,11 +19,11 @@ const THEMES: [ThemeChoice, string][] = [
   ['dark', 'Scuro'],
 ];
 
-const SWITCHES: [Exclude<keyof Settings, 'theme'>, string][] = [
+const SWITCHES = [
   ['sound', 'Suoni'],
   ['voice', 'Voce'],
   ['vibration', 'Vibrazione'],
-];
+] as const;
 
 interface Message {
   error: boolean;

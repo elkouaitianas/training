@@ -100,6 +100,8 @@ describe('Impostazioni', () => {
       expect((await saved).theme).toBe(theme);
     }
     expect(await repo.get()).toEqual({
+      level: 'principiante',
+      chosen: [],
       theme: 'auto',
       sound: false,
       voice: false,

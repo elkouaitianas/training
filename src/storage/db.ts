@@ -1,19 +1,21 @@
 import Dexie, { type EntityTable } from 'dexie';
+import type { LevelChoice } from '../domain/levels';
 import { DEFAULT_FEEDBACK_SETTINGS, type FeedbackSettings } from '../feedback/cues';
 
 export type ThemeChoice = 'auto' | 'light' | 'dark';
 export const THEME_CHOICES: readonly ThemeChoice[] = ['auto', 'light', 'dark'];
 
-/** Impostazioni: suono, voce, vibrazione e tema. */
-export interface Settings extends FeedbackSettings {
+export interface Settings extends FeedbackSettings, LevelChoice {
   theme: ThemeChoice;
 }
 
 /** Tutto attivo, tema automatico (REQ-AUD-04, REQ-UI-01). */
-export const DEFAULT_SETTINGS: Settings = {
+export const DEFAULT_SETTINGS: Settings = Object.freeze({
+  level: 'principiante',
+  chosen: Object.freeze([]),
   theme: 'auto',
   ...DEFAULT_FEEDBACK_SETTINGS,
-};
+});
 
 export interface SettingRow {
   key: string;
