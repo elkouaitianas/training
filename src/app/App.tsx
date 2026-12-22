@@ -3,6 +3,7 @@ import { CATALOG } from '../content';
 import type { Catalog, Workout } from '../domain/model';
 import { createFeedback, DEFAULT_FEEDBACK_SETTINGS, type Feedback } from '../feedback';
 import { createHistoryRepo, openDatabase, type HistoryRepo } from '../storage';
+import { HistoryScreen } from '../ui/screens/History';
 import { BackButton, HOME_CHOICES, HomeScreen, type HomeChoices } from '../ui/screens/Home';
 import { PreStartFlow } from '../ui/screens/PreStart';
 import type { BackHandler } from '../ui/screens/Workout';
@@ -75,6 +76,8 @@ export function App({
     case 'settings':
       return <Placeholder title="Impostazioni" onBack={back} />;
     case 'history':
-      return <Placeholder title="Storico" onBack={back} />;
+      return (
+        <HistoryScreen history={historyRepo} workouts={workouts} catalog={catalog} onBack={back} />
+      );
   }
 }

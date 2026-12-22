@@ -10,3 +10,5 @@ export { PreStartScreen, PreStartFlow } from './PreStart';
 export type { PreStartScreenProps, PreStartFlowProps } from './PreStart';
 export { HomeScreen } from './Home';
 export type { HomeScreenProps } from './Home';
+export { HistoryScreen } from './History';
+export type { HistoryScreenProps } from './History';
