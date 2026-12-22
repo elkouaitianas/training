@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { BodyFigure, cycleSeconds } from '../../../animation';
 import { plannedDurationMs } from '../../../domain/compiler';
 import type { Exercise, Workout } from '../../../domain/model/types';
+import { TopBar } from '../../components';
 import { catalogOf, timelineOf } from '../Workout/session';
 import { pad } from '../Workout/summary';
 import { paramValue, stepParam, targetOf, type BlockField, type Param } from './params';
@@ -116,22 +117,7 @@ export function PreStartScreen({
 
   return (
     <main className="prestart l-empty" ref={page}>
-      <header className="pre-bar">
-        <button type="button" className="pre-back" aria-label="Indietro" onClick={onExit}>
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M15 5l-7 7 7 7" />
-          </svg>
-        </button>
-        <h1>{workout.name}</h1>
-      </header>
+      <TopBar title={workout.name} onBack={onExit} />
       <div className="pre-split">
         <div className="pre-col">
           <p className="pre-sum">

@@ -1,21 +1,13 @@
-@font-face {
-  font-family: 'Big Shoulders Display';
-  font-style: normal;
-  font-weight: 100 900;
-  font-display: swap;
-  src: url('/fonts/BigShouldersDisplay.woff2') format('woff2');
-}
-
-:root {
-  font-family: 'Big Shoulders Display', sans-serif;
-  font-weight: 500;
-}
-
-/* Carattere di "Il livello" (latino). È solo dichiarato: lo usa chi legge --l-font. */
+/* Carattere di "Il livello" (latino). */
 @font-face {
   font-family: 'Schibsted Grotesk';
   font-style: normal;
   font-weight: 400 900;
   font-display: swap;
   src: url('/fonts/SchibstedGrotesk.woff2') format('woff2');
+}
+
+:root {
+  font-family: var(--l-font);
+  font-weight: 500;
 }

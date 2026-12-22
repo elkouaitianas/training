@@ -40,7 +40,7 @@ test('REQ-NFR-01, REQ-DATA-01: senza rete un workout completo finisce nello stor
   await page.reload();
   await expect(page.getByRole('button', { name: 'Storico' })).toBeVisible();
   const fonts = await page.evaluate(async () => {
-    const loaded = await document.fonts.load('900 16px "Big Shoulders Display"');
+    const loaded = await document.fonts.load('900 16px "Schibsted Grotesk"');
     return loaded.length;
   });
   expect(fonts).toBeGreaterThan(0);

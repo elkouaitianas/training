@@ -6,6 +6,7 @@ import {
   type MouseEvent,
   type PointerEvent,
   type ReactNode,
+  type RefObject,
 } from 'react';
 import { BodyFigure, cycleSeconds } from '../../../animation';
 import type { Catalog, Category, Workout } from '../../../domain/model';
@@ -55,6 +56,8 @@ const DRAG_LOW = 0.3;
 const DRAG_HIGH = 0.94;
 /** Sotto questa distanza in verticale il gesto è un tocco. */
 const SLOP_PX = 8;
+/** Dopo la chiusura del pannello i tocchi sulla Home non valgono: è il resto di un doppio tocco. */
+const GUARD_MS = 500;
 
 const clamp = (n: number, low: number, high: number) => Math.min(Math.max(n, low), high);
 
@@ -108,31 +111,39 @@ function LiveLevel({
 
 /** Pannello modale della categoria, fuori da `Level`. */
 function CategorySheet({
+  dialog,
   open,
   value,
   onSelect,
+  onClosing,
   onClosed,
 }: {
+  dialog: RefObject<HTMLDialogElement | null>;
   open: boolean;
   value: HomeChoices['category'];
   onSelect: (value: HomeChoices['category']) => void;
+  /** Chiamata dentro il tocco che chiude: l'evento `close` arriva dopo. */
+  onClosing: () => void;
   /** Chiamata a pannello chiuso, in qualunque modo. */
   onClosed: () => void;
 }) {
-  const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const node = dialog.current!;
     if (open && !node.open) node.showModal();
     if (!open && node.open) node.close();
-  }, [open]);
-  const close = () => dialog.current!.close();
+  }, [open, dialog]);
+  const close = () => {
+    onClosing();
+    dialog.current!.close();
+  };
   return (
     // Esc e Indietro di Android chiudono un <dialog> modale da soli: basta `onClose`.
     <dialog
       ref={dialog}
       className="home-sheet l-empty"
       aria-labelledby="home-sheet-title"
-      onClose={onClosed}
+      // Se nel frattempo è riaperto, l'evento è di una chiusura superata.
+      onClose={() => dialog.current!.open || onClosed()}
       // Un tocco sullo sfondo scuro arriva al <dialog>, uno sul pannello ai suoi figli.
       onClick={(event) => event.target === event.currentTarget && close()}
     >
@@ -181,8 +192,14 @@ export function HomeScreen({
   /** Pulsante premuto: `:active` non si vede sotto il colore. */
   const [pressed, setPressed] = useState<string | null>(null);
   const gesture = useRef<{ id: number; y: number; level: number; moved: boolean } | null>(null);
-  /** Il tocco in corso è un trascinamento: il suo clic non vale. */
-  const dragged = useRef(false);
+  /** Il tocco in corso è un trascinamento o è da ignorare: il suo clic non vale. */
+  const ignored = useRef(false);
+  /** Ultima chiusura del pannello, sull'orologio di `performance.now()`. */
+  const closedAt = useRef(-Infinity);
+  const sheet = useRef<HTMLDialogElement>(null);
+  const markClosed = () => {
+    closedAt.current = performance.now();
+  };
   const root = useRef<HTMLElement>(null);
   const proposal = useMemo(
     () => suggest(minutes, workouts, catalog, category === 'all' ? undefined : category),
@@ -233,7 +250,8 @@ export function HomeScreen({
   const down = (event: PointerEvent) => {
     // Un solo dito alla volta: il secondo non è `isPrimary`.
     if (!event.isPrimary || event.button !== 0) return;
-    dragged.current = false;
+    ignored.current = performance.now() - closedAt.current < GUARD_MS;
+    if (ignored.current) return;
     gesture.current = {
       id: event.pointerId,
       y: event.clientY,
@@ -248,7 +266,7 @@ export function HomeScreen({
     const up = from.y - event.clientY;
     if (!from.moved) {
       if (Math.abs(up) < SLOP_PX) return;
-      from.moved = dragged.current = true;
+      from.moved = ignored.current = true;
       // Il dito può essere partito da un elemento che poi cambia: gli eventi restano qui.
       event.currentTarget.setPointerCapture?.(from.id);
       setPressed(null);
@@ -266,7 +284,7 @@ export function HomeScreen({
   };
   const swallow = (event: MouseEvent) => {
     // `detail` è 0 per i clic da tastiera: quelli valgono sempre.
-    if (dragged.current && event.detail !== 0) event.stopPropagation();
+    if (ignored.current && event.detail !== 0) event.stopPropagation();
   };
 
   return (
@@ -307,7 +325,11 @@ export function HomeScreen({
                     aria-haspopup="dialog"
                     aria-label={`${word}: cambia categoria`}
                     {...press('category')}
-                    onClick={onOpenCategory}
+                    onClick={() => {
+                      // Subito: la rotta può restare uguale, e l'effetto non ripartire.
+                      sheet.current!.showModal();
+                      onOpenCategory();
+                    }}
                   >
                     {word}
                   </button>
@@ -382,10 +404,13 @@ export function HomeScreen({
         </LiveLevel>
       </main>
       <CategorySheet
+        dialog={sheet}
         open={categoryOpen}
         value={category}
         onSelect={(value) => onChoose({ category: value })}
+        onClosing={markClosed}
         onClosed={() => {
+          markClosed();
           // Ancora aperto per la cronologia: chiuso da Esc, sfondo o scelta.
           if (categoryOpen) onCloseCategory();
           root.current!.querySelector<HTMLElement>('.l-empty .home-word')!.focus();

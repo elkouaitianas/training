@@ -12,6 +12,7 @@ export type Route =
   | { screen: 'prestart' | 'session'; workout: Workout };
 
 export const HOME: Route = { screen: 'home' };
+const SHEET: Route = { screen: 'home', sheet: true };
 
 /** La voce di cronologia senza schermata (quella di apertura) è la home. */
 export function routeOf(state: unknown): Route {
@@ -35,11 +36,23 @@ export function useNavigation(sessionBack?: RefObject<BackHandler | null>) {
     current.current = next;
     setRoute(next);
   }, []);
+  /**
+   * Chiusura del pannello in corso: il passo indietro è chiesto e `popstate` non è arrivato.
+   * `reopen`: intanto il pannello è stato riaperto.
+   */
+  const closing = useRef<{ reopen: boolean } | null>(null);
 
   useEffect(() => {
     // Dopo un ricaricamento la voce corrente ha ancora la vecchia schermata: diventa la home.
     window.history.replaceState(HOME, '');
     const onPop = (event: PopStateEvent) => {
+      const reopen = closing.current?.reopen;
+      closing.current = null;
+      // La voce del pannello si toglie e si rimette: la cronologia resta lunga uguale.
+      if (reopen) {
+        window.history.pushState(SHEET, '');
+        return show(SHEET);
+      }
       const next = routeOf(event.state);
       if (current.current.screen === 'session') {
         if (next.screen === 'session') return;
@@ -68,5 +81,20 @@ export function useNavigation(sessionBack?: RefObject<BackHandler | null>) {
   );
   const back = useCallback(() => window.history.back(), []);
 
-  return { route, go, back };
+  // Aprire e chiudere il pannello non aggiunge e non toglie voci in più, anche in rapida successione.
+  const openSheet = useCallback(() => {
+    if (closing.current) closing.current.reopen = true;
+    // Già sulla sua voce (chiuso da Esc, evento `close` non ancora arrivato): niente da fare.
+    else if (!('sheet' in current.current)) go(SHEET);
+  }, [go]);
+  const closeSheet = useCallback(() => {
+    if (closing.current) {
+      closing.current.reopen = false;
+      return;
+    }
+    closing.current = { reopen: false };
+    back();
+  }, [back]);
+
+  return { route, go, back, openSheet, closeSheet };
 }

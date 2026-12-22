@@ -174,6 +174,17 @@ describe('BodyFigure', () => {
     expect(container.innerHTML).toBe(at);
   });
 
+  it('REQ-ANI-03 300 render con fase crescente: media < 4 ms', () => {
+    const { container, rerender } = render(<BodyFigure clip={squat} phase={0} />);
+    const start = performance.now();
+    for (let i = 1; i <= 300; i++) rerender(<BodyFigure clip={squat} phase={i / 300} />);
+    expect((performance.now() - start) / 300).toBeLessThan(4);
+    // L'ultimo disegno è davvero quello della fase finale, uguale alla iniziale.
+    const last = container.innerHTML;
+    rerender(<BodyFigure clip={squat} phase={0} />);
+    expect(container.innerHTML).toBe(last);
+  });
+
   it('REQ-ANI-02 il burpee accende solo coscia e braccio', () => {
     const { container } = render(<BodyFigure clip={exerciseById('burpee')!.animation} phase={0} />);
     expect(zonesOf(container)).toEqual(['thigh', 'upperArm']);

@@ -45,6 +45,12 @@ function Backup({ onExport, onImport }: Pick<SettingsScreenProps, 'onExport' | '
   /** File scelto, in attesa di conferma. */
   const [file, setFile] = useState<File | null>(null);
   const [message, setMessage] = useState<Message | null>(null);
+  const importButton = useRef<HTMLButtonElement>(null);
+  /** Chiude la conferma: il fuoco torna dove è partita. */
+  const dismiss = () => {
+    setFile(null);
+    importButton.current!.focus();
+  };
 
   const exportFile = async () => {
     setFile(null);
@@ -57,7 +63,7 @@ function Backup({ onExport, onImport }: Pick<SettingsScreenProps, 'onExport' | '
   };
 
   const importFile = async (chosen: File) => {
-    setFile(null);
+    dismiss();
     try {
       const result = await onImport(await chosen.text());
       setMessage(
@@ -77,7 +83,12 @@ function Backup({ onExport, onImport }: Pick<SettingsScreenProps, 'onExport' | '
         <button type="button" className="level-chip" onClick={exportFile}>
           Esporta backup
         </button>
-        <button type="button" className="level-chip" onClick={() => input.current!.click()}>
+        <button
+          type="button"
+          ref={importButton}
+          className="level-chip"
+          onClick={() => input.current!.click()}
+        >
           Importa backup
         </button>
       </div>
@@ -98,7 +109,7 @@ function Backup({ onExport, onImport }: Pick<SettingsScreenProps, 'onExport' | '
         <div className="confirm" role="group" aria-label="Conferma importazione">
           <p>L'importazione sostituisce tutti i dati. Importare «{file.name}»?</p>
           <div className="backup-actions">
-            <button type="button" className="level-chip" autoFocus onClick={() => setFile(null)}>
+            <button type="button" className="level-chip" autoFocus onClick={dismiss}>
               Annulla
             </button>
             <button

@@ -25,6 +25,8 @@ async function chooseCategory(page: Page, name: string) {
   await word(page).click();
   await page.getByRole('dialog').getByRole('button', { name }).click();
   await expect(page.getByRole('dialog')).toBeHidden();
+  // Per 500 ms la Home ignora i tocchi.
+  await page.waitForTimeout(600);
 }
 
 test("REQ-HOME-01: all'apertura c'è la proposta, senza schermate intermedie", async ({ page }) => {
@@ -213,6 +215,79 @@ test('REQ-SUG-01 / REQ-UI-02: il pannello è modale, si chiude e rende il fuoco'
     await expect.poll(() => page.evaluate(() => history.state)).toEqual({ screen: 'home' });
   }
 });
+
+/** Ogni caso riapre il pannello mentre una chiusura è ancora in corso. */
+for (const [moment, script] of [
+  [
+    'prima dell’evento close (Esc, sfondo, scelta)',
+    (dialog: HTMLDialogElement, word: HTMLElement) => {
+      dialog.close();
+      word.click();
+    },
+  ],
+  [
+    'dopo close, prima di popstate',
+    (dialog: HTMLDialogElement, word: HTMLElement) => {
+      // Il gestore dell'app è già registrato: questo arriva dopo.
+      dialog.addEventListener('close', () => word.click(), { once: true });
+      dialog.close();
+    },
+  ],
+  [
+    'dopo Indietro, prima dell’evento close',
+    (dialog: HTMLDialogElement, word: HTMLElement) => {
+      new MutationObserver((_, observer) => {
+        observer.disconnect();
+        word.click();
+      }).observe(dialog, { attributeFilter: ['open'] });
+      history.back();
+    },
+  ],
+  [
+    'riaperto e richiuso prima di popstate, poi riaperto',
+    (dialog: HTMLDialogElement, word: HTMLElement) => {
+      dialog.addEventListener(
+        'close',
+        () => {
+          word.click();
+          dialog.close();
+          dialog.addEventListener('close', () => word.click(), { once: true });
+        },
+        { once: true },
+      );
+      dialog.close();
+    },
+  ],
+] as const) {
+  test(`REQ-SUG-01 / REQ-UI-02: pannello riaperto ${moment}: resta aperto`, async ({ page }) => {
+    await page.goto('./');
+    const dialog = page.getByRole('dialog', { name: 'Per cosa ti alleni?' });
+    const where = () =>
+      page.evaluate(() => [
+        (window as unknown as { navigation: { currentEntry: { index: number } } }).navigation
+          .currentEntry.index,
+        history.length,
+        history.state as unknown,
+      ]);
+    const [index, length] = (await where()) as [number, number];
+    const open = [index + 1, length + 1, { screen: 'home', sheet: true }];
+    await word(page).click();
+    await expect.poll(where).toEqual(open);
+
+    await dialog.evaluate((node, source) => {
+      const word = document.querySelector<HTMLElement>('.l-empty .home-word')!;
+      (0, eval)(`(${source})`)(node, word);
+    }, script.toString());
+    // Lascia arrivare tutti gli eventi in ritardo.
+    await page.waitForTimeout(300);
+    await expect(dialog).toBeVisible();
+    expect(await where()).toEqual(open);
+
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect.poll(where).toEqual([index, length + 1, { screen: 'home' }]);
+  });
+}
 
 test('REQ-HOME-05: − e + da tastiera, fino ai limiti, con il colore', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -425,6 +500,67 @@ for (const theme of ['dark', 'light'] as const) {
     });
   }
 }
+
+for (const [width, height] of [
+  [640, 300],
+  [640, 340],
+  [568, 260],
+] as const) {
+  test(`REQ-HOME-05 / REQ-UI-02 / REQ-NFR-05: Home intera a ${width}x${height}`, async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== 'Desktop Chrome', 'dimensioni impostate dal test');
+    await page.setViewportSize({ width, height });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('./');
+    await page.evaluate(() => document.fonts.ready);
+    for (const [category, name] of LONGEST) {
+      await chooseCategory(page, category);
+      await expect(proposal(page)).toHaveText(name);
+      expect(await problems(page), category).toEqual([]);
+    }
+  });
+}
+
+test('REQ-HOME-03: al ritorno la pastiglia scelta dell’elenco è visibile', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto('./');
+  await button(page, 'Tutti gli allenamenti').click();
+  const chips = [button(page, 'Mobilità'), button(page, '20–30 min')];
+  for (const chip of chips) await chip.click();
+  await page.locator('.all-row').last().click();
+  await page.goBack();
+  for (const chip of chips) await expect(chip).toBeInViewport({ ratio: 1 });
+  // Lo scorrimento della pagina resta quello di prima.
+  await expect(page.locator('main.all-list')).toHaveJSProperty('scrollTop', 0);
+  await button(page, 'Chiudi').click();
+  await button(page, 'Tutti gli allenamenti').click();
+  for (const chip of chips) await expect(chip).toBeInViewport({ ratio: 1 });
+});
+
+test('REQ-SUG-01 / REQ-UI-02: un tocco doppio nel pannello non avvia', async ({
+  page,
+  hasTouch,
+}) => {
+  await page.clock.install({ time: new Date('2026-03-01T09:00:00Z') });
+  await page.goto('./');
+  // Il punto della voce, che dopo la chiusura sta sopra "Inizia".
+  const start = (await button(page, 'Inizia').boundingBox())!;
+  const [x, y] = [start.x + start.width / 2, start.y + start.height / 2];
+  const tap = () => (hasTouch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
+  await page.clock.pauseAt(new Date('2026-03-01T09:01:00Z'));
+  await word(page).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Core' }).click();
+  // L'evento `close` arriva al fotogramma successivo, in tempo vero.
+  await page.waitForTimeout(100);
+  await tap();
+  await page.clock.fastForward(400);
+  await tap();
+  await expect(page.locator('main.level-home')).toBeVisible();
+  await page.clock.fastForward(100);
+  await tap();
+  await expect(page.locator('main.run')).toBeVisible();
+});
 
 test('REQ-HOME-05: il livello si misura sullo schermo anche se il contenuto è più alto', async ({
   page,

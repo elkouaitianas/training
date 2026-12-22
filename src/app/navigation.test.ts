@@ -141,4 +141,69 @@ describe('navigation', () => {
     expect(result.current.route).toEqual(prestart);
     expect(window.history.state).toEqual(prestart);
   });
+
+  const sheet = { screen: 'home', sheet: true } as const;
+
+  /** `history.back` non fa nulla: il test manda `popstate` quando vuole. */
+  function withSheet() {
+    const push = vi.spyOn(window.history, 'pushState');
+    const back = vi.spyOn(window.history, 'back').mockImplementation(() => undefined);
+    const hook = renderHook(() => useNavigation());
+    const { result } = hook;
+    const open = () => act(() => result.current.openSheet());
+    const close = () => act(() => result.current.closeSheet());
+    return { result, push, back, open, close };
+  }
+
+  it('REQ-SUG-01: aprire il pannello aggiunge una voce sola, chiuderlo ne toglie una', () => {
+    const { result, push, back, open, close } = withSheet();
+    open();
+    expect(result.current.route).toEqual(sheet);
+    // Chiuso da Esc e riaperto prima dell'evento `close`: nessuna voce nuova.
+    open();
+    expect(push).toHaveBeenCalledExactlyOnceWith(sheet, '');
+    close();
+    expect(back).toHaveBeenCalledOnce();
+    // Seconda richiesta prima di `popstate`: nessun secondo passo indietro.
+    close();
+    expect(back).toHaveBeenCalledOnce();
+    pop(null);
+    expect(result.current.route).toBe(HOME);
+    expect(push).toHaveBeenCalledOnce();
+  });
+
+  it('REQ-SUG-01 / REQ-UI-02: riaperto durante la chiusura, il pannello torna sulla sua voce', () => {
+    const { result, push, back, open, close } = withSheet();
+    open();
+    close();
+    open();
+    // La voce si rimette solo dopo il passo indietro.
+    expect(push).toHaveBeenCalledOnce();
+    pop(null);
+    expect(push).toHaveBeenCalledTimes(2);
+    expect(window.history.state).toEqual(sheet);
+    expect(result.current.route).toEqual(sheet);
+    // La chiusura successiva è normale.
+    close();
+    expect(back).toHaveBeenCalledTimes(2);
+    pop(null);
+    expect(result.current.route).toBe(HOME);
+    expect(push).toHaveBeenCalledTimes(2);
+  });
+
+  it('REQ-SUG-01: riaperto e richiuso durante la chiusura, resta chiuso', () => {
+    const { result, push, back, open, close } = withSheet();
+    open();
+    close();
+    open();
+    close();
+    expect(back).toHaveBeenCalledOnce();
+    pop(null);
+    expect(result.current.route).toBe(HOME);
+    expect(push).toHaveBeenCalledOnce();
+    // La chiusura è finita: si apre di nuovo subito.
+    open();
+    expect(push).toHaveBeenCalledTimes(2);
+    expect(result.current.route).toEqual(sheet);
+  });
 });

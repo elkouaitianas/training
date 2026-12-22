@@ -267,6 +267,39 @@
   }
 }
 
+/* Orizzontale molto basso (es. 640x300): testi e spazi si riducono, i pulsanti restano 48 px. */
+@media (orientation: landscape) and (max-height: 349px) {
+  .home-page {
+    padding-block: 8px;
+  }
+
+  .home-minutes {
+    margin-block: 4px 6px;
+    font-size: min(30dvh, 30vw);
+  }
+
+  .home-page .home-say {
+    font-size: min(5vw, 26px);
+  }
+
+  .home-steps {
+    margin-top: 4px;
+  }
+
+  .home-page .home-stage {
+    margin: 52px 0 4px;
+  }
+
+  .home-proposal h2 {
+    font-size: 21px;
+  }
+
+  .home-page .home-start {
+    height: 48px;
+    margin-top: 6px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .level-home .l-full {
     transition: none;
