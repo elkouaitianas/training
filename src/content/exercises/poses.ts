@@ -74,3 +74,14 @@ export const QUADRUPED: Pose = {
   footN: 180,
   footF: 180,
 };
+
+/** Partenza comune ai due V-up. */
+export const SUPINE_EXTENDED: Pose = {
+  ...SUPINE_KNEES_BENT,
+  label: 'Corpo disteso',
+  head: 180,
+  armN: { fk: [180, 180] },
+  armF: { fk: [178, 178] },
+  legN: { fk: [-3, -3] },
+  legF: { fk: [-2, -2] },
+};

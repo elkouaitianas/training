@@ -18,6 +18,7 @@ export const barchetta: Exercise = {
   equipment: 'tappetino',
   secondsPerRep: 4,
   measure: 'time',
+  easierId: 'barchetta-raccolta',
   animation: {
     poses: {
       exhale: {

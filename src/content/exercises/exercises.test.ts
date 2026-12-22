@@ -80,9 +80,29 @@ const PLAN: Row[] = [
     true,
   ],
   ['cerchi-con-le-braccia', 'Cerchi con le braccia', 'Cerchi con le braccia', 4, 'B', false],
+  ['bird-dog', 'Bird dog', 'Bèrd dog', 4, 'B', true],
+  ['plank-tocco-spalle', 'Plank con tocco spalle', 'Plènk con tocco spalle', 2, 'I', true],
+  ['barchetta-raccolta', 'Barchetta raccolta', 'Barchetta raccolta', 4, 'B', true],
+  ['v-up-raccolto', 'V-up raccolto', 'Vi àp raccolto', 3, 'I', true],
+  ['v-up', 'V-up', 'Vi àp', 3, 'A', true],
+  ['marcia-ginocchia-alte', 'Marcia a ginocchia alte', 'Marcia a ginocchia alte', 1, 'B', false],
+  ['scalatore-a-passi', 'Scalatore a passi', 'Scalatore a passi', 2, 'B', true],
+  ['burpee-a-passi', 'Burpee a passi', 'Bèrpi a passi', 6, 'I', false],
+  ['mezza-spaccata', 'Mezza spaccata', 'Mezza spaccata', 10, 'B', true],
+  ['guerriero-iii', 'Guerriero III', 'Guerriero tre', 10, 'A', false],
 ];
 const LEVEL = { B: 'principiante', I: 'intermedio', A: 'avanzato' } as const;
-const PER_SIDE = ['affondi', 'ponte-su-una-gamba', 'dead-bug', 'bicicletta', 'affondo-basso'];
+const PER_SIDE = [
+  'bird-dog',
+  'plank-tocco-spalle',
+  'mezza-spaccata',
+  'guerriero-iii',
+  'affondi',
+  'ponte-su-una-gamba',
+  'dead-bug',
+  'bicicletta',
+  'affondo-basso',
+];
 /** Clip a due ripetizioni per ciclo: lati, più le corse a gambe alterne (prototipo). */
 const TWO_REPS = [
   ...PER_SIDE,
@@ -146,6 +166,16 @@ const SUPPORT: Record<string, { fixed: Point[]; contacts: number }> = {
   cobra: { fixed: [...HANDS, 'toeN', 'kneeF', 'ankleF', 'toeF'], contacts: 12 },
   'affondo-basso': { fixed: [], contacts: 84 },
   'cerchi-con-le-braccia': { fixed: FEET, contacts: 8 },
+  'bird-dog': { fixed: [], contacts: 16 },
+  'plank-tocco-spalle': { fixed: TOES, contacts: 12 },
+  'barchetta-raccolta': { fixed: [], contacts: 0 },
+  'v-up-raccolto': { fixed: [], contacts: 0 },
+  'v-up': { fixed: [], contacts: 0 },
+  'marcia-ginocchia-alte': { fixed: [], contacts: 8 },
+  'scalatore-a-passi': { fixed: HANDS, contacts: 12 },
+  'burpee-a-passi': { fixed: [], contacts: 36 },
+  'mezza-spaccata': { fixed: [], contacts: 72 },
+  'guerriero-iii': { fixed: [], contacts: 16 },
 };
 
 const clipOf = (id: string): AnimationClip => exerciseById(id)!.animation;
@@ -358,6 +388,16 @@ describe('catalogo (REQ-EX-01…05)', () => {
       ['polpacci-su-una-gamba', 'reps'],
       ['plank', 'time'],
       ['barchetta', 'time'],
+      ['bird-dog', 'reps'],
+      ['plank-tocco-spalle', 'reps'],
+      ['barchetta-raccolta', 'time'],
+      ['v-up-raccolto', 'reps'],
+      ['v-up', 'reps'],
+      ['marcia-ginocchia-alte', 'time'],
+      ['scalatore-a-passi', 'time'],
+      ['burpee-a-passi', 'reps'],
+      ['mezza-spaccata', 'time'],
+      ['guerriero-iii', 'time'],
     ]);
   });
 });
@@ -365,7 +405,7 @@ describe('catalogo (REQ-EX-01…05)', () => {
 describe('clip (REQ-ANI-01, REQ-EX-03)', () => {
   it('REQ-ANI-01: repsPerCycle è 2 solo per i movimenti alternati', () => {
     const two = EXERCISES.filter((e) => e.animation.repsPerCycle === 2).map((e) => e.id);
-    expect(two.sort()).toEqual([...TWO_REPS].sort());
+    expect(two.sort()).toEqual([...TWO_REPS, 'marcia-ginocchia-alte', 'scalatore-a-passi'].sort());
   });
 
   it('REQ-EX-03: gli esercizi per lato iniziano dal lato destro e poi cambiano', () => {
@@ -607,5 +647,55 @@ describe('REQ-LEV-01, REQ-SUG-01: i 12 workout reali', () => {
       'camminata-dei-talloni',
       'camminata-dei-talloni',
     ]);
+  });
+});
+
+describe('T-911: alternanza, appoggi e ritmo', () => {
+  it('ogni clip si richiude senza salti fra l’ultimo fotogramma e il primo', () => {
+    for (const { id, animation } of EXERCISES) {
+      const start = at(animation, 0),
+        end = at(animation, 1 - 1e-6);
+      for (const point of Object.keys(start) as Point[]) {
+        expect(dist(start[point], end[point]), id + ' ' + point).toBeLessThan(0.01);
+      }
+    }
+  });
+
+  it.each(['marcia-ginocchia-alte', 'scalatore-a-passi', 'burpee-a-passi'])(
+    '%s non ha fase di volo',
+    (id) => {
+      const clip = clipOf(id);
+      for (const u of phases(clip)) {
+        const s = at(clip, u);
+        expect(Math.min(s.toeN[1], s.toeF[1]), 'fase ' + u).toBeLessThanOrEqual(GROUND);
+      }
+    },
+  );
+  it('bird dog: gamba e braccio opposti, prima la gamba destra', () => {
+    const clip = clipOf('bird-dog');
+    const r = at(clip, 0.25),
+      l = at(clip, 0.75);
+    expect(r.ankleN[1]).toBeGreaterThan(45);
+    expect(r.wristF[1]).toBeGreaterThan(50);
+    expect(l.ankleF[1]).toBeGreaterThan(45);
+    expect(l.wristN[1]).toBeGreaterThan(50);
+  });
+  it('plank: una mano alla spalla e una a terra', () => {
+    const clip = clipOf('plank-tocco-spalle');
+    const r = at(clip, 0.25),
+      l = at(clip, 0.75);
+    expect(dist(r.wristN, r.shoulder)).toBeLessThan(6);
+    expect(r.wristF[1]).toBeLessThan(GROUND);
+    expect(dist(l.wristF, l.shoulder)).toBeLessThan(6);
+    expect(l.wristN[1]).toBeLessThan(GROUND);
+  });
+  it('tenute di mobilità: cambio di lato ogni dieci secondi', () => {
+    const split = clipOf('mezza-spaccata'),
+      balance = clipOf('guerriero-iii');
+    for (const clip of [split, balance]) expect(clip.repsPerCycle).toBe(2);
+    expect(at(split, 0.15).ankleN[0]).toBeGreaterThan(35);
+    expect(at(split, 0.65).ankleF[0]).toBeGreaterThan(35);
+    expect(at(balance, 0).ankleF[1]).toBeGreaterThan(80);
+    expect(at(balance, 0.5).ankleN[1]).toBeGreaterThan(80);
   });
 });

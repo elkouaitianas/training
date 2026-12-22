@@ -17,6 +17,7 @@ export const crunch: Exercise = {
   level: 'principiante',
   equipment: 'tappetino',
   secondsPerRep: 2,
+  harderId: 'v-up-raccolto',
   animation: {
     poses: {
       down: {

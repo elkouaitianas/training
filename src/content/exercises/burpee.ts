@@ -23,6 +23,7 @@ export const burpee: Exercise = {
   level: 'avanzato',
   equipment: 'nessuna',
   secondsPerRep: 4,
+  easierId: 'burpee-a-passi',
   animation: {
     poses: {
       crouch: {

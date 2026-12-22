@@ -17,6 +17,7 @@ export const plank: Exercise = {
   equipment: 'tappetino',
   secondsPerRep: 4,
   measure: 'time',
+  harderId: 'plank-tocco-spalle',
   animation: {
     poses: {
       exhale: {
