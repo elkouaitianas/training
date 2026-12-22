@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-22 22:54 UTC · **47/53 integrati** · 3 disponibili · 0 inattivi
+Aggiornamento del 2026-12-22 22:59 UTC · **47/53 integrati** · 3 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -101,7 +101,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-702 | codex-dev-702-a → claude-dev-702-a | claude-dev-702-a | claude-review-702-b | 2 | 1 | claude-dev-702-a | claude-pm | — | 2026-12-21 22:58 |
 | T-703 | claude-dev-703-a | claude-dev-703-a | claude-review-703-a | 1 | 0 | claude-dev-703-a | claude-pm | — | 2026-12-21 23:08 |
 | T-801 | claude-dev-801-a | claude-dev-801-a | claude-review-801-b | 2 | 1 | claude-dev-801-a | claude-pm | — | 2026-12-22 07:44 |
-| T-802 | claude-dev-802-a | claude-dev-802-a | claude-review-802-a | 1 | 1 | — | — | — | 2026-12-22 22:51 |
+| T-802 | claude-dev-802-a | claude-dev-802-a | claude-review-802-a | 1 | 1 | — | — | — | 2026-12-22 22:59 |
 | T-901 | claude-dev-901-a | claude-dev-901-a | claude-review-901-a | 1 | 0 | claude-dev-901-a | claude-pm | — | 2026-12-22 10:48 |
 | T-902 | claude-dev-902-a | claude-dev-902-a | claude-review-902-a | 1 | 0 | claude-dev-902-a | claude-pm | — | 2026-12-22 10:48 |
 | T-903 | claude-dev-903-a | claude-dev-903-a | claude-review-903-a | 2 | 1 | claude-dev-903-a | claude-pm | — | 2026-12-22 13:04 |
@@ -154,7 +154,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-702 | claude/t-702 | — | — |
 | T-703 | claude/t-703 | — | — |
 | T-801 | claude/t-801 | — | — |
-| T-802 | claude/t-802 | Mutazioni superate, statici e unitari verdi. Suite E2E completa in corso. | Immagini diverse con il browser della CI; comandi fuori schermo e testo tagliato in altezza non rilevati |
+| T-802 | claude/t-802 | Corrette le quattro richieste di r1; mutazioni uccise. Suite completa in corso. | Immagini diverse con il browser della CI; comandi fuori schermo e testo tagliato in altezza non rilevati |
 | T-901 | claude/t-901 | Commit f81667a sul branch locale; verifiche verdi; in attesa del PM | — |
 | T-902 | claude/t-902 | Commit locale pronto e report scritto; in attesa di consegna dal PM | — |
 | T-903 | claude/t-903 | Round 2 pronto per la revisione&#58; 552238f711ef04a842069f1cf5f2a71f0a24381c | — |

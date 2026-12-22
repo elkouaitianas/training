@@ -1936,12 +1936,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 1,
-    "updatedAt": "2026-12-22T22:51:11.242Z",
+    "updatedAt": "2026-12-22T22:59:41.423Z",
     "issue": 56,
     "branch": "claude/t-802",
-    "commit": "ae2c91c5ecd68068860a47d2d814ae61cf2d4213",
+    "commit": "42bffc1091478f753c57e5eeb8dbd645225d381f",
     "pr": null,
-    "checkpoint": "Mutazioni superate, statici e unitari verdi. Suite E2E completa in corso.",
+    "checkpoint": "Corrette le quattro richieste di r1; mutazioni uccise. Suite completa in corso.",
     "reason": "Immagini diverse con il browser della CI; comandi fuori schermo e testo tagliato in altezza non rilevati",
     "review": "docs/reviews/T-802-r1.md",
     "history": [
@@ -1995,6 +1995,15 @@
         "to": "IN_PROGRESS",
         "commit": "ae2c91c5ecd68068860a47d2d814ae61cf2d4213",
         "review": "docs/reviews/T-802-r1.md"
+      },
+      {
+        "at": "2026-12-22T22:59:41.423Z",
+        "agent": "claude-dev-802-a",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "commit": "42bffc1091478f753c57e5eeb8dbd645225d381f",
+        "checkpoint": "Corrette le quattro richieste di r1; mutazioni uccise. Suite completa in corso."
       }
     ],
     "rejections": 1
