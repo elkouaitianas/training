@@ -146,8 +146,10 @@ describe('BodyFigure', () => {
     expect(screen.getByRole('img', { name: 'Squat' })).not.toHaveAttribute('aria-hidden');
   });
 
-  it('REQ-NFR-05 senza titolo è decorativa', () => {
-    const { container } = render(<BodyFigure clip={squat} phase={0} />);
+  it.each([undefined, ''])('REQ-NFR-05 con titolo %o è decorativa', (title) => {
+    const { container } = render(
+      <BodyFigure clip={squat} phase={0} {...(title === undefined ? {} : { title })} />,
+    );
     const svg = container.querySelector('svg')!;
     expect(svg).toHaveAttribute('aria-hidden', 'true');
     expect(svg).not.toHaveAttribute('role');

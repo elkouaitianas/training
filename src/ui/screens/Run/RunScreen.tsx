@@ -1,8 +1,13 @@
-import { useMemo, type CSSProperties, type MouseEvent } from 'react';
-import { BreathCircle, cycleSeconds, Figure, frameView } from '../../../animation';
+import type { MouseEvent } from 'react';
+import { BodyFigure } from '../../../animation/BodyFigure';
+import { breathAt } from '../../../animation/breath';
+import { cycleSeconds } from '../../../animation/pose';
+import type { Segment } from '../../../domain/compiler';
 import type { Exercise } from '../../../domain/model/types';
 import type { RunnerSnapshot } from '../../../runner';
+import { Level } from '../../components/Level';
 import { formatDuration, pad } from '../Workout/summary';
+import { levelValue } from './level';
 import './run.css';
 
 export interface RunScreenProps {
@@ -15,69 +20,47 @@ export interface RunScreenProps {
   reducedMotion: boolean;
 }
 
-/** Token di colore di ogni fase (countdown = preparazione). */
-const PHASE_COLOR = {
-  countdown: 'var(--prep)',
-  exercise: 'var(--work)',
-  transition: 'var(--prep)',
-  rest: 'var(--rest)',
+const SKIP_LABEL = {
+  countdown: 'Salta preparazione',
+  exercise: 'Salta esercizio',
+  transition: 'Salta esercizio',
+  rest: 'Salta riposo',
 } as const;
+
+/** Il secondo tocco di un doppio tocco su "Inizia" cade su Pausa o Salta: non vale. */
+const START_GUARD_MS = 500;
 
 const secondsLeft = (ms: number): number => Math.ceil(ms / 1000);
 
-/** 24000 ms -> "0:24" (tempo residuo del riposo). */
+/** Residuo del riposo: secondi sotto il minuto, poi `m:ss` (24000 -> "24", 90000 -> "1:30"). */
 function restTime(ms: number): string {
   const s = secondsLeft(ms);
-  return `${Math.floor(s / 60)}:${pad(s % 60)}`;
+  return s < 60 ? String(s) : `${Math.floor(s / 60)}:${pad(s % 60)}`;
 }
 
-/** Fascia del tappetino: larghezza piena = frazione di tempo trascorso (REQ-RUN-18). */
-function Band({ progress, style }: { progress: number; style?: CSSProperties }) {
+/** "12 volte" oppure "40 secondi". */
+function goal(target: NonNullable<Segment['target']>): string {
+  if ('seconds' in target) return `${target.seconds} secondi`;
+  return `${target.reps} ${target.reps === 1 ? 'volta' : 'volte'}`;
+}
+
+/** Cerchio del respiro guidato nel riposo (REQ-RUN-07). Lo stato viene solo dal tempo. */
+function Orb({ elapsedMs, reducedMotion }: { elapsedMs: number; reducedMotion: boolean }) {
+  const { word, scale } = breathAt(elapsedMs);
   return (
-    <div className="run-band" style={style} data-testid="band">
-      <div
-        className="run-band-fill"
-        style={{ width: `${progress * 100}%` }}
-        data-testid="band-fill"
-      />
+    <div
+      className="run-orb"
+      style={{ transform: `scale(${reducedMotion ? 1 : 0.68 + 0.32 * scale})` }}
+    >
+      <span>{word}</span>
     </div>
   );
 }
 
-interface StageProps {
-  exercise: Exercise;
-  elapsedMs: number;
-  progress: number;
-  reducedMotion: boolean;
-}
-
-function FigureStage({ exercise, elapsedMs, progress, reducedMotion }: StageProps) {
-  const clip = exercise.animation;
-  const view = useMemo(() => frameView(clip), [clip]);
-  // La fascia sta sulla linea del suolo: il CSS la allinea all'inquadratura della figura.
-  const bandStyle = {
-    '--view-width': view.width,
-    '--view-height': view.height,
-    '--ground': -1 - (view.y + view.height / 2),
-  } as CSSProperties;
-
-  return (
-    <div className="run-stage">
-      <div className="run-figure">
-        {/* La figura sta sopra la fascia, come nel prototipo (REQ-RUN-16). */}
-        <Band progress={progress} style={bandStyle} />
-        <Figure
-          clip={clip}
-          phase={elapsedMs / 1000 / cycleSeconds(exercise.secondsPerRep, clip)}
-          reducedMotion={reducedMotion}
-          title={exercise.name}
-        />
-      </div>
-    </div>
-  );
-}
-
-/** Schermata di esercizio, transizione, riposo e 3-2-1. Solo presentazione. */
+/**
+ * Schermata di conto iniziale, esercizio, transizione e riposo su "Il livello" (D-068).
+ * Solo presentazione: `Level` la disegna due volte, quindi qui dentro non c'è stato.
+ */
 export function RunScreen({
   snapshot,
   exerciseOf,
@@ -86,25 +69,21 @@ export function RunScreen({
   onCompleteReps,
   reducedMotion,
 }: RunScreenProps) {
-  const { segment, remainingMs, segmentProgress, workoutElapsedMs, currentRound } = snapshot;
+  const { segment, remainingMs, workoutElapsedMs, currentRound } = snapshot;
   if (!segment) return null;
 
-  const { kind, target } = segment;
-  const style = { '--phase': PHASE_COLOR[kind] } as CSSProperties;
-
-  if (kind === 'countdown') {
-    return (
-      <main className="run run-countdown" style={style}>
-        <div className="run-count">{secondsLeft(remainingMs)}</div>
-      </main>
-    );
-  }
-
   // `compile` assegna sempre esercizio e target a ogni segmento.
+  const { kind } = segment;
+  const target = segment.target!;
   const exercise = exerciseOf(segment.exerciseId!);
-  const reps = target && 'reps' in target ? target.reps : null;
+  const reps = 'reps' in target ? target.reps : null;
   const elapsedMs = segment.durationMs - remainingMs;
-  const isRest = kind === 'rest';
+  const clip = exercise.animation;
+
+  const guarded = kind === 'countdown' && elapsedMs < START_GUARD_MS;
+  const unlessGuarded = (action: () => void) => () => {
+    if (!guarded) action();
+  };
 
   function handleTap(event: MouseEvent<HTMLElement>) {
     if (kind !== 'exercise' || reps === null) return;
@@ -113,58 +92,79 @@ export function RunScreen({
   }
 
   let count: number | string = secondsLeft(remainingMs);
-  if (isRest) count = restTime(remainingMs);
+  if (kind === 'rest') count = restTime(remainingMs);
   else if (kind === 'exercise' && reps !== null) count = reps;
 
+  let name = exercise.name;
+  if (kind === 'countdown') name = 'Preparati';
+  if (kind === 'rest') name = 'Riposo';
+
+  let sub: string | null = null;
+  if (kind === 'transition') sub = 'Preparati';
+  else if (kind !== 'exercise') sub = `Dopo: ${exercise.name}, ${goal(target)}`;
+
+  const { length } = String(count);
+  let countClass = 'run-count';
+  if (length > 2) countClass += ' run-count-wide';
+  // "10:00": oggi il riposo arriva a 9:57, ma un numero così non va tagliato.
+  if (length > 4) countClass += ' run-count-longest';
+
   return (
-    <main className="run" style={style} onClick={handleTap}>
-      <div className="run-meta">
-        <span>
-          Giro {currentRound} di {segment.roundsTotal}
-        </span>
-        <span>{formatDuration(workoutElapsedMs)}</span>
-      </div>
-      <div className={String(count).length > 2 ? 'run-count run-count-wide' : 'run-count'}>
-        {count}
-      </div>
-      <div className="run-namebox">
-        <div className="run-name">{isRest ? 'Riposo' : exercise.name}</div>
-        {kind === 'transition' && <div className="run-sub">Preparati</div>}
-        {isRest && <div className="run-sub">Dopo: {exercise.name}</div>}
-      </div>
-      {isRest ? (
-        <div className="run-stage">
-          <div className="run-breath">
-            <BreathCircle elapsedMs={elapsedMs} reducedMotion={reducedMotion} />
+    <main className={`run run-${kind}`} onClick={handleTap}>
+      <Level value={levelValue(snapshot)} tone={kind === 'exercise' ? 'work' : 'rest'}>
+        <div className="run-screen">
+          <div className="run-meta">
+            <span>
+              Giro {currentRound} di {segment.roundsTotal}
+            </span>
+            <span>{formatDuration(workoutElapsedMs)}</span>
           </div>
-          <Band progress={segmentProgress} />
+          <div className={countClass}>{count}</div>
+          <div className="run-namebox">
+            <div className={name.length > 14 ? 'run-name run-name-long' : 'run-name'}>{name}</div>
+            {sub && <div className="run-sub">{sub}</div>}
+          </div>
+          <div className="run-stage">
+            {kind === 'rest' ? (
+              <div className="run-breath">
+                <Orb elapsedMs={elapsedMs} reducedMotion={reducedMotion} />
+              </div>
+            ) : (
+              <div className="run-figure">
+                <BodyFigure
+                  clip={clip}
+                  phase={elapsedMs / 1000 / cycleSeconds(exercise.secondsPerRep, clip)}
+                  reducedMotion={reducedMotion}
+                  title={exercise.name}
+                />
+              </div>
+            )}
+          </div>
+          <div className="run-controls">
+            <button
+              type="button"
+              className="run-button"
+              aria-label="Pausa"
+              onClick={unlessGuarded(onPause)}
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <rect x="5.5" y="4" width="4.5" height="16" rx="1.2" />
+                <rect x="14" y="4" width="4.5" height="16" rx="1.2" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              className="run-button"
+              aria-label={SKIP_LABEL[kind]}
+              onClick={unlessGuarded(onSkip)}
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M5 5v14l10-6v6h3V5h-3v6z" />
+              </svg>
+            </button>
+          </div>
         </div>
-      ) : (
-        <FigureStage
-          exercise={exercise}
-          elapsedMs={elapsedMs}
-          progress={segmentProgress}
-          reducedMotion={reducedMotion}
-        />
-      )}
-      <div className="run-controls">
-        <button type="button" className="run-button" aria-label="Pausa" onClick={onPause}>
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <rect x="5.5" y="4" width="4.5" height="16" rx="1.2" />
-            <rect x="14" y="4" width="4.5" height="16" rx="1.2" />
-          </svg>
-        </button>
-        <button
-          type="button"
-          className="run-button"
-          aria-label={isRest ? 'Salta riposo' : 'Salta esercizio'}
-          onClick={onSkip}
-        >
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M4.5 5.2v13.6a.8.8 0 0 0 1.25.66L15 13v5.8h3V5.2h-3V11L5.75 4.54a.8.8 0 0 0-1.25.66z" />
-          </svg>
-        </button>
-      </div>
+      </Level>
     </main>
   );
 }

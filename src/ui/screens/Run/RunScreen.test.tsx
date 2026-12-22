@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { breathAt, cycleSeconds, Figure } from '../../../animation';
+import { BodyFigure, breathAt, cycleSeconds } from '../../../animation';
 import type { Segment } from '../../../domain/compiler';
 import { exerciseOf, FixturePage, fixtures, snapshotOf, timeline } from './fixtures';
 import { RunScreen, type RunScreenProps } from './RunScreen';
@@ -24,18 +24,20 @@ function show(over: Partial<RunScreenProps> = {}) {
   return { ...view, props };
 }
 
+// I due strati sono uguali: `querySelector` legge il primo, quello sotto e accessibile.
 const text = (selector: string) => document.querySelector(selector)?.textContent;
-const phaseColor = () =>
-  document.querySelector<HTMLElement>('.run')!.style.getPropertyValue('--phase');
-const bandWidth = () => parseFloat(screen.getByTestId('band-fill').style.width);
+const layer = (name: 'empty' | 'full') => document.querySelector<HTMLElement>(`.l-${name}`)!;
+const tone = () => layer('full').dataset['tone'];
+/** Altezza del colore pieno, in percentuale. */
+const filled = () => 100 - parseFloat(layer('full').style.clipPath.slice('inset('.length));
 const buttonNames = () => screen.getAllByRole('button').map((b) => b.getAttribute('aria-label'));
-const figure = () => screen.getByRole('img').innerHTML.replace(/_r_\w+_|«\w+»|:\w+:/g, 'id');
+const figure = () => screen.getByRole('img').innerHTML;
 
 /** Disegno atteso della figura a una fase data. */
 function figureAt(id: string, phase: number, reducedMotion = false): string {
   const ex = exerciseOf(id);
   const { unmount } = render(
-    <Figure clip={ex.animation} phase={phase} reducedMotion={reducedMotion} title={ex.name} />,
+    <BodyFigure clip={ex.animation} phase={phase} reducedMotion={reducedMotion} title={ex.name} />,
   );
   const html = figure();
   unmount();
@@ -45,18 +47,18 @@ function figureAt(id: string, phase: number, reducedMotion = false): string {
 describe('REQ-RUN-01 / REQ-RUN-16 esercizio', () => {
   it('REQ-RUN-01: esercizio a ripetizioni mostra solo giro, tempo, numero, nome e figura', () => {
     show();
-    expect(document.querySelector('.run')!.textContent).toBe('Giro 2 di 504:3210Flessioni');
+    expect(layer('empty').textContent).toBe('Giro 2 di 504:3210Flessioni');
     expect(text('.run-meta')).toBe('Giro 2 di 504:32');
     expect(text('.run-count')).toBe('10');
     expect(text('.run-name')).toBe('Flessioni');
     expect(screen.getByRole('img', { name: 'Flessioni' })).toBeInTheDocument();
-    expect(document.querySelector('.breath-disc')).toBeNull();
-    expect(phaseColor()).toBe('var(--work)');
+    expect(document.querySelector('.run-orb')).toBeNull();
+    expect(tone()).toBe('work');
   });
 
   it('REQ-RUN-16: ordine numero, nome, figura, pulsanti', () => {
     show();
-    const classes = [...document.querySelector('.run')!.children].map((c) => c.className);
+    const classes = [...document.querySelector('.run-screen')!.children].map((c) => c.className);
     expect(classes).toEqual(['run-meta', 'run-count', 'run-namebox', 'run-stage', 'run-controls']);
   });
 
@@ -111,6 +113,27 @@ describe('REQ-RUN-13 numeri lunghi', () => {
   });
 });
 
+describe('REQ-RUN-02 nomi lunghi', () => {
+  it.each([
+    [14, false],
+    [15, true],
+  ])('REQ-RUN-02: nome di %i caratteri, corpo ridotto = %s', (length, long) => {
+    show({ exerciseOf: (id) => ({ ...exerciseOf(id), name: 'a'.repeat(length) }) });
+    expect(document.querySelector('.run-name')!.classList.contains('run-name-long')).toBe(long);
+  });
+});
+
+describe('REQ-RUN-13 numeri di cinque caratteri', () => {
+  it.each([
+    [597_000, false],
+    [600_000, true],
+  ])('REQ-RUN-13: residuo %i ms, corpo minimo = %s', (remainingMs, longest) => {
+    show({ snapshot: { ...fixtures.rest, remainingMs } });
+    const classes = document.querySelector('.run-count')!.classList;
+    expect(classes.contains('run-count-longest')).toBe(longest);
+  });
+});
+
 describe('REQ-RUN-05 transizione', () => {
   it('REQ-RUN-05: prossimo esercizio, figura e conto alla rovescia nel colore della transizione', () => {
     show({ snapshot: fixtures.transition });
@@ -118,7 +141,7 @@ describe('REQ-RUN-05 transizione', () => {
     expect(text('.run-name')).toBe('Squat');
     expect(text('.run-sub')).toBe('Preparati');
     expect(screen.getByRole('img', { name: 'Squat' })).toBeInTheDocument();
-    expect(phaseColor()).toBe('var(--prep)');
+    expect(tone()).toBe('rest');
   });
 
   it('REQ-RUN-05: in una transizione verso un esercizio a ripetizioni il numero è il tempo', () => {
@@ -128,37 +151,51 @@ describe('REQ-RUN-05 transizione', () => {
 });
 
 describe('REQ-RUN-06 / REQ-RUN-07 riposo', () => {
-  it('REQ-RUN-06: tempo residuo, "Riposo", "Dopo: <nome>" e respiro, senza figura', () => {
+  const orb = () => document.querySelector<HTMLElement>('.run-orb')!;
+
+  it('REQ-RUN-06: tempo residuo, "Riposo", "Dopo: <nome>, obiettivo" e respiro, senza figura', () => {
     show({ snapshot: fixtures.rest });
-    expect(text('.run-count')).toBe('0:20');
+    expect(text('.run-count')).toBe('20');
     expect(text('.run-name')).toBe('Riposo');
-    expect(text('.run-sub')).toBe('Dopo: Flessioni');
+    expect(text('.run-sub')).toBe('Dopo: Flessioni, 10 volte');
     expect(screen.queryByRole('img')).toBeNull();
-    expect(document.querySelector('.breath-disc')).not.toBeNull();
-    expect(phaseColor()).toBe('var(--rest)');
+    expect(orb()).not.toBeNull();
+    expect(tone()).toBe('rest');
   });
 
   it.each([
-    [61_000, '1:01'],
-    [60_000, '1:00'],
-    [59_001, '1:00'],
-    [9000, '0:09'],
-  ])('REQ-RUN-06: residuo %i ms = %s', (remainingMs, expected) => {
+    [90_000, '1:30', true],
+    [69_000, '1:09', true],
+    [60_000, '1:00', true],
+    [59_001, '1:00', true],
+    [59_000, '59', false],
+    [9000, '9', false],
+  ])('REQ-RUN-06 / REQ-RUN-13: residuo %i ms = %s', (remainingMs, expected, wide) => {
     show({ snapshot: { ...fixtures.rest, remainingMs } });
     expect(text('.run-count')).toBe(expected);
+    expect(document.querySelector('.run-count')!.classList.contains('run-count-wide')).toBe(wide);
   });
 
-  it('REQ-RUN-07: il respiro usa il tempo trascorso del riposo', () => {
+  it('REQ-RUN-07: parola e dimensione del respiro dal tempo, uguali nei due strati', () => {
     const segment = byKind('rest', 'flessioni');
-    show({ snapshot: snapshotOf(segment, 5000 / segment.durationMs) });
-    expect(document.querySelector('svg text')!.textContent).toBe(breathAt(5000).word);
+    const at = (ms: number) => snapshotOf(segment, ms / segment.durationMs);
+    const { rerender, props } = show({ snapshot: at(0) });
+    for (const ms of [0, 2000, 4000, 5000]) {
+      rerender(<RunScreen {...props} snapshot={at(ms)} />);
+      const { word, scale } = breathAt(ms);
+      expect(orb().textContent).toBe(word);
+      expect(parseFloat(orb().style.transform.slice('scale('.length))).toBeCloseTo(
+        0.68 + 0.32 * scale,
+        5,
+      );
+      expect(layer('full').innerHTML).toBe(layer('empty').innerHTML);
+    }
     expect(breathAt(5000).word).toBe('Espira');
   });
 
   it('REQ-NFR-05: con "riduci animazioni" il cerchio non cambia', () => {
-    const radius = () => document.querySelector('.breath-disc')!.getAttribute('r');
     show({ snapshot: fixtures.rest, reducedMotion: true });
-    expect(radius()).toBe('26.10');
+    expect(orb().style.transform).toBe('scale(1)');
   });
 });
 
@@ -167,14 +204,50 @@ describe('REQ-PRE-04 conto alla rovescia', () => {
     [0, '3'],
     [0.34, '2'],
     [0.9, '1'],
-  ])('REQ-PRE-04: a progresso %f mostra solo %s', (progress, expected) => {
+  ])('REQ-PRE-04: a progresso %f mostra %s, "Preparati" e il prossimo', (progress, expected) => {
     show({ snapshot: snapshotOf(byKind('countdown', 'flessioni'), progress) });
-    expect(document.body.textContent).toBe(expected);
-    expect(screen.queryByRole('button')).toBeNull();
-    expect(screen.queryByRole('img')).toBeNull();
-    expect(screen.queryByTestId('band')).toBeNull();
-    expect(phaseColor()).toBe('var(--prep)');
+    expect(text('.run-count')).toBe(expected);
+    expect(text('.run-name')).toBe('Preparati');
+    expect(text('.run-sub')).toBe('Dopo: Flessioni, 10 volte');
+    expect(screen.getByRole('img', { name: 'Flessioni' })).toBeInTheDocument();
+    expect(buttonNames()).toEqual(['Pausa', 'Salta preparazione']);
+    expect(tone()).toBe('rest');
+    expect(document.querySelector('main')).toHaveClass('run-countdown');
   });
+
+  it.each([
+    [{ seconds: 40 }, '40 secondi'],
+    [{ reps: 12 }, '12 volte'],
+    [{ reps: 1 }, '1 volta'],
+    [{ reps: 2 }, '2 volte'],
+  ])('REQ-RUN-06: obiettivo %o = "%s"', (target, goal) => {
+    show({ snapshot: snapshotOf({ ...byKind('countdown', 'flessioni'), target }, 0) });
+    expect(text('.run-sub')).toBe(`Dopo: Flessioni, ${goal}`);
+  });
+
+  it.each([
+    [0, 0],
+    [499, 0],
+    [500, 1],
+  ])('REQ-PRE-04: dopo %i ms di conto Pausa e Salta chiamano %i volte', (ms, calls) => {
+    const segment = byKind('countdown', 'flessioni');
+    const { props } = show({ snapshot: snapshotOf(segment, ms / segment.durationMs) });
+    fireEvent.click(screen.getByRole('button', { name: 'Pausa' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Salta preparazione' }));
+    expect(props.onPause).toHaveBeenCalledTimes(calls);
+    expect(props.onSkip).toHaveBeenCalledTimes(calls);
+  });
+
+  it.each(['reps', 'transition', 'rest'] as const)(
+    'REQ-RUN-08: all’inizio di %s Pausa e Salta rispondono subito',
+    (name) => {
+      const { props } = show({ snapshot: snapshotOf(fixtures[name].segment!, 0) });
+      fireEvent.click(screen.getAllByRole('button')[0]!);
+      fireEvent.click(screen.getAllByRole('button')[1]!);
+      expect(props.onPause).toHaveBeenCalledTimes(1);
+      expect(props.onSkip).toHaveBeenCalledTimes(1);
+    },
+  );
 
   it('REQ-PRE-04: il tocco nel conto alla rovescia non fa nulla', () => {
     const { props } = show({ snapshot: fixtures.countdown });
@@ -194,6 +267,7 @@ describe('REQ-RUN-08 / REQ-NFR-05 pulsanti', () => {
     ['time', 'Salta esercizio'],
     ['transition', 'Salta esercizio'],
     ['rest', 'Salta riposo'],
+    ['countdown', 'Salta preparazione'],
   ] as const)('REQ-RUN-08: %s mostra solo Pausa e %s', (name, skip) => {
     const { props } = show({ snapshot: fixtures[name] });
     expect(buttonNames()).toEqual(['Pausa', skip]);
@@ -232,29 +306,25 @@ describe('REQ-RUN-08 / REQ-NFR-05 pulsanti', () => {
   );
 });
 
-describe('REQ-RUN-18 fascia del tappetino', () => {
-  it.each(['reps', 'time', 'transition', 'rest'] as const)(
-    'REQ-RUN-18: %s, larghezza = progresso',
-    (name) => {
-      for (const progress of [0, 0.004, 0.333, 0.5, 1]) {
-        show({ snapshot: { ...fixtures[name], segmentProgress: progress } });
-        expect(Math.abs(bandWidth() - progress * 100)).toBeLessThanOrEqual(1e-9);
-        cleanup();
-      }
-    },
-  );
+describe('REQ-RUN-18 il colore è il tempo', () => {
+  it.each([
+    ['reps', 55],
+    ['time', 70],
+    // Transizione senza riposo: da 0 a 100. Riposo di 25 s + transizione di 5 s: 5 s su 30.
+    ['transition', 40],
+    ['rest', (5 / 30) * 100],
+    ['countdown', 20],
+  ] as const)('REQ-RUN-18: %s, colore pieno al %f%%', (name, percent) => {
+    show({ snapshot: fixtures[name] });
+    expect(filled()).toBeCloseTo(percent, 3);
+  });
 
-  it('REQ-RUN-18: la fascia è allineata al suolo della figura', () => {
+  it('REQ-RUN-16 / REQ-UI-01: due strati uguali, uno solo accessibile', () => {
     show();
-    const [x, y, width, height] = screen.getByRole('img').getAttribute('viewBox')!.split(' ');
-    const style = screen.getByTestId('band').style;
-    expect(x).toBeDefined();
-    expect(style.getPropertyValue('--view-width')).toBe(width);
-    expect(style.getPropertyValue('--view-height')).toBe(height);
-    expect(Number(style.getPropertyValue('--ground'))).toBeCloseTo(
-      -1 - (Number(y) + Number(height) / 2),
-      10,
-    );
+    expect(layer('full').innerHTML).toBe(layer('empty').innerHTML);
+    expect(layer('full')).toHaveAttribute('inert');
+    expect(screen.getAllByRole('img')).toHaveLength(1);
+    expect(screen.getAllByRole('button')).toHaveLength(2);
   });
 });
 

@@ -136,9 +136,9 @@ const results = () =>
 
 /** Istante d'inizio di ogni fase e numero mostrato all'inizio di ogni fase. */
 const PHASES = {
-  countdown: { at: 0, start: '3', duration: 3000, name: null },
+  countdown: { at: 0, start: '3', duration: 3000, name: 'Preparati' },
   esercizio: { at: 3000, start: '20', duration: 20_000, name: 'Squat' },
-  riposo: { at: 23_000, start: '0:25', duration: 25_000, name: 'Riposo' },
+  riposo: { at: 23_000, start: '25', duration: 25_000, name: 'Riposo' },
   transizione: { at: 48_000, start: '5', duration: 5000, name: 'Squat' },
 } as const;
 
@@ -149,15 +149,14 @@ describe('WorkoutSession: pausa (REQ-RUN-09)', () => {
   async function pauseIn(phase: keyof typeof PHASES) {
     const session = await mount();
     await advance(PHASES[phase].at + 2000);
-    // Il conto alla rovescia non ha pulsanti: la pausa arriva dal background (REQ-RUN-14).
+    // Nel conto iniziale la pausa arriva dal background (REQ-RUN-14).
     if (phase === 'countdown') await act(async () => fake.visibility!(true));
     else await press('Pausa');
     expect(paused()).toBe(true);
     return session;
   }
 
-  const remaining = (ms: number, phase: string) =>
-    phase === 'riposo' ? `0:${ms / 1000}` : String(ms / 1000);
+  const remaining = (ms: number) => String(ms / 1000);
 
   it.each(phases)('REQ-RUN-09: %s, Riprendi continua dallo stesso tempo', async (phase) => {
     await pauseIn(phase);
@@ -165,7 +164,7 @@ describe('WorkoutSession: pausa (REQ-RUN-09)', () => {
     await press('Riprendi');
     expect(paused()).toBe(false);
     expect(text('.run-name')).toBe(PHASES[phase].name);
-    expect(count()).toBe(remaining(PHASES[phase].duration - 2000, phase));
+    expect(count()).toBe(remaining(PHASES[phase].duration - 2000));
   });
 
   it.each(phases)('REQ-RUN-09: %s, Ricomincia resta in pausa e riparte da capo', async (phase) => {
@@ -199,7 +198,7 @@ describe('WorkoutSession: pausa (REQ-RUN-09)', () => {
     expect(text('.pause-meta')).toBe(before);
     expect(history.finish).not.toHaveBeenCalled();
     await press('Riprendi');
-    expect(count()).toBe(remaining(PHASES[phase].duration - 2000, phase));
+    expect(count()).toBe(remaining(PHASES[phase].duration - 2000));
   });
 
   it.each([
@@ -332,7 +331,7 @@ describe('WorkoutSession: avvio, fine e storico', () => {
     await press('Salta esercizio');
     expect(paused()).toBe(false);
     expect(text('.run-name')).toBe('Riposo');
-    expect(count()).toBe('0:25');
+    expect(count()).toBe('25');
   });
 
   it('REQ-RUN-09: le dipendenze del runner nascono una volta per sessione', async () => {

@@ -135,7 +135,7 @@ test('REQ-RUN-09 / REQ-PRE-04: Inizia dalla Home, Indietro, pausa, fine, Home, A
 }) => {
   await page.goto('./');
   await button(page, 'Inizia').click();
-  await expect(page.locator('.run-countdown .run-count')).toBeVisible();
+  await expect(page.locator('.run-countdown .l-empty .run-count')).toBeVisible();
   for (let i = 0; i < 2; i++) {
     await page.evaluate(() => history.back());
     await expect(title(page)).toHaveText('In pausa');
@@ -290,7 +290,7 @@ test.describe('gesti con il dito', () => {
   test('REQ-HOME-05 / REQ-HOME-01: un tocco breve su "Inizia" avvia', async ({ page }) => {
     await page.goto('./');
     await swipe(page, 'Inizia', 5, 1);
-    await expect(page.locator('.run-countdown .run-count')).toBeVisible();
+    await expect(page.locator('.run-countdown .l-empty .run-count')).toBeVisible();
   });
 
   test('REQ-HOME-05 / REQ-UI-02: i pulsanti coperti dal colore rispondono', async ({ page }) => {

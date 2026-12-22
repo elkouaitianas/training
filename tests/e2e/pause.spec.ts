@@ -26,13 +26,14 @@ async function startSession(page: Page) {
   await page.goto('./?fixture=session');
   await page.clock.pauseAt(new Date('2026-03-01T09:00:10Z'));
   await page.getByRole('button', { name: 'Inizia' }).click();
-  await expect(page.locator('.run-count')).toHaveText('3');
+  await expect(count(page)).toHaveText('3');
 }
 
 const run = (page: Page, ms: number) => page.clock.runFor(ms);
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
-const count = (page: Page) => page.locator('.run-count');
-const name = (page: Page) => page.locator('.run-name');
+// Strato sotto: ogni testo della schermata esiste anche nello strato sopra.
+const count = (page: Page) => page.locator('.l-empty .run-count');
+const name = (page: Page) => page.locator('.l-empty .run-name');
 const pauseMeta = (page: Page) => page.locator('.pause-meta');
 
 /** Arriva allo squat del primo giro e fa passare 8,05 s (tempo attivo totale: 17 s). */
@@ -47,9 +48,11 @@ async function toSquat(page: Page) {
   await expect(count(page)).toHaveText('12');
 }
 
-/** Larghezza della fascia in percentuale: la frazione di tempo trascorso. */
-const bandPercent = (page: Page) =>
-  page.getByTestId('band-fill').evaluate((el: HTMLElement) => parseFloat(el.style.width));
+/** Parte vuota in percentuale: nell'esercizio è la frazione di tempo trascorso. */
+const elapsedPercent = (page: Page) =>
+  page.locator('.l-full').evaluate((el: HTMLElement) => {
+    return parseFloat(el.style.clipPath.slice('inset('.length));
+  });
 
 async function setVisibility(page: Page, state: 'hidden' | 'visible') {
   await page.evaluate((value) => {
@@ -67,8 +70,8 @@ test('REQ-RUN-09 / REQ-RUN-10: pausa e ripresa mantengono il tempo', async ({ pa
   await expect(pauseMeta(page)).toHaveText('Squat, giro 1 di 2Tempo trascorso 00:17');
   await button(page, 'Riprendi').click();
   await expect(count(page)).toHaveText('12');
-  await expect(page.locator('.run-meta')).toHaveText('Giro 1 di 200:17');
-  expect(await bandPercent(page)).toBeCloseTo(40, 0);
+  await expect(page.locator('.l-empty .run-meta')).toHaveText('Giro 1 di 200:17');
+  expect(await elapsedPercent(page)).toBeCloseTo(40, 0);
   // Restano 11 950 ms: la pausa non conta.
   await run(page, 11_850);
   await expect(count(page)).toHaveText('1');
@@ -86,13 +89,13 @@ test('REQ-RUN-09: "Ricomincia esercizio" riparte dall’inizio del segmento', as
   await run(page, 5000);
   await button(page, 'Riprendi').click();
   await expect(count(page)).toHaveText('20');
-  expect(await bandPercent(page)).toBeCloseTo(0, 0);
+  expect(await elapsedPercent(page)).toBeCloseTo(0, 0);
   await run(page, 19_900);
   await expect(name(page)).toHaveText('Squat');
   await run(page, 200);
   await expect(name(page)).toHaveText('Riposo');
   // Nel riposo il giro indicato è quello dell'esercizio successivo.
-  await expect(page.locator('.run-meta')).toHaveText('Giro 2 di 200:37');
+  await expect(page.locator('.l-empty .run-meta')).toHaveText('Giro 2 di 200:37');
 });
 
 test('REQ-RUN-09 / REQ-RUN-15 / REQ-HIST-01: un esercizio saltato non conta (D-061)', async ({
@@ -102,12 +105,12 @@ test('REQ-RUN-09 / REQ-RUN-15 / REQ-HIST-01: un esercizio saltato non conta (D-0
   await run(page, 3100);
   await button(page, 'Salta esercizio').click();
   await expect(name(page)).toHaveText('Squat');
-  await expect(page.locator('.run-sub')).toHaveText('Preparati');
+  await expect(page.locator('.l-empty .run-sub')).toHaveText('Preparati');
   await run(page, 5100);
   await run(page, 20_000); // squat 1 fatto
   await expect(name(page)).toHaveText('Riposo');
   await button(page, 'Salta riposo').click();
-  await expect(page.locator('.run-sub')).toHaveText('Preparati');
+  await expect(page.locator('.l-empty .run-sub')).toHaveText('Preparati');
   await run(page, 5100);
   await expect(count(page)).toHaveText('10');
   // Salta dalla pausa: si passa al segmento successivo e si resta in pausa.
@@ -171,7 +174,7 @@ test('REQ-RUN-14 / REQ-RUN-10: pagina nascosta, pausa automatica con lo stesso r
   await expect(pauseMeta(page)).toHaveText('Squat, giro 1 di 2Tempo trascorso 00:17');
   await button(page, 'Riprendi').click();
   await expect(count(page)).toHaveText('12');
-  expect(Math.abs((await bandPercent(page)) - 40.25)).toBeLessThanOrEqual(0.5); // ± 100 ms su 20 s
+  expect(Math.abs((await elapsedPercent(page)) - 40.25)).toBeLessThanOrEqual(0.5); // ± 100 ms su 20 s
   await run(page, 11_850); // 100 ms prima della fine
   await expect(name(page)).toHaveText('Squat');
   await run(page, 200); // 100 ms dopo la fine

@@ -1,4 +1,5 @@
 import { formatDuration, type WorkoutSummary } from '../Workout/summary';
+import '../../theme/level.css';
 import './summary.css';
 
 export interface SummaryScreenProps {
@@ -15,7 +16,7 @@ export function SummaryScreen({ summary, onExit }: SummaryScreenProps) {
   ] as const;
 
   return (
-    <main className="summary">
+    <main className="summary l-full">
       <h1 className="summary-title">
         {summary.completed ? 'Allenamento completato' : 'Allenamento interrotto'}
       </h1>

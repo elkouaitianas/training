@@ -31,6 +31,26 @@ function mirrorFocus(empty: Element, full: Element, focused: Element | null): vo
 }
 
 /**
+ * La pressione di un pulsante non si vede sotto il colore: segna il gemello con `data-l-press`
+ * finché il puntatore resta giù.
+ */
+function mirrorPress(empty: Element, full: Element, target: Element): void {
+  const button = target.closest('button');
+  if (!button) return;
+  let twin: Element | undefined = full;
+  for (const index of pathFrom(empty, button)) twin = twin?.children[index];
+  twin?.setAttribute('data-l-press', '');
+  const release = new AbortController();
+  const clear = () => {
+    twin?.removeAttribute('data-l-press');
+    release.abort();
+  };
+  for (const type of ['pointerup', 'pointercancel']) {
+    window.addEventListener(type, clear, { capture: true, signal: release.signal });
+  }
+}
+
+/**
  * Il campo di colore che mostra il tempo. Disegna `children` due volte: sotto sullo sfondo
  * vuoto, sopra sul colore pieno, ritagliato dal basso alla frazione `value`.
  * Tocchi, tastiera e lettori di schermo usano solo lo strato sotto.
@@ -56,6 +76,9 @@ export function Level({ value, tone, children }: LevelProps) {
         onFocus={(event) => mirror(event.target)}
         onBlur={() => mirror(null)}
         onKeyUp={(event) => mirror(event.target as Element)}
+        onPointerDown={(event) =>
+          mirrorPress(emptyRef.current!, fullRef.current!, event.target as Element)
+        }
       >
         {children}
       </div>

@@ -2,6 +2,7 @@
 import { useEffect, useReducer, useState } from 'react';
 import { compile, type Segment } from '../../../domain/compiler';
 import { createEngine } from '../../../domain/engine';
+import { exerciseById } from '../../../content/exercises';
 import { createFeedback } from '../../../feedback';
 import type { AnimationClip, Exercise, Pose, Workout } from '../../../domain/model/types';
 import type { RunnerSnapshot } from '../../../runner';
@@ -205,10 +206,12 @@ const reload = () => location.reload();
 
 /** Allenamento vero con storico su IndexedDB. "Inizia" è il tocco richiesto dai browser. */
 function SessionPage() {
+  // `&countdown=10`: il conto iniziale dei workout del catalogo (D-072).
+  const countdown = Number(new URLSearchParams(location.search).get('countdown') ?? 3);
   const [started, start] = useReducer(() => true, false);
   return started ? (
     <WorkoutSession
-      workout={sessionWorkout}
+      workout={{ ...sessionWorkout, countdownSec: countdown }}
       exerciseOf={exerciseOf}
       history={sessionHistory}
       feedback={sessionFeedback}
@@ -284,15 +287,40 @@ function LevelPage() {
   );
 }
 
+/**
+ * Schermata fissa. Per le prove di aspetto: `&exercise=<id>` usa un esercizio vero del catalogo,
+ * `&progress=0..1` cambia l'avanzamento e `&remaining=<ms>` il tempo che resta.
+ */
+function RunPage({ name }: { name: keyof typeof fixtures }) {
+  const query = new URLSearchParams(location.search);
+  const real = exerciseById(query.get('exercise') ?? '');
+  let snapshot: RunnerSnapshot = fixtures[name];
+  const progress = query.get('progress');
+  if (progress !== null) snapshot = snapshotOf(snapshot.segment!, Number(progress));
+  const remaining = query.get('remaining');
+  if (remaining !== null) snapshot = { ...snapshot, remainingMs: Number(remaining) };
+  return (
+    <RunScreen
+      snapshot={snapshot}
+      exerciseOf={real ? () => real : exerciseOf}
+      onPause={nothing}
+      onSkip={nothing}
+      onCompleteReps={nothing}
+      reducedMotion={false}
+    />
+  );
+}
+
 export function FixturePage({ name }: { name: string }) {
   if (name === 'level') return <LevelPage />;
   if (name === 'session') return <SessionPage />;
   if (name === 'pause') {
     // La conferma di "Termina" si apre con il pulsante, come nell'app.
+    const real = exerciseById(new URLSearchParams(location.search).get('exercise') ?? '');
     return (
       <PauseScreen
         snapshot={fixtures.reps}
-        exerciseOf={exerciseOf}
+        exerciseOf={real ? () => real : exerciseOf}
         onResume={nothing}
         onRestart={nothing}
         onSkip={nothing}
@@ -315,14 +343,5 @@ export function FixturePage({ name }: { name: string }) {
     return <SummaryScreen summary={summaries[name]} onExit={nothing} />;
   }
   if (!Object.hasOwn(fixtures, name)) return <p>Pagina di prova sconosciuta</p>;
-  return (
-    <RunScreen
-      snapshot={fixtures[name as keyof typeof fixtures]}
-      exerciseOf={exerciseOf}
-      onPause={nothing}
-      onSkip={nothing}
-      onCompleteReps={nothing}
-      reducedMotion={false}
-    />
-  );
+  return <RunPage name={name as keyof typeof fixtures} />;
 }

@@ -133,3 +133,14 @@ test('REQ-NFR-01: senza rete si carica Schibsted Grotesk', async ({ page }) => {
   });
   expect(faces).toEqual([['loaded', '400 900']]);
 });
+
+test('REQ-RUN-13: con contenuto più alto dello schermo il Livello non cresce', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto('./?fixture=reps');
+  await page.locator('.run-namebox').evaluateAll((boxes) => {
+    for (const box of boxes) box.insertAdjacentHTML('beforeend', '<p style="height:2000px">x</p>');
+  });
+  for (const selector of ['.level', '.l-empty', '.l-full']) {
+    expect((await page.locator(selector).boundingBox())!.height).toBe(640);
+  }
+});

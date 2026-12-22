@@ -77,14 +77,13 @@ test('REQ-PRE-04: Inizia, poi 3-2-1, poi il primo esercizio', async ({ page }) =
   await page.clock.install();
   await page.goto('./?fixture=prestart');
   await page.getByRole('button', { name: 'Inizia' }).click();
-  const count = page.locator('.run-countdown .run-count');
+  const count = page.locator('.run-countdown .l-empty .run-count');
   for (const n of ['3', '2', '1']) {
     await expect(count).toHaveText(n);
     await page.clock.runFor(1000);
   }
-  await expect(page.locator('.run-name')).toHaveText('Flessioni sulle ginocchia');
+  await expect(page.locator('.l-empty .run-name')).toHaveText('Flessioni sulle ginocchia');
   await expect(count).toHaveCount(0);
-  // Il 3-2-1 era a schermo intero: ora si vedono Pausa e Salta.
   await expect(page.getByRole('button', { name: 'Pausa' })).toBeVisible();
 });
 
