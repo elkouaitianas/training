@@ -175,6 +175,8 @@ test('REQ-SUG-01 / REQ-UI-02: il pannello è modale, si chiude e rende il fuoco'
   page,
 }) => {
   await page.goto('./');
+  // Il primo Tab non deve precedere il disegno della Home.
+  await button(page, 'Inizia').waitFor();
   const dialog = page.getByRole('dialog', { name: 'Per cosa ti alleni?' });
   // Ordine del fuoco.
   for (const name of [
