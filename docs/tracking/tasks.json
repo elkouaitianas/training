@@ -3707,12 +3707,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-22T20:38:00.081Z",
+    "updatedAt": "2026-12-22T20:40:23.049Z",
     "issue": 54,
     "branch": "claude/t-919",
-    "commit": "9d1bbd83058f042daee9ebfcf793aa871287c739",
+    "commit": "40e08ae3c433233a70ad94c0ebbbc43ce2809f20",
     "pr": null,
-    "checkpoint": "Codice e test pronti; params.test.ts (non ammesso) ha 2 test della regola vecchia; verifiche in corso",
+    "checkpoint": "Bloccato: serve ammettere PreStart/params.test.ts (2 test della regola vecchia). Correzione in docs/reports/T-919.md",
     "reason": null,
     "review": null,
     "history": [
@@ -3739,6 +3739,15 @@
         "to": "IN_PROGRESS",
         "commit": "9d1bbd83058f042daee9ebfcf793aa871287c739",
         "checkpoint": "Codice e test pronti; params.test.ts (non ammesso) ha 2 test della regola vecchia; verifiche in corso"
+      },
+      {
+        "at": "2026-12-22T20:40:23.049Z",
+        "agent": "claude-dev-919-a",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "commit": "40e08ae3c433233a70ad94c0ebbbc43ce2809f20",
+        "checkpoint": "Bloccato: serve ammettere PreStart/params.test.ts (2 test della regola vecchia). Correzione in docs/reports/T-919.md"
       }
     ]
   }
