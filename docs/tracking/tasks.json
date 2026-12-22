@@ -2080,7 +2080,8 @@
       "T-916",
       "T-917",
       "T-918",
-      "T-919"
+      "T-919",
+      "T-920"
     ],
     "status": "TODO",
     "owner": null,
@@ -3826,5 +3827,30 @@
         "commit": "08aab1497f2bb300a05fb5bfd3b408d50356e21b"
       }
     ]
+  },
+  {
+    "id": "T-920",
+    "title": "Il numero delle ripetizioni scende",
+    "role": "UI",
+    "milestone": "M9",
+    "deps": [
+      "T-802"
+    ],
+    "status": "TODO",
+    "owner": null,
+    "developer": null,
+    "reviewer": null,
+    "completedBy": null,
+    "integratedBy": null,
+    "rounds": 0,
+    "updatedAt": null,
+    "issue": null,
+    "branch": null,
+    "commit": null,
+    "pr": null,
+    "checkpoint": null,
+    "reason": null,
+    "review": null,
+    "history": []
   }
 ]
