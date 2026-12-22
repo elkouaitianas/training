@@ -3449,14 +3449,14 @@
     "deps": [
       "T-907"
     ],
-    "status": "APPROVED",
+    "status": "DONE",
     "owner": "claude-dev-917-a",
     "developer": "claude-dev-917-a",
     "reviewer": "claude-review-917-a",
     "completedBy": "claude-dev-917-a",
-    "integratedBy": null,
+    "integratedBy": "claude-pm",
     "rounds": 1,
-    "updatedAt": "2026-12-22T18:51:18.369Z",
+    "updatedAt": "2026-12-22T18:52:05.410Z",
     "issue": 50,
     "branch": "claude/t-917",
     "commit": "79b9c7f9e6de0576834d468f4116497ba0565f7d",
@@ -3520,6 +3520,14 @@
         "to": "APPROVED",
         "commit": "79b9c7f9e6de0576834d468f4116497ba0565f7d",
         "review": "docs/reviews/T-917-r1.md"
+      },
+      {
+        "at": "2026-12-22T18:52:05.410Z",
+        "agent": "claude-pm",
+        "command": "done",
+        "from": "APPROVED",
+        "to": "DONE",
+        "commit": "79b9c7f9e6de0576834d468f4116497ba0565f7d"
       }
     ]
   },
