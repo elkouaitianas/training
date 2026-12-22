@@ -178,9 +178,9 @@ describe('applyEdits / recordEdits', () => {
     expect(applyEdits(computed, NO_EDITS)).toEqual(computed);
   });
 
-  it('REQ-PRE-03 / REQ-LEV-02: la quantità resta sul nuovo esercizio solo con la stessa misura', () => {
+  it('REQ-PRE-03 / REQ-LEV-02: la quantità vale solo per il suo esercizio', () => {
     const edits = recordEdits(NO_EDITS, computed, computed, edit({ block: 0, step: 0 }));
-    expect(Object.keys(edits.amounts)).toEqual(['0-0']);
+    expect(Object.keys(edits.amounts)).toEqual(['0-0-squat']);
     const other = (step: Step): Workout => ({
       ...computed,
       blocks: [{ ...computed.blocks[0]!, steps: [step, computed.blocks[0]!.steps[1]!] }],
@@ -188,7 +188,14 @@ describe('applyEdits / recordEdits', () => {
     expect(
       applyEdits(other({ kind: 'reps', exerciseId: 'squat-con-salto', reps: 6 }), edits).blocks[0]!
         .steps[0],
-    ).toEqual({ kind: 'reps', exerciseId: 'squat-con-salto', reps: 11 });
+    ).toEqual({ kind: 'reps', exerciseId: 'squat-con-salto', reps: 6 });
+    // Tornando a squat valgono di nuovo le 11 volte.
+    const back = other({ kind: 'reps', exerciseId: 'squat', reps: 10 });
+    expect(applyEdits(back, edits).blocks[0]!.steps[0]).toEqual({
+      kind: 'reps',
+      exerciseId: 'squat',
+      reps: 11,
+    });
     const timed: Step = { kind: 'time', exerciseId: 'plank', seconds: 40 };
     expect(applyEdits(other(timed), edits).blocks[0]!.steps[0]).toEqual(timed);
   });
@@ -196,7 +203,7 @@ describe('applyEdits / recordEdits', () => {
   it('D-076: una quantità riportata al valore calcolato non è una modifica', () => {
     const up = edit({ block: 0, step: 1 });
     const edits = recordEdits(NO_EDITS, computed, computed, up);
-    expect(Object.keys(edits.amounts)).toEqual(['0-1']);
+    expect(Object.keys(edits.amounts)).toEqual(['0-1-plank']);
     expect(recordEdits(edits, computed, up, computed).amounts).toEqual({});
   });
 
