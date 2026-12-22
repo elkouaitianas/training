@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-22 16:10 UTC · **38/51 integrati** · 3 disponibili · 0 inattivi
+Aggiornamento del 2026-12-22 16:11 UTC · **39/51 integrati** · 3 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -64,7 +64,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M9 · T-915 | [#33](https://github.com/elkouaitianas/training/issues/33) | DONE | claude-dev-915-a | — | CORE · Conto iniziale di 10 s e niente schermo intero nell'app installata |
 | M9 · T-916 | — | TODO | — | T-910, T-911 | ANIM · Correzione animazioni&#58; Burpee, Bruco, Gatto e mucca |
 | M9 · T-917 | — | TODO | — | T-907 | UI · Rilievi dell'audit sull'interfaccia |
-| M9 · T-918 | [#48](https://github.com/elkouaitianas/training/issues/48) | APPROVED | claude-pm | T-905, T-907 | UI · Descrizione, muscoli e attrezzatura nei dettagli |
+| M9 · T-918 | [#48](https://github.com/elkouaitianas/training/issues/48) | DONE | claude-pm | T-905, T-907 | UI · Descrizione, muscoli e attrezzatura nei dettagli |
 
 ## Consegne
 
@@ -111,7 +111,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-910 | codex-dev-910-a | codex-dev-910-a | codex-review-910-b | 1 | 0 | codex-dev-910-a | — | [#42](https://github.com/elkouaitianas/training/pull/42) | 2026-12-22 14:20 |
 | T-911 | codex-dev-911-a | codex-dev-911-a | codex-review-911-b | 1 | 0 | codex-dev-911-a | — | [#43](https://github.com/elkouaitianas/training/pull/43) | 2026-12-22 14:20 |
 | T-915 | claude-dev-915-a | claude-dev-915-a | claude-review-915-a | 1 | 0 | claude-dev-915-a | claude-pm | — | 2026-12-22 10:47 |
-| T-918 | claude-pm | claude-pm | claude-review-918-a | 1 | 0 | claude-pm | — | — | 2026-12-22 16:10 |
+| T-918 | claude-pm | claude-pm | claude-review-918-a | 1 | 0 | claude-pm | claude-pm | — | 2026-12-22 16:11 |
 
 ## Passaggi di consegne
 
@@ -191,7 +191,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | claude-dev-907-a | 0 | 1 | 0 | 1 | 0 |
 | claude-dev-908-a | 0 | 1 | 0 | 1 | 0 |
 | claude-dev-915-a | 0 | 1 | 0 | 1 | 0 |
-| claude-pm | 1 | 1 | 1 | 1 | 28 |
+| claude-pm | 0 | 1 | 1 | 1 | 29 |
 | claude-review-104-b | 0 | 0 | 1 | 0 | 0 |
 | claude-review-202-a | 0 | 0 | 1 | 0 | 0 |
 | claude-review-401-b | 0 | 0 | 1 | 0 | 0 |
