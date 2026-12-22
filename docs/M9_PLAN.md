@@ -109,3 +109,4 @@ Rilievi dell’audit Codex (D-074), dopo M9a:
 - **T-916, animazioni:** Burpee (scatto dei gomiti), Bruco (mani sospese insieme), Gatto e mucca (schiena rigida). Dipende da T-910 e T-911. Precede T-912.
 - **T-917, interfaccia:** serie non concludibile da tastiera, figura assente nella Home sotto circa 560 px di altezza, zoom a due dita bloccato nella Home, fuoco perso dopo Annulla in pausa. Dipende da T-907. Precede T-913.
 - **Senza task:** Bicicletta, Skip alto, Calciata ai glutei, appoggi e posizioni distese.
+- Durante T-917 correggi il nome del test di T-918 in `PreStartScreen.test.tsx`: il requisito è REQ-WK-01, non REQ-WK-05.
