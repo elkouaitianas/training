@@ -1,5 +1,5 @@
 /* Pagine di prova per Playwright (`?fixture=<nome>`). Non fanno parte dell'app. */
-import { useState } from 'react';
+import { useReducer } from 'react';
 import { compile, type Segment } from '../../../domain/compiler';
 import { createEngine } from '../../../domain/engine';
 import { createFeedback } from '../../../feedback';
@@ -199,20 +199,23 @@ const sessionWorkout: Workout = {
 const sessionHistory = createHistoryRepo(openDatabase(SESSION_DB_NAME));
 const sessionFeedback = createFeedback({ catalog, getSettings: () => DEFAULT_SETTINGS });
 
+/** "Fine" ricarica la pagina di prova: lo storico resta su IndexedDB. */
+const reload = () => location.reload();
+
 /** Allenamento vero con storico su IndexedDB. "Inizia" è il tocco richiesto dai browser. */
 function SessionPage() {
-  const [started, setStarted] = useState(false);
+  const [started, start] = useReducer(() => true, false);
   return started ? (
     <WorkoutSession
       workout={sessionWorkout}
       exerciseOf={exerciseOf}
       history={sessionHistory}
       feedback={sessionFeedback}
-      onExit={() => setStarted(false)}
+      onExit={reload}
       autoStart
     />
   ) : (
-    <button type="button" onClick={() => setStarted(true)}>
+    <button type="button" onClick={start}>
       Inizia
     </button>
   );

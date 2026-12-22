@@ -22,11 +22,14 @@ const readHistory = (page: Page) =>
       }),
   );
 
+/** Data dell'orologio finto al tocco su "Inizia". */
+const STARTED_AT = '2026-03-01T09:00:10Z';
+
 /** Orologio fermo; `at(ms)` porta il tempo a `ms` dopo il tocco su "Inizia". */
 async function startSession(page: Page) {
   await page.clock.install({ time: new Date('2026-03-01T09:00:00Z') });
   await page.goto('./?fixture=session');
-  await page.clock.pauseAt(new Date('2026-03-01T09:00:10Z'));
+  await page.clock.pauseAt(new Date(STARTED_AT));
   await page.getByRole('button', { name: 'Inizia' }).click();
   await expect(page.locator('.run-count')).toHaveText('3');
   let now = 0;
@@ -43,9 +46,45 @@ async function expectScreen(page: Page, count: string, name: string, sub = '') {
   await expect(page.locator('.run-sub')).toHaveText(sub ? [sub] : []);
 }
 
-test('REQ-RUN-03 / 04 / 06 / 07 / 15, REQ-HIST-01: workout completo e riepilogo', async ({
+/** Colore della fase (token `--prep`) sul numero e figura del prossimo esercizio (REQ-RUN-05). */
+async function expectTransitionLook(page: Page, next: string) {
+  const colors = await page.locator('.run-count').evaluate((el) => {
+    const probe = document.createElement('span');
+    el.parentElement!.append(probe);
+    const of = (token: string) => {
+      probe.style.color = `var(--${token})`;
+      return getComputedStyle(probe).color;
+    };
+    const result = { count: getComputedStyle(el).color, prep: of('prep'), work: of('work') };
+    probe.remove();
+    return result;
+  });
+  expect(colors.count).toBe(colors.prep);
+  expect(colors.count).not.toBe(colors.work);
+  const figure = page.locator('.run-figure svg');
+  await expect(figure).toHaveAccessibleName(next);
+  await expect(figure.locator('polyline').first()).toBeVisible();
+}
+
+/** Coordinate della figura: cambiano se l'animazione avanza. */
+const figurePose = (page: Page) =>
+  page
+    .locator('.run-figure polyline')
+    .evaluateAll((lines) => lines.map((line) => line.getAttribute('points')).join(';'));
+
+test('REQ-RUN-03: le ripetizioni avanzano da sole al tempo stimato (24 s)', async ({ page }) => {
+  const at = await startSession(page);
+  // Avvio 3 s, poi 10 ripetizioni da 2,4 s: la fine è a 27 s.
+  await at(26_900);
+  await expectScreen(page, '10', 'Flessioni');
+  await at(27_100);
+  await expectScreen(page, '5', 'Squat', 'Preparati');
+});
+
+test('REQ-RUN-03, REQ-RUN-04, REQ-RUN-05, REQ-RUN-06, REQ-RUN-07, REQ-RUN-15, REQ-HIST-01: workout completo e riepilogo', async ({
   page,
 }) => {
+  test.slow();
   const at = await startSession(page);
   const meta = page.locator('.run-meta');
   const word = page.locator('.run-breath text');
@@ -62,12 +101,25 @@ test('REQ-RUN-03 / 04 / 06 / 07 / 15, REQ-HIST-01: workout completo e riepilogo'
   await expectScreen(page, '10', 'Flessioni');
   await expect(meta).toHaveText('Giro 1 di 200:03');
   expect(await readHistory(page)).toMatchObject([
-    { workoutId: 'prova-sessione', workoutName: 'Prova sessione', completed: false },
+    {
+      workoutId: 'prova-sessione',
+      workoutName: 'Prova sessione',
+      startedAt: Date.parse(STARTED_AT),
+      completed: false,
+    },
   ]);
   await at(10_000);
   await expectScreen(page, '10', 'Flessioni');
   await page.locator('.run-count').click();
   await expectScreen(page, '5', 'Squat', 'Preparati');
+  // Transizione: colore, figura animata del prossimo esercizio, durata 5 s (REQ-RUN-05).
+  await expectTransitionLook(page, 'Squat');
+  const firstPose = await figurePose(page);
+  await at(11_300);
+  await expectScreen(page, '4', 'Squat', 'Preparati');
+  expect(await figurePose(page)).not.toBe(firstPose);
+  await at(14_900);
+  await expectScreen(page, '1', 'Squat', 'Preparati');
 
   // Esercizio a tempo: conto alla rovescia e passaggio automatico (REQ-RUN-04).
   await at(15_100);
@@ -90,6 +142,7 @@ test('REQ-RUN-03 / 04 / 06 / 07 / 15, REQ-HIST-01: workout completo e riepilogo'
   // Ultimi 5 s: la schermata è la transizione (REQ-RUN-07).
   await at(50_100);
   await expectScreen(page, '5', 'Flessioni', 'Preparati');
+  await expectTransitionLook(page, 'Flessioni');
   await expect(word).toHaveCount(0);
   await expect(skip).toHaveAccessibleName('Salta esercizio');
 
@@ -108,7 +161,12 @@ test('REQ-RUN-03 / 04 / 06 / 07 / 15, REQ-HIST-01: workout completo e riepilogo'
   const history = await readHistory(page);
   expect(history).toHaveLength(1);
   const entry = history[0]!;
-  expect(entry).toMatchObject({ exercisesCompleted: 4, roundsCompleted: 2, completed: true });
+  expect(entry).toMatchObject({
+    startedAt: Date.parse(STARTED_AT),
+    exercisesCompleted: 4,
+    roundsCompleted: 2,
+    completed: true,
+  });
   expect(entry.durationMs).toBeCloseTo(89_000, -1);
   // I valori a schermo sono quelli salvati (REQ-RUN-15).
   const seconds = Math.floor((entry.durationMs as number) / 1000);
