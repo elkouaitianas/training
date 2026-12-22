@@ -2654,12 +2654,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-22T15:16:24.542Z",
+    "updatedAt": "2026-12-22T15:25:27.619Z",
     "issue": 44,
     "branch": "claude/t-907",
     "commit": null,
     "pr": null,
-    "checkpoint": "Parte C applicata (icona Quick Fit, manifest #0a1230) e limite tastiera corretto. In corso: mutazioni, suite completa, E2E",
+    "checkpoint": "Parti A, B, C nel commit 1f87b0b, tutto verde in locale. Pronto per consegna",
     "reason": null,
     "review": null,
     "history": [
@@ -2709,6 +2709,14 @@
         "from": "IN_PROGRESS",
         "to": "IN_PROGRESS",
         "checkpoint": "Parte C applicata (icona Quick Fit, manifest #0a1230) e limite tastiera corretto. In corso: mutazioni, suite completa, E2E"
+      },
+      {
+        "at": "2026-12-22T15:25:27.619Z",
+        "agent": "claude-dev-907-a",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "checkpoint": "Parti A, B, C nel commit 1f87b0b, tutto verde in locale. Pronto per consegna"
       }
     ]
   },
