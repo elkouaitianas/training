@@ -110,3 +110,9 @@ Rilievi dell’audit Codex (D-074), dopo M9a:
 - **T-917, interfaccia:** serie non concludibile da tastiera, figura assente nella Home sotto circa 560 px di altezza, zoom a due dita bloccato nella Home, fuoco perso dopo Annulla in pausa. Dipende da T-907. Precede T-913.
 - **Senza task:** Bicicletta, Skip alto, Calciata ai glutei, appoggi e posizioni distese.
 - Durante T-917 correggi il nome del test di T-918 in `PreStartScreen.test.tsx`: il requisito è REQ-WK-01, non REQ-WK-05.
+
+## Note dalla revisione di T-917, senza task
+
+- Il fuoco va su `BODY` dopo Pausa → Riprendi e a fine allenamento, se l’ultima serie è a ripetizioni. Era così anche prima di T-917.
+- `run.css`: `box-sizing: content-box` è superfluo. Nessun test copre `.run:focus`.
+- A 320×640 la figura della Home è alta 38 px, a 360×640 59 px. Da 640 px l’aspetto è quello approvato.
