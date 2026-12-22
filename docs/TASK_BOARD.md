@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-22 09:44 UTC · **29/47 integrati** · 2 disponibili · 0 inattivi
+Aggiornamento del 2026-12-22 09:46 UTC · **29/47 integrati** · 2 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -96,7 +96,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-801 | claude-dev-801-a | claude-dev-801-a | claude-review-801-b | 2 | 1 | claude-dev-801-a | claude-pm | — | 2026-12-22 07:44 |
 | T-901 | claude-dev-901-a | claude-dev-901-a | — | — | 0 | — | — | — | 2026-12-22 09:44 |
 | T-902 | claude-dev-902-a | claude-dev-902-a | — | — | 0 | — | — | — | 2026-12-22 09:42 |
-| T-908 | claude-dev-908-a | claude-dev-908-a | — | — | 0 | — | — | — | 2026-12-22 09:42 |
+| T-908 | claude-dev-908-a | claude-dev-908-a | — | — | 0 | — | — | — | 2026-12-22 09:46 |
 
 ## Passaggi di consegne
 
@@ -133,7 +133,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-801 | claude/t-801 | — | — |
 | T-901 | claude/t-901 | Letti task, requisiti v1.3 e prototipo; avvio token, font e componente Level | — |
 | T-902 | claude/t-902 | — | — |
-| T-908 | claude/t-908 | — | — |
+| T-908 | claude/t-908 | Dominio levels, validatore, legami e test scritti; in verifica | — |
 
 ## Attività per agente
 
