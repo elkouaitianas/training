@@ -97,3 +97,14 @@ Non cambiano: filtri per categoria e durata, solo Pausa e Salta durante il lavor
 - `BreathCircle` non è più usato: toglilo.
 - Pannello della categoria: se si riapre mentre la chiusura è in corso, resta chiuso o si richiude (evento `close` e `popstate` arrivano dopo). Un test E2E è fallito una volta su 61 per questo. Rendi il pannello coerente con la rotta e aggiungi un test che riapre subito.
 - Dalla revisione di T-906: togli da `HistoryScreen` i parametri senza uso (`workouts`, `catalog`); usa `TopBar` anche nei dettagli; scrivi `:where(.l-page button)` per non dipendere dall’ordine del CSS; aggiungi un test sull’assenza del messaggio di errore e uno sulla posizione dell’interruttore spento; dopo Annulla o "Sì, importa" riporta il fuoco su "Importa backup".
+
+## Ordine dopo il lavoro di Codex (2026-12-22)
+
+1. T-907, poi la PR di M9a verso `main`: solo grafica e icona.
+2. Dopo M9a: integrazione di T-909 (PR 46), T-910 (PR 42) e T-911 (PR 43), già approvati da revisori Codex. Prima i conflitti sul catalogo, poi la suite completa sul codice unito.
+3. T-912 segue `docs/T-912-PROPOSTA.md` del ramo `codex/proposta-t-912` (commit `b3e1d7f`), da unire con il punto 2.
+4. T-913 parte dal prototipo del ramo `codex/audit-m9-prototipo` (commit `07a9780`).
+
+Rilievi dell’audit Codex da assegnare con l’approvazione dell’utente:
+- Animazioni: Burpee (scatto dei gomiti), Bruco (mani sospese insieme), Gatto e mucca (schiena rigida). Poi Bicicletta, Skip alto, Calciata ai glutei, appoggi.
+- Interfaccia: serie non concludibile da tastiera, figura assente nella Home sotto circa 560 px di altezza, zoom a due dita bloccato nella Home, fuoco perso dopo Annulla in pausa.
