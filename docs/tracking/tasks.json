@@ -2051,12 +2051,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-22T09:49:20.314Z",
+    "updatedAt": "2026-12-22T09:56:57.616Z",
     "issue": 30,
     "branch": "claude/t-901",
     "commit": null,
     "pr": null,
-    "checkpoint": "Token, font e Level fatti; mutazioni ok; ora suite completa, misura fps e report",
+    "checkpoint": "Commit f81667a sul branch locale; verifiche verdi; in attesa del PM",
     "reason": null,
     "review": null,
     "history": [
@@ -2090,6 +2090,14 @@
         "from": "IN_PROGRESS",
         "to": "IN_PROGRESS",
         "checkpoint": "Token, font e Level fatti; mutazioni ok; ora suite completa, misura fps e report"
+      },
+      {
+        "at": "2026-12-22T09:56:57.616Z",
+        "agent": "claude-dev-901-a",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "checkpoint": "Commit f81667a sul branch locale; verifiche verdi; in attesa del PM"
       }
     ]
   },
