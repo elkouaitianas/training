@@ -14,7 +14,7 @@ Solo l'Opus PM aggiorna questo file, dopo ogni review approvata.
 | REQ-HOME-02 | T-502, T-703 | U, E | `workouts.test.ts`, `home.spec.ts` | APPROVATO (T-502, T-503, T-703) |
 | REQ-HOME-03 | T-502, T-703 | C, E | `Home.test.tsx` | APPROVATO (T-502, T-503, T-703) |
 | REQ-HOME-04 | T-502 | C, E | `Home.test.tsx`, `home.spec.ts` | APPROVATO (T-502) |
-| REQ-HOME-05 | T-505 | E | `suggest.spec.ts` | NON INIZIATO |
+| REQ-HOME-05 | T-505 | E | `suggest.spec.ts` | APPROVATO (T-502, T-505) |
 | REQ-HOME-06 | T-502 | C | `Home.test.tsx` | APPROVATO (T-502) |
 | REQ-WK-01 | T-101 | U | `validate.test.ts` | APPROVATO |
 | REQ-WK-02 | T-101 | U | `validate.test.ts` | APPROVATO |
@@ -50,9 +50,9 @@ Solo l'Opus PM aggiorna questo file, dopo ogni review approvata.
 | REQ-RUN-16 | T-402 | C, V | `RunScreen.test.tsx` | APPROVATO (T-402) |
 | REQ-RUN-17 | T-402 | C, V | `RunScreen.test.tsx` | APPROVATO (T-402) |
 | REQ-RUN-18 | T-402 | C, V | `RunScreen.test.tsx` | APPROVATO (T-402) |
-| REQ-UI-01 | T-401, T-504 | U, E, V | `contrast.test.ts`, `theme.test.ts`, `theme.spec.ts`, `settings.spec.ts` | IN SVILUPPO (T-401 APPROVATO; T-504 da fare) |
-| REQ-UI-02 | T-501 | R + tua approvazione | — | NON INIZIATO |
-| REQ-SET-01 | T-504, T-601 | C, E | `Settings.test.tsx`, `settings.spec.ts` | IN SVILUPPO (T-601 APPROVATO; T-504 da fare) |
+| REQ-UI-01 | T-401, T-504 | U, E, V | `contrast.test.ts`, `theme.test.ts`, `theme.spec.ts`, `settings.spec.ts` | APPROVATO (T-401, T-504) |
+| REQ-UI-02 | T-501 | R + tua approvazione | — | APPROVATO (T-501 bozze D-062; T-502…T-506 fedeli, revisioni) |
+| REQ-SET-01 | T-504, T-601 | C, E | `Settings.test.tsx`, `settings.spec.ts` | APPROVATO (T-601, T-504) |
 | REQ-ANI-01 | T-201, T-702 | U, V | `ik.test.ts`, `exercises.visual.spec.ts` | APPROVATO (T-201, T-702) |
 | REQ-ANI-02 | T-202 | C, V, R | `Figure.test.tsx` | IN SVILUPPO (T-202 APPROVATO; V e R in T-402) |
 | REQ-ANI-03 | T-202 | E, M | `Figure.test.tsx` (misura indicativa) | IN SVILUPPO (T-202 APPROVATO; M su telefono da fare) |
@@ -61,12 +61,12 @@ Solo l'Opus PM aggiorna questo file, dopo ogni review approvata.
 | REQ-AUD-01 | T-301 | U, M | `cues.test.ts` | IN REVISIONE (T-301 APPROVATO; M da fare) |
 | REQ-AUD-02 | T-301 | U, M | `cues.test.ts` | IN REVISIONE (T-301 APPROVATO; M da fare) |
 | REQ-AUD-03 | T-301 | U, M | `cues.test.ts` | IN REVISIONE (T-301 APPROVATO; M da fare) |
-| REQ-AUD-04 | T-301, T-504 | U, E | `cues.test.ts`, `settings.spec.ts` | IN SVILUPPO (T-301 APPROVATO; T-504 da fare) |
+| REQ-AUD-04 | T-301, T-504 | U, E | `cues.test.ts`, `settings.spec.ts` | APPROVATO (T-301, T-504) |
 | REQ-AUD-05 | T-301 | U, M | `cues.test.ts` | IN REVISIONE (T-301 APPROVATO; M da fare) |
-| REQ-SUG-01 | T-105, T-505 | U, E | `suggest.test.ts`, `suggest.spec.ts` | IN SVILUPPO (T-105 APPROVATO; T-505 da fare) |
-| REQ-HIST-01 | T-403, T-506, T-601 | U, E | `history.test.ts`, `history.spec.ts` | IN SVILUPPO (T-601, T-403 APPROVATI; T-506 da fare) |
+| REQ-SUG-01 | T-105, T-505 | U, E | `suggest.test.ts`, `suggest.spec.ts` | APPROVATO (T-105, T-502, T-505; D-064) |
+| REQ-HIST-01 | T-403, T-506, T-601 | U, E | `history.test.ts`, `history.spec.ts` | APPROVATO (T-601, T-403, T-405, T-506) |
 | REQ-DATA-01 | T-601, T-801 | U, E | `db.test.ts`, `offline.spec.ts` | IN SVILUPPO (T-601 APPROVATO; T-801 da fare) |
-| REQ-DATA-02 | T-602 | U, E | `backup.test.ts` | IN SVILUPPO (T-602 APPROVATO; E in T-504) |
+| REQ-DATA-02 | T-602 | U, E | `backup.test.ts` | APPROVATO (T-602, T-504) |
 | REQ-NFR-01 | T-801 | E, M | `offline.spec.ts`, `pwa.spec.ts` | NON INIZIATO |
 | REQ-NFR-02 | T-402, T-502…T-506 | R | revisione dei testi | NON INIZIATO |
 | REQ-NFR-03 | T-801 | M | checklist manuale | NON INIZIATO |

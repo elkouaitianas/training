@@ -4,7 +4,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CATALOG } from '../content';
 import type { Catalog, Workout } from '../domain/model';
 import type { Feedback } from '../feedback';
-import { createHistoryRepo, openDatabase, type HistoryRepo } from '../storage';
+import {
+  createHistoryRepo,
+  createSettingsRepo,
+  DEFAULT_SETTINGS,
+  openDatabase,
+  type HistoryRepo,
+} from '../storage';
 import { App } from './App';
 
 let feedback: Feedback;
@@ -12,6 +18,7 @@ let history: HistoryRepo;
 beforeEach(async () => {
   window.history.replaceState(null, '');
   await openDatabase().history.clear();
+  await openDatabase().settings.clear();
   feedback = { unlock: vi.fn(() => Promise.resolve()), handle: vi.fn(), stop: vi.fn() };
   history = {
     add: vi.fn(() => Promise.resolve(1)),
@@ -265,5 +272,118 @@ describe('App', () => {
     expect(spoken).toEqual([first.spokenName]);
     await act(async () => {});
     vi.unstubAllGlobals();
+  });
+
+  const settingsRepo = () => createSettingsRepo(openDatabase());
+  const theme = () => document.documentElement.dataset.theme;
+  /** Aspetta la lettura o la scrittura delle impostazioni. */
+  const settled = () => act(() => new Promise<void>((resolve) => setTimeout(resolve, 20)));
+
+  const stubSpeech = () => {
+    const speak = vi.fn();
+    vi.stubGlobal('SpeechSynthesisUtterance', class {});
+    vi.stubGlobal('speechSynthesis', {
+      getVoices: () => [],
+      addEventListener: vi.fn(),
+      cancel: vi.fn(),
+      speak,
+    });
+    return speak;
+  };
+
+  it('REQ-AUD-04: con la voce disattivata, Inizia non chiama speechSynthesis', async () => {
+    await settingsRepo().update({ voice: false });
+    const speak = stubSpeech();
+    render(<App history={history} />);
+    await settled();
+    click(new RegExp(`${CATALOG.workouts[0]!.name}.*livello`));
+    click('Inizia');
+    await act(async () => {});
+    expect(running()).toBe(true);
+    expect(speak).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
+  });
+
+  it('REQ-SET-01 / REQ-AUD-04: la voce spenta nelle impostazioni vale subito', async () => {
+    const speak = stubSpeech();
+    render(<App history={history} />);
+    click('Impostazioni');
+    await settled();
+    fireEvent.click(screen.getByRole('switch', { name: 'Voce' }));
+    await settled();
+    expect((await settingsRepo().get()).voice).toBe(false);
+    await androidBack();
+    click(new RegExp(`${CATALOG.workouts[0]!.name}.*livello`));
+    click('Inizia');
+    await act(async () => {});
+    expect(speak).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
+  });
+
+  it("REQ-UI-01 / REQ-SET-01: applica il tema salvato all'avvio e quello scelto subito", async () => {
+    await settingsRepo().update({ theme: 'light' });
+    show();
+    await settled();
+    expect(theme()).toBe('light');
+    click('Impostazioni');
+    click('Scuro');
+    expect(theme()).toBe('dark');
+    await settled();
+    cleanup();
+    show();
+    await settled();
+    expect(theme()).toBe('dark');
+  });
+
+  it('REQ-SET-01: se la lettura o la scrittura fallisce, usa la scelta in memoria', async () => {
+    const db = openDatabase();
+    // Ogni database ha la sua classe: il metodo comune è sul prototipo di base.
+    const table = Object.getPrototypeOf(Object.getPrototypeOf(db.settings)) as typeof db.settings;
+    const read = vi.spyOn(table, 'toArray').mockRejectedValue(new Error('no'));
+    const write = vi.spyOn(table, 'bulkPut').mockRejectedValue(new Error('no'));
+    show();
+    click('Impostazioni');
+    await settled();
+    const sound = () => screen.getByRole('switch', { name: 'Suoni' });
+    expect(sound()).toHaveAttribute('aria-checked', String(DEFAULT_SETTINGS.sound));
+    fireEvent.click(sound());
+    await settled();
+    expect(sound()).toHaveAttribute('aria-checked', 'false');
+    expect(read).toHaveBeenCalled();
+    expect(write).toHaveBeenCalled();
+    vi.restoreAllMocks();
+  });
+
+  it('REQ-DATA-02: esporta, poi importa e rilegge le impostazioni; un file errato non cambia nulla', async () => {
+    const blobs: Blob[] = [];
+    URL.createObjectURL = vi.fn((blob) => `blob:${blobs.push(blob as Blob)}`);
+    URL.revokeObjectURL = vi.fn();
+    const anchor = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    await settingsRepo().update({ theme: 'light', sound: false });
+    show();
+    click('Impostazioni');
+    await settled();
+    click('Esporta backup');
+    await settled();
+    const json = await blobs[0]!.text();
+    expect(JSON.parse(json)).toMatchObject({ settings: { theme: 'light', sound: false } });
+
+    click('Scuro');
+    fireEvent.click(screen.getByRole('switch', { name: 'Suoni' }));
+    await settled();
+    const load = async (text: string) => {
+      fireEvent.change(screen.getByLabelText('File di backup'), {
+        target: { files: [new File([text], 'b.json')] },
+      });
+      click('Sì, importa');
+      await settled();
+    };
+    await load('no');
+    expect(screen.getByRole('alert')).toHaveTextContent('Il file non è un JSON valido.');
+    expect(await settingsRepo().get()).toMatchObject({ theme: 'dark', sound: true });
+    await load(json);
+    expect(theme()).toBe('light');
+    expect(screen.getByRole('switch', { name: 'Suoni' })).toHaveAttribute('aria-checked', 'false');
+    anchor.mockRestore();
   });
 });

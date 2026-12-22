@@ -68,3 +68,4 @@ Stati: **APPROVATA** (decisa dall'utente), **PROPOSTA** (in attesa dell'utente),
 | D-061 | 2026-12-21 | Un esercizio saltato con Salta non conta tra gli esercizi completati del riepilogo e dello storico (REQ-RUN-15, REQ-HIST-01) | Utente | APPROVATA |
 | D-062 | 2026-12-21 | Bozze T-501 approvate: Home C ("Ho X minuti" in grande, poi filtri ed elenco; REQ-HOME-01 invariato), Prima della partenza A; impostazioni, storico e "Ho X minuti" come in bozza. Inizia di "Ho X minuti" porta a Prima della partenza con il workout proposto. Passaggio futuro a Home D possibile con modifica di REQ-HOME-01 | Utente | APPROVATA |
 | D-063 | 2026-12-21 | Descrizioni dei 12 workout di T-703 approvate come proposte (commit aca35e8) | Utente | APPROVATA |
+| D-064 | 2026-12-22 | REQ-SUG-01: ± 2 min quando un numero di giri lo permette; altrimenti "Ho X minuti" propone il workout più vicino e mostra la durata reale (caso Mobilità + 30 min = 27:48, T-505) | Utente | APPROVATA |
