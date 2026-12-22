@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-22 14:50 UTC · **37/48 integrati** · 2 disponibili · 0 inattivi
+Aggiornamento del 2026-12-22 14:54 UTC · **37/48 integrati** · 2 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -101,7 +101,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-904 | claude-dev-904-a | claude-dev-904-a | claude-review-904-a | 1 | 0 | claude-dev-904-a | claude-pm | — | 2026-12-22 12:47 |
 | T-905 | claude-dev-905-a | claude-dev-905-a | claude-review-905-a | 2 | 1 | claude-dev-905-a | claude-pm | — | 2026-12-22 14:36 |
 | T-906 | claude-dev-906-a | claude-dev-906-a | claude-review-906-a | 1 | 0 | claude-dev-906-a | claude-pm | — | 2026-12-22 14:36 |
-| T-907 | claude-dev-907-a | claude-dev-907-a | — | — | 0 | — | — | — | 2026-12-22 14:43 |
+| T-907 | claude-dev-907-a | claude-dev-907-a | — | — | 0 | — | — | — | 2026-12-22 14:54 |
 | T-908 | claude-dev-908-a | claude-dev-908-a | claude-review-908-a | 1 | 0 | claude-dev-908-a | claude-pm | — | 2026-12-22 10:48 |
 | T-909 | codex-dev-909-a | codex-dev-909-a | codex-review-909-b | 1 | 0 | codex-dev-909-a | — | [#46](https://github.com/elkouaitianas/training/pull/46) | 2026-12-22 14:50 |
 | T-910 | codex-dev-910-a | codex-dev-910-a | codex-review-910-b | 1 | 0 | codex-dev-910-a | — | [#42](https://github.com/elkouaitianas/training/pull/42) | 2026-12-22 14:20 |
@@ -147,7 +147,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-904 | claude/t-904 | Commit 617142a pronto, controlli verdi. Attende revisione e consegna del PM. | — |
 | T-905 | claude/t-905 | Round 2&#58; commit locale pronto, suite verde, nessun push | — |
 | T-906 | claude/t-906 | Commit locale 0af843f, verifiche verdi, in attesa di consegna dal PM | — |
-| T-907 | claude/t-907 | Parti A e B scritte&#58; pannello (difetto riprodotto in E2E e corretto), tocco doppio, pastiglie, fuoco, pulizia vecchio stile. Resta&#58; Home sotto 320 px, E2E, mutazioni, report | — |
+| T-907 | claude/t-907 | A e B complete, mutazioni uccise. In corso&#58; suite completa, build, E2E. Poi report e commit | — |
 | T-908 | claude/t-908 | Commit locale 77451bd, controlli verdi; pronto per la consegna | — |
 | T-909 | codex/t-909 | — | — |
 | T-910 | codex/t-910 | — | — |

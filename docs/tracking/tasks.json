@@ -2654,12 +2654,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-22T14:43:15.934Z",
+    "updatedAt": "2026-12-22T14:54:37.275Z",
     "issue": 44,
     "branch": "claude/t-907",
     "commit": null,
     "pr": null,
-    "checkpoint": "Parti A e B scritte: pannello (difetto riprodotto in E2E e corretto), tocco doppio, pastiglie, fuoco, pulizia vecchio stile. Resta: Home sotto 320 px, E2E, mutazioni, report",
+    "checkpoint": "A e B complete, mutazioni uccise. In corso: suite completa, build, E2E. Poi report e commit",
     "reason": null,
     "review": null,
     "history": [
@@ -2685,6 +2685,14 @@
         "from": "IN_PROGRESS",
         "to": "IN_PROGRESS",
         "checkpoint": "Parti A e B scritte: pannello (difetto riprodotto in E2E e corretto), tocco doppio, pastiglie, fuoco, pulizia vecchio stile. Resta: Home sotto 320 px, E2E, mutazioni, report"
+      },
+      {
+        "at": "2026-12-22T14:54:37.275Z",
+        "agent": "claude-dev-907-a",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "checkpoint": "A e B complete, mutazioni uccise. In corso: suite completa, build, E2E. Poi report e commit"
       }
     ]
   },
