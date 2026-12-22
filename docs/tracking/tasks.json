@@ -2792,18 +2792,18 @@
     "deps": [
       "T-908"
     ],
-    "status": "APPROVED",
+    "status": "PR_OPEN",
     "owner": "codex-dev-909-a",
     "developer": "codex-dev-909-a",
     "reviewer": "codex-review-909-b",
     "completedBy": "codex-dev-909-a",
     "integratedBy": null,
     "rounds": 1,
-    "updatedAt": "2026-12-22T14:49:47.825Z",
+    "updatedAt": "2026-12-22T14:50:05.629Z",
     "issue": 45,
     "branch": "codex/t-909",
     "commit": "c41715b068e9126496ff236c7f33d8ec52ec43d3",
-    "pr": null,
+    "pr": 46,
     "checkpoint": null,
     "reason": null,
     "review": "https://github.com/elkouaitianas/training/blob/84c203f952b69a2de069fc9b73592fdb07b7cf1a/docs/reviews/T-909-r1.md",
@@ -2839,6 +2839,15 @@
         "to": "APPROVED",
         "commit": "c41715b068e9126496ff236c7f33d8ec52ec43d3",
         "review": "https://github.com/elkouaitianas/training/blob/84c203f952b69a2de069fc9b73592fdb07b7cf1a/docs/reviews/T-909-r1.md"
+      },
+      {
+        "at": "2026-12-22T14:50:05.629Z",
+        "agent": "codex-dev-909-a",
+        "command": "pr",
+        "from": "APPROVED",
+        "to": "PR_OPEN",
+        "commit": "c41715b068e9126496ff236c7f33d8ec52ec43d3",
+        "pr": 46
       }
     ]
   },
