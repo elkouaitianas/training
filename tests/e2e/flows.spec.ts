@@ -357,7 +357,9 @@ test('REQ-LEV-01: a ogni livello nessun esercizio compare due volte nello stesso
   for (const level of ['Principiante', 'Intermedio', 'Avanzato']) {
     await tap(page, 'Impostazioni');
     await button(page, level).click();
+    await expect(button(page, level)).toHaveAttribute('aria-pressed', 'true');
     await tap(page, 'Indietro');
+    await expect(button(page, `Livello: ${level}`)).toBeVisible();
     for (const workout of workoutsAt('principiante')) {
       await open(page, workout.name);
       const names = await page.locator('.pre-text b').allTextContents();

@@ -15,6 +15,16 @@ const SIZES = [
   ['orizzontale', 839, 412],
 ] as const;
 
+/* Il disegno del testo non dipende da come il browser è lanciato: senza hinting, con il browser
+ * predefinito e con quello che la CI installa. */
+const executablePath = process.env['PW_CHROMIUM_PATH'];
+test.use({
+  launchOptions: {
+    args: ['--font-render-hinting=none'],
+    ...(executablePath ? { executablePath } : {}),
+  },
+});
+
 // Le dimensioni sono fissate dal test: basta un progetto.
 test.beforeEach(({ browserName }, info) => {
   expect(browserName).toBe('chromium');

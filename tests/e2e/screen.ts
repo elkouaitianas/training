@@ -33,8 +33,39 @@ export async function checkScreen(page: Page, label: string) {
       return false;
     };
 
+    /** L'utente può scorrere solo `auto` e `scroll` (e la pagina): `hidden` e `clip` no. */
+    const scrolls = (overflow: string) => overflow === 'auto' || overflow === 'scroll';
+    const clips = (overflow: string) => overflow === 'hidden' || overflow === 'clip';
+    /** Riporta a zero ciò che un clic o il fuoco hanno scorso e l'utente non può scorrere. */
+    const rewind = () => {
+      for (const el of [document.documentElement, main, ...main.querySelectorAll('*')]) {
+        const { overflowX, overflowY } = getComputedStyle(el);
+        if (clips(overflowX)) el.scrollLeft = 0;
+        if (clips(overflowY)) el.scrollTop = 0;
+      }
+    };
+    /** Porta `el` al centro scorrendo soltanto ciò che scorrerebbe l'utente. */
+    const reveal = (el: Element) => {
+      for (let node = el.parentElement; node; node = node.parentElement) {
+        const { overflowX, overflowY } = getComputedStyle(node);
+        const page = node === document.documentElement;
+        const box = page
+          ? { left: 0, top: 0, width: innerWidth, height: innerHeight }
+          : node.getBoundingClientRect();
+        const r = el.getBoundingClientRect();
+        if (scrolls(overflowY) || (page && !clips(overflowY)))
+          node.scrollTop += r.top + r.height / 2 - (box.top + box.height / 2);
+        if (
+          (scrolls(overflowX) || (page && !clips(overflowX))) &&
+          (r.left < box.left || r.right > box.left + box.width)
+        )
+          node.scrollLeft += r.left - box.left;
+      }
+    };
+    rewind();
+
     for (const el of [...items, ...figures]) {
-      el.scrollIntoView({ block: 'center', inline: 'nearest' });
+      reveal(el);
       const r = el.getBoundingClientRect();
       const name = nameOf(el);
       if (r.width <= 0 || r.height <= 0) problems.push(`${name}: vuoto`);
@@ -43,6 +74,18 @@ export async function checkScreen(page: Page, label: string) {
       if (r.bottom > innerHeight + 0.5) problems.push(`${name}: sotto lo schermo`);
       if (el instanceof HTMLElement && el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1)
         problems.push(`${name}: tagliato`);
+      // In altezza conta solo se l'elemento ritaglia: le righe strette sporgono di proposito.
+      if (clips(getComputedStyle(el).overflowY) && el.scrollHeight > el.clientHeight + 1)
+        problems.push(`${name}: tagliato in altezza`);
+      for (let node = el.parentElement; node; node = node.parentElement) {
+        const { overflowX, overflowY } = getComputedStyle(node);
+        const box = node.getBoundingClientRect();
+        if (
+          (clips(overflowX) && (r.left < box.left - 1 || r.right > box.right + 1)) ||
+          (clips(overflowY) && (r.top < box.top - 1 || r.bottom > box.bottom + 1))
+        )
+          problems.push(`${name}: ritagliato da ${node.tagName.toLowerCase()}.${node.className}`);
+      }
       // Il testo disegnato resta dentro lo schermo anche se esce dal suo riquadro.
       if (ownText(el)) {
         const range = document.createRange();
@@ -63,6 +106,7 @@ export async function checkScreen(page: Page, label: string) {
     // Sovrapposizioni, con la pagina all'inizio.
     for (const el of [main, ...all]) el.scrollTop = 0;
     scrollTo(0, 0);
+    rewind();
     /** La parte che si vede: ciò che un contenitore che scorre ritaglia non copre nulla. */
     const visible = (el: Element) => {
       let { left, top, right, bottom } = el.getBoundingClientRect();
@@ -82,8 +126,19 @@ export async function checkScreen(page: Page, label: string) {
         const x = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
         const y = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
         if (x <= 1 || y <= 1) continue;
-        // La riga "Ho" è larga tutta la colonna: la barra in alto le sta accanto.
-        if (a.el.closest('.home-bar') || b.el.closest('.home-bar')) continue;
+        // La riga "Ho" è larga tutta la colonna e la barra in alto le sta accanto: per quella
+        // sola coppia conta il testo disegnato.
+        const [bar, say] = a.el.closest('.home-bar') ? [a, b] : [b, a];
+        if (bar.el.closest('.home-bar') && say.el.matches('p.home-say:first-child')) {
+          const range = document.createRange();
+          range.selectNodeContents(say.el);
+          const text = range.getBoundingClientRect();
+          if (
+            Math.min(bar.r.right, text.right) - Math.max(bar.r.left, text.left) <= 1 ||
+            Math.min(bar.r.bottom, text.bottom) - Math.max(bar.r.top, text.top) <= 1
+          )
+            continue;
+        }
         problems.push(`${nameOf(a.el)} sopra ${nameOf(b.el)}`);
       }
     }
@@ -121,5 +176,9 @@ export async function checkScreen(page: Page, label: string) {
       delete el.dataset['t802'];
     }
     for (const el of document.querySelectorAll('*')) el.scrollLeft = 0;
+    // Il Tab scorre anche i contenitori che l'utente non scorre.
+    for (const el of document.querySelectorAll('main, main *')) {
+      if (/hidden|clip/.test(getComputedStyle(el).overflowY)) el.scrollTop = 0;
+    }
   });
 }
