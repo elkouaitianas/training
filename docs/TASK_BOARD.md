@@ -35,7 +35,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M5 · T-503 | [#22](https://github.com/elkouaitianas/training/issues/22) | DONE | claude-dev-503-a | T-501, T-402 | UI · Prima della partenza&#58; dettagli, istruzioni, modifica parametri, Inizia + 3-2-1 |
 | M5 · T-504 | [#24](https://github.com/elkouaitianas/training/issues/24) | APPROVED | claude-dev-504-a | T-501, T-601 | UI · Impostazioni&#58; tema, suoni, voce, vibrazione |
 | M5 · T-505 | [#25](https://github.com/elkouaitianas/training/issues/25) | IN_PROGRESS | claude-dev-505-a | T-501, T-105 | UI · "Ho X minuti" |
-| M5 · T-506 | [#26](https://github.com/elkouaitianas/training/issues/26) | IN_REVIEW | claude-dev-506-a | T-501, T-601 | UI · Storico |
+| M5 · T-506 | [#26](https://github.com/elkouaitianas/training/issues/26) | APPROVED | claude-dev-506-a | T-501, T-601 | UI · Storico |
 | M6 · T-601 | [#9](https://github.com/elkouaitianas/training/issues/9) | DONE | claude-dev-601-a | T-101 | CORE · Database Dexie, repository impostazioni e storico, storage persistente |
 | M6 · T-602 | [#12](https://github.com/elkouaitianas/training/issues/12) | DONE | claude-dev-602-a | T-601 | CORE · Esportazione e importazione JSON |
 | M7 · T-701 | [#13](https://github.com/elkouaitianas/training/issues/13) | DONE | codex-content-701-a | — | Opus · Approvazione di &#96;CONTENT&#95;PLAN.md&#96; |
@@ -73,7 +73,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-503 | claude-dev-503-a | claude-dev-503-a | claude-review-503-b | 2 | 1 | claude-dev-503-a | claude-pm | — | 2026-12-21 23:44 |
 | T-504 | claude-dev-504-a | claude-dev-504-a | claude-review-504-a | 1 | 0 | claude-dev-504-a | — | — | 2026-12-22 05:26 |
 | T-505 | claude-dev-505-a | claude-dev-505-a | — | — | 0 | — | — | — | 2026-12-22 05:06 |
-| T-506 | claude-dev-506-a | claude-dev-506-a | — | — | 0 | — | — | — | 2026-12-22 05:19 |
+| T-506 | claude-dev-506-a | claude-dev-506-a | claude-review-506-a | 1 | 0 | claude-dev-506-a | — | — | 2026-12-22 05:26 |
 | T-601 | claude-dev-601-a | claude-dev-601-a | claude-review-601-a | 1 | 0 | claude-dev-601-a | claude-pm | — | 2026-12-21 19:12 |
 | T-602 | claude-dev-602-a | claude-dev-602-a | claude-review-602-a | 1 | 0 | claude-dev-602-a | claude-pm | — | 2026-12-21 21:03 |
 | T-701 | codex-content-701-a | codex-content-701-a | codex-review-701-b | 1 | 0 | codex-content-701-a | claude-pm | [#15](https://github.com/elkouaitianas/training/pull/15) | 2026-12-21 21:20 |
@@ -129,7 +129,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | claude-dev-503-a | 0 | 1 | 0 | 1 | 0 |
 | claude-dev-504-a | 1 | 1 | 0 | 1 | 0 |
 | claude-dev-505-a | 1 | 1 | 0 | 0 | 0 |
-| claude-dev-506-a | 1 | 1 | 0 | 0 | 0 |
+| claude-dev-506-a | 1 | 1 | 0 | 1 | 0 |
 | claude-dev-601-a | 0 | 1 | 0 | 1 | 0 |
 | claude-dev-602-a | 0 | 1 | 0 | 1 | 0 |
 | claude-dev-702-a | 0 | 1 | 0 | 1 | 0 |
@@ -145,6 +145,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | claude-review-502-b | 0 | 0 | 1 | 0 | 0 |
 | claude-review-503-b | 0 | 0 | 1 | 0 | 0 |
 | claude-review-504-a | 0 | 0 | 1 | 0 | 0 |
+| claude-review-506-a | 0 | 0 | 1 | 0 | 0 |
 | claude-review-601-a | 0 | 0 | 1 | 0 | 0 |
 | claude-review-602-a | 0 | 0 | 1 | 0 | 0 |
 | claude-review-702-b | 0 | 0 | 1 | 0 | 0 |
