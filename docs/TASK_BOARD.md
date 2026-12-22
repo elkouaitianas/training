@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-22 05:19 UTC · **25/33 integrati** · 2 disponibili · 0 inattivi
+Aggiornamento del 2026-12-22 05:26 UTC · **25/33 integrati** · 2 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -33,7 +33,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M5 · T-501 | [#19](https://github.com/elkouaitianas/training/issues/19) | DONE | claude-dev-501-a | T-401 | UI · &#42;&#42;Bozze&#42;&#42; di home, prima della partenza, impostazioni, storico, "Ho X minuti" nello stile Tappetino (skill frontend-design) |
 | M5 · T-502 | [#21](https://github.com/elkouaitianas/training/issues/21) | DONE | claude-dev-502-a | T-501, T-102 | UI · Home con categorie e filtro durata |
 | M5 · T-503 | [#22](https://github.com/elkouaitianas/training/issues/22) | DONE | claude-dev-503-a | T-501, T-402 | UI · Prima della partenza&#58; dettagli, istruzioni, modifica parametri, Inizia + 3-2-1 |
-| M5 · T-504 | [#24](https://github.com/elkouaitianas/training/issues/24) | IN_REVIEW | claude-dev-504-a | T-501, T-601 | UI · Impostazioni&#58; tema, suoni, voce, vibrazione |
+| M5 · T-504 | [#24](https://github.com/elkouaitianas/training/issues/24) | APPROVED | claude-dev-504-a | T-501, T-601 | UI · Impostazioni&#58; tema, suoni, voce, vibrazione |
 | M5 · T-505 | [#25](https://github.com/elkouaitianas/training/issues/25) | IN_PROGRESS | claude-dev-505-a | T-501, T-105 | UI · "Ho X minuti" |
 | M5 · T-506 | [#26](https://github.com/elkouaitianas/training/issues/26) | IN_REVIEW | claude-dev-506-a | T-501, T-601 | UI · Storico |
 | M6 · T-601 | [#9](https://github.com/elkouaitianas/training/issues/9) | DONE | claude-dev-601-a | T-101 | CORE · Database Dexie, repository impostazioni e storico, storage persistente |
@@ -71,7 +71,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-501 | claude-dev-501-a | claude-dev-501-a | claude-pm | 1 | 0 | claude-dev-501-a | claude-pm | — | 2026-12-21 22:46 |
 | T-502 | claude-dev-502-a | claude-dev-502-a | claude-review-502-b | 2 | 1 | claude-dev-502-a | claude-pm | — | 2026-12-21 23:12 |
 | T-503 | claude-dev-503-a | claude-dev-503-a | claude-review-503-b | 2 | 1 | claude-dev-503-a | claude-pm | — | 2026-12-21 23:44 |
-| T-504 | claude-dev-504-a | claude-dev-504-a | — | — | 0 | — | — | — | 2026-12-22 05:18 |
+| T-504 | claude-dev-504-a | claude-dev-504-a | claude-review-504-a | 1 | 0 | claude-dev-504-a | — | — | 2026-12-22 05:26 |
 | T-505 | claude-dev-505-a | claude-dev-505-a | — | — | 0 | — | — | — | 2026-12-22 05:06 |
 | T-506 | claude-dev-506-a | claude-dev-506-a | — | — | 0 | — | — | — | 2026-12-22 05:19 |
 | T-601 | claude-dev-601-a | claude-dev-601-a | claude-review-601-a | 1 | 0 | claude-dev-601-a | claude-pm | — | 2026-12-21 19:12 |
@@ -127,7 +127,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | claude-dev-501-a | 0 | 1 | 0 | 1 | 0 |
 | claude-dev-502-a | 0 | 1 | 0 | 1 | 0 |
 | claude-dev-503-a | 0 | 1 | 0 | 1 | 0 |
-| claude-dev-504-a | 1 | 1 | 0 | 0 | 0 |
+| claude-dev-504-a | 1 | 1 | 0 | 1 | 0 |
 | claude-dev-505-a | 1 | 1 | 0 | 0 | 0 |
 | claude-dev-506-a | 1 | 1 | 0 | 0 | 0 |
 | claude-dev-601-a | 0 | 1 | 0 | 1 | 0 |
@@ -144,6 +144,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | claude-review-405-b | 0 | 0 | 1 | 0 | 0 |
 | claude-review-502-b | 0 | 0 | 1 | 0 | 0 |
 | claude-review-503-b | 0 | 0 | 1 | 0 | 0 |
+| claude-review-504-a | 0 | 0 | 1 | 0 | 0 |
 | claude-review-601-a | 0 | 0 | 1 | 0 | 0 |
 | claude-review-602-a | 0 | 0 | 1 | 0 | 0 |
 | claude-review-702-b | 0 | 0 | 1 | 0 | 0 |
