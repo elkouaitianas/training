@@ -32,7 +32,7 @@ async function chooseCategory(page: Page, name: string) {
 test("REQ-HOME-01: all'apertura c'è la proposta, senza schermate intermedie", async ({ page }) => {
   await page.goto('./');
   await expect(minutes(page)).toHaveText('20');
-  await expect(proposal(page)).toHaveText('Core avanzato');
+  await expect(proposal(page)).toHaveText('Gambe e glutei');
   await expect(button(page, 'Inizia')).toBeEnabled();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   // Il livello arriva con T-913: nessun controllo finto.
@@ -45,17 +45,17 @@ test('REQ-HOME-02 / REQ-HOME-03 / REQ-HOME-04: i filtri sui 12 workout veri', as
   const names = page.locator('.all-row b');
   await expect(names).toHaveCount(12);
   await expect(page.locator('.all-row svg')).toHaveCount(12);
-  await expect(page.locator('.all-row').first()).toHaveText('Corpo intero rapido 12 minuti');
+  await expect(page.locator('.all-row').first()).toHaveText('Corpo intero rapido 11 minuti');
   const category = page.getByRole('group', { name: 'Categoria' });
   const duration = page.getByRole('group', { name: 'Durata' });
 
   for (const [value, expected] of [
     ['Full Body', ['Corpo intero rapido', 'Corpo intero completo']],
-    ['Parte alta', ['Braccia e spalle base', 'Parte alta forza']],
-    ['Parte bassa', ['Gambe base', 'Gambe di fuoco']],
-    ['Core', ['Core breve', 'Core avanzato']],
-    ['Cardio', ['Cardio base', 'Cardio HIIT']],
-    ['Mobilità', ['Risveglio mobilità', 'Allungamento completo']],
+    ['Parte alta', ['Braccia e spalle', 'Petto, spalle e schiena']],
+    ['Parte bassa', ['Gambe e glutei', 'Gambe forti e stabili']],
+    ['Core', ['Addome in azione', 'Core e controllo']],
+    ['Cardio', ['Cardio rapido', 'Cardio a intervalli']],
+    ['Mobilità', ['Risveglio in movimento', 'Mobilità e allungamento']],
   ] as const) {
     await category.getByRole('button', { name: value }).click();
     await expect(names).toHaveText([...expected]);
@@ -65,23 +65,23 @@ test('REQ-HOME-02 / REQ-HOME-03 / REQ-HOME-04: i filtri sui 12 workout veri', as
   await duration.getByRole('button', { name: '10–15 min' }).click();
   await expect(names).toHaveText([
     'Corpo intero rapido',
-    'Braccia e spalle base',
-    'Gambe base',
-    'Core breve',
-    'Cardio base',
-    'Risveglio mobilità',
+    'Braccia e spalle',
+    'Gambe e glutei',
+    'Addome in azione',
+    'Cardio rapido',
+    'Risveglio in movimento',
   ]);
   await duration.getByRole('button', { name: '20–30 min' }).click();
   await expect(names).toHaveText([
     'Corpo intero completo',
-    'Parte alta forza',
-    'Gambe di fuoco',
-    'Core avanzato',
-    'Cardio HIIT',
-    'Allungamento completo',
+    'Petto, spalle e schiena',
+    'Gambe forti e stabili',
+    'Core e controllo',
+    'Cardio a intervalli',
+    'Mobilità e allungamento',
   ]);
   await category.getByRole('button', { name: 'Core' }).click();
-  await expect(names).toHaveText(['Core avanzato']);
+  await expect(names).toHaveText(['Core e controllo']);
 });
 
 test('REQ-HOME-06: il tasto Indietro del telefono torna alla home da ogni schermata', async ({
@@ -92,7 +92,7 @@ test('REQ-HOME-06: il tasto Indietro del telefono torna alla home da ogni scherm
     ['Storico', 'Storico'],
     ['Impostazioni', 'Impostazioni'],
     ['Tutti gli allenamenti', 'Tutti gli allenamenti'],
-    ['Vedi esercizi', 'Core avanzato'],
+    ['Vedi esercizi', 'Gambe e glutei'],
   ] as const) {
     await button(page, name).click();
     await expect(title(page)).toHaveText(heading);
@@ -117,7 +117,7 @@ test('REQ-HOME-01: elenco, dettagli, Indietro ritrova filtri e scorrimento; rica
   const top = await list.evaluate((el) => el.scrollTop);
   expect(top).toBeGreaterThan(0);
   await page.locator('.all-row').last().click();
-  await expect(title(page)).toHaveText('Allungamento completo');
+  await expect(title(page)).toHaveText('Mobilità e allungamento');
   await page.goBack();
   await expect(list).toHaveJSProperty('scrollTop', top);
   await expect(button(page, '20–30 min')).toHaveAttribute('aria-pressed', 'true');
@@ -150,7 +150,7 @@ test('REQ-RUN-09 / REQ-PRE-04: Inizia dalla Home, Indietro, pausa, fine, Home, A
   await expect.poll(() => entry(page)).toBe('home');
   // "Avanti" non riapre l'allenamento: mostra i dettagli.
   await page.goForward();
-  await expect(title(page)).toHaveText('Core avanzato');
+  await expect(title(page)).toHaveText('Gambe e glutei');
   await expect.poll(() => entry(page)).toBe('prestart');
   await page.goBack();
   await expect(minutes(page)).toHaveText('20');
@@ -159,7 +159,7 @@ test('REQ-RUN-09 / REQ-PRE-04: Inizia dalla Home, Indietro, pausa, fine, Home, A
 test('REQ-RUN-09: elenco, dettagli, Inizia, fine: sempre alla Home', async ({ page }) => {
   await page.goto('./');
   await button(page, 'Tutti gli allenamenti').click();
-  await page.locator('.all-row', { hasText: 'Gambe base' }).click();
+  await page.locator('.all-row', { hasText: 'Gambe e glutei' }).click();
   await button(page, 'Inizia').click();
   await expect(page.locator('main.run')).toBeVisible();
   await page.goBack();
@@ -452,9 +452,9 @@ function contrasts(page: Page) {
 
 /** Nomi di allenamento e di categoria più lunghi. */
 const LONGEST = [
-  ['Parte alta', 'Braccia e spalle base'],
-  ['Mobilità', 'Allungamento completo'],
-  ['Parte bassa', 'Gambe base'],
+  ['Parte alta', 'Braccia e spalle'],
+  ['Mobilità', 'Mobilità e allungamento'],
+  ['Parte bassa', 'Gambe e glutei'],
   ['Full Body', 'Corpo intero rapido'],
 ] as const;
 
@@ -483,9 +483,11 @@ for (const theme of ['dark', 'light'] as const) {
         await expect(proposal(page)).toHaveText(name);
         expect(await problems(page), category).toEqual([]);
       }
-      // 15 minuti, Full Body: il nome più lungo della categoria.
-      await button(page, '5 minuti in meno').click();
-      await expect(proposal(page)).toHaveText('Corpo intero completo');
+      // 30 minuti, Parte alta: il nome più lungo della categoria.
+      await chooseCategory(page, 'Parte alta');
+      await button(page, '5 minuti in più').click();
+      await button(page, '5 minuti in più').click();
+      await expect(proposal(page)).toHaveText('Petto, spalle e schiena');
       expect(await problems(page)).toEqual([]);
 
       await button(page, 'Tutti gli allenamenti').click();

@@ -1,17 +1,18 @@
-import { block, workout, reps, time } from './common';
+import { workout, reps, time } from './common';
 
 export const bracciaESpalleBase = workout({
   id: 'braccia-e-spalle-base',
-  name: 'Braccia e spalle base',
+  name: 'Braccia e spalle',
   description: 'Spinte e tenute per braccia, spalle e schiena.',
   categories: ['parte-alta'],
-  level: 'principiante',
-  blocks: [
-    block(5, [
-      reps('flessioni-sulle-ginocchia', 10),
-      reps('superman', 12),
-      reps('flessioni-a-piramide', 6),
-      time('plank', 30),
-    ]),
+  rounds: 4,
+  restBetweenRoundsSec: 40,
+  // Colonne: principiante, intermedio, avanzato. Un passo solo vale per i tre livelli.
+  steps: [
+    time('cerchi-con-le-braccia', 30),
+    [reps('flessioni-sulle-ginocchia', 8), reps('flessioni', 8), reps('flessioni-in-avanti', 6)],
+    [reps('superman', 10), time('nuoto-da-proni', 30), time('nuoto-da-proni', 35)],
+    [time('plank', 25), reps('plank-tocco-spalle', 12), reps('plank-tocco-spalle', 14)],
+    time('posizione-del-bambino', 25),
   ],
 });
