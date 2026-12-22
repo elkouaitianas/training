@@ -10,12 +10,14 @@ import { PreStartScreen } from './PreStartScreen';
 const detailed: Record<string, Exercise> = {
   flessioni: {
     ...catalog.flessioni,
+    muscles: ['Petto', 'Core'],
     animation: { ...catalog.flessioni.animation, focus: ['torso'] },
     instructions: ['Mani sotto le spalle', 'Scendi piano'],
     commonErrors: ['Bacino che cede'],
   },
   squat: {
     ...catalog.squat,
+    muscles: ['Glutei', 'Core'],
     instructions: ['Piedi larghi'],
     commonErrors: ['Talloni sollevati', 'Schiena curva'],
   },
@@ -26,7 +28,7 @@ const exerciseOf = (id: string) => detailed[id]!;
 const workout: Workout = {
   id: 'w',
   name: 'Mattina',
-  description: 'd',
+  description: 'Spinte e gambe.',
   categories: ['core'],
   level: 'principiante',
   equipment: 'nessuna',
@@ -375,5 +377,33 @@ describe('PreStartScreen', () => {
     expect(onExit).toHaveBeenCalledTimes(1);
     expect(onStart).toHaveBeenCalledTimes(1);
     expect(onChange).not.toHaveBeenCalled();
+  });
+});
+
+describe('REQ-HOME-04 / REQ-WK-05: nei dettagli i dati che la scheda non mostra', () => {
+  const about = () =>
+    ['.pre-about', '.pre-facts'].map((name) => document.querySelector(name)!.textContent);
+
+  it('descrizione, muscoli senza doppioni, attrezzatura', () => {
+    mount();
+    expect(about()).toEqual([
+      'Spinte e gambe.',
+      'Muscoli: petto, core, glutei. Senza attrezzatura.',
+    ]);
+  });
+
+  it('con tappetino, e i muscoli di tutti i blocchi', () => {
+    const [block] = workout.blocks;
+    mount({
+      source: {
+        ...workout,
+        equipment: 'tappetino',
+        blocks: [
+          { ...block!, steps: [block!.steps[1]!] },
+          { ...block!, steps: [block!.steps[0]!] },
+        ],
+      },
+    });
+    expect(about()[1]).toBe('Muscoli: glutei, core, petto. Con tappetino.');
   });
 });
