@@ -17,6 +17,15 @@ let feedback: Feedback;
 let history: HistoryRepo;
 beforeEach(async () => {
   window.history.replaceState(null, '');
+  // La figura della Home è provata in HomeScreen.test: qui nessun fotogramma.
+  vi.stubGlobal('requestAnimationFrame', () => 1);
+  HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close = function (this: HTMLDialogElement) {
+    this.open = false;
+    this.dispatchEvent(new Event('close'));
+  };
   await openDatabase().history.clear();
   await openDatabase().settings.clear();
   feedback = { unlock: vi.fn(() => Promise.resolve()), handle: vi.fn(), stop: vi.fn() };
@@ -26,7 +35,10 @@ beforeEach(async () => {
     list: vi.fn(() => Promise.resolve([])),
   };
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 const catalog: Catalog = {
   plank: { ...CATALOG.exercises['plank']!, muscles: ['Core'], secondsPerRep: 2 },
@@ -65,10 +77,18 @@ const androidBack = () =>
   );
 
 describe('App', () => {
-  it("REQ-HOME-01: all'apertura mostra subito l'elenco, senza schermate intermedie", () => {
+  /** La durata proposta per il workout di prova: la Home è aperta con "Inizia". */
+  const openList = () => click('Tutti gli allenamenti');
+  const openRow = (name: string | RegExp) => {
+    openList();
+    click(name);
+  };
+
+  it("REQ-HOME-01: all'apertura mostra subito la proposta, senza schermate intermedie", () => {
     show();
     expect(title()).toBe('Home Workout');
-    expect(screen.getByRole('button', { name: /Addome controllato/ })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Core breve');
+    expect(screen.getByRole('button', { name: 'Inizia' })).toBeEnabled();
   });
 
   it('REQ-HOME-01: senza dati mostra lo stato vuoto', () => {
@@ -77,18 +97,24 @@ describe('App', () => {
     expect(screen.getByText(/Nessun allenamento disponibile/)).toBeInTheDocument();
   });
 
-  it.each([/Addome controllato/, 'Inizia'])(
-    'REQ-SUG-01: %s apre "prima della partenza" e Indietro torna alla home',
-    async (name) => {
-      show();
-      click(name);
-      expect(title()).toBe('Core breve');
-      expect(screen.getByRole('button', { name: /Plank/ })).toHaveTextContent('30 s');
-      click('Indietro');
-      await act(() => new Promise((resolve) => window.addEventListener('popstate', resolve)));
-      expect(title()).toBe('Home Workout');
-    },
-  );
+  it('REQ-PRE-01: "Vedi esercizi" apre i dettagli della proposta e Indietro torna alla home', async () => {
+    show();
+    click('Vedi esercizi');
+    expect(title()).toBe('Core breve');
+    expect(screen.getByRole('button', { name: /Plank/ })).toHaveTextContent('30 s');
+    await androidBack();
+    expect(title()).toBe('Home Workout');
+  });
+
+  it('REQ-HOME-01 / REQ-PRE-01: elenco, dettagli, Indietro torna all’elenco e poi alla home', async () => {
+    show();
+    openRow(/Core breve/);
+    expect(title()).toBe('Core breve');
+    await androidBack();
+    expect(title()).toBe('Tutti gli allenamenti');
+    await androidBack();
+    expect(title()).toBe('Home Workout');
+  });
 
   it.each(['Storico', 'Impostazioni'])(
     'REQ-HOME-06: %s si apre e il tasto Indietro di Android torna alla home',
@@ -105,47 +131,70 @@ describe('App', () => {
     },
   );
 
-  it('REQ-HOME-01: al ritorno da "prima della partenza" l\'elenco è dove era', async () => {
+  it('REQ-HOME-02 / REQ-HOME-05: scelte, filtri e scorrimento restano dopo Indietro', async () => {
     show();
-    const scrolled = () =>
-      [...document.querySelectorAll('.home, .home-col:not(.ask)')].map((el) => el.scrollTop);
-    expect(scrolled()).toEqual([0, 0]);
-    document.querySelector('.home')!.scrollTop = 120;
-    document.querySelector('.home-col:not(.ask)')!.scrollTop = 45;
-    click(/Addome controllato/);
-    expect(scrolled()).toEqual([]);
+    click('5 minuti in più');
+    click(/cambia categoria/);
+    await act(async () => {
+      click('Cardio');
+      await vi.waitFor(() => expect(window.history.state).toEqual({ screen: 'home' }));
+    });
+    click('5 minuti in meno');
+    click('5 minuti in più');
+    openList();
+    click('Core');
+    click('10–15 min');
+    expect(screen.getByRole('button', { name: 'Core' })).toHaveAttribute('aria-pressed', 'true');
+    click('Ogni durata');
+    document.querySelector('main')!.scrollTop = 45;
+    click(/Core breve/);
     await androidBack();
-    expect(scrolled()).toEqual([120, 45]);
+    expect(screen.getByRole('button', { name: 'Core' })).toHaveAttribute('aria-pressed', 'true');
+    expect(document.querySelector('main')!.scrollTop).toBe(45);
+    await androidBack();
+    expect(document.querySelector('.home-minutes')).toHaveTextContent('25');
+    // Il filtro dell'elenco non cambia la categoria della proposta.
+    expect(screen.getByRole('button', { name: /cambia categoria/ })).toHaveTextContent('il cardio');
   });
 
-  it('REQ-HOME-02 / REQ-HOME-05: le scelte della home restano dopo Indietro', async () => {
-    show();
-    click('30');
-    const filter = () => screen.getByRole<HTMLSelectElement>('combobox', { name: /categoria$/ });
-    fireEvent.change(filter(), { target: { value: 'core' } });
-    click('Storico');
-    await androidBack();
-    expect(screen.getByRole('button', { name: '30' })).toHaveAttribute('aria-pressed', 'true');
-    expect(filter()).toHaveValue('core');
-  });
+  it.each(['scelta', 'Indietro di Android'])(
+    'REQ-HOME-06 / REQ-SUG-01: pannello della categoria, chiusura con %s',
+    async (how) => {
+      show();
+      const dialog = () => document.querySelector('dialog')!;
+      click(/cambia categoria/);
+      expect(dialog().open).toBe(true);
+      expect(window.history.state).toEqual({ screen: 'home', sheet: true });
+      await act(async () => {
+        if (how === 'scelta') click('Core');
+        else window.history.back();
+        await vi.waitFor(() => expect(window.history.state).toEqual({ screen: 'home' }));
+      });
+      expect(dialog().open).toBe(false);
+      expect(title()).toBe('Home Workout');
+      expect(screen.getByRole('button', { name: /cambia categoria/ })).toHaveTextContent(
+        how === 'scelta' ? 'il core' : 'allenarmi',
+      );
+    },
+  );
 
   const heading = () => screen.queryByRole('heading', { level: 1 })?.textContent;
   const running = () => document.querySelector('main.run') !== null;
   const entry = () => (window.history.state as { screen: string }).screen;
   /** Indietro durante la sessione: la cronologia va indietro e poi torna avanti. */
-  const backInSession = async () => {
+  const backInSession = async (below = 'home') => {
     const seen: string[] = [];
     const record = (event: PopStateEvent) => seen.push((event.state as { screen: string }).screen);
     window.addEventListener('popstate', record);
     await act(async () => {
       window.history.back();
-      await vi.waitFor(() => expect(seen).toEqual(['prestart', 'session']));
+      await vi.waitFor(() => expect(seen).toEqual([below, 'session']));
     });
     window.removeEventListener('popstate', record);
   };
+  /** Parte dalla Home, senza passare dai dettagli. */
   const start = async () => {
     show();
-    click(/Addome controllato/);
     click('Inizia');
     await act(async () => {});
   };
@@ -156,7 +205,6 @@ describe('App', () => {
     expect(running()).toBe(true);
     expect(entry()).toBe('session');
     expect(push.mock.calls.map(([state]) => (state as { screen: string }).screen)).toEqual([
-      'prestart',
       'session',
     ]);
 
@@ -165,7 +213,7 @@ describe('App', () => {
     // Ancora Indietro: resta in pausa, senza voci di cronologia aggiunte.
     await backInSession();
     expect(heading()).toBe('In pausa');
-    expect(push).toHaveBeenCalledTimes(2);
+    expect(push).toHaveBeenCalledTimes(1);
 
     click('Riprendi');
     expect(running()).toBe(true);
@@ -197,10 +245,40 @@ describe('App', () => {
     },
   );
 
+  it.each(['Fine', 'Indietro di Android'])(
+    'REQ-HOME-01 / REQ-RUN-09: partenza dall’elenco, pausa e %s porta sempre alla home',
+    async (exit) => {
+      show();
+      openRow(/Core breve/);
+      click('Inizia');
+      await act(async () => {});
+      await backInSession('prestart');
+      expect(heading()).toBe('In pausa');
+      click('Termina allenamento');
+      click('Sì, termina');
+      await act(async () => {});
+      await act(async () => {
+        if (exit === 'Fine') click('Fine');
+        else window.history.back();
+        await vi.waitFor(() => expect(entry()).toBe('home'));
+      });
+      expect(heading()).toBe('Home Workout');
+    },
+  );
+
+  it('REQ-PRE-04: Inizia dalla Home avvia dentro il tocco', () => {
+    show();
+    // Senza `act`: conta solo ciò che React esegue durante l'evento stesso.
+    vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', false);
+    screen.getByRole('button', { name: 'Inizia' }).click();
+    expect(feedback.unlock).toHaveBeenCalledTimes(1);
+  });
+
   it('REQ-HIST-01 / REQ-HOME-01: senza proprietà usa il catalogo e lo storico veri', async () => {
     render(<App />);
-    expect(document.querySelectorAll('.card')).toHaveLength(12);
-    click(/Corpo intero rapido.*Tutto il corpo|Corpo intero rapido.*livello/);
+    openList();
+    expect(document.querySelectorAll('.all-row')).toHaveLength(12);
+    click(/Corpo intero rapido/);
     expect(title()).toBe('Corpo intero rapido');
     click('Inizia');
     await act(async () => {
@@ -232,13 +310,12 @@ describe('App', () => {
           }),
       );
     await forward();
-    await forward();
     expect(entry()).toBe('prestart');
     click('Inizia');
     await act(async () => {});
-    await backInSession();
+    await backInSession('prestart');
     expect(heading()).toBe('In pausa');
-    // Un solo "Fine" porta alla home, attraverso le due voci "prima della partenza".
+    // Un solo "Fine" porta alla home, saltando la voce "prima della partenza".
     click('Termina allenamento');
     click('Sì, termina');
     await act(async () => {});
@@ -266,12 +343,11 @@ describe('App', () => {
     render(<App history={history} />);
     const workout = CATALOG.workouts[0]!;
     const first = CATALOG.exercises[workout.blocks[0]!.steps[0]!.exerciseId]!;
-    click(new RegExp(`${workout.name}.*livello`));
+    openRow(new RegExp(workout.name));
     expect(spoken).toEqual([]);
     click('Inizia');
     expect(spoken).toEqual([first.spokenName]);
     await act(async () => {});
-    vi.unstubAllGlobals();
   });
 
   const settingsRepo = () => createSettingsRepo(openDatabase());
@@ -296,12 +372,11 @@ describe('App', () => {
     const speak = stubSpeech();
     render(<App history={history} />);
     await settled();
-    click(new RegExp(`${CATALOG.workouts[0]!.name}.*livello`));
+    openRow(new RegExp(CATALOG.workouts[0]!.name));
     click('Inizia');
     await act(async () => {});
     expect(running()).toBe(true);
     expect(speak).not.toHaveBeenCalled();
-    vi.unstubAllGlobals();
   });
 
   it('REQ-SET-01 / REQ-AUD-04: la voce spenta nelle impostazioni vale subito', async () => {
@@ -313,11 +388,10 @@ describe('App', () => {
     await settled();
     expect((await settingsRepo().get()).voice).toBe(false);
     await androidBack();
-    click(new RegExp(`${CATALOG.workouts[0]!.name}.*livello`));
+    openRow(new RegExp(CATALOG.workouts[0]!.name));
     click('Inizia');
     await act(async () => {});
     expect(speak).not.toHaveBeenCalled();
-    vi.unstubAllGlobals();
   });
 
   it("REQ-UI-01 / REQ-SET-01: applica il tema salvato all'avvio e quello scelto subito", async () => {

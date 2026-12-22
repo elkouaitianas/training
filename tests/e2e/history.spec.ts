@@ -9,7 +9,8 @@ test('REQ-HIST-01: un allenamento terminato è nello storico, anche dopo il rica
   await expect(page.getByText(/Nessun allenamento nello storico/)).toBeVisible();
   await page.getByRole('button', { name: 'Indietro' }).click();
 
-  await page.locator('.card', { hasText: 'Corpo intero rapido' }).click();
+  await page.getByRole('button', { name: 'Tutti gli allenamenti' }).click();
+  await page.locator('.all-row', { hasText: 'Corpo intero rapido' }).click();
   await page.getByRole('button', { name: 'Inizia' }).click();
   await expect(page.locator('main.run')).toBeVisible();
   await page.clock.runFor(8000);
@@ -30,4 +31,54 @@ test('REQ-HIST-01: un allenamento terminato è nello storico, anche dopo il rica
   await page.reload();
   await page.getByRole('button', { name: 'Storico' }).click();
   await expect(entry).toHaveText(text!);
+});
+
+test('REQ-HIST-01 / REQ-UI-02 / REQ-NFR-05: 200 voci lunghe, senza tagli, Indietro resta', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Storico' }).click();
+  await expect(page.getByText(/Nessun allenamento nello storico/)).toBeVisible();
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve, reject) => {
+        const request = indexedDB.open('home-workout');
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => {
+          const transaction = request.result.transaction('history', 'readwrite');
+          for (let i = 0; i < 200; i++) {
+            transaction.objectStore('history').add({
+              workoutId: 'sparito',
+              workoutName: 'Allenamento con un nome molto lungo per la riga',
+              startedAt: Date.UTC(2025, 0, 1) + i * 86_400_000,
+              durationMs: 7_500_000,
+              completed: false,
+              roundsCompleted: 1,
+              exercisesCompleted: 1,
+            });
+          }
+          transaction.oncomplete = () => {
+            request.result.close();
+            resolve();
+          };
+        };
+      }),
+  );
+  await page.reload();
+  await page.getByRole('button', { name: 'Storico' }).click();
+  const rows = page.getByRole('listitem');
+  await expect(rows).toHaveCount(200);
+  await expect(rows.first()).toContainText('125:00');
+  const cut = await page.evaluate(() =>
+    [...document.querySelectorAll('main, main li, main li *')].filter(
+      (el) => el.scrollWidth > el.clientWidth,
+    ),
+  );
+  expect(cut).toHaveLength(0);
+  await rows.last().scrollIntoViewIfNeeded();
+  const back = page.getByRole('button', { name: 'Indietro' });
+  await expect(back).toBeInViewport();
+  const box = (await back.boundingBox())!;
+  expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(48);
 });

@@ -1,7 +1,14 @@
 /// <reference lib="dom" />
 import { expect, test } from '@playwright/test';
+import { EXERCISES } from '../../src/content/exercises';
 
-const pages = ['pause', 'confirm', 'summary', 'summary-ended'] as const;
+const pages = ['pause', 'pause-long', 'confirm', 'summary', 'summary-ended'] as const;
+/** Il nome più lungo del catalogo. */
+const LONGEST = [...EXERCISES].sort((a, b) => b.name.length - a.name.length)[0]!.id;
+const URLS: Partial<Record<(typeof pages)[number], string>> = {
+  confirm: 'pause',
+  'pause-long': `pause&exercise=${LONGEST}`,
+};
 const sizes = [
   [360, 640],
   [640, 360],
@@ -23,7 +30,7 @@ for (const name of pages) {
       test(`${req} / REQ-RUN-13: ${id}`, async ({ page }, info) => {
         await page.setViewportSize({ width, height });
         await page.emulateMedia({ colorScheme: theme });
-        await page.goto(`./?fixture=${name === 'confirm' ? 'pause' : name}`);
+        await page.goto(`./?fixture=${URLS[name] ?? name}`);
         if (name === 'confirm') {
           await page.getByRole('button', { name: 'Termina allenamento' }).click();
         }
@@ -51,7 +58,13 @@ for (const name of pages) {
             };
           }),
         );
-        const buttons = { pause: 4, confirm: 2, summary: 1, 'summary-ended': 1 }[name];
+        const buttons = {
+          pause: 4,
+          'pause-long': 4,
+          confirm: 2,
+          summary: 1,
+          'summary-ended': 1,
+        }[name];
         expect(boxes.filter((b) => b.button)).toHaveLength(buttons);
         for (const [i, a] of boxes.entries()) {
           expect(a.width, a.name).toBeGreaterThan(0);

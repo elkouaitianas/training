@@ -40,12 +40,13 @@ test('REQ-NFR-01, REQ-DATA-01: senza rete un workout completo finisce nello stor
   await page.reload();
   await expect(page.getByRole('button', { name: 'Storico' })).toBeVisible();
   const fonts = await page.evaluate(async () => {
-    const loaded = await document.fonts.load('900 16px "Big Shoulders Display"');
+    const loaded = await document.fonts.load('900 16px "Schibsted Grotesk"');
     return loaded.length;
   });
   expect(fonts).toBeGreaterThan(0);
 
-  await page.locator('.card', { hasText: 'Corpo intero rapido' }).click();
+  await page.getByRole('button', { name: 'Tutti gli allenamenti' }).click();
+  await page.locator('.all-row', { hasText: 'Corpo intero rapido' }).click();
   await page.getByRole('button', { name: 'Inizia' }).click();
   await expect(page.locator('main.run')).toBeVisible();
   // Ripetizioni, tempi e riposi avanzano da soli: basta far passare il tempo.
@@ -85,7 +86,8 @@ test('REQ-DATA-01: nessuna richiesta verso host esterni', async ({ page, baseURL
   await page.goBack();
   await page.getByRole('button', { name: 'Impostazioni' }).click();
   await page.goBack();
-  await page.locator('.card').first().click();
+  await page.getByRole('button', { name: 'Tutti gli allenamenti' }).click();
+  await page.locator('.all-row').first().click();
   await page.getByRole('button', { name: 'Inizia' }).click();
   await expect(page.locator('main.run')).toBeVisible();
 
@@ -129,12 +131,59 @@ test('REQ-NFR-01: manifest installabile con icone delle dimensioni dichiarate', 
     ['512x512', 'any'],
     ['512x512', 'maskable'],
   ]);
-  for (const icon of manifest.icons) {
-    const image = await page.request.get(new URL(icon.src, response.url()).href);
+  const favicon = page.locator('link[rel="icon"]');
+  await expect(favicon).toHaveAttribute('type', 'image/png');
+  await expect(favicon).toHaveAttribute('href', '/training/favicon-48.png');
+  const images = [
+    ...manifest.icons.map((icon) => ({ ...icon, url: new URL(icon.src, response.url()).href })),
+    {
+      url: new URL((await favicon.getAttribute('href'))!, page.url()).href,
+      sizes: (await favicon.getAttribute('sizes'))!,
+      purpose: undefined,
+    },
+  ];
+  for (const icon of images) {
+    expect(new URL(icon.url).pathname).toMatch(/^\/training\//);
+    const image = await page.request.get(icon.url);
+    expect(image.ok()).toBe(true);
     const png = await image.body();
     expect(png.subarray(1, 4).toString()).toBe('PNG');
     // Larghezza e altezza nell'intestazione IHDR.
     expect(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`).toBe(icon.sizes);
+    if (icon.purpose !== 'maskable') continue;
+    // Senza trasparenza: colore RGB senza canale alfa e senza blocco `tRNS`.
+    expect([png[25], png.includes('tRNS')]).toEqual([2, false]);
+    // Il disegno (ciano e bianco: verde alto) sta nel cerchio di raggio 40%; lo sfondo è più scuro.
+    const drawing = await page.evaluate(async (url) => {
+      const picture = new Image();
+      picture.src = url;
+      await picture.decode();
+      const { width, height } = picture;
+      const context = new OffscreenCanvas(width, height).getContext('2d')!;
+      context.drawImage(picture, 0, 0);
+      const { data } = context.getImageData(0, 0, width, height);
+      let pixels = 0;
+      let radius = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i + 1]! <= 130) continue;
+        pixels++;
+        const x = ((i / 4) % width) + 0.5 - width / 2;
+        const y = Math.floor(i / 4 / width) + 0.5 - height / 2;
+        radius = Math.max(radius, Math.hypot(x, y) / width);
+      }
+      return { share: pixels / (width * height), radius };
+    }, icon.url);
+    expect(drawing.share).toBeGreaterThan(0.05);
+    expect(drawing.radius).toBeLessThanOrEqual(0.4);
+  }
+
+  // Anche senza rete.
+  await installed(page);
+  await page.context().setOffline(true);
+  await page.reload();
+  for (const { url } of images) {
+    const size = await page.evaluate(async (url) => (await (await fetch(url)).blob()).size, url);
+    expect(size).toBeGreaterThan(0);
   }
 });
 
@@ -203,7 +252,8 @@ test('REQ-NFR-01: la nuova versione non interrompe l’allenamento e si attiva a
     await installed(page);
     // Il primo caricamento non è controllato dal service worker: ricarica.
     await page.reload();
-    await page.locator('.card', { hasText: 'Corpo intero rapido' }).click();
+    await page.getByRole('button', { name: 'Tutti gli allenamenti' }).click();
+    await page.locator('.all-row', { hasText: 'Corpo intero rapido' }).click();
     await page.getByRole('button', { name: 'Inizia' }).click();
     await expect(page.locator('main.run')).toBeVisible();
     // Il segno sparisce se la pagina si ricarica.
@@ -218,7 +268,7 @@ test('REQ-NFR-01: la nuova versione non interrompe l’allenamento e si attiva a
       });
     await expect.poll(waiting).toBe('installed');
 
-    const meta = page.locator('.run-meta');
+    const meta = page.locator('.l-empty .run-meta');
     const before = await meta.textContent();
     await page.clock.fastForward(30_000);
     await expect(meta).not.toHaveText(before!);

@@ -17,6 +17,7 @@ export const barchetta: Exercise = {
   level: 'intermedio',
   equipment: 'tappetino',
   secondsPerRep: 4,
+  measure: 'time',
   animation: {
     poses: {
       exhale: {

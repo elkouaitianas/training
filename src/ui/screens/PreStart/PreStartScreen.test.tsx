@@ -3,16 +3,21 @@ import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Exercise, Workout } from '../../../domain/model/types';
 import { catalog } from '../Run/fixtures';
+import { BodyFigure } from '../../../animation';
+import { CATALOG } from '../../../content';
 import { PreStartScreen } from './PreStartScreen';
 
 const detailed: Record<string, Exercise> = {
   flessioni: {
     ...catalog.flessioni,
+    muscles: ['Petto', 'Core'],
+    animation: { ...catalog.flessioni.animation, focus: ['torso'] },
     instructions: ['Mani sotto le spalle', 'Scendi piano'],
     commonErrors: ['Bacino che cede'],
   },
   squat: {
     ...catalog.squat,
+    muscles: ['Glutei', 'Core'],
     instructions: ['Piedi larghi'],
     commonErrors: ['Talloni sollevati', 'Schiena curva'],
   },
@@ -23,7 +28,7 @@ const exerciseOf = (id: string) => detailed[id]!;
 const workout: Workout = {
   id: 'w',
   name: 'Mattina',
-  description: 'd',
+  description: 'Spinte e gambe.',
   categories: ['core'],
   level: 'principiante',
   equipment: 'nessuna',
@@ -91,35 +96,38 @@ function mount({ source = workout, reducedMotion = false } = {}) {
 const button = (name: string | RegExp) => screen.getByRole('button', { name });
 const press = (name: string | RegExp) => fireEvent.click(button(name));
 const duration = () => screen.getByTestId('duration').textContent;
-const items = () => screen.queryAllByRole('listitem').map((li) => li.textContent);
+/** Istruzioni ed errori della riga aperta. */
+const items = () => [...document.querySelectorAll('.pre-body li')].map((li) => li.textContent);
+const heads = () => [...document.querySelectorAll('.pre-head')].map((b) => b.textContent);
 /** La figura dell'anteprima aperta, come disegno. */
-const preview = () => document.querySelector('.pre-preview svg g[fill="none"]')!.innerHTML;
-const points = (root: Element) =>
-  [...root.querySelectorAll('polyline')].map((p) => p.getAttribute('points'));
+const preview = () => document.querySelector('.pre-preview svg')!.innerHTML;
+const drawing = (clip: Exercise['animation'], props: object) =>
+  render(<BodyFigure clip={clip} phase={0} {...props} />).container.querySelector('svg')!.innerHTML;
 
 describe('PreStartScreen', () => {
-  it('REQ-PRE-01: mostra nome, durata, esercizi in ordine e giri', () => {
+  it('REQ-PRE-01: mostra nome, durata, esercizi in ordine con quantità, livello e giri', () => {
     mount();
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Mattina');
     expect(duration()).toBe('6:09');
     expect(screen.getByText('4 giri da 2 esercizi')).toBeInTheDocument();
-    const rows = screen.getAllByRole('button', { expanded: false }).map((b) => b.textContent);
-    expect(rows).toEqual(['Giri e riposi', 'Flessioni10 volte', 'Squat40 s']);
+    expect(heads()).toEqual(['Flessioni 10 volte, principiante', 'Squat 40 s, principiante']);
+    // Con un blocco solo non servono intestazioni di blocco.
+    expect(screen.queryByText(/Blocco/)).not.toBeInTheDocument();
   });
 
-  it('REQ-PRE-01: la striscia segue il workout, anche dopo una modifica', () => {
-    mount();
-    const widths = () =>
-      [...document.querySelectorAll('rect[data-kind="exercise"]')].map((r) =>
-        r.getAttribute('width'),
-      );
-    expect(widths()).toEqual(Array(4).fill(['24000', '40000']).flat());
-    // Tutti i segmenti: 3-2-1, 8 esercizi, 7 cambi e 3 riposi.
-    expect(document.querySelector('rect[data-kind]')).toHaveAttribute('data-kind', 'countdown');
-    expect(document.querySelectorAll('rect[data-kind]')).toHaveLength(1 + 8 + 7 + 3);
-    press(/Squat/);
-    press('Secondi: più');
-    expect(widths()).toEqual(Array(4).fill(['24000', '45000']).flat());
+  it('REQ-PRE-01: ogni riga mostra il livello del suo esercizio e "1 volta"', () => {
+    const hard: Exercise = { ...detailed.squat!, id: 'difficile', level: 'avanzato' };
+    detailed.difficile = hard;
+    const block = workout.blocks[0]!;
+    mount({
+      source: {
+        ...workout,
+        blocks: [{ ...block, steps: [{ kind: 'reps', exerciseId: 'difficile', reps: 1 }] }],
+      },
+    });
+    expect(heads()).toEqual(['Squat 1 volta, avanzato']);
+    delete detailed.difficile;
   });
 
   it('REQ-PRE-01: al singolare e con più blocchi', () => {
@@ -131,7 +139,7 @@ describe('PreStartScreen', () => {
     expect(screen.getByText('4 + 1 giri da 3 esercizi')).toBeInTheDocument();
   });
 
-  it('REQ-PRE-02: istruzioni, errori e anteprima di ogni esercizio, una riga per volta', () => {
+  it('REQ-PRE-02 / REQ-ANI-02: istruzioni, errori e anteprima, una riga per volta', () => {
     mount();
     expect(items()).toEqual([]);
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
@@ -139,7 +147,12 @@ describe('PreStartScreen', () => {
     press(/Flessioni/);
     expect(button(/Flessioni/)).toHaveAttribute('aria-expanded', 'true');
     expect(items()).toEqual(['Mani sotto le spalle', 'Scendi piano', 'Bacino che cede']);
+    expect(screen.getByRole('heading', { name: 'Come si fa' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Errori comuni' })).toBeInTheDocument();
+    // La zona accesa c'è solo nella figura della riga aperta.
+    expect(document.querySelectorAll('.pre-thumb [data-zone]')).toHaveLength(0);
+    expect(document.querySelectorAll('.pre-preview [data-zone]').length).toBeGreaterThan(0);
+    expect(document.querySelectorAll('.pre-preview')).toHaveLength(1);
     expect(screen.getByRole('img', { name: 'Flessioni' })).toBeInTheDocument();
 
     press(/Squat/);
@@ -149,6 +162,55 @@ describe('PreStartScreen', () => {
 
     press(/Squat/);
     expect(items()).toEqual([]);
+  });
+
+  it.each(Object.values(CATALOG.exercises))(
+    'REQ-PRE-02: istruzioni, errori e figura di $id',
+    (exercise) => {
+      const step = { kind: 'reps' as const, exerciseId: exercise.id, reps: 5 };
+      render(
+        <PreStartScreen
+          workout={{ ...workout, blocks: [{ ...workout.blocks[0]!, steps: [step] }] }}
+          exerciseOf={() => exercise}
+          onChange={vi.fn()}
+          onStart={vi.fn()}
+          onExit={vi.fn()}
+          reducedMotion
+        />,
+      );
+      press(/ 5 volte/);
+      expect(items()).toEqual([...exercise.instructions, ...exercise.commonErrors]);
+      expect(screen.getByRole('img', { name: exercise.name })).toBeInTheDocument();
+    },
+  );
+
+  it('REQ-UI-02: la riga aperta porta in vista il suo nome', () => {
+    const seen: [string | null, unknown][] = [];
+    Element.prototype.scrollIntoView = function (this: Element, options) {
+      seen.push([this.textContent, options]);
+    };
+    mount();
+    expect(seen).toEqual([]);
+    press(/Flessioni/);
+    press(/Squat/);
+    expect(seen).toEqual([
+      ['Flessioni 10 volte, principiante', { block: 'nearest' }],
+      ['Squat 40 s, principiante', { block: 'nearest' }],
+    ]);
+    // Una modifica con la riga aperta non sposta la pagina; la chiusura neppure.
+    press('Giri: più');
+    press(/Squat/);
+    expect(seen).toHaveLength(2);
+    delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
+  });
+
+  it('REQ-NFR-05: la durata ha una sola zona annunciata', () => {
+    mount();
+    const live = document.querySelectorAll('[aria-live]');
+    expect(live).toHaveLength(1);
+    expect(live[0]).toBe(screen.getByTestId('duration'));
+    expect(live[0]).toHaveAttribute('aria-live', 'polite');
+    expect(live[0]).toHaveAttribute('aria-atomic', 'true');
   });
 
   it('REQ-PRE-02: l’anteprima si muove al ritmo dell’esercizio e si ferma alla chiusura', () => {
@@ -167,27 +229,44 @@ describe('PreStartScreen', () => {
     expect(frames.size).toBe(0);
   });
 
-  it('REQ-PRE-02: con il movimento ridotto anteprima e miniature restano ferme', () => {
+  it('REQ-ANI-04: un ciclo di animazione dura una ripetizione', () => {
+    mount();
+    press(/Flessioni/);
+    frame(1000);
+    const first = preview();
+    // 2,4 s per ripetizione delle flessioni.
+    frame(1000 + 600);
+    expect(preview()).not.toBe(first);
+    frame(1000 + 2400);
+    expect(preview()).toBe(first);
+  });
+
+  it('REQ-NFR-05: con il movimento ridotto l’anteprima è ferma sulla prima posa', () => {
     const still = mount({ reducedMotion: true });
     press(/Squat/);
     expect(frames.size).toBe(0);
-    const reduced = points(still.container.querySelectorAll('.pre-thumb')[1]!);
-    expect(points(document.querySelector('.pre-preview')!)).toEqual(reduced);
+    const clip = detailed.squat!.animation;
+    const shown = preview();
+    const thumb = still.container.querySelectorAll('.pre-thumb svg')[1]!.innerHTML;
+    cleanup();
+    expect(shown).toBe(drawing(clip, { reducedMotion: true }));
+    // Le miniature sono ferme a metà movimento, senza zona accesa, anche senza riduzione.
+    cleanup();
+    expect(thumb).toBe(drawing(clip, { phase: 0.48, hot: false }));
     cleanup();
     const moving = mount();
-    // Senza riduzione la miniatura usa una posa a un terzo del ciclo, non la prima.
-    expect(points(moving.container.querySelectorAll('.pre-thumb')[1]!)).not.toEqual(reduced);
+    expect(moving.container.querySelectorAll('.pre-thumb svg')[1]!.innerHTML).toBe(thumb);
   });
 
   it('REQ-PRE-03: ripetizioni e secondi aggiornano subito durata e riga', () => {
     const { onChange } = mount();
     const before = structuredClone(workout);
     press(/Flessioni/);
-    press('Ripetizioni: più');
+    press('Volte: più');
     // Una ripetizione in più: 2,4 s per 4 giri = 9,6 s.
     expect(duration()).toBe('6:19');
-    expect(button(/Flessioni/)).toHaveTextContent('11 volte');
-    press('Ripetizioni: meno');
+    expect(button(/Flessioni/)).toHaveTextContent('11 volte, principiante');
+    press('Volte: meno');
     expect(duration()).toBe('6:09');
 
     press(/Squat/);
@@ -203,42 +282,90 @@ describe('PreStartScreen', () => {
 
   it('REQ-PRE-03: giri e riposi aggiornano subito la durata', () => {
     mount();
-    expect(screen.queryByRole('group')).not.toBeInTheDocument();
-    press('Giri e riposi');
+    // Sempre visibili: nessuna riga da aprire.
+    expect(screen.getAllByRole('group').map((g) => g.getAttribute('aria-label'))).toEqual([
+      'Giri',
+      'Riposo tra giri, secondi',
+      'Riposo tra esercizi, secondi',
+    ]);
     press('Giri: più');
     expect(duration()).toBe('7:48');
     expect(screen.getByText('5 giri da 2 esercizi')).toBeInTheDocument();
-    press('Riposo tra giri (s): più');
+    press('Riposo tra giri, secondi: più');
     expect(duration()).toBe('8:08');
-    press('Riposo tra esercizi (s): più');
+    press('Riposo tra esercizi, secondi: più');
     // 5 s di riposo sono coperti dalla transizione; a 10 s si aggiungono 5 s per 5 giri.
     expect(duration()).toBe('8:08');
-    press('Riposo tra esercizi (s): più');
+    press('Riposo tra esercizi, secondi: più');
     expect(duration()).toBe('8:33');
-    press('Giri e riposi');
-    expect(screen.queryByRole('group')).not.toBeInTheDocument();
+    press('Riposo tra giri, secondi: meno');
+    press('Riposo tra esercizi, secondi: meno');
+    expect(duration()).toBe('7:48');
+    press('Giri: meno');
+    expect(duration()).toBe('6:09');
   });
 
   it('REQ-PRE-03: con più blocchi ogni blocco ha i suoi giri', () => {
     const { onChange } = mount({
       source: { ...workout, blocks: [workout.blocks[0]!, workout.blocks[0]!] },
     });
-    press('Giri e riposi');
+    expect(screen.getByRole('heading', { name: 'Blocco 1' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Blocco 2' })).toBeInTheDocument();
+    expect(heads()).toHaveLength(4);
     const second = within(screen.getByRole('group', { name: 'Blocco 2' }));
     fireEvent.click(second.getByRole('button', { name: 'Giri: meno' }));
     expect(onChange.mock.lastCall![0].blocks.map((b) => b.rounds)).toEqual([4, 3]);
     expect(screen.getByText('4 + 3 giri da 4 esercizi')).toBeInTheDocument();
   });
 
-  it('REQ-WK-04: sul limite il pulsante è disattivato', () => {
-    mount();
-    press('Giri e riposi');
-    expect(button('Riposo tra esercizi (s): meno')).toBeDisabled();
-    expect(button('Riposo tra esercizi (s): più')).toBeEnabled();
-    expect(button('Giri: meno')).toBeEnabled();
+  it('REQ-WK-04 / REQ-NFR-05: sul limite il pulsante risulta spento e non fa nulla', () => {
+    const { onChange } = mount();
+    const off = (name: string) => button(name).getAttribute('aria-disabled');
+    expect(off('Riposo tra esercizi, secondi: meno')).toBe('true');
+    expect(off('Riposo tra esercizi, secondi: più')).toBe('false');
+    expect(off('Giri: meno')).toBe('false');
+    // Resta raggiungibile con la tastiera: niente `disabled`.
+    expect(button('Riposo tra esercizi, secondi: meno')).toBeEnabled();
+    press('Riposo tra esercizi, secondi: meno');
+    expect(onChange).not.toHaveBeenCalled();
     for (let i = 0; i < 16; i++) press('Giri: più');
-    expect(button('Giri: più')).toBeDisabled();
-    expect(button('Giri: meno')).toBeEnabled();
+    expect(off('Giri: più')).toBe('true');
+    expect(off('Giri: meno')).toBe('false');
+    press('Giri: più');
+    expect(onChange).toHaveBeenCalledTimes(16);
+  });
+
+  it('REQ-PRE-02 / REQ-PRE-03 / REQ-NFR-05: con 2 blocchi riga, volte e nomi restano distinti', () => {
+    const { onChange } = mount({
+      source: { ...workout, blocks: [workout.blocks[0]!, workout.blocks[0]!] },
+    });
+    // I pulsanti dei giri hanno lo stesso nome: li distingue il gruppo "Blocco N".
+    for (const name of ['Blocco 1', 'Blocco 2']) {
+      const group = within(screen.getByRole('group', { name }));
+      expect(group.getByRole('button', { name: 'Giri: meno' })).toBeInTheDocument();
+    }
+    const rows = () => [...document.querySelectorAll('.pre-head')];
+    const expanded = () => rows().map((row) => row.getAttribute('aria-expanded'));
+
+    fireEvent.click(rows()[2]!);
+    expect(expanded()).toEqual(['false', 'false', 'true', 'false']);
+    press('Volte: più');
+    const reps = () =>
+      onChange.mock.lastCall![0].blocks.map((block) =>
+        block.steps.map((step) => (step.kind === 'reps' ? step.reps : step.seconds)),
+      );
+    expect(reps()).toEqual([
+      [10, 40],
+      [11, 40],
+    ]);
+
+    fireEvent.click(rows()[3]!);
+    expect(expanded()).toEqual(['false', 'false', 'false', 'true']);
+    press('Secondi: più');
+    expect(reps()).toEqual([
+      [10, 40],
+      [11, 45],
+    ]);
   });
 
   it('REQ-PRE-04: "Inizia" avvia e "Indietro" esce', () => {
@@ -250,5 +377,33 @@ describe('PreStartScreen', () => {
     expect(onExit).toHaveBeenCalledTimes(1);
     expect(onStart).toHaveBeenCalledTimes(1);
     expect(onChange).not.toHaveBeenCalled();
+  });
+});
+
+describe('REQ-HOME-04 / REQ-WK-05: nei dettagli i dati che la scheda non mostra', () => {
+  const about = () =>
+    ['.pre-about', '.pre-facts'].map((name) => document.querySelector(name)!.textContent);
+
+  it('descrizione, muscoli senza doppioni, attrezzatura', () => {
+    mount();
+    expect(about()).toEqual([
+      'Spinte e gambe.',
+      'Muscoli: petto, core, glutei. Senza attrezzatura.',
+    ]);
+  });
+
+  it('con tappetino, e i muscoli di tutti i blocchi', () => {
+    const [block] = workout.blocks;
+    mount({
+      source: {
+        ...workout,
+        equipment: 'tappetino',
+        blocks: [
+          { ...block!, steps: [block!.steps[1]!] },
+          { ...block!, steps: [block!.steps[0]!] },
+        ],
+      },
+    });
+    expect(about()[1]).toBe('Muscoli: glutei, core, petto. Con tappetino.');
   });
 });

@@ -1,0 +1,50 @@
+/*
+ * Token di "Il livello" (D-068, D-069). Due strati: .l-empty (chiaro o scuro, segue
+ * color-scheme di tokens.css) e .l-full (pieno, uguale nei due temi).
+ * data-tone="rest" sullo strato dà i colori del riposo; senza, valgono quelli del lavoro.
+ */
+:root {
+  --l-font: 'Schibsted Grotesk', system-ui, sans-serif;
+}
+
+/* `:root`: gli stessi colori per lo sfondo del documento. */
+:root,
+.l-empty {
+  --l-bg: light-dark(#dfe7fb, #0a1230);
+  --l-ink: light-dark(#0d1b4c, #e8edff);
+  --l-far: light-dark(#97a6d6, #4c5d9c);
+  --l-hot: light-dark(#c43e00, #ffd23f);
+  --l-act: var(--l-ink);
+  --l-on: var(--l-bg);
+}
+
+.l-empty[data-tone='rest'] {
+  --l-bg: light-dark(#ffe3d8, #2a0f06);
+  --l-ink: light-dark(#5a1d0a, #ffe3d8);
+  --l-far: light-dark(#d9a594, #8a4b36);
+  --l-hot: light-dark(#a83200, #ffd9a8);
+}
+
+.l-full {
+  --l-bg: #1d3fbf;
+  --l-ink: #ffffff;
+  --l-far: #8ea2ea;
+  --l-hot: #ffd23f;
+  --l-act: #ffd23f;
+  --l-on: #0d1b4c;
+}
+
+.l-full[data-tone='rest'] {
+  --l-bg: #8f3313;
+  --l-far: #cf8a70;
+  --l-hot: #ffd9a8;
+  --l-act: #ffe3d8;
+  --l-on: #5a1d0a;
+}
+
+.l-empty,
+.l-full {
+  font-family: var(--l-font);
+  color: var(--l-ink);
+  background-color: var(--l-bg);
+}

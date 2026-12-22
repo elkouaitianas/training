@@ -1,5 +1,5 @@
 /// <reference lib="dom" />
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 /**
  * "Ho X minuti" sui 12 workout veri. Per ogni caso: nome, durata, giri adattati per blocco
@@ -33,26 +33,45 @@ const seconds = (clock: string) => {
   return m! * 60 + s!;
 };
 
+/** Sceglie minuti (con − e +, da 20) e categoria (dal pannello). */
+async function ask(page: Page, minutes: number, category: string) {
+  const step = minutes < 20 ? '5 minuti in meno' : '5 minuti in più';
+  for (let i = 0; i < Math.abs(minutes - 20) / 5; i++) {
+    await page.getByRole('button', { name: step }).click();
+  }
+  await expect(page.locator('.l-empty .home-minutes')).toHaveText(String(minutes));
+  if (category === 'Qualsiasi categoria') return;
+  await page.getByRole('button', { name: /cambia categoria/ }).click();
+  await page.getByRole('dialog').getByRole('button', { name: category }).click();
+  await expect(page.getByRole('dialog')).toBeHidden();
+  // Per 500 ms la Home ignora i tocchi.
+  await page.waitForTimeout(600);
+}
+
+const proposed = (page: Page) => page.getByRole('heading', { level: 2 });
+const shown = (page: Page) => page.locator('.l-empty .home-proposal > p');
+const start = (page: Page) => page.getByRole('button', { name: 'Inizia' });
+
 for (const [category, minutes, name, duration, rounds] of CASES) {
   test(`REQ-SUG-01 / REQ-HOME-05: ${minutes} minuti, ${category}`, async ({ page }) => {
     await page.clock.install();
     await page.goto('./');
-    const ask = page.getByRole('region', { name: 'Ho X minuti' });
-    await ask.getByRole('button', { name: String(minutes), exact: true }).click();
-    await ask.getByRole('combobox', { name: 'Categoria (facoltativa)' }).selectOption(category);
-    await expect(ask.locator('.card-name')).toHaveText(name);
-    await expect(ask.locator('.pick-time')).toHaveText(duration);
+    await ask(page, minutes, category);
+    await expect(proposed(page)).toHaveText(name);
+    await expect(shown(page)).toHaveText(duration);
     expect(Math.abs(seconds(duration) - minutes * 60)).toBeLessThanOrEqual(120);
 
-    await ask.getByRole('button', { name: 'Inizia' }).click();
+    await page.getByRole('button', { name: 'Vedi esercizi' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
     await expect(page.getByTestId('duration')).toHaveText(duration.replace(/^0/, ''));
     await expect(page.locator('.pre-sum span')).toContainText(`${rounds.join(' + ')} giri da`);
+    await page.getByRole('button', { name: 'Indietro' }).click();
 
-    await page.getByRole('button', { name: 'Inizia' }).click();
-    await expect(page.locator('.run-countdown .run-count')).toHaveText('10');
+    // Inizia dalla Home parte subito con la proposta adattata.
+    await start(page).click();
+    await expect(page.locator('.run-countdown .l-empty .run-count')).toHaveText('10');
     await page.clock.runFor(11_000);
-    await expect(page.locator('.run-meta')).toContainText(`Giro 1 di ${rounds[0]}`);
+    await expect(page.locator('.l-empty .run-meta')).toContainText(`Giro 1 di ${rounds[0]}`);
   });
 }
 
@@ -61,33 +80,30 @@ test('REQ-SUG-01 / D-064: Mobilità e 30 minuti, proposta più vicina con la dur
 }) => {
   await page.clock.install();
   await page.goto('./');
-  const ask = page.getByRole('region', { name: 'Ho X minuti' });
-  await ask.getByRole('button', { name: '30', exact: true }).click();
-  await ask.getByRole('combobox', { name: 'Categoria (facoltativa)' }).selectOption('Mobilità');
-  await expect(ask.locator('.card-name')).toHaveText('Risveglio mobilità');
+  await ask(page, 30, 'Mobilità');
+  await expect(proposed(page)).toHaveText('Risveglio mobilità');
   // Nessun numero di giri rientra in ±2 min: la durata mostrata è quella reale.
-  await expect(ask.locator('.pick-time')).toHaveText('27:55');
+  await expect(shown(page)).toHaveText('27:55');
   // La proposta è un workout della categoria scelta.
-  await page.getByRole('combobox', { name: 'Filtra per categoria' }).selectOption('Mobilità');
-  await expect(page.locator('.card .card-name')).toContainText(['Risveglio mobilità']);
+  await page.getByRole('button', { name: 'Tutti gli allenamenti' }).click();
+  await page.getByRole('button', { name: 'Mobilità', exact: true }).click();
+  await expect(page.locator('.all-row b')).toContainText(['Risveglio mobilità']);
+  await page.getByRole('button', { name: 'Chiudi' }).click();
 
-  await ask.getByRole('button', { name: 'Inizia' }).click();
+  await page.getByRole('button', { name: 'Vedi esercizi' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Risveglio mobilità');
   await expect(page.getByTestId('duration')).toHaveText('27:55');
   await expect(page.locator('.pre-sum span')).toContainText('6 giri da');
 
-  await page.getByRole('button', { name: 'Inizia' }).click();
+  await start(page).click();
   await page.clock.runFor(11_000);
-  await expect(page.locator('.run-meta')).toContainText('Giro 1 di 6');
+  await expect(page.locator('.l-empty .run-meta')).toContainText('Giro 1 di 6');
 });
 
 test('REQ-SUG-01: con più blocchi i giri adattati valgono per ogni blocco', async ({ page }) => {
   await page.goto('./');
-  const ask = page.getByRole('region', { name: 'Ho X minuti' });
-  await ask.getByRole('button', { name: '15', exact: true }).click();
-  await ask.getByRole('combobox', { name: 'Categoria (facoltativa)' }).selectOption('Full Body');
-  await expect(ask.locator('.card-name')).toHaveText('Corpo intero completo');
-  // Il tocco sulla scheda della proposta apre la stessa schermata del pulsante Inizia.
-  await ask.locator('.pick').click();
+  await ask(page, 15, 'Full Body');
+  await expect(proposed(page)).toHaveText('Corpo intero completo');
+  await page.getByRole('button', { name: 'Vedi esercizi' }).click();
   await expect(page.locator('.pre-sum span')).toContainText('2 + 2 giri da');
 });

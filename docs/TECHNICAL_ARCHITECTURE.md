@@ -100,6 +100,7 @@ interface Exercise {
   level: Level;
   secondsPerRep: number;      // ritmo stimato           (REQ-WK-05)
   easierId?: string; harderId?: string;
+  measure?: "reps" | "time"; // l'unica misura sensata; se manca, entrambe
   animation: AnimationClip;   // pose chiave             (REQ-ANI-01)
 }
 
@@ -158,6 +159,10 @@ Esempio: Full Body, 2 giri di [Flessioni 10, Squat 10], riposo tra giri 30 s:
 ```
 countdown 10s → Flessioni → transition 5s → Squat → rest 25s → transition 5s → Flessioni → transition 5s → Squat → fine
 ```
+
+### 5.1 Livelli e varianti (`domain/levels`, T-908)
+
+Funzioni pure, usate prima di `compile` e `suggest`. Una **scala** è la catena `easierId` / `harderId`; il validatore del catalogo chiede legami reciproci, senza cicli e con livello che non scende. `adaptWorkout(workout, { level, chosen }, catalog)` restituisce una copia del workout: per ogni passo usa la variante scelta dall'utente, altrimenti quella del suo livello (poi il livello più alto sotto, poi la più facile; a parità di livello la più vicina all'originale). Nello stesso blocco l'adattamento non crea doppioni. `Exercise.measure` indica l'unica misura sensata: se la variante non ammette quella del passo, la quantità si converte conservando la durata. Interfaccia: `scaleOf`, `easier`, `harder`, `choose`, `resolveExercise`, `adaptWorkout`.
 
 ## 6. Motore (`domain/engine`)
 

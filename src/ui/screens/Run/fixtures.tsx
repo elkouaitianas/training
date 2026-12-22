@@ -1,11 +1,13 @@
 /* Pagine di prova per Playwright (`?fixture=<nome>`). Non fanno parte dell'app. */
-import { useReducer } from 'react';
+import { useEffect, useReducer, useState } from 'react';
 import { compile, type Segment } from '../../../domain/compiler';
 import { createEngine } from '../../../domain/engine';
+import { exerciseById } from '../../../content/exercises';
 import { createFeedback } from '../../../feedback';
 import type { AnimationClip, Exercise, Pose, Workout } from '../../../domain/model/types';
 import type { RunnerSnapshot } from '../../../runner';
 import { createHistoryRepo, DEFAULT_SETTINGS, openDatabase } from '../../../storage';
+import { Level } from '../../components';
 import { PauseScreen } from '../Pause';
 import { PreStartFlow } from '../PreStart';
 import { SummaryScreen } from '../Summary';
@@ -204,10 +206,12 @@ const reload = () => location.reload();
 
 /** Allenamento vero con storico su IndexedDB. "Inizia" è il tocco richiesto dai browser. */
 function SessionPage() {
+  // `&countdown=10`: il conto iniziale dei workout del catalogo (D-072).
+  const countdown = Number(new URLSearchParams(location.search).get('countdown') ?? 3);
   const [started, start] = useReducer(() => true, false);
   return started ? (
     <WorkoutSession
-      workout={sessionWorkout}
+      workout={{ ...sessionWorkout, countdownSec: countdown }}
       exerciseOf={exerciseOf}
       history={sessionHistory}
       feedback={sessionFeedback}
@@ -221,14 +225,102 @@ function SessionPage() {
   );
 }
 
+/**
+ * "Il livello" (`?fixture=level&value=0.5&tone=rest`). Con `&animate` il valore cambia a ogni
+ * fotogramma: serve per misurare la fluidità.
+ */
+function LevelPage() {
+  const query = new URLSearchParams(location.search);
+  const animate = query.has('animate');
+  const [value, setValue] = useState(Number(query.get('value') ?? 0.5));
+  const [clicks, click] = useReducer((n: number) => n + 1, 0);
+
+  useEffect(() => {
+    if (!animate) return;
+    let frame = requestAnimationFrame(function step(time) {
+      setValue((time / 4000) % 1);
+      frame = requestAnimationFrame(step);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [animate]);
+
+  const button = { minWidth: 96, minHeight: 56, border: 0, borderRadius: 14, font: 'inherit' };
+  return (
+    <div style={{ position: 'fixed', inset: 0 }}>
+      <Level value={value} tone={query.get('tone') === 'rest' ? 'rest' : 'work'}>
+        <div
+          style={{
+            height: '100%',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            padding: 16,
+            boxSizing: 'border-box',
+          }}
+        >
+          <strong style={{ fontSize: 'min(40vw, 28dvh)', fontWeight: 800, lineHeight: 0.85 }}>
+            12
+          </strong>
+          <span style={{ fontSize: 28, fontWeight: 750 }}>Flessioni</span>
+          <svg viewBox="0 0 100 60" style={{ flex: 1, minHeight: 0, width: '100%' }} aria-hidden>
+            <path d="M10 50 50 30 90 50" fill="none" stroke="var(--l-far)" strokeWidth="6" />
+            <path d="M15 45 55 20 85 45" fill="none" stroke="currentColor" strokeWidth="6" />
+            <circle cx="55" cy="20" r="6" fill="var(--l-hot)" />
+          </svg>
+          <div style={{ display: 'flex', gap: 24 }}>
+            <button
+              type="button"
+              onClick={click}
+              style={{ ...button, background: 'var(--l-act)', color: 'var(--l-on)' }}
+            >
+              Pausa
+            </button>
+            <button type="button" style={{ ...button, background: 'none', color: 'inherit' }}>
+              Salta
+            </button>
+          </div>
+          <output>Tocchi: {clicks}</output>
+        </div>
+      </Level>
+    </div>
+  );
+}
+
+/**
+ * Schermata fissa. Per le prove di aspetto: `&exercise=<id>` usa un esercizio vero del catalogo,
+ * `&progress=0..1` cambia l'avanzamento e `&remaining=<ms>` il tempo che resta.
+ */
+function RunPage({ name }: { name: keyof typeof fixtures }) {
+  const query = new URLSearchParams(location.search);
+  const real = exerciseById(query.get('exercise') ?? '');
+  let snapshot: RunnerSnapshot = fixtures[name];
+  const progress = query.get('progress');
+  if (progress !== null) snapshot = snapshotOf(snapshot.segment!, Number(progress));
+  const remaining = query.get('remaining');
+  if (remaining !== null) snapshot = { ...snapshot, remainingMs: Number(remaining) };
+  return (
+    <RunScreen
+      snapshot={snapshot}
+      exerciseOf={real ? () => real : exerciseOf}
+      onPause={nothing}
+      onSkip={nothing}
+      onCompleteReps={nothing}
+      reducedMotion={false}
+    />
+  );
+}
+
 export function FixturePage({ name }: { name: string }) {
+  if (name === 'level') return <LevelPage />;
   if (name === 'session') return <SessionPage />;
   if (name === 'pause') {
     // La conferma di "Termina" si apre con il pulsante, come nell'app.
+    const real = exerciseById(new URLSearchParams(location.search).get('exercise') ?? '');
     return (
       <PauseScreen
         snapshot={fixtures.reps}
-        exerciseOf={exerciseOf}
+        exerciseOf={real ? () => real : exerciseOf}
         onResume={nothing}
         onRestart={nothing}
         onSkip={nothing}
@@ -251,14 +343,5 @@ export function FixturePage({ name }: { name: string }) {
     return <SummaryScreen summary={summaries[name]} onExit={nothing} />;
   }
   if (!Object.hasOwn(fixtures, name)) return <p>Pagina di prova sconosciuta</p>;
-  return (
-    <RunScreen
-      snapshot={fixtures[name as keyof typeof fixtures]}
-      exerciseOf={exerciseOf}
-      onPause={nothing}
-      onSkip={nothing}
-      onCompleteReps={nothing}
-      reducedMotion={false}
-    />
-  );
+  return <RunPage name={name as keyof typeof fixtures} />;
 }

@@ -45,4 +45,11 @@ describe('SummaryScreen', () => {
     expect(title()).toBe(heading);
     expect(rows()[0]).toBe(duration);
   });
+
+  it('REQ-RUN-15 / REQ-UI-01: blu pieno senza ritaglio, durata per prima', () => {
+    render(<FixturePage name="summary" />);
+    const main = screen.getByRole('main');
+    expect(main).toHaveClass('summary', 'l-full');
+    expect(main.getAttribute('style')).toBeNull();
+  });
 });

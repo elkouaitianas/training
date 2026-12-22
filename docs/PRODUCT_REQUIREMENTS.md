@@ -30,7 +30,7 @@ Fonti: richiesta iniziale dell'utente, decisioni D-001…D-039 (`DECISIONS_LOG.m
 | REQ-HOME-01 | All'apertura l'app mostra "Ho X minuti" con un allenamento proposto e **Inizia**. L'elenco completo è a un tocco (D-067) | MUST | Nessuna schermata intermedia (login, onboarding) prima della Home. Inizia avvia subito l'allenamento proposto (D-071) | REQ-SUG-01 | E |
 | REQ-HOME-02 | Categorie: Full Body, Parte alta, Parte bassa, Core, Cardio, Mobilità (D-018) | MUST | Ogni workout appartiene ad almeno una categoria; si può filtrare per categoria | REQ-WK-01 | C, E |
 | REQ-HOME-03 | Filtro per durata: 10–15 min e 20–30 min (D-018) | MUST | Il filtro mostra solo i workout la cui durata calcolata cade nell'intervallo | REQ-WK-05 | U, E |
-| REQ-HOME-04 | Ogni scheda dell'elenco mostra: figura, nome, durata prevista. Il resto sta nei dettagli (D-067, D-071) | MUST | I 3 campi sono visibili; la durata è quella al livello dell'utente | REQ-WK-01, REQ-LEV-01 | C |
+| REQ-HOME-04 | Ogni scheda dell'elenco mostra: figura, nome, durata prevista. Il resto (descrizione, muscoli, attrezzatura) sta nei dettagli (D-067, D-071) | MUST | I 3 campi sono visibili; la durata è quella al livello dell'utente | REQ-WK-01, REQ-LEV-01 | C |
 | REQ-HOME-05 | "Ho X minuti" è la Home. I minuti vanno da 10 a 30, a passi di 5; all'inizio 20. Si scelgono trascinando il colore oppure con − e + (D-068, D-071) | MUST | Entrambi i modi danno lo stesso risultato; − e + sono usabili da tastiera e lettore di schermo | REQ-SUG-01 | C, E |
 | REQ-HOME-06 | Accesso allo storico e alle impostazioni | MUST | Vedi REQ-HIST-01, REQ-SET-01 | — | E |
 
@@ -71,7 +71,7 @@ Principio (D-014): durante il workout **solo** le informazioni essenziali, leggi
 
 | ID | Requisito | Priorità | Criteri di accettazione | Dipendenze | Verifica |
 |---|---|---|---|---|---|
-| REQ-RUN-01 | La schermata esercizio mostra solo: numero (ripetizioni o secondi), nome, animazione, fascia di avanzamento, Pausa, Salta, e **in piccolo** giro corrente/totale e tempo trascorso (D-038) | MUST | Nessun testo di istruzioni durante l'esercizio; giro e tempo in colore attenuato, in alto | REQ-ANI-01 | C, R |
+| REQ-RUN-01 | La schermata esercizio mostra solo: numero (ripetizioni o secondi), nome, animazione, campo di colore (REQ-RUN-18), Pausa, Salta, e **in piccolo** giro corrente/totale e tempo trascorso (D-038) | MUST | Nessun testo di istruzioni durante l'esercizio; giro e tempo in colore attenuato, in alto | REQ-ANI-01 | C, R |
 | REQ-RUN-02 | Leggibilità a distanza | MUST | Numero ≥ 18% dell'altezza dello schermo in verticale; nome ≥ 5%; contrasto testo ≥ 7:1, numeri colorati ≥ 6:1, in entrambi i temi | REQ-UI-01 | C, M |
 | REQ-RUN-03 | Esercizio a ripetizioni: avanza da solo dopo il tempo stimato; un tocco ovunque (fuori dai pulsanti) lo chiude prima (D-016) | MUST | Avanzamento al secondo previsto ± 100 ms; il tocco passa subito alla fase successiva | REQ-WK-05 | U, E |
 | REQ-RUN-04 | Esercizio a tempo: conto alla rovescia, avanzamento automatico allo zero | MUST | ± 100 ms rispetto all'orologio di sistema | — | U |

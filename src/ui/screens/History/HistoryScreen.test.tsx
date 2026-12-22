@@ -2,7 +2,6 @@ import 'fake-indexeddb/auto';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CATALOG } from '../../../content';
-import { compile, plannedDurationMs } from '../../../domain/compiler';
 import {
   createHistoryRepo,
   openDatabase,
@@ -12,8 +11,6 @@ import {
 import { HistoryScreen } from './HistoryScreen';
 
 const workout = CATALOG.workouts[0]!;
-const segments = compile(workout, CATALOG.exercises);
-const plannedMs = plannedDurationMs(segments);
 
 /** Ora locale: il test non dipende dal fuso. */
 const at = (year: number, month: number, day: number, hours: number, minutes: number) =>
@@ -39,20 +36,10 @@ async function show(entries: HistoryEntry[] | Error) {
     finish: vi.fn(),
     list: () => (entries instanceof Error ? Promise.reject(entries) : Promise.resolve(entries)),
   };
-  render(
-    <HistoryScreen
-      history={history}
-      workouts={CATALOG.workouts}
-      catalog={CATALOG.exercises}
-      onBack={onBack}
-    />,
-  );
+  render(<HistoryScreen history={history} onBack={onBack} />);
   await act(async () => {});
 }
 const rows = () => screen.queryAllByRole('listitem');
-const widths = (selector: string) =>
-  [...document.querySelectorAll(`${selector} rect`)].map((r) => Number(r.getAttribute('width')));
-const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
@@ -64,7 +51,7 @@ afterEach(() => {
 });
 
 describe('HistoryScreen', () => {
-  it('REQ-HIST-01: ogni voce ha nome, durata, data e stato', async () => {
+  it('REQ-HIST-01: ogni voce ha nome, data, durata; lo stato è scritto se interrotto', async () => {
     await show([
       entry({ id: 2, workoutName: 'Nuovo' }),
       entry({ id: 3, workoutName: 'Sabato', startedAt: at(2026, 12, 19, 18, 5) }),
@@ -73,11 +60,11 @@ describe('HistoryScreen', () => {
       entry({ id: 5, workoutName: 'Anno', startedAt: at(2025, 12, 22, 7, 40) }),
     ]);
     expect(rows().map((row) => row.textContent)).toEqual([
-      'Nuovo11:33Oggi, 07:40Completato',
-      'Sabato11:33Sabato 19, 18:05Completato',
-      'Novembre11:33Domenica 22 novembre, 10:00Completato',
-      'Vecchio11:33Lunedì 3 novembre 2025, 09:05Interrotto',
-      'Anno11:33Lunedì 22 dicembre 2025, 07:40Completato',
+      'NuovoOggi, 07:4011:33',
+      'SabatoSabato 19, 18:0511:33',
+      'NovembreDomenica 22 novembre, 10:0011:33',
+      'VecchioLunedì 3 novembre 2025, 09:05Interrotto11:33',
+      'AnnoLunedì 22 dicembre 2025, 07:4011:33',
     ]);
   });
 
@@ -92,9 +79,7 @@ describe('HistoryScreen', () => {
         entry({ workoutName: name, startedAt: at(2026, 12, day, 8, 0), id: undefined }),
       );
     }
-    render(
-      <HistoryScreen history={repo} workouts={[]} catalog={CATALOG.exercises} onBack={onBack} />,
-    );
+    render(<HistoryScreen history={repo} onBack={onBack} />);
     await screen.findAllByRole('listitem');
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
       'Oggi',
@@ -107,48 +92,54 @@ describe('HistoryScreen', () => {
     [11_499.9, '00:11'],
     [11_500, '00:12'],
     [59_999.6, '01:00'],
+    [4_503_000, '75:03'],
+    [7_500_000, '125:00'],
   ])('REQ-HIST-01: la durata %s ms è arrotondata al secondo', async (durationMs, text) => {
     await show([entry({ durationMs })]);
     expect(rows()[0]).toHaveTextContent(text);
+    // Con una sola voce non c'è il messaggio di storico vuoto.
+    expect(screen.queryByText(/Nessun allenamento/)).toBeNull();
   });
 
-  it('usa il nome salvato; senza nome, un testo neutro e nessuna striscia fuori catalogo', async () => {
+  it('REQ-HIST-01: usa il nome salvato anche fuori catalogo; senza nome, un testo neutro', async () => {
     await show([
       entry({ id: 1, workoutId: 'sparito', workoutName: 'Il mio vecchio' }),
-      entry({ id: 2, workoutId: 'sparito', workoutName: '', startedAt: 0 }),
+      entry({ id: 2, workoutId: 'sparito', workoutName: '' }),
     ]);
-    expect(rows()[0]).toHaveTextContent('Il mio vecchio');
-    expect(screen.getAllByRole('heading', { level: 2 })[1]).toHaveTextContent('Allenamento');
-    expect(document.querySelector('svg rect')).toBeNull();
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
+      'Il mio vecchio',
+      'Allenamento',
+    ]);
+    // Nessuna striscia: nel prototipo lo storico non disegna nulla.
+    expect(document.querySelectorAll('li svg')).toHaveLength(0);
   });
 
-  it('la striscia di un allenamento interrotto si ferma alla durata reale', async () => {
-    const durationMs = segments[0]!.durationMs + 1000;
-    await show([entry({ completed: false, durationMs })]);
-    expect(widths('.history-todo')).toEqual(segments.map((s) => s.durationMs));
-    expect(widths('.history-done')).toEqual([segments[0]!.durationMs, 1000]);
-    const done = document.querySelector('.history-done svg')!;
-    expect(done.getAttribute('viewBox')).toBe(`0 0 ${plannedMs} 12`);
+  it("REQ-HIST-01: 200 voci sono tutte nell'elenco", async () => {
+    await show(Array.from({ length: 200 }, (_, i) => entry({ id: i + 1 })));
+    expect(rows()).toHaveLength(200);
   });
 
-  it('la striscia di un allenamento completato è intera', async () => {
-    await show([entry({ durationMs: 1000 })]);
-    expect(sum(widths('.history-done'))).toBe(plannedMs);
-  });
-
-  it('senza voci mostra lo stato vuoto', async () => {
+  it('REQ-HIST-01: senza voci mostra lo stato vuoto', async () => {
     await show([]);
     expect(screen.getByText(/Nessun allenamento nello storico/)).toBeInTheDocument();
     expect(screen.queryByRole('list')).toBeNull();
   });
 
-  it('se la lettura fallisce lo dice', async () => {
+  it.each([
+    ['pieno', [entry({ id: 1 })]],
+    ['vuoto', []],
+  ])('REQ-HIST-01: con lo storico %s non c’è il messaggio di errore', async (_, entries) => {
+    await show(entries);
+    expect(screen.queryByText(/non si può leggere/)).toBeNull();
+  });
+
+  it('REQ-HIST-01: se la lettura fallisce lo dice', async () => {
     await show(new Error('no'));
     expect(screen.getByText(/non si può leggere/)).toBeInTheDocument();
     expect(screen.queryByText(/Nessun allenamento/)).toBeNull();
   });
 
-  it('Indietro chiama onBack', async () => {
+  it('REQ-UI-02: Indietro chiama onBack', async () => {
     await show([]);
     fireEvent.click(screen.getByRole('button', { name: 'Indietro' }));
     expect(onBack).toHaveBeenCalledTimes(1);

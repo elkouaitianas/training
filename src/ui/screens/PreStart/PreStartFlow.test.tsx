@@ -95,7 +95,6 @@ describe('PreStartFlow', () => {
   it('REQ-PRE-03 / REQ-PRE-04: parte la copia modificata, l’originale resta', async () => {
     const before = structuredClone(workout);
     const { feedback } = await mount();
-    await press('Giri e riposi');
     await press('Giri: più');
     await press('Inizia');
     const events = vi.mocked(feedback.handle).mock.calls.flatMap(([list]) => list);
@@ -125,6 +124,24 @@ describe('PreStartFlow', () => {
     await press(/20 s/);
     expect(screen.getByRole('img')).toBeInTheDocument();
     expect(request).not.toHaveBeenCalled();
+  });
+
+  it('REQ-HOME-01: con `direct` parte subito, senza i dettagli', async () => {
+    const feedback = { unlock: vi.fn(() => Promise.resolve()), handle: vi.fn(), stop: vi.fn() };
+    render(
+      <PreStartFlow
+        workout={workout}
+        exerciseOf={exerciseOf}
+        history={{ add: () => Promise.resolve(1), finish: vi.fn(), list: vi.fn() }}
+        feedback={feedback}
+        onExit={vi.fn()}
+        direct
+      />,
+    );
+    await act(async () => {});
+    expect(count()).toBe('3');
+    expect(feedback.unlock).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('heading', { name: 'Mattina' })).not.toBeInTheDocument();
   });
 
   it('REQ-RUN-09: avvisa l’avvio nel tocco e consegna il tasto Indietro', async () => {

@@ -1,0 +1,307 @@
+/* Home "Ho X minuti" (prototipo "Il livello"). Colori e carattere dai token `--l-*`. */
+.level-home {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  font-size: 17px;
+  line-height: 1.35;
+  /* Il trascinamento è della Home: niente scorrimento né selezione del testo. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* `clip` e non `hidden`: il fuoco non deve far scorrere uno strato solo. */
+.level-home .level > * {
+  overflow: clip;
+}
+
+.level-home .l-full {
+  transition: clip-path 0.25s ease-out;
+}
+
+/* Sotto il dito il colore non ha ritardo. */
+.level-home[data-dragging] .l-full {
+  transition: none;
+}
+
+.home-page {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 16px max(16px, calc(50% - 214px));
+}
+
+.home-page :is(h2, p) {
+  margin: 0;
+}
+
+.home-page :where(button) {
+  box-sizing: border-box;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+}
+
+.home-page :where(button:disabled, button[aria-disabled='true']) {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.level-home button[data-pressed]:not(:disabled, [aria-disabled='true']) {
+  opacity: 0.75;
+  transform: scale(0.96);
+}
+
+.home-bar {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: -6px -6px -30px;
+}
+
+/* La barra è sopra il testo "Ho", che occupa tutta la riga. */
+.home-bar button {
+  position: relative;
+  z-index: 1;
+  width: 48px;
+  height: 48px;
+  padding: 12px;
+}
+
+.home-bar svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.home-ask {
+  flex: none;
+}
+
+.home-page .home-say {
+  font-size: min(9.4vw, 38px);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.home-minutes {
+  margin: 8px 0 12px -0.03em;
+  font-size: min(58vw, 28dvh, 260px);
+  font-weight: 800;
+  line-height: 0.84;
+  letter-spacing: -0.04em;
+}
+
+.home-page .home-word {
+  min-width: 48px;
+  min-height: 48px;
+  margin: -3px 0;
+  font-weight: 700;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 5px;
+}
+
+.home-steps {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.home-steps button {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  font-size: 26px;
+  line-height: 24px;
+  background: color-mix(in srgb, currentColor 18%, transparent);
+}
+
+.home-proposal {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+
+/* La figura riempie lo spazio che resta. Non riceve tocchi. */
+.home-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin: 8px 0;
+  pointer-events: none;
+}
+
+.home-stage svg {
+  position: absolute;
+  inset: 0;
+}
+
+.home-proposal h2 {
+  font-size: 25px;
+  font-weight: 750;
+  line-height: 1.15;
+}
+
+.home-page .home-start {
+  flex: none;
+  height: 64px;
+  margin-top: 12px;
+  border-radius: 14px;
+  font-size: 24px;
+  font-weight: 750;
+  color: var(--l-on);
+  background: var(--l-act);
+}
+
+.home-links {
+  display: flex;
+  flex: none;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.home-links button {
+  min-width: 48px;
+  min-height: 48px;
+  font-size: 18px;
+  font-weight: 650;
+}
+
+/* Stato senza catalogo. */
+.level-home.l-empty .home-page {
+  gap: 48px;
+}
+
+.home-sheet {
+  box-sizing: border-box;
+  width: min(100%, 460px);
+  max-width: 100%;
+  max-height: 92%;
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: 20px 20px 0 0;
+  font-size: 17px;
+}
+
+.home-sheet::backdrop {
+  background: #0009;
+}
+
+.home-sheet-body {
+  padding: 22px 16px 18px;
+}
+
+.home-sheet h2 {
+  margin: 0;
+  font-size: 25px;
+  font-weight: 750;
+  line-height: 1.15;
+}
+
+.home-sheet-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+/* Orizzontale basso (es. 640x360): due colonne. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .home-page {
+    flex-direction: row;
+    gap: 28px;
+    padding: 16px;
+  }
+
+  .home-bar {
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    margin: 0;
+  }
+
+  .home-ask,
+  .home-proposal {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .home-minutes {
+    font-size: min(44dvh, 30vw);
+  }
+
+  /* La figura sta sotto i pulsanti in alto a destra. */
+  .home-page .home-stage {
+    margin-top: 44px;
+  }
+
+  .home-page .home-say {
+    font-size: min(6vw, 36px);
+  }
+
+  .home-page .home-start {
+    height: 52px;
+  }
+
+  .home-links button {
+    font-size: 17px;
+  }
+}
+
+/* Orizzontale molto basso (es. 640x300): testi e spazi si riducono, i pulsanti restano 48 px. */
+@media (orientation: landscape) and (max-height: 349px) {
+  .home-page {
+    padding-block: 8px;
+  }
+
+  .home-minutes {
+    margin-block: 4px 6px;
+    font-size: min(30dvh, 30vw);
+  }
+
+  .home-page .home-say {
+    font-size: min(5vw, 26px);
+  }
+
+  .home-steps {
+    margin-top: 4px;
+  }
+
+  .home-page .home-stage {
+    margin: 52px 0 4px;
+  }
+
+  .home-proposal h2 {
+    font-size: 21px;
+  }
+
+  .home-page .home-start {
+    height: 48px;
+    margin-top: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .level-home .l-full {
+    transition: none;
+  }
+}

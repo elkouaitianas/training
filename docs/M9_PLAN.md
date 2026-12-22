@@ -88,3 +88,25 @@ Non cambiano: filtri per categoria e durata, solo Pausa e Salta durante il lavor
 - T-912: evita due varianti della stessa scala nello stesso blocco. Così le scelte dell’utente e il livello Principiante funzionano sempre. Controlla le ripetizioni dispari negli esercizi per lato.
 - T-913: se la variante scelta è già nel blocco, il pulsante spiega perché non ha effetto.
 - Squat: il modello ammette una sola catena, senza bivi. T-910 decide l’ordine tra gambero e salto secondo la proposta approvata.
+
+## Note dalla revisione di T-904, da chiudere prima della PR di M9a (T-907)
+
+- Un doppio tocco su una voce del pannello della categoria può arrivare su Inizia. Ignora i tocchi sulla Home per 500 ms dopo la chiusura.
+- A 640×300 i pulsanti − e + sono tagliati. Sotto 320 px di altezza la Home deve scorrere o ridursi.
+- Le pastiglie dell’elenco ripartono da sinistra al ritorno. La pastiglia scelta deve restare visibile.
+- `BreathCircle` non è più usato: toglilo.
+- Pannello della categoria: se si riapre mentre la chiusura è in corso, resta chiuso o si richiude (evento `close` e `popstate` arrivano dopo). Un test E2E è fallito una volta su 61 per questo. Rendi il pannello coerente con la rotta e aggiungi un test che riapre subito.
+- Dalla revisione di T-906: togli da `HistoryScreen` i parametri senza uso (`workouts`, `catalog`); usa `TopBar` anche nei dettagli; scrivi `:where(.l-page button)` per non dipendere dall’ordine del CSS; aggiungi un test sull’assenza del messaggio di errore e uno sulla posizione dell’interruttore spento; dopo Annulla o "Sì, importa" riporta il fuoco su "Importa backup".
+
+## Ordine dopo il lavoro di Codex (2026-12-22)
+
+1. T-907, poi la PR di M9a verso `main`: solo grafica e icona.
+2. Dopo M9a: integrazione di T-909 (PR 46), T-910 (PR 42) e T-911 (PR 43), già approvati da revisori Codex. Prima i conflitti sul catalogo, poi la suite completa sul codice unito.
+3. T-912 segue `docs/T-912-PROPOSTA.md` del ramo `codex/proposta-t-912` (commit `b3e1d7f`), da unire con il punto 2.
+4. T-913 parte dal prototipo del ramo `codex/audit-m9-prototipo` (commit `07a9780`).
+
+Rilievi dell’audit Codex (D-074), dopo M9a:
+- **T-916, animazioni:** Burpee (scatto dei gomiti), Bruco (mani sospese insieme), Gatto e mucca (schiena rigida). Dipende da T-910 e T-911. Precede T-912.
+- **T-917, interfaccia:** serie non concludibile da tastiera, figura assente nella Home sotto circa 560 px di altezza, zoom a due dita bloccato nella Home, fuoco perso dopo Annulla in pausa. Dipende da T-907. Precede T-913.
+- **Senza task:** Bicicletta, Skip alto, Calciata ai glutei, appoggi e posizioni distese.
+- Durante T-917 correggi il nome del test di T-918 in `PreStartScreen.test.tsx`: il requisito è REQ-WK-01, non REQ-WK-05.

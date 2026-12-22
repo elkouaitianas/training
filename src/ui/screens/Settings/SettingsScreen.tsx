@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import type { ImportResult, Settings, ThemeChoice } from '../../../storage';
-import { BackButton } from '../Home';
+import { TopBar } from '../../components';
+import '../Home/chips.css';
 import './settings.css';
 
 export interface SettingsScreenProps {
@@ -13,9 +14,9 @@ export interface SettingsScreenProps {
 }
 
 const THEMES: [ThemeChoice, string][] = [
-  ['dark', 'Scuro'],
-  ['light', 'Chiaro'],
   ['auto', 'Automatico'],
+  ['light', 'Chiaro'],
+  ['dark', 'Scuro'],
 ];
 
 const SWITCHES: [Exclude<keyof Settings, 'theme'>, string][] = [
@@ -44,6 +45,12 @@ function Backup({ onExport, onImport }: Pick<SettingsScreenProps, 'onExport' | '
   /** File scelto, in attesa di conferma. */
   const [file, setFile] = useState<File | null>(null);
   const [message, setMessage] = useState<Message | null>(null);
+  const importButton = useRef<HTMLButtonElement>(null);
+  /** Chiude la conferma: il fuoco torna dove è partita. */
+  const dismiss = () => {
+    setFile(null);
+    importButton.current!.focus();
+  };
 
   const exportFile = async () => {
     setFile(null);
@@ -56,7 +63,7 @@ function Backup({ onExport, onImport }: Pick<SettingsScreenProps, 'onExport' | '
   };
 
   const importFile = async (chosen: File) => {
-    setFile(null);
+    dismiss();
     try {
       const result = await onImport(await chosen.text());
       setMessage(
@@ -73,10 +80,15 @@ function Backup({ onExport, onImport }: Pick<SettingsScreenProps, 'onExport' | '
     <section className="backup" aria-label="Backup">
       <h2 className="set-title">Backup</h2>
       <div className="backup-actions">
-        <button type="button" className="second" onClick={exportFile}>
+        <button type="button" className="level-chip" onClick={exportFile}>
           Esporta backup
         </button>
-        <button type="button" className="second" onClick={() => input.current!.click()}>
+        <button
+          type="button"
+          ref={importButton}
+          className="level-chip"
+          onClick={() => input.current!.click()}
+        >
           Importa backup
         </button>
       </div>
@@ -97,10 +109,14 @@ function Backup({ onExport, onImport }: Pick<SettingsScreenProps, 'onExport' | '
         <div className="confirm" role="group" aria-label="Conferma importazione">
           <p>L'importazione sostituisce tutti i dati. Importare «{file.name}»?</p>
           <div className="backup-actions">
-            <button type="button" className="second" autoFocus onClick={() => setFile(null)}>
+            <button type="button" className="level-chip" autoFocus onClick={dismiss}>
               Annulla
             </button>
-            <button type="button" className="second strong" onClick={() => importFile(file)}>
+            <button
+              type="button"
+              className="level-chip backup-yes"
+              onClick={() => importFile(file)}
+            >
               Sì, importa
             </button>
           </div>
@@ -111,7 +127,7 @@ function Backup({ onExport, onImport }: Pick<SettingsScreenProps, 'onExport' | '
   );
 }
 
-/** Impostazioni della bozza approvata (D-062). */
+/** Impostazioni nello stile "Il livello" (D-068). Il livello arriva con T-913. */
 export function SettingsScreen({
   settings,
   onChange,
@@ -120,20 +136,18 @@ export function SettingsScreen({
   onBack,
 }: SettingsScreenProps) {
   return (
-    <main className="home">
-      <div className="ask-bar">
-        <BackButton onClick={onBack} />
-        <h1 className="ask-title">Impostazioni</h1>
-      </div>
+    <main className="l-page l-empty">
+      <TopBar title="Impostazioni" onBack={onBack} />
       {settings && (
-        <div className="settings">
-          <section className="theme-choice">
+        <>
+          <section>
             <h2 className="set-title">Tema</h2>
-            <div className="segment" role="group" aria-label="Tema">
+            <div className="set-chips" role="group" aria-label="Tema">
               {THEMES.map(([value, name]) => (
                 <button
                   key={value}
                   type="button"
+                  className="level-chip"
                   aria-pressed={value === settings.theme}
                   onClick={() => onChange({ theme: value })}
                 >
@@ -142,7 +156,8 @@ export function SettingsScreen({
               ))}
             </div>
           </section>
-          <div className="switches">
+          <section>
+            <h2 className="set-title">Durante l’allenamento</h2>
             {SWITCHES.map(([key, name]) => (
               <button
                 key={key}
@@ -156,9 +171,9 @@ export function SettingsScreen({
                 <i aria-hidden="true" />
               </button>
             ))}
-          </div>
+          </section>
           <Backup onExport={onExport} onImport={onImport} />
-        </div>
+        </>
       )}
     </main>
   );
