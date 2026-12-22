@@ -2723,18 +2723,18 @@
       "T-902",
       "T-908"
     ],
-    "status": "APPROVED",
+    "status": "PR_OPEN",
     "owner": "codex-dev-910-a",
     "developer": "codex-dev-910-a",
     "reviewer": "codex-review-910-b",
     "completedBy": "codex-dev-910-a",
     "integratedBy": null,
     "rounds": 1,
-    "updatedAt": "2026-12-22T14:19:47.446Z",
+    "updatedAt": "2026-12-22T14:20:01.408Z",
     "issue": 40,
     "branch": "codex/t-910",
     "commit": "b258ccf3c0565fd8edc0d73378b49037e1bb4365",
-    "pr": null,
+    "pr": 42,
     "checkpoint": null,
     "reason": null,
     "review": "https://github.com/elkouaitianas/training/blob/f1878ccb1a30c056f7dcd0483aa2b497930759a9/docs/reviews/T-910-r1.md",
@@ -2770,6 +2770,15 @@
         "to": "APPROVED",
         "commit": "b258ccf3c0565fd8edc0d73378b49037e1bb4365",
         "review": "https://github.com/elkouaitianas/training/blob/f1878ccb1a30c056f7dcd0483aa2b497930759a9/docs/reviews/T-910-r1.md"
+      },
+      {
+        "at": "2026-12-22T14:20:01.408Z",
+        "agent": "codex-dev-910-a",
+        "command": "pr",
+        "from": "APPROVED",
+        "to": "PR_OPEN",
+        "commit": "b258ccf3c0565fd8edc0d73378b49037e1bb4365",
+        "pr": 42
       }
     ]
   },
@@ -2782,18 +2791,18 @@
       "T-902",
       "T-908"
     ],
-    "status": "APPROVED",
+    "status": "PR_OPEN",
     "owner": "codex-dev-911-a",
     "developer": "codex-dev-911-a",
     "reviewer": "codex-review-911-b",
     "completedBy": "codex-dev-911-a",
     "integratedBy": null,
     "rounds": 1,
-    "updatedAt": "2026-12-22T14:19:47.448Z",
+    "updatedAt": "2026-12-22T14:20:01.410Z",
     "issue": 41,
     "branch": "codex/t-911",
     "commit": "2da12a61702367bd7d0f2ab38758b99940b58446",
-    "pr": null,
+    "pr": 43,
     "checkpoint": null,
     "reason": null,
     "review": "https://github.com/elkouaitianas/training/blob/61156e8a4af712fd3cf4d19b804b81ed77e4ce92/docs/reviews/T-911-r1.md",
@@ -2829,6 +2838,15 @@
         "to": "APPROVED",
         "commit": "2da12a61702367bd7d0f2ab38758b99940b58446",
         "review": "https://github.com/elkouaitianas/training/blob/61156e8a4af712fd3cf4d19b804b81ed77e4ce92/docs/reviews/T-911-r1.md"
+      },
+      {
+        "at": "2026-12-22T14:20:01.410Z",
+        "agent": "codex-dev-911-a",
+        "command": "pr",
+        "from": "APPROVED",
+        "to": "PR_OPEN",
+        "commit": "2da12a61702367bd7d0f2ab38758b99940b58446",
+        "pr": 43
       }
     ]
   },
