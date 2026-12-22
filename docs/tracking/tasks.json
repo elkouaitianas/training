@@ -2547,12 +2547,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-22T09:59:07.829Z",
+    "updatedAt": "2026-12-22T10:05:01.480Z",
     "issue": 33,
     "branch": "claude/t-915",
     "commit": null,
     "pr": null,
-    "checkpoint": null,
+    "checkpoint": "Codice e unit verdi; E2E in corso",
     "reason": null,
     "review": null,
     "history": [
@@ -2570,6 +2570,14 @@
         "command": "start",
         "from": "CLAIMED",
         "to": "IN_PROGRESS"
+      },
+      {
+        "at": "2026-12-22T10:05:01.480Z",
+        "agent": "claude-dev-915-a",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "checkpoint": "Codice e unit verdi; E2E in corso"
       }
     ]
   }
