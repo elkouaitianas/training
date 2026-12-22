@@ -1922,7 +1922,8 @@
       "T-909",
       "T-910",
       "T-911",
-      "T-912"
+      "T-912",
+      "T-913"
     ],
     "status": "TODO",
     "owner": null,
@@ -2015,7 +2016,8 @@
       "T-909",
       "T-910",
       "T-911",
-      "T-912"
+      "T-912",
+      "T-913"
     ],
     "status": "TODO",
     "owner": null,
@@ -2319,6 +2321,34 @@
     "deps": [
       "T-910",
       "T-911"
+    ],
+    "status": "TODO",
+    "owner": null,
+    "developer": null,
+    "reviewer": null,
+    "completedBy": null,
+    "integratedBy": null,
+    "rounds": 0,
+    "updatedAt": null,
+    "issue": null,
+    "branch": null,
+    "commit": null,
+    "pr": null,
+    "checkpoint": null,
+    "reason": null,
+    "review": null,
+    "history": []
+  },
+  {
+    "id": "T-913",
+    "title": "Livello e varianti nelle schermate",
+    "role": "UI",
+    "milestone": "M9",
+    "deps": [
+      "T-904",
+      "T-905",
+      "T-906",
+      "T-909"
     ],
     "status": "TODO",
     "owner": null,
