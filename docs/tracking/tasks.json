@@ -3878,12 +3878,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-22T23:26:22.852Z",
+    "updatedAt": "2026-12-22T23:38:08.218Z",
     "issue": 58,
     "branch": "claude/t-920",
-    "commit": null,
+    "commit": "9227e673958de96eae24d70ab546f2c6da490051",
     "pr": null,
-    "checkpoint": null,
+    "checkpoint": "Implementazione e test mirati verdi; restano mutazioni, suite completa e report",
     "reason": null,
     "review": null,
     "history": [
@@ -3901,6 +3901,15 @@
         "command": "start",
         "from": "CLAIMED",
         "to": "IN_PROGRESS"
+      },
+      {
+        "at": "2026-12-22T23:38:08.218Z",
+        "agent": "claude-dev-920-a",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "commit": "9227e673958de96eae24d70ab546f2c6da490051",
+        "checkpoint": "Implementazione e test mirati verdi; restano mutazioni, suite completa e report"
       }
     ]
   },
