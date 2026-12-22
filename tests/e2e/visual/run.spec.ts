@@ -15,12 +15,12 @@ const SIZES = [
   ['orizzontale', 839, 412],
 ] as const;
 
-/* Il disegno del testo non dipende da come il browser è lanciato: senza hinting, con il browser
- * predefinito e con quello che la CI installa. */
+/* Il disegno del testo non dipende dal browser né dai caratteri configurati nel sistema: senza
+ * hinting e senza bordi colorati (subpixel), che fontconfig attiva di solito su Ubuntu. */
 const executablePath = process.env['PW_CHROMIUM_PATH'];
 test.use({
   launchOptions: {
-    args: ['--font-render-hinting=none'],
+    args: ['--font-render-hinting=none', '--disable-lcd-text'],
     ...(executablePath ? { executablePath } : {}),
   },
 });
