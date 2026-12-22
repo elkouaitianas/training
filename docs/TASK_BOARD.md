@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-22 17:47 UTC · **42/51 integrati** · 3 disponibili · 0 inattivi
+Aggiornamento del 2026-12-22 17:47 UTC · **43/51 integrati** · 4 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -8,6 +8,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 
 - **T-704** · Tu · Ascolto dei nomi parlati sul telefono
 - **T-803** · Tu + Opus · Checklist manuale su Android
+- **T-912** · CORE · 12 allenamenti ai tre livelli
 - **T-914** · Tu · Ascolto dei nomi nuovi sul telefono
 
 ## Piano
@@ -62,7 +63,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M9 · T-913 | — | TODO | — | T-904, T-905, T-906, T-909, T-917, T-918 | UI · Livello e varianti nelle schermate |
 | M9 · T-914 | — | TODO | — | T-910, T-911 | Tu · Ascolto dei nomi nuovi sul telefono |
 | M9 · T-915 | [#33](https://github.com/elkouaitianas/training/issues/33) | DONE | claude-dev-915-a | — | CORE · Conto iniziale di 10 s e niente schermo intero nell'app installata |
-| M9 · T-916 | [#49](https://github.com/elkouaitianas/training/issues/49) | APPROVED | claude-dev-916-a | T-910, T-911 | ANIM · Correzione animazioni&#58; Burpee, Bruco, Gatto e mucca |
+| M9 · T-916 | [#49](https://github.com/elkouaitianas/training/issues/49) | DONE | claude-dev-916-a | T-910, T-911 | ANIM · Correzione animazioni&#58; Burpee, Bruco, Gatto e mucca |
 | M9 · T-917 | [#50](https://github.com/elkouaitianas/training/issues/50) | IN_PROGRESS | claude-dev-917-a | T-907 | UI · Rilievi dell'audit sull'interfaccia |
 | M9 · T-918 | [#48](https://github.com/elkouaitianas/training/issues/48) | DONE | claude-pm | T-905, T-907 | UI · Descrizione, muscoli e attrezzatura nei dettagli |
 
@@ -111,7 +112,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-910 | codex-dev-910-a | codex-dev-910-a | codex-review-910-b | 1 | 0 | codex-dev-910-a | claude-pm | [#42](https://github.com/elkouaitianas/training/pull/42) | 2026-12-22 16:29 |
 | T-911 | codex-dev-911-a | codex-dev-911-a | codex-review-911-b | 1 | 0 | codex-dev-911-a | claude-pm | [#43](https://github.com/elkouaitianas/training/pull/43) | 2026-12-22 16:30 |
 | T-915 | claude-dev-915-a | claude-dev-915-a | claude-review-915-a | 1 | 0 | claude-dev-915-a | claude-pm | — | 2026-12-22 10:47 |
-| T-916 | claude-dev-916-a | claude-dev-916-a | claude-review-916-a | 1 | 0 | claude-dev-916-a | — | — | 2026-12-22 17:47 |
+| T-916 | claude-dev-916-a | claude-dev-916-a | claude-review-916-a | 1 | 0 | claude-dev-916-a | claude-pm | — | 2026-12-22 17:47 |
 | T-917 | claude-dev-917-a | claude-dev-917-a | — | — | 0 | — | — | — | 2026-12-22 17:34 |
 | T-918 | claude-pm | claude-pm | claude-review-918-a | 1 | 0 | claude-pm | claude-pm | — | 2026-12-22 16:11 |
 
@@ -195,9 +196,9 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | claude-dev-907-a | 0 | 1 | 0 | 1 | 0 |
 | claude-dev-908-a | 0 | 1 | 0 | 1 | 0 |
 | claude-dev-915-a | 0 | 1 | 0 | 1 | 0 |
-| claude-dev-916-a | 1 | 1 | 0 | 1 | 0 |
+| claude-dev-916-a | 0 | 1 | 0 | 1 | 0 |
 | claude-dev-917-a | 1 | 1 | 0 | 0 | 0 |
-| claude-pm | 0 | 1 | 1 | 1 | 32 |
+| claude-pm | 0 | 1 | 1 | 1 | 33 |
 | claude-review-104-b | 0 | 0 | 1 | 0 | 0 |
 | claude-review-202-a | 0 | 0 | 1 | 0 | 0 |
 | claude-review-401-b | 0 | 0 | 1 | 0 | 0 |
