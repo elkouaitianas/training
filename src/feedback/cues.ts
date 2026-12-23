@@ -8,8 +8,8 @@ export interface Cue {
   speak?: string;
   vibrate?: VibrationId;
 }
-/** Ritmo delle ripetizioni (REQ-AUD-06): Onda, Respiro, Battito, Conta, Come prima. */
-export const RHYTHMS = ['wave', 'breath', 'beat', 'count', 'off'] as const;
+/** Conto delle ripetizioni (REQ-AUD-06): Ultime tre, Conta, Come prima. */
+export const RHYTHMS = ['last', 'count', 'off'] as const;
 export type Rhythm = (typeof RHYTHMS)[number];
 
 export interface FeedbackSettings {
@@ -24,7 +24,7 @@ export const DEFAULT_FEEDBACK_SETTINGS: FeedbackSettings = {
   sound: true,
   voice: true,
   vibration: true,
-  rhythm: 'wave',
+  rhythm: 'last',
 };
 
 export const VIBRATION_MS: Record<VibrationId, number> = {

@@ -112,12 +112,12 @@ Principio (D-014): durante il workout **solo** le informazioni essenziali, leggi
 
 | ID | Requisito | Priorità | Criteri di accettazione | Dipendenze | Verifica |
 |---|---|---|---|---|---|
-| REQ-AUD-01 | Segnali sonori: ultimi 3 s di ogni fase, inizio esercizio, fine esercizio, inizio riposo, fine allenamento (D-021) | MUST | Ogni evento produce il suono previsto; latenza < 100 ms | — | U, M |
+| REQ-AUD-01 | Segnali sonori: ultimi 3 s di ogni fase (nelle serie a ripetizioni li sostituisce la voce, D-081), inizio esercizio, fine esercizio, inizio riposo, fine allenamento (D-021) | MUST | Ogni evento produce il suono previsto; latenza < 100 ms | — | U, M |
 | REQ-AUD-02 | Voce italiana: all'inizio di ogni transizione e del conto alla rovescia iniziale dice **solo il nome** dell'esercizio (D-022, D-051); all'inizio del riposo "Riposo"; alla fine "Allenamento completato" (D-028) | MUST | Nessun prefisso tipo "Prossimo:"; legge il nome parlato | REQ-EX-05 | U, M |
 | REQ-AUD-03 | Vibrazione sugli stessi eventi | SHOULD | — | — | M |
 | REQ-AUD-04 | Suoni, voce e vibrazione attivi di default e disattivabili singolarmente | MUST | Scelte salvate | REQ-SET-01 | U, E |
 | REQ-AUD-05 | Set di suoni A · Classico (D-027): beep generati, nessun file audio | MUST | Uguali al prototipo `prototypes/sound-lab/`, set A | — | M |
-| REQ-AUD-06 | Ritmo delle ripetizioni: un suono segue il movimento e la voce annuncia le ultime tre. Opzioni: Onda (iniziale), Respiro, Battito, Conta, Come prima (D-080) | MUST | Scarto tra suono e figura < 100 ms; il suono si ferma con pausa, salta e fine; "Come prima" dà gli stessi segnali di prima; scelta salvata | REQ-ANI-04, REQ-SET-01 | U, E, M |
+| REQ-AUD-06 | Conto delle ripetizioni a voce. Opzioni: Ultime tre (iniziale: "tre, due, ultima"), Conta (tutte le ripetizioni), Come prima (tre colpi finali). Nessun suono segue il movimento (D-080, D-081) | MUST | La parola coincide con il numero mostrato; la voce si ferma con pausa, salta e fine; senza voce italiana restano i colpi; "Come prima" dà gli stessi segnali di prima; scelta salvata | REQ-ANI-04, REQ-SET-01 | U, E, M |
 
 ## 9. Suggerimento "Ho X minuti"
 

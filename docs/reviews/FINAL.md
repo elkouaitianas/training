@@ -138,6 +138,8 @@ Build di produzione in Chromium, 360×800, tema chiaro e scuro, screenshot guard
 
 ## Prove sul telefono
 
+> Nota del PM, 2026-12-23 (D-081): i suoni Onda, Respiro e Battito sono tolti. Al passo 3 la voce dice "tre, due, ultima", senza un suono che segue il corpo. Al passo 8 prova Conta e Come prima, poi rimetti Ultime tre.
+
 Serve circa un'ora e un quarto. Alza il volume. Segna "ok" oppure il numero del passo e che cosa è successo.
 
 **A. Installazione e allenamento vero (T-803)**

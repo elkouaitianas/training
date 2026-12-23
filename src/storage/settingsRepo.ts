@@ -38,6 +38,11 @@ function isValidValue(key: SettingKey, value: unknown): boolean {
   return typeof value === 'boolean';
 }
 
+/** I suoni del ritmo non esistono più (D-081): chi ne usava uno passa a "Ultime tre". */
+export function currentRhythm(value: unknown): unknown {
+  return ['wave', 'breath', 'beat'].includes(value as string) ? 'last' : value;
+}
+
 /** Vero se il valore contiene tutte e sole le impostazioni, tutte valide. */
 export function isSettings(value: unknown): value is Settings {
   if (typeof value !== 'object' || value === null) return false;
@@ -53,7 +58,8 @@ export function createSettingsRepo(db: HomeWorkoutDb): SettingsRepo {
     const rows = await db.settings.toArray();
     const result: Record<string, unknown> = { ...DEFAULT_SETTINGS, chosen: [] };
     for (const row of rows) {
-      if (isKey(row.key) && isValidValue(row.key, row.value)) result[row.key] = row.value;
+      const value = row.key === 'rhythm' ? currentRhythm(row.value) : row.value;
+      if (isKey(row.key) && isValidValue(row.key, value)) result[row.key] = value;
     }
     return result as unknown as Settings;
   }

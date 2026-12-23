@@ -31,7 +31,7 @@ const all = DEFAULT_FEEDBACK_SETTINGS;
 
 describe('REQ-AUD-04 impostazioni predefinite', () => {
   it('REQ-AUD-04 tutto attivo di default', () => {
-    expect(all).toEqual({ sound: true, voice: true, vibration: true, rhythm: 'wave' });
+    expect(all).toEqual({ sound: true, voice: true, vibration: true, rhythm: 'last' });
   });
 });
 
@@ -128,7 +128,7 @@ describe('REQ-AUD-04 filtro delle impostazioni (8 combinazioni)', () => {
   for (const sound of [true, false]) {
     for (const voice of [true, false]) {
       for (const vibration of [true, false]) {
-        const settings: FeedbackSettings = { sound, voice, vibration, rhythm: 'wave' };
+        const settings: FeedbackSettings = { sound, voice, vibration, rhythm: 'last' };
         for (const { name, event } of events) {
           it(`REQ-AUD-04 ${name} con ${JSON.stringify(settings)}`, () => {
             const f = full[name] as Cue;
