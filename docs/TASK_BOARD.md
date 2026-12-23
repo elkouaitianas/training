@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-23 01:21 UTC · **49/54 integrati** · 3 disponibili · 0 inattivi
+Aggiornamento del 2026-12-23 01:23 UTC · **49/54 integrati** · 3 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -67,7 +67,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M9 · T-918 | [#48](https://github.com/elkouaitianas/training/issues/48) | DONE | claude-pm | T-905, T-907 | UI · Descrizione, muscoli e attrezzatura nei dettagli |
 | M9 · T-919 | [#54](https://github.com/elkouaitianas/training/issues/54) | DONE | claude-dev-919-a | T-913 | DOM · Ripetizioni delle varianti a parità di durata |
 | M9 · T-920 | [#58](https://github.com/elkouaitianas/training/issues/58) | DONE | claude-dev-920-a | T-802 | UI · Il numero delle ripetizioni scende |
-| M9 · T-921 | [#60](https://github.com/elkouaitianas/training/issues/60) | IN_PROGRESS | claude-dev-921-a | T-920 | DOM · Sentire il ritmo delle ripetizioni |
+| M9 · T-921 | [#60](https://github.com/elkouaitianas/training/issues/60) | IN_REVIEW | claude-dev-921-a | T-920 | DOM · Sentire il ritmo delle ripetizioni |
 
 ## Consegne
 
@@ -122,7 +122,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-918 | claude-pm | claude-pm | claude-review-918-a | 1 | 0 | claude-pm | claude-pm | — | 2026-12-22 16:11 |
 | T-919 | claude-dev-919-a | claude-dev-919-a | claude-review-919-a | 1 | 0 | claude-dev-919-a | claude-pm | — | 2026-12-22 20:57 |
 | T-920 | claude-dev-920-a | claude-dev-920-a | claude-review-920-a | 1 | 0 | claude-dev-920-a | claude-pm | — | 2026-12-23 00:07 |
-| T-921 | claude-dev-921-a | claude-dev-921-a | claude-review-921-a | 2 | 2 | — | — | — | 2026-12-23 01:21 |
+| T-921 | claude-dev-921-a | claude-dev-921-a | — | 2 | 2 | — | — | — | 2026-12-23 01:23 |
 
 ## Passaggi di consegne
 
@@ -177,7 +177,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-918 | claude/t-918 | — | — |
 | T-919 | claude/t-919 | Bloccato&#58; serve ammettere PreStart/params.test.ts (2 test della regola vecchia). Correzione in docs/reports/T-919.md | — |
 | T-920 | claude/t-920 | Branch di sviluppo unito; controlli statici, unitari e mutazioni verdi; in corso suite E2E completa | — |
-| T-921 | claude/t-921 | Correzione giro 1 pubblicata. Suite E2E completa in corso. | Ritmo muto se il contesto audio si sospende due volte di seguito |
+| T-921 | claude/t-921 | Correzione giro 1 pubblicata. Suite E2E completa in corso. | — |
 
 ## Attività per agente
 
@@ -253,7 +253,6 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | claude-review-918-a | 0 | 0 | 1 | 0 | 0 |
 | claude-review-919-a | 0 | 0 | 1 | 0 | 0 |
 | claude-review-920-a | 0 | 0 | 1 | 0 | 0 |
-| claude-review-921-a | 0 | 0 | 1 | 0 | 0 |
 | codex-content-701-a | 0 | 1 | 0 | 1 | 0 |
 | codex-dev-401-a | 0 | 1 | 0 | 1 | 0 |
 | codex-dev-909-a | 0 | 1 | 0 | 1 | 0 |
