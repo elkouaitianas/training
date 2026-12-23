@@ -4171,14 +4171,14 @@
     "deps": [
       "T-922"
     ],
-    "status": "APPROVED",
+    "status": "DONE",
     "owner": "claude-dev-923-a",
     "developer": "claude-dev-923-a",
     "reviewer": "claude-review-923-a",
     "completedBy": "claude-dev-923-a",
-    "integratedBy": null,
+    "integratedBy": "claude-pm",
     "rounds": 1,
-    "updatedAt": "2026-12-23T08:37:52.926Z",
+    "updatedAt": "2026-12-23T08:38:00.268Z",
     "issue": 64,
     "branch": "claude/t-923",
     "commit": "7af6e03fd9ce0307680d91b1ff03de361a9a03e4",
@@ -4227,6 +4227,14 @@
         "to": "APPROVED",
         "commit": "7af6e03fd9ce0307680d91b1ff03de361a9a03e4",
         "review": "docs/reviews/T-923-r1.md"
+      },
+      {
+        "at": "2026-12-23T08:38:00.268Z",
+        "agent": "claude-pm",
+        "command": "done",
+        "from": "APPROVED",
+        "to": "DONE",
+        "commit": "7af6e03fd9ce0307680d91b1ff03de361a9a03e4"
       }
     ]
   }
