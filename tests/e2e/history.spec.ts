@@ -33,6 +33,26 @@ test('REQ-HIST-01: un allenamento terminato è nello storico, anche dopo il rica
   await expect(entry).toHaveText(text!);
 });
 
+test('REQ-HIST-01: ricaricata a metà allenamento, la voce ha la durata reale ed è interrotta', async ({
+  page,
+}) => {
+  await page.clock.install({ time: new Date('2026-03-01T09:00:00Z') });
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Tutti gli allenamenti' }).click();
+  await page.locator('.all-row', { hasText: 'Corpo intero rapido' }).click();
+  await page.getByRole('button', { name: 'Inizia' }).click();
+  await expect(page.locator('main.run')).toBeVisible();
+  await page.clock.runFor(23_000);
+  await page.reload();
+
+  await page.getByRole('button', { name: 'Storico' }).click();
+  const entry = page.getByRole('listitem');
+  await expect(entry).toHaveCount(1);
+  await expect(entry).toContainText('Interrotto');
+  // 23 s di allenamento, scarto massimo 5 s.
+  await expect(entry.locator('.history-time')).toHaveText(/^00:(1[89]|2[0-3])$/);
+});
+
 test('REQ-HIST-01 / REQ-UI-02 / REQ-NFR-05: 200 voci lunghe, senza tagli, Indietro resta', async ({
   page,
 }) => {

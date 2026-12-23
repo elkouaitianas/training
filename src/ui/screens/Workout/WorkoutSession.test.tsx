@@ -95,6 +95,13 @@ function fakeHistory() {
 
 const flush = () => act(async () => {});
 
+/** Valori scritti con `finish`, in ordine. */
+const writes = (history: ReturnType<typeof fakeHistory>) =>
+  history.finish.mock.calls.map(([id, result]) => {
+    expect(id).toBe(7);
+    return result;
+  });
+
 async function mount({ history = fakeHistory(), autoStart = true, strict = false } = {}) {
   const feedback: Feedback = {
     unlock: vi.fn(() => Promise.resolve()),
@@ -193,10 +200,11 @@ describe('WorkoutSession: pausa (REQ-RUN-09)', () => {
   it.each(phases)('REQ-RUN-09: %s, Termina e Annulla non cambiano lo stato', async (phase) => {
     const { history } = await pauseIn(phase);
     const before = text('.pause-meta');
+    const written = writes(history).length;
     await press('Termina allenamento');
     await press('Annulla');
     expect(text('.pause-meta')).toBe(before);
-    expect(history.finish).not.toHaveBeenCalled();
+    expect(history.finish).toHaveBeenCalledTimes(written);
     await press('Riprendi');
     expect(count()).toBe(remaining(PHASES[phase].duration - 2000));
   });
@@ -210,13 +218,14 @@ describe('WorkoutSession: pausa (REQ-RUN-09)', () => {
     'REQ-RUN-09 / REQ-HIST-01 / REQ-RUN-15: %s, "Sì, termina" chiude e salva il riepilogo',
     async (phase, completed, shown) => {
       const { history } = await pauseIn(phase);
+      const written = writes(history).length;
       await press('Termina allenamento');
       await press('Sì, termina');
       expect(text('h1')).toBe('Allenamento interrotto');
       expect(results()).toBe(shown);
       const [, exercises, rounds] = shown.split(' ');
-      expect(history.finish).toHaveBeenCalledTimes(1);
-      expect(history.finish).toHaveBeenCalledWith(7, {
+      expect(history.finish).toHaveBeenCalledTimes(written + 1);
+      expect(history.finish).toHaveBeenLastCalledWith(7, {
         durationMs: PHASES[phase].at + 2000,
         completed,
         exercisesCompleted: Number(exercises),
@@ -235,7 +244,7 @@ describe('WorkoutSession: avvio, fine e storico', () => {
     await press('Pausa');
     await press('Riprendi');
     expect(history.add.mock.calls).toEqual([[newEntry]]);
-    expect(history.finish).not.toHaveBeenCalled();
+    expect(writes(history).map((r) => r.completed)).not.toContain(true);
   });
 
   it('REQ-HIST-01: senza autoStart non parte e non scrive', async () => {
@@ -251,7 +260,7 @@ describe('WorkoutSession: avvio, fine e storico', () => {
     expect(count()).toBe('19');
     await advance(200_000);
     expect(history.add).toHaveBeenCalledTimes(1);
-    expect(history.finish).toHaveBeenCalledTimes(1);
+    expect(writes(history).filter((r) => r.completed)).toHaveLength(1);
   });
 
   it('REQ-RUN-15 / REQ-HIST-01: a fine naturale salva gli stessi valori mostrati', async () => {
@@ -262,8 +271,8 @@ describe('WorkoutSession: avvio, fine e storico', () => {
     await flush();
     expect(text('h1')).toBe('Allenamento completato');
     expect(results()).toBe('01:13 2 2');
-    expect(history.finish.mock.calls).toEqual([
-      [7, { durationMs: 73_000, completed: true, exercisesCompleted: 2, roundsCompleted: 2 }],
+    expect(writes(history)).toEqual([
+      { durationMs: 73_000, completed: true, exercisesCompleted: 2, roundsCompleted: 2 },
     ]);
     expect(onExit).not.toHaveBeenCalled();
     await press('Fine');
@@ -276,9 +285,13 @@ describe('WorkoutSession: avvio, fine e storico', () => {
     await press('Salta esercizio');
     await advance(200_000);
     expect(results()).toBe('00:54 1 2');
-    expect(history.finish.mock.calls).toEqual([
-      [7, { durationMs: 54_000, completed: true, exercisesCompleted: 1, roundsCompleted: 2 }],
-    ]);
+    expect(writes(history).filter((r) => r.completed)).toHaveLength(1);
+    expect(writes(history).at(-1)).toEqual({
+      durationMs: 54_000,
+      completed: true,
+      exercisesCompleted: 1,
+      roundsCompleted: 2,
+    });
   });
 
   it('REQ-RUN-15 / REQ-HIST-01 / D-061: Salta poi Termina non conta l’esercizio saltato', async () => {
@@ -291,9 +304,12 @@ describe('WorkoutSession: avvio, fine e storico', () => {
     await press('Sì, termina');
     expect(text('h1')).toBe('Allenamento interrotto');
     expect(results()).toBe('00:36 0 1');
-    expect(history.finish.mock.calls).toEqual([
-      [7, { durationMs: 36_000, completed: false, exercisesCompleted: 0, roundsCompleted: 1 }],
-    ]);
+    expect(writes(history).at(-1)).toEqual({
+      durationMs: 36_000,
+      completed: false,
+      exercisesCompleted: 0,
+      roundsCompleted: 1,
+    });
   });
 
   it('REQ-RUN-03: in un esercizio a ripetizioni il tocco chiude l’esercizio', async () => {
@@ -361,7 +377,9 @@ describe('WorkoutSession: avvio, fine e storico', () => {
       await mount({ history });
       await advance(200_000);
       expect(text('h1')).toBe('Allenamento completato');
-      expect(history.finish).toHaveBeenCalledTimes(add ? 0 : 1);
+      // Dopo un salvataggio fallito seguono gli altri; senza voce non si scrive nulla.
+      expect(writes(history).filter((r) => r.completed)).toHaveLength(add ? 0 : 1);
+      if (add) expect(history.finish).not.toHaveBeenCalled();
     },
   );
 
@@ -408,7 +426,112 @@ describe('WorkoutSession: avvio, fine e storico', () => {
   });
 });
 
+describe('WorkoutSession: salvataggi parziali (REQ-HIST-01)', () => {
+  const partial = (durationMs: number, exercisesCompleted = 0, roundsCompleted = 0) => ({
+    durationMs,
+    completed: false,
+    exercisesCompleted,
+    roundsCompleted,
+  });
+
+  it('REQ-HIST-01: molti fotogrammi nello stesso passo, una scrittura ogni 5 s', async () => {
+    const { history } = await mount();
+    await advance(3000); // cambio di passo: inizia l'esercizio
+    expect(writes(history)).toEqual([partial(3000)]);
+    for (let i = 0; i < 19; i++) await advance(100); // 4,9 s
+    await advance(99); // 4,999 s
+    expect(writes(history)).toEqual([partial(3000)]);
+    await advance(1); // 5 s
+    expect(writes(history)).toEqual([partial(3000), partial(5000)]);
+    for (let i = 0; i < 100; i++) await advance(100); // fino a 15 s
+    expect(writes(history)).toEqual([3000, 5000, 10_000, 15_000].map((ms) => partial(ms)));
+  });
+
+  it('REQ-HIST-01: all’avvio non riscrive la voce appena creata', async () => {
+    const { history } = await mount();
+    await advance(100);
+    await advance(2800);
+    expect(history.add).toHaveBeenCalledTimes(1);
+    expect(history.finish).not.toHaveBeenCalled();
+  });
+
+  it('REQ-HIST-01: salva a ogni cambio di passo, con i valori del riepilogo', async () => {
+    const { history } = await mount();
+    await advance(3000);
+    await advance(20_000); // fine del primo esercizio
+    expect(writes(history).at(-1)).toEqual(partial(23_000, 1, 1));
+    expect(writes(history)).toHaveLength(2);
+  });
+
+  it.each([
+    ['Pausa', () => press('Pausa')],
+    ['background', () => act(async () => fake.visibility!(true))],
+  ])('REQ-HIST-01: salva a ogni pausa (%s); in pausa il tempo non scrive', async (_, pause) => {
+    const { history } = await mount();
+    await advance(3000);
+    await advance(1200);
+    fake.now += 500; // il tempo passato prima della pausa, senza fotogrammi
+    await pause();
+    expect(writes(history)).toEqual([partial(3000), partial(4700)]);
+    fake.now += 60_000;
+    await press('Ricomincia esercizio');
+    expect(writes(history)).toHaveLength(2);
+    await press('Salta esercizio'); // cambio di passo in pausa
+    expect(writes(history).at(-1)).toEqual(partial(4700, 0, 1));
+    expect(writes(history)).toHaveLength(3);
+  });
+
+  it('REQ-HIST-01: il salvataggio finale è l’ultimo, anche se un parziale è lento', async () => {
+    const history = fakeHistory();
+    let release = () => {};
+    history.finish.mockImplementationOnce(
+      () => new Promise<void>((resolve) => (release = resolve)),
+    );
+    await mount({ history });
+    await advance(3000);
+    await advance(200_000);
+    expect(text('h1')).toBe('Allenamento completato');
+    // Finché il parziale non è scritto, il finale aspetta: non può essere sovrascritto.
+    expect(writes(history)).toEqual([partial(3000)]);
+    release();
+    await flush();
+    expect(writes(history).map((r) => r.completed)).toEqual([false, true]);
+    expect(writes(history).at(-1)!.durationMs).toBe(73_000);
+  });
+
+  it.each([
+    ['rifiuta', () => Promise.reject(new Error('quota'))],
+    [
+      'lancia',
+      (): Promise<void> => {
+        throw new Error('chiuso');
+      },
+    ],
+  ])('REQ-HIST-01: se una scrittura %s, le seguenti avvengono', async (_, fail) => {
+    const history = fakeHistory();
+    history.finish.mockImplementationOnce(fail);
+    await mount({ history });
+    await advance(3000);
+    await advance(2000);
+    expect(count()).toBe('18');
+    expect(writes(history)).toEqual([partial(3000), partial(5000)]);
+  });
+});
+
 describe('WorkoutSession con lo storico vero (REQ-HIST-01)', () => {
+  it('REQ-HIST-01: smontata a metà, resta una voce interrotta con la durata raggiunta', async () => {
+    const db = openDatabase('session-closed');
+    const repo = createHistoryRepo(db);
+    const { unmount } = await mount({ history: repo as ReturnType<typeof fakeHistory> });
+    await advance(3000);
+    await advance(9000);
+    unmount();
+    await vi.waitFor(async () =>
+      expect(await repo.list()).toEqual([{ ...newEntry, id: 1, durationMs: 12_000 }]),
+    );
+    await db.delete();
+  });
+
   it('REQ-HIST-01: finish con valori invariati non dà errore (T-601-r1 nota 1)', async () => {
     const db = openDatabase('session-unchanged');
     const repo = createHistoryRepo(db);

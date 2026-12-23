@@ -8,6 +8,7 @@ import {
   type HistoryEntry,
   type HistoryRepo,
 } from '../../../storage';
+import { SummaryScreen } from '../Summary';
 import { HistoryScreen } from './HistoryScreen';
 
 const workout = CATALOG.workouts[0]!;
@@ -90,16 +91,36 @@ describe('HistoryScreen', () => {
 
   it.each([
     [11_499.9, '00:11'],
-    [11_500, '00:12'],
+    [11_500, '00:11'],
+    [12_200, '00:12'],
+    [12_700, '00:12'],
+    [59_999.4, '00:59'],
     [59_999.6, '01:00'],
+    [309_999.999_9, '05:10'],
     [4_503_000, '75:03'],
     [7_500_000, '125:00'],
-  ])('REQ-HIST-01: la durata %s ms è arrotondata al secondo', async (durationMs, text) => {
+  ])('REQ-HIST-01: di %s ms mostra solo i secondi compiuti', async (durationMs, text) => {
     await show([entry({ durationMs })]);
     expect(rows()[0]).toHaveTextContent(text);
     // Con una sola voce non c'è il messaggio di storico vuoto.
     expect(screen.queryByText(/Nessun allenamento/)).toBeNull();
   });
+
+  it.each([12_200, 12_700, 309_999.999_9, 59_999.4])(
+    'REQ-RUN-15 / REQ-HIST-01: %s ms, riepilogo e storico mostrano la stessa durata',
+    async (durationMs) => {
+      await show([entry({ durationMs })]);
+      const stored = document.querySelector('.history-time')!.textContent;
+      cleanup();
+      render(
+        <SummaryScreen
+          summary={{ durationMs, exercisesCompleted: 0, roundsCompleted: 0, completed: false }}
+          onExit={vi.fn()}
+        />,
+      );
+      expect(document.querySelector('.summary-row dd')!.textContent).toBe(stored);
+    },
+  );
 
   it('REQ-HIST-01: usa il nome salvato anche fuori catalogo; senza nome, un testo neutro', async () => {
     await show([

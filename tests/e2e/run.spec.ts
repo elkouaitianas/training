@@ -162,7 +162,7 @@ test('REQ-RUN-03, REQ-RUN-04, REQ-RUN-05, REQ-RUN-06, REQ-RUN-07, REQ-RUN-15, RE
   });
   expect(entry.durationMs).toBeCloseTo(89_000, -1);
   // I valori a schermo sono quelli salvati (REQ-RUN-15).
-  const seconds = Math.floor((entry.durationMs as number) / 1000);
+  const seconds = Math.floor(Math.round(entry.durationMs as number) / 1000);
   const mm = String(Math.floor(seconds / 60)).padStart(2, '0');
   const ss = String(seconds % 60).padStart(2, '0');
   await expect(page.locator('.summary-row')).toHaveText([
