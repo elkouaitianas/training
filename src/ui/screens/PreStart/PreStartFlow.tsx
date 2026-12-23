@@ -1,5 +1,6 @@
 import { useState, type RefObject } from 'react';
 import { flushSync } from 'react-dom';
+import type { Tip } from '../../../content';
 import type { Catalog, Exercise, Level, Workout } from '../../../domain/model/types';
 import type { Feedback } from '../../../feedback';
 import type { HistoryRepo } from '../../../storage';
@@ -40,6 +41,9 @@ export interface PreStartFlowProps {
    * che deve avvenire dentro il tocco (`flushSync`).
    */
   direct?: boolean;
+  /** Per la sessione: il consiglio di questa partenza e l'avviso che è partita. */
+  tip?: Tip | null;
+  onStarted?: () => void;
 }
 
 /**
@@ -56,6 +60,8 @@ export function PreStartFlow({
   onStart,
   backRef,
   direct = false,
+  tip,
+  onStarted,
 }: PreStartFlowProps) {
   const [edits, setEdits] = useState(NO_EDITS);
   const [notice, setNotice] = useState('');
@@ -74,6 +80,8 @@ export function PreStartFlow({
         onExit={onExit}
         autoStart
         backRef={backRef}
+        tip={tip}
+        onStarted={onStarted}
       />
     );
   }

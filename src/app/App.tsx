@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { CATALOG, personalWorkouts, withTiming, workoutsAt } from '../content';
+import { CATALOG, personalWorkouts, tipFor, withTiming, workoutsAt } from '../content';
 import { choose } from '../domain/levels';
 import type { Catalog } from '../domain/model';
 import { createFeedback, DEFAULT_FEEDBACK_SETTINGS, type Feedback } from '../feedback';
@@ -47,6 +47,9 @@ export function App({
   const [settingsRepo] = useState(() => createSettingsRepo(db));
   // `null` finché le impostazioni salvate non sono lette, per al massimo `READ_TIMEOUT_MS`.
   const [settings, setSettings] = useState<Settings | null>(null);
+  // Vero: le impostazioni mostrate vengono dal salvato. Prima non si mostra la cartolina: chi ha
+  // spento i consigli non deve vederla (REQ-TIP-03).
+  const [loaded, setLoaded] = useState(false);
   // I segnali leggono le scelte a ogni evento: copia fuori dallo stato di React.
   const [live] = useState(() => {
     let current = DEFAULT_FEEDBACK_SETTINGS;
@@ -75,6 +78,7 @@ export function App({
         if (state.touched || state.inSession) return;
         state.shown = true;
         setSettings(read);
+        setLoaded(true);
       },
       () => {
         clearTimeout(timer);
@@ -110,11 +114,24 @@ export function App({
       })
       .catch(() => {});
   };
+  // Il conto si legge dal salvato: le impostazioni in memoria possono essere quelle iniziali.
+  // Non è una scelta dell'utente: non segna `touched`.
+  const countTipStart = () => {
+    setSettings((now) => now && { ...now, tipStarts: now.tipStarts + 1 });
+    // Un errore non ferma l'allenamento.
+    void settingsRepo
+      .get()
+      .then(async ({ tips, tipStarts }) => {
+        if (tips) await settingsRepo.update({ tipStarts: tipStarts + 1 });
+      })
+      .catch(() => {});
+  };
   const importData = async (json: string) => {
     const result = await importBackup(db, json);
     if (result.ok) {
       saved.current.touched = saved.current.shown = true;
       setSettings(await settingsRepo.get());
+      setLoaded(true);
     }
     return result;
   };
@@ -187,6 +204,8 @@ export function App({
           }}
           history={historyRepo}
           feedback={signals}
+          tip={loaded && settings.tips ? tipFor(settings.tipStarts, settings) : null}
+          onStarted={() => settings.tips && countTipStart()}
           onStart={() => go({ screen: 'session', workout: route.workout })}
           onExit={back}
           backRef={sessionBack}
