@@ -230,3 +230,59 @@ for (const theme of ['light', 'dark'] as const) {
     }
   });
 }
+
+test('REQ-AUD-06 / REQ-SET-01 / REQ-DATA-02: il ritmo resta dopo il ricaricamento ed è nel backup', async ({
+  page,
+}) => {
+  await page.goto('./');
+  await open(page);
+  // Chi aggiorna l’app parte da Onda.
+  await expect(button(page, 'Onda')).toHaveAttribute('aria-pressed', 'true');
+  await button(page, 'Conta').click();
+  await expect
+    .poll(async () => JSON.stringify((await stored(page))[0]))
+    .toContain('{"key":"rhythm","value":"count"}');
+  await page.reload();
+  await open(page);
+  await expect(button(page, 'Conta')).toHaveAttribute('aria-pressed', 'true');
+
+  const backup = await exportFile(page);
+  expect(JSON.parse(backup).settings.rhythm).toBe('count');
+  const old = JSON.parse(backup);
+  delete old.settings.rhythm;
+  await importFile(page, JSON.stringify(old));
+  await expect(page.getByText('Backup importato.')).toBeVisible();
+  await expect(button(page, 'Onda')).toHaveAttribute('aria-pressed', 'true');
+  await importFile(page, backup);
+  await expect(button(page, 'Conta')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('REQ-AUD-06 / REQ-SET-01: ritmi da tastiera, con nome e spiegazione, senza tagli a 320x568', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('./');
+  await open(page);
+  const group = page.getByRole('group', { name: 'Ritmo delle ripetizioni' });
+  await expect(group.getByRole('button')).toHaveCount(5);
+  await group.getByRole('button', { name: 'Respiro' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(group.getByRole('button', { name: 'Respiro' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(group.getByRole('button', { name: 'Respiro' })).toHaveAccessibleDescription(
+    /Inspiri/,
+  );
+  for (const part of await group.locator('button, p').all()) {
+    const box = await part.evaluate((el) => ({
+      cut: el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight,
+      right: el.getBoundingClientRect().right,
+      height: el.getBoundingClientRect().height,
+      button: el.tagName === 'BUTTON',
+    }));
+    expect(box.cut).toBe(false);
+    expect(box.right).toBeLessThanOrEqual(320);
+    if (box.button) expect(box.height).toBeGreaterThanOrEqual(48);
+  }
+});

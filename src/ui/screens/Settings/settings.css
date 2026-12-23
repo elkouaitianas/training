@@ -93,15 +93,11 @@
   margin-top: 6px;
 }
 
-/* Una scelta per riga, con la sua spiegazione. */
+/* Una scelta per riga: il nome e sotto la sua spiegazione, a tutta larghezza. */
 .set-rhythm {
-  display: grid;
-  grid-template-columns: 8.5em 1fr;
-  align-items: center;
-  gap: 12px;
-  margin-top: 10px;
+  margin-top: 14px;
 }
 
 .set-rhythm p {
-  margin: 0;
+  margin: 4px 0 0;
 }
