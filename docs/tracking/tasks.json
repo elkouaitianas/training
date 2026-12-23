@@ -4246,21 +4246,21 @@
     "deps": [
       "T-923"
     ],
-    "status": "IN_REVIEW",
+    "status": "IN_PROGRESS",
     "owner": "claude-dev-t924",
     "developer": "claude-dev-t924",
-    "reviewer": null,
+    "reviewer": "claude-review-924-a",
     "completedBy": null,
     "integratedBy": null,
-    "rounds": 0,
-    "updatedAt": "2026-12-23T12:36:45.558Z",
+    "rounds": 1,
+    "updatedAt": "2026-12-23T12:50:45.526Z",
     "issue": 66,
     "branch": "claude/t-924",
     "commit": "a6924c603e5d80eeec91c697cf203229202b13d6",
     "pr": null,
     "checkpoint": "Layout verificato alle 4 dimensioni. In corso suite completa e mutazioni.",
-    "reason": null,
-    "review": null,
+    "reason": "Fuoco su BODY con movimento ridotto",
+    "review": "docs/reviews/T-924-r1.md",
     "history": [
       {
         "at": "2026-12-23T12:01:23.538Z",
@@ -4300,7 +4300,18 @@
         "from": "IN_PROGRESS",
         "to": "IN_REVIEW",
         "commit": "a6924c603e5d80eeec91c697cf203229202b13d6"
+      },
+      {
+        "at": "2026-12-23T12:50:45.526Z",
+        "agent": "claude-review-924-a",
+        "command": "reject",
+        "from": "IN_REVIEW",
+        "reason": "Fuoco su BODY con movimento ridotto",
+        "to": "IN_PROGRESS",
+        "commit": "a6924c603e5d80eeec91c697cf203229202b13d6",
+        "review": "docs/reviews/T-924-r1.md"
       }
-    ]
+    ],
+    "rejections": 1
   }
 ]
