@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-23 08:24 UTC · **51/56 integrati** · 3 disponibili · 0 inattivi
+Aggiornamento del 2026-12-23 08:37 UTC · **51/56 integrati** · 3 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -69,7 +69,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M9 · T-920 | [#58](https://github.com/elkouaitianas/training/issues/58) | DONE | claude-dev-920-a | T-802 | UI · Il numero delle ripetizioni scende |
 | M9 · T-921 | [#60](https://github.com/elkouaitianas/training/issues/60) | DONE | claude-dev-921-a | T-920 | DOM · Sentire il ritmo delle ripetizioni |
 | M9 · T-922 | [#62](https://github.com/elkouaitianas/training/issues/62) | DONE | claude-dev-922-a | T-921 | DEV-UI · Durata giusta nello storico |
-| M9 · T-923 | [#64](https://github.com/elkouaitianas/training/issues/64) | IN_REVIEW | claude-dev-923-a | T-922 | DEV-CORE · Via i suoni del ritmo, resta la voce |
+| M9 · T-923 | [#64](https://github.com/elkouaitianas/training/issues/64) | APPROVED | claude-dev-923-a | T-922 | DEV-CORE · Via i suoni del ritmo, resta la voce |
 
 ## Consegne
 
@@ -126,7 +126,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-920 | claude-dev-920-a | claude-dev-920-a | claude-review-920-a | 1 | 0 | claude-dev-920-a | claude-pm | — | 2026-12-23 00:07 |
 | T-921 | claude-dev-921-a | claude-dev-921-a | claude-review-921-a | 3 | 2 | claude-dev-921-a | claude-pm | — | 2026-12-23 01:35 |
 | T-922 | claude-dev-922-a | claude-dev-922-a | claude-review-922-a | 1 | 0 | claude-dev-922-a | claude-pm | — | 2026-12-23 02:50 |
-| T-923 | claude-dev-923-a | claude-dev-923-a | — | — | 0 | — | — | — | 2026-12-23 08:24 |
+| T-923 | claude-dev-923-a | claude-dev-923-a | claude-review-923-a | 1 | 0 | claude-dev-923-a | — | — | 2026-12-23 08:37 |
 
 ## Passaggi di consegne
 
@@ -225,7 +225,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | claude-dev-920-a | 0 | 1 | 0 | 1 | 0 |
 | claude-dev-921-a | 0 | 1 | 0 | 1 | 0 |
 | claude-dev-922-a | 0 | 1 | 0 | 1 | 0 |
-| claude-dev-923-a | 1 | 1 | 0 | 0 | 0 |
+| claude-dev-923-a | 1 | 1 | 0 | 1 | 0 |
 | claude-pm | 0 | 1 | 1 | 1 | 41 |
 | claude-review-104-b | 0 | 0 | 1 | 0 | 0 |
 | claude-review-202-a | 0 | 0 | 1 | 0 | 0 |
@@ -263,6 +263,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | claude-review-920-a | 0 | 0 | 1 | 0 | 0 |
 | claude-review-921-a | 0 | 0 | 1 | 0 | 0 |
 | claude-review-922-a | 0 | 0 | 1 | 0 | 0 |
+| claude-review-923-a | 0 | 0 | 1 | 0 | 0 |
 | codex-content-701-a | 0 | 1 | 0 | 1 | 0 |
 | codex-dev-401-a | 0 | 1 | 0 | 1 | 0 |
 | codex-dev-909-a | 0 | 1 | 0 | 1 | 0 |
