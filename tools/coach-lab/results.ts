@@ -1,11 +1,11 @@
 // Serie salvate sul telefono, soglie tarate ed esito. Solo numeri e testo: nessuna immagine.
-import type { Stats } from './count';
-import { EXERCISES, type Thresholds } from './pose';
+import type { Reasons, Stats } from './count';
+import { EXERCISES, format, type Thresholds, type View } from './pose';
 
 export interface Series extends Stats {
   at: string;
   exercise: string;
-  view: 'lato' | 'diagonale';
+  view: View;
   model: 'full' | 'lite';
   delegate: 'CPU' | 'GPU';
   source: 'camera' | 'video';
@@ -13,13 +13,22 @@ export interface Series extends Stats {
   counted: number;
   real: number;
   restarts: number;
+  /** Assente nelle serie salvate prima di T-926. */
+  reasons?: Reasons;
 }
 
-export const VIEW_NAMES = { lato: 'di lato', diagonale: 'in diagonale' } as const;
+export const VIEW_NAMES = { lato: 'di lato', diagonale: 'in diagonale', fronte: 'di fronte' };
 
 type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 const SERIES = 'coach-lab.serie';
 const THRESHOLDS = 'coach-lab.soglie';
+const DELEGATE = 'coach-lab.calcolo';
+
+/** La scelta del calcolo: GPU finché l'utente non sceglie la CPU. */
+export const loadDelegate = (store: Store): Series['delegate'] =>
+  store.getItem(DELEGATE) === 'CPU' ? 'CPU' : 'GPU';
+export const saveDelegate = (store: Store, value: Series['delegate']): void =>
+  store.setItem(DELEGATE, value);
 
 function read(store: Store, key: string): unknown {
   try {
@@ -65,7 +74,7 @@ export interface Total {
  */
 export function totals(list: readonly Series[]): Total[] {
   return EXERCISES.flatMap((exercise) =>
-    (['lato', 'diagonale'] as const).flatMap((view) => {
+    (Object.keys(VIEW_NAMES) as View[]).flatMap((view) => {
       const group = list.filter(
         (s) => s.source === 'camera' && s.exercise === exercise.id && s.view === view,
       );
@@ -104,6 +113,21 @@ export function describe(s: Series): string {
   );
 }
 
+/** Perché i fotogrammi non si sono usati, su una riga. Solo numeri e nomi di parti. */
+export function describeReasons(s: Series): string {
+  const r = s.reasons;
+  if (!r) return '';
+  const show = (value: number) => format(value, s.view === 'fronte');
+  const thresholds = s.exercise === 'plank' ? [r.hi] : [r.lo, r.hi];
+  return [
+    `Fotogrammi: usati ${r.used}%, nessuna persona ${r.none}%`,
+    `punti non visibili ${r.hidden}%${r.part ? ` (${r.part})` : ''}`,
+    `scheletro ${r.implausible}%, postura ${r.posture}%`,
+    r.min === undefined ? 'segnale assente' : `segnale ${show(r.min)} – ${show(r.max!)}`,
+    `soglie ${thresholds.map(show).join(' e ')}.`,
+  ].join('; ');
+}
+
 export function toText(list: readonly Series[]): string {
   return [
     'Coach, risultati',
@@ -111,6 +135,9 @@ export function toText(list: readonly Series[]): string {
       (t) => `${t.label}: ${t.series} serie, errori ${t.errors} su ${t.real}, ${t.outcome}`,
     ),
     '',
-    ...list.map((s, i) => `${i + 1}. ${s.at.slice(0, 16).replace('T', ' ')} ${describe(s)}`),
+    ...list.flatMap((s, i) => [
+      `${i + 1}. ${s.at.slice(0, 16).replace('T', ' ')} ${describe(s)}`,
+      ...(s.reasons ? [`   ${describeReasons(s)}`] : []),
+    ]),
   ].join('\n');
 }

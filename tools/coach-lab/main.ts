@@ -3,12 +3,14 @@ import '../../src/ui/theme/tokens.css';
 import '../../src/ui/theme/level.css';
 import './style.css';
 import { h } from './dom';
-import { EXERCISES, exerciseById, type Exercise } from './pose';
+import { EXERCISES, exerciseFor, format, type Exercise, type View } from './pose';
 import {
   clearSeries,
   describe,
+  loadDelegate,
   loadSeries,
   loadThresholds,
+  saveDelegate,
   saveSeries,
   saveThresholds,
   toText,
@@ -22,11 +24,14 @@ const root = document.getElementById('app')!;
 
 const choice = {
   exercise: 'squat' as Exercise['id'],
-  view: 'lato' as Series['view'],
+  view: 'lato' as View,
   model: 'full' as Series['model'],
-  delegate: 'CPU' as Series['delegate'],
+  delegate: loadDelegate(localStorage),
 };
-const key = () => `${choice.exercise}.${choice.view}`;
+/** La vista scelta: "di fronte" vale solo per le flessioni. */
+const view = (): View =>
+  choice.view === 'fronte' && choice.exercise !== 'flessioni' ? 'lato' : choice.view;
+const key = () => `${choice.exercise}.${view()}`;
 
 /** Gruppo di pulsanti a scelta singola. */
 function options<T extends string>(
@@ -61,7 +66,7 @@ function options<T extends string>(
 }
 
 function setup(): void {
-  const exercise = exerciseById(choice.exercise);
+  const exercise = exerciseFor(choice.exercise, view());
   const plank = exercise.id === 'plank';
   const saved = loadThresholds(localStorage, key());
   const file = h('input', {
@@ -92,8 +97,9 @@ function setup(): void {
         [
           ['lato', 'Di lato'],
           ['diagonale', 'In diagonale'],
+          ...(exercise.id === 'flessioni' ? [['fronte', 'Di fronte'] as const] : []),
         ],
-        choice.view,
+        view(),
         (v) => (choice.view = v),
       ),
       h('p', { className: 'hint' }, exercise.hint),
@@ -106,7 +112,9 @@ function setup(): void {
             h(
               'p',
               { className: 'hint' },
-              saved ? `Soglie tarate: ${saved.lo}° e ${saved.hi}°.` : 'Soglie iniziali.',
+              saved
+                ? `Soglie tarate: ${format(saved.lo, exercise.front)} e ${format(saved.hi, exercise.front)}.`
+                : 'Soglie iniziali.',
             ),
             h('button', { onclick: () => start(null, true) }, 'Taratura (5 ripetizioni)'),
           ]),
@@ -140,7 +148,10 @@ function setup(): void {
           ['GPU', 'GPU'],
         ],
         choice.delegate,
-        (v) => (choice.delegate = v),
+        (v) => {
+          choice.delegate = v;
+          saveDelegate(localStorage, v);
+        },
       ),
       h('button', { onclick: results }, 'Risultati'),
     ),
@@ -148,9 +159,10 @@ function setup(): void {
 }
 
 function start(file: File | null, calibration: boolean): void {
-  const exercise = exerciseById(choice.exercise);
+  const exercise = exerciseFor(choice.exercise, view());
   const config: Config = {
     exercise,
+    view: view(),
     thresholds: loadThresholds(localStorage, key()) ?? exercise.thresholds,
     model: choice.model,
     delegate: choice.delegate,
@@ -159,13 +171,13 @@ function start(file: File | null, calibration: boolean): void {
   };
   const done = (outcome: Outcome | null) => {
     if (!outcome) setup();
-    else if (calibration) calibrated(outcome);
+    else if (calibration) calibrated(exercise, outcome);
     else finished(exercise, config, outcome);
   };
   runSession(root, config, done, () => start(file, calibration));
 }
 
-function calibrated(outcome: Outcome): void {
+function calibrated(exercise: Exercise, outcome: Outcome): void {
   const { thresholds } = outcome;
   if (thresholds) saveThresholds(localStorage, key(), thresholds);
   root.replaceChildren(
@@ -177,7 +189,7 @@ function calibrated(outcome: Outcome): void {
         'p',
         { role: 'status' },
         thresholds
-          ? `Soglie salvate: ${thresholds.lo}° e ${thresholds.hi}°.`
+          ? `Soglie salvate: ${format(thresholds.lo, exercise.front)} e ${format(thresholds.hi, exercise.front)}.`
           : 'Non ho contato 5 ripetizioni complete. Le soglie restano quelle di prima.',
       ),
       ...(thresholds
@@ -214,7 +226,7 @@ function finished(exercise: Exercise, config: Config, outcome: Outcome): void {
         ...numbers,
         at: new Date().toISOString(),
         exercise: exercise.id,
-        view: choice.view,
+        view: config.view,
         model: config.model,
         source: config.file ? 'video' : 'camera',
         real: value,
@@ -250,7 +262,7 @@ function finished(exercise: Exercise, config: Config, outcome: Outcome): void {
     h(
       'section',
       { className: 'page' },
-      h('h1', {}, `${exercise.name}, ${VIEW_NAMES[choice.view]}`),
+      h('h1', {}, `${exercise.name}, ${VIEW_NAMES[config.view]}`),
       h('p', {}, plank ? `Contati ${outcome.counted} s.` : `Contate ${outcome.counted}.`),
       h('p', {}, plank ? 'Quanti secondi hai tenuto davvero?' : 'Quante ne hai fatte davvero?'),
       h('div', { className: 'stepper' }, step(-1, '−', 'Meno'), real, step(1, '+', 'Più')),
