@@ -9,25 +9,31 @@ import {
   createGate,
   createHold,
   createSteady,
+  createTally,
   createWatchdog,
   stats,
+  type Reasons,
   type Stats,
 } from './count';
 import { h } from './dom';
 import {
   framing,
   FRAMING_OK,
+  isPlausible,
   measure,
-  plausible,
+  mismatch,
+  position,
   type Exercise,
   type Frame,
   type Thresholds,
+  type View,
 } from './pose';
 import type { FromWorker, ToWorker } from './protocol';
 import PoseWorker from './worker.ts?worker&inline';
 
 export interface Config {
   exercise: Exercise;
+  view: View;
   thresholds: Thresholds;
   model: 'full' | 'lite';
   delegate: 'CPU' | 'GPU';
@@ -40,6 +46,7 @@ export interface Outcome extends Stats {
   counted: number;
   delegate: 'CPU' | 'GPU';
   restarts: number;
+  reasons: Reasons;
   /** Taratura riuscita: le soglie da salvare. */
   thresholds: Thresholds | null;
 }
@@ -94,10 +101,11 @@ export function runSession(
   const state = h('p', { className: 'state', role: 'status' }, 'Preparo il rilevamento…');
   const big = h('p', { className: 'big' });
   const message = h('p', { className: 'message advice' });
+  const warning = h('p', { className: 'warning', role: 'alert' });
   const notice = h('p', { className: 'notice' });
   const end = h('button', { className: 'primary', onclick: () => finish() }, 'Annulla');
   root.replaceChildren(
-    h('section', { className: 'stage' }, view, state, big, message, notice, end),
+    h('section', { className: 'stage' }, view, state, big, warning, message, notice, end),
   );
 
   let alive = true;
@@ -115,6 +123,9 @@ export function runSession(
   const gate = createGate();
   const steady = createSteady();
   const announce = createAnnouncer();
+  // Un fotogramma sbagliato non deve far parlare l'avviso.
+  const steadyWarning = createSteady(1000);
+  const tally = createTally();
   const calibration = config.calibration ? createCalibration(exercise.rest) : null;
   const watchdog = createWatchdog();
   let countdownEnd = 0;
@@ -155,6 +166,7 @@ export function runSession(
       counted: plank ? hold.seconds : counter.count,
       delegate,
       restarts,
+      reasons: tally.result(config.thresholds),
       thresholds: calibration?.thresholds ?? null,
       ...stats(start, performance.now(), times, visible),
     });
@@ -177,6 +189,7 @@ export function runSession(
     phase = 'serie';
     start = now;
     big.textContent = '0';
+    warning.textContent = '';
     message.classList.remove('advice');
     message.textContent = calibration ? 'Taratura: fai 5 ripetizioni. Finisce da sola.' : '';
     end.textContent = 'Termina';
@@ -207,7 +220,7 @@ export function runSession(
     draw(points);
     const reading = measure(points, exercise, size);
 
-    if (watchdog(now, !!points && !plausible(points, size))) {
+    if (watchdog(now, !!points && !isPlausible(points, exercise, size))) {
       restarts++;
       post({ type: 'restart' });
       notice.textContent = `Rilevamento riavviato (${restarts}).`;
@@ -219,9 +232,17 @@ export function runSession(
       phase === 'serie' ? reading.visible : phase === 'conto' ? !!points : text !== 'Non ti vedo';
     state.textContent = seen ? 'Ti vedo' : 'Non ti vedo';
     state.classList.toggle('lost', !seen);
+    if (phase !== 'serie' && exercise.id === 'flessioni') {
+      // Il primo valore vuoto resta: così un avviso deve durare prima di comparire.
+      const wrong = steadyWarning(now, mismatch(config.view, position(points, size)) || ' ');
+      const next = wrong.trim();
+      if (next && next !== warning.textContent && phase === 'conto') voice.speak(next);
+      warning.textContent = next;
+    }
     if (phase === 'inquadra') {
       message.textContent = text;
-      const spoken = announce(now, text);
+      // L'avviso si dice al posto del consiglio; non blocca la partenza.
+      const spoken = announce(now, warning.textContent || text);
       if (spoken) voice.speak(spoken);
       if (gate(now, advice === FRAMING_OK)) {
         phase = 'conto';
@@ -232,10 +253,13 @@ export function runSession(
     } else if (phase === 'serie') {
       times.push(now);
       if (reading.visible) visible++;
+      // Nel plank conta solo il corpo appoggiato.
+      const skip = reading.skip ?? (plank && !reading.supported ? 'postura' : undefined);
+      tally.push(frameTime, { ...reading, ...(skip && { skip }) });
       if (calibration) {
         if (reading.angle === null) return;
         const before = calibration.reps;
-        const over = calibration.push(frameTime, reading.angle, reading.hip);
+        const over = calibration.push(frameTime, reading.angle, reading.hip, reading.hands);
         big.textContent = String(calibration.reps);
         if (calibration.reps > before) voice.speak(String(calibration.reps));
         if (over) finish();
@@ -243,7 +267,7 @@ export function runSession(
       }
       const counted = plank
         ? hold.push(frameTime, reading.angle, reading.supported)
-        : counter.push(frameTime, reading.angle, reading.hip);
+        : counter.push(frameTime, reading.angle, reading.hip, reading.hands);
       if (!counted) return;
       const value = plank ? hold.seconds : counter.count;
       big.textContent = String(value);
@@ -267,7 +291,10 @@ export function runSession(
       } else if (left !== shown) {
         shown = left;
         big.textContent = String(left);
-        voice.speak(String(left));
+        // Con l'avviso, il 5 e il 4 lasciano il posto alla frase.
+        const wrong = warning.textContent;
+        if (!wrong || left <= 3) voice.speak(String(left));
+        else if (left === 5) voice.speak(wrong);
       }
     }
     if (!ready || busy || video.readyState < 2 || video.currentTime === lastMediaTime) return;
@@ -287,8 +314,11 @@ export function runSession(
       fail(`Il rilevamento non parte. ${data.message}`);
       return;
     }
-    delegate = data.delegate;
-    if (delegate !== config.delegate) notice.textContent = 'La GPU non funziona: uso la CPU.';
+    if (data.delegate !== delegate) {
+      delegate = data.delegate;
+      notice.textContent = 'La GPU non funziona: uso la CPU.';
+      voice.speak(notice.textContent);
+    }
     if (data.type === 'ready') {
       ready = true;
       state.textContent = 'Non ti vedo';
