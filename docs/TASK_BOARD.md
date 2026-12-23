@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-23 15:49 UTC · **53/58 integrati** · 4 disponibili · 0 inattivi
+Aggiornamento del 2026-12-23 15:50 UTC · **53/58 integrati** · 3 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -9,7 +9,6 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 - **T-704** · Tu · Ascolto dei nomi parlati sul telefono
 - **T-803** · Tu + Opus · Checklist manuale su Android
 - **T-914** · Tu · Ascolto dei nomi nuovi sul telefono
-- **T-925** · DEV-UI · Pagina di prova Coach&#58; conta le ripetizioni con la fotocamera
 
 ## Piano
 
@@ -72,7 +71,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M9 · T-922 | [#62](https://github.com/elkouaitianas/training/issues/62) | DONE | claude-dev-922-a | T-921 | DEV-UI · Durata giusta nello storico |
 | M9 · T-923 | [#64](https://github.com/elkouaitianas/training/issues/64) | DONE | claude-dev-923-a | T-922 | DEV-CORE · Via i suoni del ritmo, resta la voce |
 | M9 · T-924 | [#66](https://github.com/elkouaitianas/training/issues/66) | DONE | claude-dev-t924 | T-923 | DEV-UI · Cartolina con i consigli all'inizio dell'allenamento |
-| M9 · T-925 | — | TODO | — | T-924 | DEV-UI · Pagina di prova Coach&#58; conta le ripetizioni con la fotocamera |
+| M9 · T-925 | — | CLAIMED | claude-dev-t925 | T-924 | DEV-UI · Pagina di prova Coach&#58; conta le ripetizioni con la fotocamera |
 
 ## Consegne
 
@@ -131,6 +130,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-922 | claude-dev-922-a | claude-dev-922-a | claude-review-922-a | 1 | 0 | claude-dev-922-a | claude-pm | — | 2026-12-23 02:50 |
 | T-923 | claude-dev-923-a | claude-dev-923-a | claude-review-923-a | 1 | 0 | claude-dev-923-a | claude-pm | — | 2026-12-23 08:38 |
 | T-924 | claude-dev-t924 | claude-dev-t924 | claude-review-924-b | 2 | 1 | claude-dev-t924 | claude-pm | — | 2026-12-23 13:14 |
+| T-925 | claude-dev-t925 | claude-dev-t925 | — | — | 0 | — | — | — | 2026-12-23 15:50 |
 
 ## Passaggi di consegne
 
@@ -189,6 +189,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-922 | claude/t-922 | Bloccato&#58; serve tests/e2e/pause.spec.ts (non ammesso). E2E 579 passati, 3 falliti. Revisione non richiesta. | — |
 | T-923 | claude/t-923 | Codice e test aggiornati, unitari ed E2E mirati verdi; restano suite completa, mutazioni, report | — |
 | T-924 | claude/t-924 | Correzioni r1 fatte. In corso le E2E. | — |
+| T-925 | claude/t-925 | — | — |
 
 ## Attività per agente
 
@@ -232,6 +233,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | claude-dev-922-a | 0 | 1 | 0 | 1 | 0 |
 | claude-dev-923-a | 0 | 1 | 0 | 1 | 0 |
 | claude-dev-t924 | 0 | 1 | 0 | 1 | 0 |
+| claude-dev-t925 | 1 | 1 | 0 | 0 | 0 |
 | claude-pm | 0 | 1 | 1 | 1 | 43 |
 | claude-review-104-b | 0 | 0 | 1 | 0 | 0 |
 | claude-review-202-a | 0 | 0 | 1 | 0 | 0 |
