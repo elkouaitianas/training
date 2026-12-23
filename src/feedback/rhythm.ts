@@ -192,6 +192,7 @@ export function createRhythmPlayer(opts: {
 }): RhythmPlayer {
   let playing: { rhythm: Rhythm; rep: number; start: number; stop: () => void } | null = null;
   let speaking = false;
+  let waking = false;
   /** Ultimo segmento e tempo visti, e ripetizione per cui la voce ha già deciso. */
   let index = -1;
   let elapsed = 0;
@@ -223,7 +224,14 @@ export function createRhythmPlayer(opts: {
       if (!ctx) return;
       if (ctx.state !== 'running') {
         silenceSound();
-        void ctx.resume().catch(() => undefined);
+        // Una richiesta di ripresa alla volta, non una a ogni fotogramma.
+        if (!waking) {
+          waking = true;
+          void ctx
+            .resume()
+            .catch(() => undefined)
+            .finally(() => (waking = false));
+        }
         return;
       }
       const start = ctx.currentTime - offset;

@@ -15,14 +15,20 @@ interface Log {
   /** Cambi del numero grande. */
   numbers: { count: string; at: number }[];
   now: () => number;
+  /** Fase in cui suona ogni colpo 3-2-1 (880 Hz). */
+  ticks: string[];
 }
 type Observed = Window & { ritmo: Log };
 
-/** Registra ciò che arriva a Web Audio e alla voce, senza cambiare i suoni. */
-function observe(page: Page) {
-  return page.addInitScript(() => {
+/**
+ * Registra ciò che arriva a Web Audio e alla voce, senza cambiare i suoni. La sintesi è simulata,
+ * senza elenco di voci: `starts` la fa partire, altrimenti fallisce.
+ */
+function observe(page: Page, starts = false) {
+  return page.addInitScript((starts) => {
     let context: BaseAudioContext | null = null;
-    const log: Log = { notes: [], words: [], numbers: [], now: () => context?.currentTime ?? 0 };
+    const now = () => context?.currentTime ?? 0;
+    const log: Log = { notes: [], words: [], numbers: [], ticks: [], now };
     (window as unknown as Observed).ritmo = log;
     const create = BaseAudioContext.prototype.createOscillator;
     BaseAudioContext.prototype.createOscillator = function () {
@@ -36,6 +42,11 @@ function observe(page: Page) {
         log.notes.push(note);
         return curve(values, at, duration);
       };
+      const set = oscillator.frequency.setValueAtTime.bind(oscillator.frequency);
+      oscillator.frequency.setValueAtTime = (value, at) => {
+        if (value === 880) log.ticks.push(document.querySelector('main.run')?.className ?? '');
+        return set(value, at);
+      };
       const stop = oscillator.stop.bind(oscillator);
       oscillator.stop = (at = 0) => {
         note.stop = Math.min(note.stop, at);
@@ -43,20 +54,25 @@ function observe(page: Page) {
       };
       return oscillator;
     };
+    SpeechSynthesis.prototype.getVoices = () => [];
     SpeechSynthesis.prototype.speak = function (utterance) {
       log.words.push({ word: utterance.text, at: log.now() });
+      setTimeout(() => {
+        if (starts) utterance.onstart?.(new Event('start') as SpeechSynthesisEvent);
+        else utterance.onerror?.({ error: 'synthesis-failed' } as SpeechSynthesisErrorEvent);
+      });
     };
     new MutationObserver(() => {
       const count = document.querySelector('.l-empty button.run-count')?.textContent;
       if (count && count !== log.numbers.at(-1)?.count) log.numbers.push({ count, at: log.now() });
     }).observe(document, { subtree: true, childList: true, characterData: true });
-  });
+  }, starts);
 }
 
 const read = (page: Page) =>
   page.evaluate(() => {
-    const { notes, words, numbers, now } = (window as unknown as Observed).ritmo;
-    return { notes, words, numbers, now: now() };
+    const { notes, words, numbers, ticks, now } = (window as unknown as Observed).ritmo;
+    return { notes, words, numbers, ticks, now: now() };
   });
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
@@ -138,3 +154,19 @@ test('REQ-AUD-06: toccare per chiudere la serie e terminare spengono il suono en
   const closed = await read(page);
   for (const note of closed.notes) expect(note.stop - closed.now).toBeLessThanOrEqual(0.1);
 });
+
+for (const [starts, expected, title] of [
+  [false, 3, 'senza voci Onda conserva i tre colpi finali'],
+  [true, 0, 'con la voce che parte i colpi finali sono sostituiti'],
+] as const) {
+  test(`REQ-AUD-06 REQ-AUD-01: ${title}`, async ({ page }) => {
+    test.slow();
+    await observe(page, starts);
+    await startSet(page, 3);
+    await expect(page.locator('main.run-transition')).toBeVisible({ timeout: 15_000 });
+    const { ticks, words } = await read(page);
+    expect(ticks.filter((phase) => phase.includes('run-exercise'))).toHaveLength(expected);
+    // La voce prova comunque a parlare.
+    expect(words.map((w) => w.word)).toEqual(expect.arrayContaining(['tre', 'due', 'ultima']));
+  });
+}

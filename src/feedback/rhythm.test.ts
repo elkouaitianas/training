@@ -5,7 +5,6 @@ import type { FeedbackSettings, Rhythm } from './cues';
 import { createFeedback } from './feedback';
 import { heightCurve, repWord, waveBase, type RhythmState } from './rhythm';
 import { createSoundPlayer } from './sounds';
-import { createVoice } from './voice';
 
 const catalog = CATALOG.exercises;
 const usable = Object.values(catalog).filter((e) => e.measure !== 'time');
@@ -506,8 +505,19 @@ describe('REQ-AUD-06 / REQ-RUN-10 pausa, ripresa e interruzioni', () => {
     const s = setup();
     s.ctx.state = 'suspended';
     s.at(0);
+    s.at(16);
     expect(s.nodes).toHaveLength(0);
-    expect(s.ctx.resume).toHaveBeenCalled();
+    expect(s.ctx.resume).toHaveBeenCalledTimes(1);
+  });
+
+  it('audio sospeso: finita una richiesta di ripresa, ne può partire un’altra', async () => {
+    const s = setup();
+    s.ctx.state = 'suspended';
+    s.ctx.resume.mockRejectedValueOnce(new Error('no'));
+    s.at(0);
+    await new Promise((resolve) => setTimeout(resolve));
+    s.at(16);
+    expect(s.ctx.resume).toHaveBeenCalledTimes(2);
   });
 
   it('un errore audio non esce dal ritmo e la voce continua', () => {
@@ -554,27 +564,5 @@ describe('REQ-AUD-06 / REQ-AUD-01 segnali di oggi', () => {
     expect(s.createContext).not.toHaveBeenCalled();
     expect(s.voice.speak).not.toHaveBeenCalled();
     expect(s.voice.cancel).not.toHaveBeenCalled();
-  });
-});
-
-describe('voce disponibile', () => {
-  it('REQ-AUD-06: falsa senza sintesi o dopo un errore', () => {
-    const Utterance = class {} as unknown as typeof SpeechSynthesisUtterance;
-    expect(createVoice().available!()).toBe(false);
-    let fail = true;
-    const speechSynthesis = {
-      getVoices: () => [],
-      cancel: () => undefined,
-      speak: () => {
-        if (fail) throw new Error('no');
-      },
-    } as unknown as SpeechSynthesis;
-    const voice = createVoice({ speechSynthesis, Utterance });
-    expect(voice.available!()).toBe(true);
-    voice.speak('a');
-    expect(voice.available!()).toBe(false);
-    fail = false;
-    voice.speak('a');
-    expect(voice.available!()).toBe(true);
   });
 });
