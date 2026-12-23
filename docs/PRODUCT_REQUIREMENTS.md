@@ -89,6 +89,9 @@ Principio (D-014): durante il workout **solo** le informazioni essenziali, leggi
 | REQ-RUN-16 | Layout "Il livello" (D-068): numero gigante in alto, nome sotto, figura al centro, Pausa e Salta in basso, su un campo di colore pieno | MUST | Corrisponde al prototipo `prototypes/redesign-lab/livello.html` | REQ-RUN-01 | C, R |
 | REQ-RUN-17 | Numeri sempre pieni, senza tagli, sfumature o ombre (D-033) | MUST | Nessun effetto di riempimento sul testo | REQ-RUN-16 | C, R |
 | REQ-RUN-18 | Il colore pieno mostra il tempo: durante l'esercizio si svuota, nel riposo e nella transizione si riempie (D-069) | MUST | Esercizio: altezza = frazione di tempo che resta ± 1%. Riposo con la transizione che lo segue: un solo riempimento da 0 a 100% ± 1%. Transizione senza riposo e conto iniziale: da 0 a 100% ± 1% | REQ-RUN-16 | U, C |
+| REQ-TIP-01 | Nel conto iniziale una cartolina dall'alto mostra una frase approvata, utile o scherzosa (D-082) | MUST | Visibile da 1 a 6 s; muta; un tocco la chiude; copre solo giro e tempo | REQ-PRE-04 | U, E |
+| REQ-TIP-02 | Frequenza dei consigli (D-082) | MUST | Una in ognuno dei primi 6 allenamenti (4 utili, 2 scherzose), poi uno su due, alternando i tipi; una frase torna solo dopo tutte le altre del suo tipo; mai un consiglio non vero con le impostazioni attuali | REQ-TIP-01 | U |
+| REQ-TIP-03 | I consigli si spengono dalle Impostazioni | MUST | Accesi all'inizio; la scelta resta dopo il riavvio | REQ-SET-01 | U, E |
 
 ## 6. Interfaccia e impostazioni
 
@@ -96,7 +99,7 @@ Principio (D-014): durante il workout **solo** le informazioni essenziali, leggi
 |---|---|---|---|---|---|
 | REQ-UI-01 | Tema **Scuro**, **Chiaro** e **Automatico** (segue il telefono) (D-032, D-036) | MUST | Tutti i colori passano da variabili di tema; scelta salvata | REQ-DATA-01 | C, E |
 | REQ-UI-02 | Home, schermata prima della partenza, storico e impostazioni usano lo stesso linguaggio visivo di "Il livello" (D-068) | MUST | Bozze approvate dall'utente prima dello sviluppo di queste schermate (T-501) | REQ-RUN-16 | R |
-| REQ-SET-01 | Impostazioni: livello, tema, suoni, voce, vibrazione, ritmo delle ripetizioni (D-080) | MUST | Ogni impostazione si applica subito e resta dopo il riavvio | REQ-DATA-01 | C, E |
+| REQ-SET-01 | Impostazioni: livello, tema, suoni, voce, vibrazione, conto delle ripetizioni (D-081), consigli (D-082) | MUST | Ogni impostazione si applica subito e resta dopo il riavvio | REQ-DATA-01 | C, E |
 
 ## 7. Animazioni
 
