@@ -4246,21 +4246,30 @@
     "deps": [
       "T-923"
     ],
-    "status": "TODO",
-    "owner": null,
-    "developer": null,
+    "status": "CLAIMED",
+    "owner": "claude-dev-t924",
+    "developer": "claude-dev-t924",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": null,
+    "updatedAt": "2026-12-23T12:01:23.538Z",
     "issue": null,
-    "branch": null,
+    "branch": "claude/t-924",
     "commit": null,
     "pr": null,
     "checkpoint": null,
     "reason": null,
     "review": null,
-    "history": []
+    "history": [
+      {
+        "at": "2026-12-23T12:01:23.538Z",
+        "agent": "claude-dev-t924",
+        "command": "claim",
+        "from": "TODO",
+        "to": "CLAIMED",
+        "branch": "claude/t-924"
+      }
+    ]
   }
 ]
