@@ -4253,12 +4253,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 1,
-    "updatedAt": "2026-12-23T12:50:45.526Z",
+    "updatedAt": "2026-12-23T12:53:30.651Z",
     "issue": 66,
     "branch": "claude/t-924",
     "commit": "a6924c603e5d80eeec91c697cf203229202b13d6",
     "pr": null,
-    "checkpoint": "Layout verificato alle 4 dimensioni. In corso suite completa e mutazioni.",
+    "checkpoint": "Correzioni r1 fatte. In corso le E2E.",
     "reason": "Fuoco su BODY con movimento ridotto",
     "review": "docs/reviews/T-924-r1.md",
     "history": [
@@ -4310,6 +4310,15 @@
         "to": "IN_PROGRESS",
         "commit": "a6924c603e5d80eeec91c697cf203229202b13d6",
         "review": "docs/reviews/T-924-r1.md"
+      },
+      {
+        "at": "2026-12-23T12:53:30.651Z",
+        "agent": "claude-dev-t924",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "commit": "a6924c603e5d80eeec91c697cf203229202b13d6",
+        "checkpoint": "Correzioni r1 fatte. In corso le E2E."
       }
     ],
     "rejections": 1
