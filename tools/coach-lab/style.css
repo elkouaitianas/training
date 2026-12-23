@@ -208,6 +208,14 @@ button:disabled {
   font-size: 1rem;
 }
 
+.stage .warning {
+  top: 4.5rem;
+  color: #ffd23f;
+  font-size: max(1.5rem, 6vmin);
+  font-weight: 900;
+  line-height: 1.1;
+}
+
 .stage button {
   position: absolute;
   bottom: 1rem;

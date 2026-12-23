@@ -287,7 +287,7 @@ test('T-925: un video, fine serie, risultati, copia e cancellazione', async ({ p
   // La serie da video è in elenco ma fuori dal totale.
   await expect(page.locator('.total')).toHaveCount(0);
   await expect(page.locator('ol li')).toContainText(
-    'contate 0, vere 1. full CPU, video, fuori dal totale.',
+    'contate 0, vere 1. full GPU, video, fuori dal totale.',
   );
   await expectFits(page);
 
@@ -362,4 +362,135 @@ test('T-925: con un service worker vecchio la prova si apre dopo aver chiuso l�
   } finally {
     oldWorker = false;
   }
+});
+
+/**
+ * T-926. Al posto del rilevamento, un worker finto: una persona di fronte al telefono, in
+ * appoggio. `low` la abbassa, `delegate` cambia il calcolo come farebbe il ripiego.
+ */
+const fakePose = (page: Page) =>
+  page.addInitScript(() => {
+    const fake = { low: false, delegate: 'GPU', said: [] as string[] };
+    Object.assign(window, { fake });
+    const speak = speechSynthesis.speak.bind(speechSynthesis);
+    speechSynthesis.speak = (u) => (fake.said.push(u.text), speak(u));
+    const points = () => {
+      const shoulder = fake.low ? 0.65 : 0.35;
+      const all = Array.from({ length: 33 }, () => ({ x: 0.5, y: shoulder, v: 0.9 }));
+      [-1, 1].forEach((side, i) => {
+        const x = 0.5 + side * 0.08;
+        all[11 + i] = { x, y: shoulder, v: 0.9 };
+        all[13 + i] = { x: x + side * 0.05, y: (shoulder + 0.8) / 2, v: 0.9 };
+        all[15 + i] = { x, y: 0.8, v: 0.9 };
+        all[23 + i] = { x: 0.5 + side * 0.05, y: shoulder + 0.18, v: 0.9 };
+        // Di fronte le gambe non si vedono.
+        all[25 + i]!.v = all[27 + i]!.v = 0.1;
+      });
+      return all;
+    };
+    window.Worker = class {
+      onmessage: ((event: { data: unknown }) => void) | null = null;
+      onerror: null = null;
+      postMessage(message: { type: string; bitmap?: ImageBitmap }) {
+        message.bitmap?.close();
+        const data =
+          message.type === 'init'
+            ? { type: 'ready', delegate: fake.delegate }
+            : { type: 'pose', delegate: fake.delegate, points: points() };
+        if (message.type !== 'restart') setTimeout(() => this.onmessage?.({ data }), 30);
+      }
+      terminate() {
+        this.onmessage = null;
+      }
+    } as unknown as typeof Worker;
+  });
+interface Fake {
+  low: boolean;
+  delegate: string;
+  said: string[];
+}
+const fake = (page: Page, change: Partial<Fake>) =>
+  page.evaluate(
+    (change) => void Object.assign((window as unknown as { fake: Fake }).fake, change),
+    change,
+  );
+const said = (page: Page) => page.evaluate(() => (window as unknown as { fake: Fake }).fake.said);
+
+test('T-926: "Di fronte" solo per le flessioni; GPU iniziale e scelta ricordata', async ({
+  page,
+}) => {
+  await open(page);
+  await expect(button(page, 'GPU')).toHaveAttribute('aria-pressed', 'true');
+  await expect(button(page, 'Di fronte')).toHaveCount(0);
+  await button(page, 'Flessioni').click();
+  await button(page, 'Di fronte').click();
+  await expect(page.getByText('testa verso il telefono, a 1,5–3 m.')).toBeVisible();
+  await expect(page.getByText('Soglie iniziali.')).toBeVisible();
+  await expectFits(page);
+  // Cambiando esercizio la vista torna di lato.
+  await button(page, 'Squat').click();
+  await expect(button(page, 'Di lato')).toHaveAttribute('aria-pressed', 'true');
+  await button(page, 'CPU').click();
+  await page.reload();
+  await expect(button(page, 'CPU')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('T-926: avviso sulla posizione, che non blocca la partenza', async ({ page }) => {
+  test.slow();
+  await fakePose(page);
+  await open(page);
+  await button(page, 'Flessioni').click();
+  await button(page, 'Avvia fotocamera').click();
+  const warning = page.getByRole('alert');
+  await expect(warning).toHaveText('Sei di fronte, hai scelto Di lato.');
+  await expectFits(page);
+  // La serie parte lo stesso; a serie iniziata l'avviso sparisce.
+  await expect(button(page, 'Termina')).toBeVisible({ timeout: 15_000 });
+  await expect(warning).toBeEmpty();
+  expect(await said(page)).toContain('Sei di fronte, hai scelto Di lato.');
+});
+
+test('T-926: di fronte conta, ripiega sulla CPU e spiega i fotogrammi', async ({
+  page,
+  context,
+}) => {
+  test.slow();
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await fakePose(page);
+  await open(page);
+  await button(page, 'Flessioni').click();
+  await button(page, 'Di fronte').click();
+  await button(page, 'Avvia fotocamera').click();
+  await expect(button(page, 'Termina')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole('alert')).toBeEmpty();
+  const big = page.locator('.big');
+  const rep = async (count: string) => {
+    await page.waitForTimeout(400);
+    await fake(page, { low: true });
+    await page.waitForTimeout(700);
+    await fake(page, { low: false });
+    await expect(big).toHaveText(count);
+  };
+  await rep('1');
+  await fake(page, { delegate: 'CPU' });
+  await expect(page.locator('.notice')).toHaveText('La GPU non funziona: uso la CPU.');
+  await expectFits(page);
+  await rep('2');
+  expect(await said(page)).toContain('La GPU non funziona: uso la CPU.');
+
+  await button(page, 'Termina').click();
+  await expect(page.getByRole('heading', { name: 'Flessioni, di fronte' })).toBeVisible();
+  await button(page, 'Più').click();
+  await button(page, 'Salva').click();
+  await expect(page.locator('.total')).toContainText('Flessioni, di fronte: 1 serie');
+  await expectFits(page);
+  await button(page, 'Copia risultati').click();
+  await expect(page.locator('p[role="status"]')).toHaveText('Copiato.');
+  const text = await page.evaluate(() => navigator.clipboard.readText());
+  expect(text).toContain('full CPU, camera.');
+  expect(text).toMatch(/Fotogrammi: usati 100%, nessuna persona 0%;/);
+  expect(text).toContain('segnale 0,53 – 1,58; soglie 0,75 e 1,05.');
+  // La scelta resta GPU: il ripiego non la cambia.
+  await button(page, 'Indietro').click();
+  await expect(button(page, 'GPU')).toHaveAttribute('aria-pressed', 'true');
 });

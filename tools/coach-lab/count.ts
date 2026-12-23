@@ -1,10 +1,12 @@
 // Conteggio delle ripetizioni, tenuta del plank, taratura e misure della serie. Senza DOM.
-import type { Exercise, Hip, Thresholds } from './pose';
+import type { Exercise, Hands, Hip, Measure, Skip, Thresholds } from './pose';
 
 /** Durata minima di una ripetizione. */
 const MIN_REP_MS = 500;
 /** Dopo questo tempo senza punti la ripetizione iniziata si perde. */
 const MAX_GAP_MS = 1000;
+/** Di fronte: oltre questo spostamento (in larghezze di spalle) le mani si sono mosse. */
+const MAX_HANDS = 0.4;
 
 /** Mediana degli ultimi 3 valori: toglie i salti di un solo fotogramma. */
 function median3() {
@@ -24,6 +26,8 @@ function median3() {
  * Macchina a stati con due soglie (isteresi). Una ripetizione va dal riposo alla posizione
  * attiva e torna al riposo: a metà non conta. Con `hip`, al ritorno anche il bacino deve aver
  * ripreso il 60% della discesa: in fondo allo squat il modello a volte sbaglia la gamba.
+ * Con `hands` (di fronte) le mani devono restare dove erano a riposo: chi si alza, si
+ * inginocchia o cammina le sposta.
  */
 export function createCounter(rest: Exercise['rest'], { lo, hi }: Thresholds) {
   const filter = median3();
@@ -35,22 +39,30 @@ export function createCounter(rest: Exercise['rest'], { lo, hi }: Thresholds) {
   /** Bacino all'ultimo riposo e nel punto più basso da allora (`y` cresce verso il basso). */
   let restHip = 0;
   let lowHip = 0;
+  const wrists = [median3(), median3(), median3(), median3()];
+  let restWrists: number[] | null = null;
   return {
     get count() {
       return count;
     },
     /** `angle` nullo = fotogramma da ignorare. Ritorna vero quando conta. */
-    push(t: number, angle: number | null, hip?: Hip): boolean {
+    push(t: number, angle: number | null, hip?: Hip, hands?: Hands): boolean {
       if (angle === null) return false;
       if (t - lastSeen > MAX_GAP_MS) {
         filter.clear();
         height.clear();
+        wrists.forEach((w) => w.clear());
         phase = 'attesa';
       }
       lastSeen = t;
       const value = filter.push(angle);
       const y = hip ? height.push(hip.y) : 0;
       lowHip = Math.max(lowHip, y);
+      const at = hands?.at.map((v, i) => wrists[i]!.push(v));
+      const moved = (i: number) =>
+        Math.hypot(at![i]! - restWrists![i]!, at![i + 1]! - restWrists![i + 1]!) >
+        MAX_HANDS * hands!.scale;
+      if (phase === 'attiva' && at && restWrists && (moved(0) || moved(2))) phase = 'attesa';
       const atRest = rest === 'alto' ? value > hi : value < lo;
       const atActive = rest === 'alto' ? value < lo : value > hi;
       if (atRest) {
@@ -63,6 +75,7 @@ export function createCounter(rest: Exercise['rest'], { lo, hi }: Thresholds) {
         phase = 'riposo';
         leftRest = t;
         restHip = lowHip = y;
+        restWrists = at ?? null;
         if (done) count++;
         return done;
       }
@@ -117,8 +130,8 @@ export function calibrate(rest: Exercise['rest'], angles: readonly number[]): Th
 
 export const CALIBRATION_REPS = 5;
 
-/** Istante, angolo e bacino di un fotogramma usato. */
-export type Sample = [t: number, angle: number, hip?: Hip];
+/** Istante, angolo, bacino e mani di un fotogramma usato. */
+export type Sample = [t: number, angle: number, hip?: Hip, hands?: Hands];
 
 /**
  * Taratura in diretta: a ogni fotogramma ricava le soglie da quanto visto e riconta. Con 5
@@ -193,6 +206,64 @@ export function createGate(needed = 2000) {
     if (!ok) since = null;
     else since ??= t;
     return since !== null && t - since >= needed;
+  };
+}
+
+/** Percentuali dei fotogrammi di una serie, estremi del segnale filtrato e soglie usate. */
+export interface Reasons {
+  used: number;
+  none: number;
+  hidden: number;
+  implausible: number;
+  posture: number;
+  /** La parte del corpo più spesso mancante. */
+  part?: string;
+  min?: number;
+  max?: number;
+  lo: number;
+  hi: number;
+}
+
+export function createTally() {
+  const filter = median3();
+  const frames: Record<Skip | 'usati', number> = {
+    usati: 0,
+    nessuno: 0,
+    punti: 0,
+    scheletro: 0,
+    postura: 0,
+  };
+  const parts = new Map<string, number>();
+  const values: { min?: number; max?: number } = {};
+  let lastSeen = -Infinity;
+  return {
+    push(t: number, { skip, missing, angle }: Pick<Measure, 'skip' | 'missing' | 'angle'>): void {
+      frames[skip ?? 'usati']++;
+      if (missing) parts.set(missing, (parts.get(missing) ?? 0) + 1);
+      if (skip || angle === null) return;
+      // Lo stesso filtro del contatore, buchi compresi.
+      if (t - lastSeen > MAX_GAP_MS) filter.clear();
+      lastSeen = t;
+      const value = filter.push(angle);
+      values.min = Math.min(values.min ?? value, value);
+      values.max = Math.max(values.max ?? value, value);
+    },
+    result({ lo, hi }: Thresholds): Reasons {
+      const total = Object.values(frames).reduce((a, b) => a + b, 0);
+      const pct = (n: number) => (total ? Math.round((n * 100) / total) : 0);
+      const part = [...parts].sort((a, b) => b[1] - a[1])[0]?.[0];
+      return {
+        used: pct(frames.usati),
+        none: pct(frames.nessuno),
+        hidden: pct(frames.punti),
+        implausible: pct(frames.scheletro),
+        posture: pct(frames.postura),
+        ...(part && { part }),
+        ...values,
+        lo,
+        hi,
+      };
+    },
   };
 }
 
