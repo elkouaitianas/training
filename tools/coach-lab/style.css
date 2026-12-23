@@ -189,6 +189,14 @@ textarea {
   font-weight: 900;
 }
 
+/* Telefono in orizzontale: il numero non deve toccare il messaggio sotto. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .stage .big {
+    top: 42%;
+    font-size: 35vh;
+  }
+}
+
 .real::-webkit-inner-spin-button {
   display: none;
 }

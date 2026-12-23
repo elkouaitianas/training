@@ -14,12 +14,16 @@ const detector = createDetector(async (delegate) => {
   // Il pacchetto azzera `ModuleFactory` dopo ogni uso: per il ripiego va rimessa.
   const loader = (await import(/* @vite-ignore */ fileset.wasmLoaderPath)) as { default: unknown };
   (self as unknown as { ModuleFactory: unknown }).ModuleFactory = loader.default;
-  return PoseLandmarker.createFromOptions(fileset, {
+  const canvas = delegate === 'GPU' ? new OffscreenCanvas(1, 1) : null;
+  const landmarker = await PoseLandmarker.createFromOptions(fileset, {
     baseOptions: { modelAssetBuffer: model.slice(), delegate },
-    ...(delegate === 'GPU' && { canvas: new OffscreenCanvas(1, 1) }),
+    ...(canvas && { canvas }),
     runningMode: 'VIDEO',
     numPoses: 1,
   });
+  // Lo stesso contesto che usa MediaPipe: esiste già, qui lo si ritrova.
+  const gl = canvas?.getContext('webgl2') ?? canvas?.getContext('webgl');
+  return Object.assign(landmarker, { lost: () => !!gl?.isContextLost() });
 });
 
 async function init(message: Extract<ToWorker, { type: 'init' }>): Promise<void> {

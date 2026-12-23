@@ -424,7 +424,7 @@ test('T-926: "Di fronte" solo per le flessioni; GPU iniziale e scelta ricordata'
   await expect(button(page, 'Di fronte')).toHaveCount(0);
   await button(page, 'Flessioni').click();
   await button(page, 'Di fronte').click();
-  await expect(page.getByText('testa verso il telefono, a 1,5–3 m.')).toBeVisible();
+  await expect(page.getByText('per terra e quasi dritto, a 2–2,5 m.')).toBeVisible();
   await expect(page.getByText('Soglie iniziali.')).toBeVisible();
   await expectFits(page);
   // Cambiando esercizio la vista torna di lato.
@@ -444,6 +444,13 @@ test('T-926: avviso sulla posizione, che non blocca la partenza', async ({ page 
   const warning = page.getByRole('alert');
   await expect(warning).toHaveText('Sei di fronte, hai scelto Di lato.');
   await expectFits(page);
+  // In orizzontale il numero del conto alla rovescia non tocca il messaggio.
+  await page.setViewportSize({ width: 780, height: 360 });
+  await expect(page.locator('.message')).toHaveText('Mettiti in posizione.');
+  await expect(page.locator('.big')).not.toBeEmpty();
+  const number = (await page.locator('.big').boundingBox())!;
+  const message = (await page.locator('.message').boundingBox())!;
+  expect(number.y + number.height).toBeLessThanOrEqual(message.y);
   // La serie parte lo stesso; a serie iniziata l'avviso sparisce.
   await expect(button(page, 'Termina')).toBeVisible({ timeout: 15_000 });
   await expect(warning).toBeEmpty();
@@ -489,8 +496,31 @@ test('T-926: di fronte conta, ripiega sulla CPU e spiega i fotogrammi', async ({
   const text = await page.evaluate(() => navigator.clipboard.readText());
   expect(text).toContain('full CPU, camera.');
   expect(text).toMatch(/Fotogrammi: usati 100%, nessuna persona 0%;/);
-  expect(text).toContain('segnale 0,53 – 1,58; soglie 0,75 e 1,05.');
+  expect(text).toContain('segnale 0,53 – 1,58; soglie 0,90 e 1,05.');
   // La scelta resta GPU: il ripiego non la cambia.
   await button(page, 'Indietro').click();
   await expect(button(page, 'GPU')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('T-926: contesto WebGL perso a metà serie, si passa alla CPU', async ({ page }) => {
+  test.slow();
+  await watchCamera(page);
+  await open(page);
+  await button(page, 'Avvia fotocamera').click();
+  await analysed(page);
+  const notice = page.locator('.notice');
+  // Senza una GPU che parte non c'è niente da perdere.
+  test.skip((await notice.textContent()) !== '', 'La GPU non parte in questo browser');
+  // Al prossimo controllo del contesto, lo si perde davvero.
+  await page.workers()[0]!.evaluate(() => {
+    const context = WebGL2RenderingContext.prototype;
+    const real = context.isContextLost;
+    context.isContextLost = function (this: WebGL2RenderingContext) {
+      context.isContextLost = real;
+      this.getExtension('WEBGL_lose_context')?.loseContext();
+      return real.call(this);
+    };
+  });
+  await expect(notice).toHaveText('La GPU non funziona: uso la CPU.', { timeout: 60_000 });
+  await expect(page.locator('.message')).toHaveText('Non ti vedo');
 });

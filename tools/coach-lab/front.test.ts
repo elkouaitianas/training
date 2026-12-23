@@ -45,6 +45,8 @@ interface Body {
   upright?: boolean;
   /** Rotazione attorno alla verticale: 90 = di lato. */
   yaw?: number;
+  /** Metà della larghezza delle spalle. */
+  half?: number;
   /** Focale in pixel: 800 è una frontale da circa 75°. */
   focal?: number;
 }
@@ -59,6 +61,7 @@ function body({
   upright = false,
   yaw = 0,
   focal = 800,
+  half = 0.19,
 }: Body): Point[] {
   const turn = (yaw * Math.PI) / 180;
   /** Il busto va dalle spalle all'indietro; in piedi va in basso. */
@@ -77,7 +80,7 @@ function body({
   };
   put(0, [0, shoulder + (upright ? 0.22 : 0.03), upright ? z : z - 0.2]);
   [-1, 1].forEach((side, i) => {
-    const s: V = [side * 0.19, shoulder, z];
+    const s: V = [side * half, shoulder, z];
     const w: V = [side * hand, wrist, z + reach];
     const chord = Math.hypot(w[0] - s[0], w[1] - s[1], w[2] - s[2]);
     // Gomito: a metà, spostato in fuori quanto serve alle due ossa di 29 cm.
@@ -159,7 +162,7 @@ describe('flessioni di fronte', () => {
       expect(at(0.61, z)).toBeCloseTo(147.4, 0);
       expect(at(0.18, z)).toBeCloseTo(34.2, 0);
     }
-    expect(front.thresholds).toEqual({ lo: 75, hi: 105 });
+    expect(front.thresholds).toEqual({ lo: 90, hi: 105 });
     expect(measure(body(plank), front, SIZE).hands!.scale).toBeCloseTo(152, 0);
   });
 
@@ -177,6 +180,41 @@ describe('flessioni di fronte', () => {
 
   it('LAB-55: le mezze ripetizioni non contano', () => {
     expect(count(pushups({ depth: 0.5 }))).toBe(0);
+  });
+
+  /** 6 ripetizioni di 2 s (o più lente) fino a `bottom` metri, con spalle di 36 cm. */
+  const down = (bottom: number, seconds = 2, z = 2) =>
+    Array.from({ length: (6 * seconds + 1) * FPS }, (_, i) => {
+      const t = Math.min(i / (seconds * FPS), 6);
+      const depth = (1 - Math.cos(2 * Math.PI * t)) / 2;
+      const shoulder = mix(top(0.25), bottom, depth);
+      return body({ shoulder, z, hand: 0.25, half: 0.18 });
+    });
+
+  it('LAB-79: basta scendere con le spalle a 33 cm, il braccio circa parallelo', () => {
+    for (const z of [1.5, 2, 3]) expect(count(down(0.33, 2, z))).toBe(6);
+    // La soglia di prima (0,75) ne perdeva.
+    expect(count(down(0.33), { lo: 75, hi: 105 })).toBe(0);
+  });
+
+  it('LAB-80: le mezze ripetizioni restano a 0, anche con il rumore', () => {
+    // Spalle a 43 cm in fondo, contro i 61 a braccia tese.
+    for (const z of [1.5, 2, 3]) {
+      expect(count(down(0.43, 2, z))).toBe(0);
+      expect(count(noisy(down(0.43, 2, z), 3))).toBe(0);
+    }
+  });
+
+  it('LAB-81: con le soglie vicine il rumore non raddoppia', () => {
+    for (const bottom of [0.18, 0.28, 0.33]) {
+      for (const seconds of [2, 6]) {
+        expect([bottom, seconds, count(noisy(down(bottom, seconds), 4))]).toEqual([
+          bottom,
+          seconds,
+          6,
+        ]);
+      }
+    }
   });
 
   it('LAB-56: punti persi: un buco breve non toglie, uno lungo annulla quella ripetizione', () => {
@@ -677,5 +715,29 @@ describe('limiti esatti di fronte', () => {
     two.push(5000, { angle: 100 });
     two.push(5100, { angle: 40 });
     expect(two.result({ lo: 1, hi: 2 }).min).toBe(70);
+  });
+});
+
+describe('contesto WebGL perso', () => {
+  it('LAB-82: senza errori ma senza contesto si passa alla CPU, col conteggio di prima', async () => {
+    let lost = false;
+    const log: Delegate[] = [];
+    const detector = createDetector((delegate: Delegate) => {
+      log.push(delegate);
+      return Promise.resolve({ close: () => {}, lost: () => delegate === 'GPU' && lost });
+    });
+    await detector.start('GPU');
+    const counter = createCounter(front.rest, front.thresholds);
+    let empty = 0;
+    for (const [i, frame] of pushups().entries()) {
+      if (i === 90) lost = true;
+      // MediaPipe senza contesto non lancia: restituisce un fotogramma vuoto.
+      const points = await detector.run(() => (detector.delegate === 'GPU' && lost ? [] : frame));
+      if (!points) empty++;
+      const m = measure(points, front, SIZE);
+      counter.push((i * 1000) / FPS, m.angle, m.hip, m.hands);
+    }
+    expect([empty, counter.count, detector.delegate]).toEqual([1, 5, 'CPU']);
+    expect(log).toEqual(['GPU', 'CPU']);
   });
 });

@@ -1,7 +1,7 @@
 // La GPU si prova per prima; se non parte o dà errore, si passa alla CPU.
 export type Delegate = 'CPU' | 'GPU';
 
-export function createDetector<T extends { close(): void }>(
+export function createDetector<T extends { close(): void; lost?(): boolean }>(
   create: (delegate: Delegate) => Promise<T>,
 ) {
   let current: T;
@@ -22,10 +22,15 @@ export function createDetector<T extends { close(): void }>(
         await load('CPU');
       }
     },
-    /** `null`: la GPU ha dato errore e ora c'è la CPU. Il fotogramma si perde. */
+    /**
+     * `null`: la GPU ha dato errore o ha perso il contesto, e ora c'è la CPU. Il fotogramma
+     * si perde. Senza contesto MediaPipe non dà errori, solo fotogrammi vuoti.
+     */
     async run<R>(job: (instance: T) => R | Promise<R>): Promise<R | null> {
       try {
-        return await job(current);
+        const result = await job(current);
+        if (current.lost?.()) throw new Error('Contesto WebGL perso');
+        return result;
       } catch (error) {
         if (delegate !== 'GPU') throw error;
         try {

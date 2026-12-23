@@ -117,14 +117,15 @@ export const exerciseById = (id: string): Exercise =>
 /**
  * Flessioni con la testa verso il telefono, a terra. Il segnale è l'altezza delle spalle
  * sopra le mani divisa per la larghezza delle spalle, ×100: circa 140 a braccia tese
- * (braccio 55 cm, spalle 38 cm), 120 con le mani larghe, 30-65 con il petto in basso.
+ * (braccio 55 cm, spalle 38 cm), 120 con le mani larghe, sotto 90 con le spalle a 33 cm da
+ * terra, cioè con il braccio circa parallelo al pavimento (di lato il gomito è a 75°).
  */
 const FRONT: Exercise = {
   ...exerciseById('flessioni'),
   front: true,
-  hint: 'Telefono per terra in orizzontale, testa verso il telefono, a 1,5–3 m.',
+  hint: 'Telefono in orizzontale, per terra e quasi dritto, a 2–2,5 m. Testa verso il telefono.',
   need: ['spalla', 'polso'],
-  thresholds: { lo: 75, hi: 105 },
+  thresholds: { lo: 90, hi: 105 },
 };
 
 /** La vista "di fronte" esiste solo per le flessioni. */
