@@ -127,6 +127,7 @@ describe('REQ-AUD-06 voce', () => {
   it('parla al confine esatto, come il numero grande', () => {
     const s = setup({ rhythm: 'count' });
     s.at(2499);
+    s.at(2499.4);
     expect(s.words).toEqual([]);
     s.at(2499.9);
     expect(s.words).toEqual(['4']);
@@ -153,6 +154,7 @@ describe('REQ-AUD-06 / REQ-RUN-10 pausa, ripresa e interruzioni', () => {
       const s = setup({ rhythm: 'count' });
       s.at(0);
       s.at(ms);
+      s.at(ms + 10, { status: 'paused' });
       s.at(ms + 10, { status: 'paused' });
       expect(s.voice.cancel).toHaveBeenCalledTimes(1);
       s.at(ms + 10);
@@ -208,6 +210,14 @@ describe('REQ-AUD-06 / REQ-RUN-10 pausa, ripresa e interruzioni', () => {
     s.at(0);
     s.at(0, { index: 3 });
     expect(s.words).toEqual(['5', '5']);
+  });
+
+  it('passare a Come prima durante la parola la ferma', () => {
+    const s = setup();
+    s.at(0, { segment: repSet('squat', 3) });
+    s.settings.rhythm = 'off';
+    s.at(16, { segment: repSet('squat', 3) });
+    expect(s.voice.cancel).toHaveBeenCalledTimes(1);
   });
 
   it('al termine esatto e negli ultimi millisecondi non dice nulla', () => {
