@@ -4356,21 +4356,21 @@
     "deps": [
       "T-924"
     ],
-    "status": "IN_PROGRESS",
+    "status": "IN_REVIEW",
     "owner": "claude-dev-t925",
     "developer": "claude-dev-t925",
-    "reviewer": "claude-review-925-a",
+    "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 1,
-    "updatedAt": "2026-12-23T17:01:01.465Z",
+    "updatedAt": "2026-12-23T17:17:55.705Z",
     "issue": 68,
     "branch": "claude/t-925",
-    "commit": "2b654edcea6bfd4fecf104826852a26ec4316782",
+    "commit": "56cf06575c2e2c3c60f8113551f947a810c95c89",
     "pr": null,
     "checkpoint": "Pagina, unit e E2E nuovi pronti; suite completa in corso.",
-    "reason": "Taratura che salva soglie sbagliate; inquadratura senza indicazione utile",
-    "review": "docs/reviews/T-925-r1.md",
+    "reason": null,
+    "review": null,
     "history": [
       {
         "at": "2026-12-23T15:50:01.309Z",
@@ -4412,6 +4412,14 @@
         "to": "IN_PROGRESS",
         "commit": "2b654edcea6bfd4fecf104826852a26ec4316782",
         "review": "docs/reviews/T-925-r1.md"
+      },
+      {
+        "at": "2026-12-23T17:17:55.705Z",
+        "agent": "claude-dev-t925",
+        "command": "review",
+        "from": "IN_PROGRESS",
+        "to": "IN_REVIEW",
+        "commit": "56cf06575c2e2c3c60f8113551f947a810c95c89"
       }
     ],
     "rejections": 1
