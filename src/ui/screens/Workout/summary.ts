@@ -35,8 +35,11 @@ export function summarize(timeline: Segment[], snapshot: RunnerSnapshot): Workou
 
 export const pad = (n: number): string => String(n).padStart(2, '0');
 
-/** 272900 ms -> "04:32" (solo secondi già compiuti). */
+/**
+ * 272900 ms -> "04:32". Solo secondi già compiuti, dopo l'arrotondamento al millisecondo:
+ * 309999,9999 ms dà "05:10". La usano riepilogo e storico (REQ-RUN-15).
+ */
 export function formatDuration(ms: number): string {
-  const s = Math.floor(ms / 1000);
+  const s = Math.floor(Math.round(ms) / 1000);
   return `${pad(Math.floor(s / 60))}:${pad(s % 60)}`;
 }

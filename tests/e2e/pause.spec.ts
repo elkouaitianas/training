@@ -135,14 +135,17 @@ test('REQ-RUN-09 / REQ-HIST-01: "Termina" chiede conferma; "Annulla" non cambia 
 }) => {
   await toSquat(page);
   await button(page, 'Pausa').click();
+  // La pausa salva la voce (REQ-HIST-01).
+  await expect.poll(async () => (await readHistory(page))[0]?.exercisesCompleted).toBe(1);
+  const paused = await readHistory(page);
+  expect(paused).toMatchObject([{ completed: false, exercisesCompleted: 1 }]);
+  expect(paused[0]!.durationMs).toBeCloseTo(17_050, -1);
   await button(page, 'Termina allenamento').click();
   await expect(page.getByRole('alertdialog')).toContainText('Terminare l’allenamento?');
   await button(page, 'Annulla').click();
   await expect(page.getByRole('alertdialog')).toHaveCount(0);
   await expect(pauseMeta(page)).toHaveText('Squat, giro 1 di 2Tempo trascorso 00:17');
-  expect(await readHistory(page)).toMatchObject([
-    { completed: false, durationMs: 0, exercisesCompleted: 0 },
-  ]);
+  expect(await readHistory(page)).toEqual(paused);
   await button(page, 'Riprendi').click();
   await expect(count(page)).toHaveText('12');
 

@@ -52,9 +52,7 @@ export function HistoryScreen({ history, onBack }: HistoryScreenProps) {
                 <p>{formatDate(entry.startedAt)}</p>
                 {!entry.completed && <p className="history-stopped">Interrotto</p>}
               </div>
-              <b className="history-time">
-                {formatDuration(Math.round(entry.durationMs / 1000) * 1000)}
-              </b>
+              <b className="history-time">{formatDuration(entry.durationMs)}</b>
             </li>
           ))}
         </ul>
