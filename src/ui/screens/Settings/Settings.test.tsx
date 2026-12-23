@@ -99,8 +99,8 @@ describe('Impostazioni', () => {
     ] as const) {
       fireEvent.click(button(name));
       expect(button(name)).toHaveAttribute('aria-pressed', 'true');
-      // Un livello e un tema.
-      expect(screen.getAllByRole('button', { pressed: true })).toHaveLength(2);
+      // Un livello, un tema e un ritmo.
+      expect(screen.getAllByRole('button', { pressed: true })).toHaveLength(3);
       expect((await saved).theme).toBe(theme);
     }
     expect(await repo.get()).toEqual({
@@ -110,6 +110,7 @@ describe('Impostazioni', () => {
       sound: false,
       voice: false,
       vibration: false,
+      rhythm: 'wave',
     });
   });
 
@@ -119,6 +120,7 @@ describe('Impostazioni', () => {
       'Livello',
       'Tema',
       'Durante l’allenamento',
+      'Ritmo delle ripetizioni',
       'Backup',
     ]);
     const theme = screen.getByRole('group', { name: 'Tema' });
@@ -129,6 +131,37 @@ describe('Impostazioni', () => {
     ]);
     // Senza scelte la parte delle scelte non compare.
     expect(screen.queryByText(/scelte personali|annulla/i)).toBeNull();
+  });
+
+  it('REQ-AUD-06 / REQ-SET-01: cinque ritmi con spiegazione, uno solo scelto', () => {
+    const { onChange } = show();
+    const group = screen.getByRole('group', { name: 'Ritmo delle ripetizioni' });
+    const choices = [...group.querySelectorAll('button')];
+    expect(choices.map((b) => b.textContent)).toEqual([
+      'Onda',
+      'Respiro',
+      'Battito',
+      'Conta',
+      'Come prima',
+    ]);
+    expect(choices.map((b) => b.getAttribute('aria-pressed'))).toEqual([
+      'true',
+      'false',
+      'false',
+      'false',
+      'false',
+    ]);
+    for (const choice of choices) expect(choice).toHaveAccessibleDescription(/\w{3,}/);
+    for (const [name, rhythm] of [
+      ['Respiro', 'breath'],
+      ['Battito', 'beat'],
+      ['Conta', 'count'],
+      ['Come prima', 'off'],
+      ['Onda', 'wave'],
+    ] as const) {
+      fireEvent.click(button(name));
+      expect(onChange).toHaveBeenLastCalledWith({ rhythm });
+    }
   });
 
   it('REQ-SET-01: Indietro funziona', () => {

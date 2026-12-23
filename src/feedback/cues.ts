@@ -8,7 +8,12 @@ export interface Cue {
   speak?: string;
   vibrate?: VibrationId;
 }
+/** Ritmo delle ripetizioni (REQ-AUD-06): Onda, Respiro, Battito, Conta, Come prima. */
+export const RHYTHMS = ['wave', 'breath', 'beat', 'count', 'off'] as const;
+export type Rhythm = (typeof RHYTHMS)[number];
+
 export interface FeedbackSettings {
+  rhythm: Rhythm;
   sound: boolean;
   voice: boolean;
   vibration: boolean;
@@ -19,6 +24,7 @@ export const DEFAULT_FEEDBACK_SETTINGS: FeedbackSettings = {
   sound: true,
   voice: true,
   vibration: true,
+  rhythm: 'wave',
 };
 
 export const VIBRATION_MS: Record<VibrationId, number> = {
@@ -70,11 +76,15 @@ export function cueFor(
   event: EngineEvent,
   catalog: Catalog,
   settings: FeedbackSettings,
+  /** Serie a ripetizioni con la voce disponibile: la voce può sostituire i colpi 3-2-1. */
+  voiceCounts = false,
 ): Cue | null {
   const raw = rawCue(event, catalog);
   if (!raw) return null;
   const cue: Cue = {};
-  if (settings.sound && raw.sound) cue.sound = raw.sound;
+  const replaced =
+    voiceCounts && event.type === 'COUNTDOWN_SECOND' && settings.voice && settings.rhythm !== 'off';
+  if (settings.sound && raw.sound && !replaced) cue.sound = raw.sound;
   if (settings.voice && raw.speak) cue.speak = raw.speak;
   if (settings.vibration && raw.vibrate) cue.vibrate = raw.vibrate;
   return cue.sound || cue.speak || cue.vibrate ? cue : null;

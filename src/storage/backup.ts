@@ -72,6 +72,10 @@ export function parseBackup(json: string): ParseResult {
   ) {
     data.settings = { ...settings, level: DEFAULT_SETTINGS.level, chosen: [] };
   }
+  // I backup precedenti al ritmo delle ripetizioni (T-921) non lo contengono.
+  if (isObject(data.settings) && !Object.hasOwn(data.settings, 'rhythm')) {
+    data.settings = { ...data.settings, rhythm: DEFAULT_SETTINGS.rhythm };
+  }
   if (!hasShape(data, BACKUP_SHAPE)) {
     return fail('Il backup è danneggiato: campi mancanti, non previsti o non validi.');
   }

@@ -25,6 +25,7 @@ describe('db', () => {
       sound: true,
       voice: true,
       vibration: true,
+      rhythm: 'wave',
     });
     expect(DEFAULT_SETTINGS).toEqual({
       level: 'principiante',
