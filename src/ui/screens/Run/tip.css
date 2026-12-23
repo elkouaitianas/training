@@ -1,0 +1,95 @@
+/*
+ * Cartolina con il consiglio (REQ-TIP-01, D-082): sta sopra "Il livello", non dentro. Copre solo
+ * giro e tempo (REQ-RUN-13). Colori: i token del tono riposo, invertiti.
+ */
+.run .tip-card {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  max-width: 640px;
+  min-height: 60px;
+  margin: 0 auto;
+  padding: 3px 10px 3px 8px;
+  border: 0;
+  border-radius: 18px;
+  font-size: clamp(16px, 2.4vmin, 22px);
+  font-weight: 650;
+  line-height: 1.22;
+  text-align: left;
+  text-wrap: balance;
+  color: var(--l-bg);
+  background: var(--l-ink);
+  cursor: pointer;
+  animation: tip-in 250ms ease-out;
+}
+
+.run .tip-card:focus-visible {
+  outline: 3px solid var(--l-ink);
+  outline-offset: 3px;
+}
+
+.tip-card svg {
+  width: 58px;
+  height: 54px;
+}
+
+.run .tip-out {
+  pointer-events: none;
+  animation: tip-out 250ms ease-in forwards;
+}
+
+/*
+ * Schermo basso in orizzontale: numero e figura salgono. La cartolina si attacca al bordo e si
+ * vede alta 44 px; il bordo trasparente porta l'area di tocco a 48 px. Il fuoco va all'interno.
+ */
+@media (orientation: landscape) and (max-height: 600px) {
+  .run .tip-card {
+    top: 0;
+    grid-template-columns: 44px minmax(0, 1fr);
+    height: 48px;
+    min-height: 0;
+    padding-block: 0;
+    border-bottom: 4px solid transparent;
+    border-radius: 0 0 14px 14px / 0 0 18px 18px;
+    background-clip: padding-box;
+    font-size: 15.5px;
+  }
+
+  .run .tip-card:focus-visible {
+    outline-color: var(--l-bg);
+    outline-offset: -7px;
+  }
+
+  .tip-card svg {
+    width: 44px;
+    height: 41px;
+  }
+}
+
+@keyframes tip-in {
+  from {
+    transform: translateY(calc(-100% - 12px));
+  }
+}
+
+@keyframes tip-out {
+  to {
+    transform: translateY(calc(-100% - 12px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .run .tip-card {
+    animation: none;
+  }
+
+  .run .tip-out {
+    visibility: hidden;
+  }
+}

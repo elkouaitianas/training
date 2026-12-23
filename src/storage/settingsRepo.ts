@@ -35,6 +35,7 @@ function isValidValue(key: SettingKey, value: unknown): boolean {
   if (key === 'chosen') return isChosen(value);
   if (key === 'theme') return (THEME_CHOICES as readonly unknown[]).includes(value);
   if (key === 'rhythm') return (RHYTHMS as readonly unknown[]).includes(value);
+  if (key === 'tipStarts') return Number.isSafeInteger(value) && (value as number) >= 0;
   return typeof value === 'boolean';
 }
 

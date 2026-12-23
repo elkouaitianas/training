@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { cloneElement, StrictMode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { FUNNY_TIPS, USEFUL_TIPS } from '../../../content';
 import type { Workout } from '../../../domain/model/types';
 import type { Feedback } from '../../../feedback';
 import { defaultRunnerDeps, type RunnerDeps } from '../../../runner';
@@ -546,5 +547,105 @@ describe('WorkoutSession con lo storico vero (REQ-HIST-01)', () => {
     await expect(repo.finish(id, unchanged)).resolves.toBeUndefined();
     expect(await repo.list()).toEqual([{ ...newEntry, id }]);
     await db.delete();
+  });
+});
+
+describe('WorkoutSession: cartolina con il consiglio (REQ-TIP-01)', () => {
+  const tip = USEFUL_TIPS[0]!;
+
+  async function start({ countdownSec = 10, strict = false } = {}) {
+    const onStarted = vi.fn();
+    const history = fakeHistory();
+    const feedback: Feedback = {
+      unlock: vi.fn(() => Promise.resolve()),
+      handle: vi.fn(),
+      stop: vi.fn(),
+    };
+    const element = (
+      <WorkoutSession
+        workout={{ ...workout, countdownSec }}
+        exerciseOf={exerciseOf}
+        history={history}
+        feedback={feedback}
+        onExit={() => undefined}
+        autoStart
+        tip={tip}
+        onStarted={onStarted}
+      />
+    );
+    const view = render(strict ? <StrictMode>{element}</StrictMode> : element);
+    await flush();
+    return { ...view, element, onStarted };
+  }
+
+  const card = () => document.querySelector<HTMLButtonElement>('.tip-card');
+
+  it('REQ-TIP-02: la partenza è contata una volta sola, anche in StrictMode', async () => {
+    const { onStarted } = await start({ strict: true });
+    await advance(12_000);
+    await press('Pausa');
+    await press('Riprendi');
+    expect(onStarted).toHaveBeenCalledOnce();
+  });
+
+  it('REQ-TIP-02: la frase della partenza non cambia durante l’allenamento', async () => {
+    const { element, rerender } = await start();
+    rerender(cloneElement(element, { tip: FUNNY_TIPS[0]! }));
+    await advance(2000);
+    expect(card()).toHaveTextContent(tip.text);
+  });
+
+  it('REQ-TIP-01: il tocco la chiude e non fa altro; il fuoco non finisce su BODY', async () => {
+    await start();
+    await advance(2000);
+    card()!.focus();
+    await act(async () => fireEvent.click(card()!));
+    expect(count()).toBe('8');
+    expect(text('.run-name')).toBe('Preparati');
+    // Esce come quando se ne va da sola.
+    expect(card()).toHaveClass('tip-out');
+    await advance(250);
+    expect(card()).toBeNull();
+    expect(document.activeElement).toBe(document.querySelector('main'));
+  });
+
+  it('REQ-TIP-01 REQ-RUN-09: chiusa resta chiusa dopo pausa, ripresa e Ricomincia', async () => {
+    await start();
+    await advance(2000);
+    await act(async () => fireEvent.click(card()!));
+    await advance(500);
+    await press('Pausa');
+    await press('Riprendi');
+    expect(card()).toBeNull();
+    await press('Pausa');
+    await press('Ricomincia esercizio');
+    await press('Riprendi');
+    await advance(2000);
+    expect(count()).toBe('8');
+    expect(card()).toBeNull();
+  });
+
+  it('REQ-TIP-01 REQ-RUN-09: non chiusa, dopo pausa e ripresa continua dallo stesso punto', async () => {
+    await start();
+    await advance(3000);
+    await press('Pausa');
+    fake.now += 60_000;
+    await press('Riprendi');
+    expect(card()).not.toBeNull();
+    await advance(3250);
+    expect(card()).toBeNull();
+  });
+
+  it('REQ-TIP-01: "Salta" toglie la cartolina con il conto', async () => {
+    await start();
+    await advance(2000);
+    await press('Salta preparazione');
+    expect(card()).toBeNull();
+  });
+
+  it('REQ-TIP-01: con un conto di 3 s non compare', async () => {
+    await start({ countdownSec: 3 });
+    await advance(2000);
+    expect(card()).toBeNull();
   });
 });

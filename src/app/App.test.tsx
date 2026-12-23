@@ -2,7 +2,7 @@ import type { ReactElement } from 'react';
 import 'fake-indexeddb/auto';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CATALOG } from '../content';
+import { CATALOG, USEFUL_TIPS } from '../content';
 import type { Catalog, Workout } from '../domain/model';
 import type { Feedback } from '../feedback';
 import {
@@ -563,6 +563,120 @@ describe('App', () => {
     await androidBack();
     click('Vedi esercizi');
     expect(document.querySelector('.pre-list')).toHaveTextContent('Squat del gambero');
+  });
+
+  describe('consigli all’inizio dell’allenamento (REQ-TIP-02, REQ-TIP-03)', () => {
+    let frame: () => void;
+    let now: number;
+    beforeEach(() => {
+      now = 1000;
+      vi.spyOn(performance, 'now').mockImplementation(() => now);
+      vi.stubGlobal('requestAnimationFrame', (callback: () => void) => {
+        frame = callback;
+        return 1;
+      });
+    });
+    afterEach(() => void vi.restoreAllMocks());
+
+    const long = () => [{ ...workout, countdownSec: 10 }];
+    const open = () =>
+      show(<App levelWorkouts={long} catalog={catalog} history={history} feedback={feedback} />);
+    const card = () => document.querySelector('.tip-card')?.textContent ?? null;
+    /** Porta il conto iniziale a `ms` e disegna. */
+    const advance = async (ms: number) => {
+      now += ms;
+      await act(async () => frame());
+    };
+    const finish = async () => {
+      await backInSession();
+      click('Termina allenamento');
+      click('Sì, termina');
+      await act(async () => {});
+      await act(async () => {
+        click('Fine');
+        await vi.waitFor(() => expect(entry()).not.toBe('session'));
+      });
+    };
+    const startAndRead = async () => {
+      click('Inizia');
+      await advance(2000);
+      const text = card();
+      await settled();
+      return text;
+    };
+
+    it('dalla Home e da "Vedi esercizi" ogni partenza avanza di una frase e si salva', async () => {
+      await open();
+      await settled();
+      expect(await startAndRead()).toContain(USEFUL_TIPS[0]!.text);
+      expect((await settingsRepo().get()).tipStarts).toBe(1);
+      await finish();
+      click('Vedi esercizi');
+      expect(await startAndRead()).toContain(USEFUL_TIPS[1]!.text);
+      // La frase resta quella anche con il conto già salito.
+      expect(card()).toContain(USEFUL_TIPS[1]!.text);
+      expect((await settingsRepo().get()).tipStarts).toBe(2);
+    });
+
+    it('con i consigli spenti non c’è la cartolina e il conto non cambia', async () => {
+      await settingsRepo().update({ tips: false, tipStarts: 4 });
+      await open();
+      await settled();
+      expect(await startAndRead()).toBeNull();
+      expect((await settingsRepo().get()).tipStarts).toBe(4);
+      // Neppure il conto in memoria: riaccesi, si riparte da lì.
+      await finish();
+      click('Impostazioni');
+      fireEvent.click(screen.getByRole('switch', { name: 'Consigli' }));
+      await settled();
+      await androidBack();
+      // Il quinto allenamento: la quarta frase utile.
+      expect(await startAndRead()).toContain(USEFUL_TIPS[3]!.text);
+    });
+
+    it('lo spegnimento dalle Impostazioni vale dalla partenza dopo', async () => {
+      await open();
+      click('Impostazioni');
+      fireEvent.click(screen.getByRole('switch', { name: 'Consigli' }));
+      await settled();
+      await androidBack();
+      expect(await startAndRead()).toBeNull();
+      expect(await settingsRepo().get()).toMatchObject({ tips: false, tipStarts: 0 });
+    });
+
+    it('se la scrittura fallisce, l’allenamento continua con la sua cartolina', async () => {
+      const db = openDatabase();
+      const table = Object.getPrototypeOf(Object.getPrototypeOf(db.settings)) as typeof db.settings;
+      const write = vi.spyOn(table, 'bulkPut').mockRejectedValue(new Error('no'));
+      await open();
+      await settled();
+      expect(await startAndRead()).toContain(USEFUL_TIPS[0]!.text);
+      expect(write).toHaveBeenCalled();
+      expect(running()).toBe(true);
+      await finish();
+      // In memoria il conto è salito lo stesso.
+      expect(await startAndRead()).toContain(USEFUL_TIPS[1]!.text);
+    });
+
+    it('partenza prima della lettura: non conta se i consigli salvati sono spenti', async () => {
+      await settingsRepo().update({ tips: false, tipStarts: 4 });
+      const db = openDatabase();
+      const table = Object.getPrototypeOf(Object.getPrototypeOf(db.settings)) as typeof db.settings;
+      const real = table.toArray as (this: unknown) => Promise<unknown[]>;
+      let calls = 0;
+      vi.spyOn(table, 'toArray').mockImplementation(function (this: typeof table) {
+        // La prima lettura non risponde mai: l'app parte con i valori iniziali.
+        const rows = calls++ ? real.call(this) : new Promise<unknown[]>(() => undefined);
+        return rows as ReturnType<typeof table.toArray>;
+      });
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      render(<App levelWorkouts={long} catalog={catalog} history={history} feedback={feedback} />);
+      await act(() => vi.advanceTimersByTimeAsync(2000));
+      vi.useRealTimers();
+      click('Inizia');
+      await settled();
+      expect((await settingsRepo().get()).tipStarts).toBe(4);
+    });
   });
 
   describe('lettura delle impostazioni lenta', () => {

@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 async function open(page: Page) {
   await page.getByRole('button', { name: 'Impostazioni' }).click();
-  await expect(page.getByRole('switch')).toHaveCount(3);
+  await expect(page.getByRole('switch')).toHaveCount(4);
 }
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });

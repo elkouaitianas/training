@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { CATALOG, personalWorkouts, withTiming, workoutsAt } from '../content';
+import { CATALOG, personalWorkouts, tipFor, withTiming, workoutsAt } from '../content';
 import { choose } from '../domain/levels';
 import type { Catalog } from '../domain/model';
 import { createFeedback, DEFAULT_FEEDBACK_SETTINGS, type Feedback } from '../feedback';
@@ -110,6 +110,18 @@ export function App({
       })
       .catch(() => {});
   };
+  // Il conto si legge dal salvato: le impostazioni in memoria possono essere quelle iniziali.
+  // Non è una scelta dell'utente: non segna `touched`.
+  const countTipStart = () => {
+    setSettings((now) => now && { ...now, tipStarts: now.tipStarts + 1 });
+    // Un errore non ferma l'allenamento.
+    void settingsRepo
+      .get()
+      .then(async ({ tips, tipStarts }) => {
+        if (tips) await settingsRepo.update({ tipStarts: tipStarts + 1 });
+      })
+      .catch(() => {});
+  };
   const importData = async (json: string) => {
     const result = await importBackup(db, json);
     if (result.ok) {
@@ -187,6 +199,8 @@ export function App({
           }}
           history={historyRepo}
           feedback={signals}
+          tip={settings.tips ? tipFor(settings.tipStarts, settings) : null}
+          onStarted={() => settings.tips && countTipStart()}
           onStart={() => go({ screen: 'session', workout: route.workout })}
           onExit={back}
           backRef={sessionBack}

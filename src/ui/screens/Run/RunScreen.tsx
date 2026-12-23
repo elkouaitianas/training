@@ -2,12 +2,14 @@ import type { KeyboardEvent, MouseEvent } from 'react';
 import { BodyFigure } from '../../../animation/BodyFigure';
 import { breathAt } from '../../../animation/breath';
 import { cycleSeconds } from '../../../animation/pose';
+import type { Tip } from '../../../content';
 import type { Segment } from '../../../domain/compiler';
 import type { Exercise } from '../../../domain/model/types';
 import type { RunnerSnapshot } from '../../../runner';
 import { Level } from '../../components/Level';
 import { formatDuration, pad } from '../Workout/summary';
 import { levelValue } from './level';
+import { TipCard } from './Tip';
 import './run.css';
 
 export interface RunScreenProps {
@@ -18,6 +20,10 @@ export interface RunScreenProps {
   /** Tocco fuori dai pulsanti in un esercizio a ripetizioni. */
   onCompleteReps: () => void;
   reducedMotion: boolean;
+  /** Il consiglio del conto iniziale (REQ-TIP-01); senza: nessuna cartolina. */
+  tip?: Tip | null;
+  tipClosedAt?: number | null;
+  onCloseTip?: () => void;
 }
 
 const SKIP_LABEL = {
@@ -92,6 +98,9 @@ export function RunScreen({
   onSkip,
   onCompleteReps,
   reducedMotion,
+  tip = null,
+  tipClosedAt = null,
+  onCloseTip = () => undefined,
 }: RunScreenProps) {
   const { segment, remainingMs, workoutElapsedMs, currentRound } = snapshot;
   if (!segment) return null;
@@ -209,6 +218,16 @@ export function RunScreen({
           </div>
         </div>
       </Level>
+      {/* Una sola, fuori da `Level`, che disegna tutto due volte. */}
+      {tip && (
+        <TipCard
+          tip={tip}
+          snapshot={snapshot}
+          closedAt={tipClosedAt}
+          onClose={onCloseTip}
+          buttonRef={keepFocus}
+        />
+      )}
     </main>
   );
 }

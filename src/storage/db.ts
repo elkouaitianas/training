@@ -7,13 +7,19 @@ export const THEME_CHOICES: readonly ThemeChoice[] = ['auto', 'light', 'dark'];
 
 export interface Settings extends FeedbackSettings, LevelChoice {
   theme: ThemeChoice;
+  /** Consigli all'inizio dell'allenamento (REQ-TIP-03). */
+  tips: boolean;
+  /** Allenamenti partiti con i consigli accesi (REQ-TIP-02). */
+  tipStarts: number;
 }
 
-/** Tutto attivo, tema automatico (REQ-AUD-04, REQ-UI-01). */
+/** Tutto attivo, tema automatico (REQ-AUD-04, REQ-UI-01, REQ-TIP-03). */
 export const DEFAULT_SETTINGS: Settings = Object.freeze({
   level: 'principiante',
   chosen: Object.freeze([]),
   theme: 'auto',
+  tips: true,
+  tipStarts: 0,
   ...DEFAULT_FEEDBACK_SETTINGS,
 });
 
