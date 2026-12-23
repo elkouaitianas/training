@@ -4356,14 +4356,14 @@
     "deps": [
       "T-924"
     ],
-    "status": "APPROVED",
+    "status": "DONE",
     "owner": "claude-dev-t925",
     "developer": "claude-dev-t925",
     "reviewer": "claude-review-925-b",
     "completedBy": "claude-dev-t925",
-    "integratedBy": null,
+    "integratedBy": "claude-pm",
     "rounds": 2,
-    "updatedAt": "2026-12-23T17:35:47.575Z",
+    "updatedAt": "2026-12-23T17:35:52.192Z",
     "issue": 68,
     "branch": "claude/t-925",
     "commit": "56cf06575c2e2c3c60f8113551f947a810c95c89",
@@ -4429,6 +4429,14 @@
         "to": "APPROVED",
         "commit": "56cf06575c2e2c3c60f8113551f947a810c95c89",
         "review": "docs/reviews/T-925-r2.md"
+      },
+      {
+        "at": "2026-12-23T17:35:52.192Z",
+        "agent": "claude-pm",
+        "command": "done",
+        "from": "APPROVED",
+        "to": "DONE",
+        "commit": "56cf06575c2e2c3c60f8113551f947a810c95c89"
       }
     ],
     "rejections": 1
