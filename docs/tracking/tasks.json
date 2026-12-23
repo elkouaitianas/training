@@ -3871,14 +3871,14 @@
     "deps": [
       "T-802"
     ],
-    "status": "APPROVED",
+    "status": "DONE",
     "owner": "claude-dev-920-a",
     "developer": "claude-dev-920-a",
     "reviewer": "claude-review-920-a",
     "completedBy": "claude-dev-920-a",
-    "integratedBy": null,
+    "integratedBy": "claude-pm",
     "rounds": 1,
-    "updatedAt": "2026-12-23T00:07:23.839Z",
+    "updatedAt": "2026-12-23T00:07:30.322Z",
     "issue": 58,
     "branch": "claude/t-920",
     "commit": "cd281813f0e0b555d32ecee757f62940be0659aa",
@@ -3936,6 +3936,14 @@
         "to": "APPROVED",
         "commit": "cd281813f0e0b555d32ecee757f62940be0659aa",
         "review": "docs/reviews/T-920-r1.md"
+      },
+      {
+        "at": "2026-12-23T00:07:30.322Z",
+        "agent": "claude-pm",
+        "command": "done",
+        "from": "APPROVED",
+        "to": "DONE",
+        "commit": "cd281813f0e0b555d32ecee757f62940be0659aa"
       }
     ]
   },
