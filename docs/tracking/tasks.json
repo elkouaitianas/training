@@ -3955,21 +3955,21 @@
     "deps": [
       "T-920"
     ],
-    "status": "IN_REVIEW",
+    "status": "IN_PROGRESS",
     "owner": "claude-dev-921-a",
     "developer": "claude-dev-921-a",
-    "reviewer": null,
+    "reviewer": "claude-review-921-a",
     "completedBy": null,
     "integratedBy": null,
-    "rounds": 1,
-    "updatedAt": "2026-12-23T01:09:14.568Z",
+    "rounds": 2,
+    "updatedAt": "2026-12-23T01:21:34.236Z",
     "issue": 60,
     "branch": "claude/t-921",
     "commit": "97562fd51c8a2d4a280e783ce1fde63fa5d95694",
     "pr": null,
     "checkpoint": "Correzione giro 1 pubblicata. Suite E2E completa in corso.",
-    "reason": null,
-    "review": null,
+    "reason": "Ritmo muto se il contesto audio si sospende due volte di seguito",
+    "review": "docs/reviews/T-921-r2.md",
     "history": [
       {
         "at": "2026-12-23T00:07:32.715Z",
@@ -4038,8 +4038,18 @@
         "from": "IN_PROGRESS",
         "to": "IN_REVIEW",
         "commit": "97562fd51c8a2d4a280e783ce1fde63fa5d95694"
+      },
+      {
+        "at": "2026-12-23T01:21:34.236Z",
+        "agent": "claude-review-921-a",
+        "command": "reject",
+        "from": "IN_REVIEW",
+        "reason": "Ritmo muto se il contesto audio si sospende due volte di seguito",
+        "to": "IN_PROGRESS",
+        "commit": "97562fd51c8a2d4a280e783ce1fde63fa5d95694",
+        "review": "docs/reviews/T-921-r2.md"
       }
     ],
-    "rejections": 1
+    "rejections": 2
   }
 ]
