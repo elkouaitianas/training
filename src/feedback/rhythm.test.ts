@@ -175,6 +175,35 @@ describe('REQ-AUD-06 direzione ricavata dalle pose', () => {
     }
   });
 
+  it.each([
+    [6, 'busto'],
+    [3, 'figura intera'],
+  ])('busto che sale di %i unità mentre le gambe scendono: conta %s', (rise) => {
+    // La testa sale di `rise`; le gambe passano da in alto a in basso.
+    const pose = (head: number, leg: number) => ({
+      ...catalog.squat!.animation.poses['up']!,
+      hip: [0, 90] as const,
+      torso: 0,
+      head,
+      legN: { fk: [leg, leg] as const },
+      legF: { fk: [leg, leg] as const },
+    });
+    const curve = heightCurve(
+      {
+        poses: { a: pose(0, 90), b: pose((Math.asin(rise / 19.5) * 180) / Math.PI, -90) },
+        cycle: [
+          { pose: 'a', hold: 0 },
+          { pose: 'b', hold: 0 },
+        ],
+        repsPerCycle: 1,
+        mat: false,
+        focus: [],
+      },
+      0,
+    );
+    expect(curve[32]).toBe(rise > 4 ? 1 : 0);
+  });
+
   it('con due ripetizioni per ciclo ogni ripetizione ha il suo andamento', () => {
     const { animation } = catalog.bicicletta!;
     expect(heightCurve(animation, 0)).not.toEqual(heightCurve(animation, 1));
@@ -190,6 +219,8 @@ describe('REQ-AUD-06 suoni', () => {
     expect(note![0]).toBeCloseTo(392, 0);
     expect(note![32]).toBeCloseTo(392 * 2 ** -0.75, 0);
     expect(harmonic![32]).toBeCloseTo(2 * note![32]!, 3);
+    // L’armonica è un quarto della nota.
+    expect(s.nodes.filter((n) => Number(n.gain.value) === 0.25)).toHaveLength(1);
     expect(s.sources().map((n) => n.type)).toEqual(['triangle', 'triangle']);
   });
 
@@ -230,6 +261,7 @@ describe('REQ-AUD-06 suoni', () => {
     expect(values[0]).toBe(0);
     expect(values[64]).toBe(0);
     expect(values[2]).toBe(0);
+    expect(Math.min(...values)).toBe(0);
     expect(Math.max(...values)).toBeCloseTo(0.34);
   });
 
@@ -241,6 +273,8 @@ describe('REQ-AUD-06 suoni', () => {
       const [down, up] = id === 'squat' ? [16, 48] : [48, 16];
       expect(band[down]).toBeGreaterThanOrEqual(1500);
       expect(band[up]).toBeLessThanOrEqual(900);
+      // Da fermo, prima di partire: il soffio della prima fase.
+      expect(band[0]! >= 1500).toBe(id === 'squat');
       const gain = s.nodes.find((n) => n.gain.calls[1]?.[0] === 'setValueCurveAtTime')!;
       expect(Math.max(...gain.gain.values)).toBeCloseTo(0.5);
     }
@@ -263,6 +297,19 @@ describe('REQ-AUD-06 suoni', () => {
       expect(second).toBeGreaterThan(first!);
       expect(second).toBeLessThanOrEqual(0.93 * T + 0.001);
       for (const hit of hits) expect(Math.max(...hit.stops) - 10).toBeLessThanOrEqual(T);
+    }
+  });
+
+  it('Battito: due colpi per ogni esercizio, dentro la ripetizione', () => {
+    for (const exercise of usable) {
+      const s = setup({ rhythm: 'beat' });
+      const segment = repSet(exercise.id, 3);
+      s.at(0, { segment });
+      s.at(segment.durationMs / 3, { segment });
+      expect(s.sources(), exercise.id).toHaveLength(4);
+      for (const hit of s.sources()) {
+        expect(Math.max(...hit.stops) - 10).toBeLessThanOrEqual(segment.durationMs / 3000 + 0.021);
+      }
     }
   });
 
@@ -414,6 +461,31 @@ describe('REQ-AUD-06 / REQ-RUN-10 pausa, ripresa e interruzioni', () => {
     s.at(0, { status: 'paused' });
     s.at(0);
     expect(s.words).toEqual(['5', '5']);
+  });
+
+  it('pausa subito dopo la parola: alla ripresa non si ripete', () => {
+    const s = setup();
+    const segment = repSet('squat', 2);
+    s.at(100, { segment });
+    s.at(100, { segment, status: 'paused' });
+    s.at(100, { segment });
+    expect(s.words).toEqual(['due']);
+  });
+
+  it('un segmento nuovo parla anche se il tempo non è tornato indietro', () => {
+    const s = setup({ rhythm: 'count' });
+    s.at(0);
+    s.at(0, { index: 3 });
+    expect(s.words).toEqual(['5', '5']);
+  });
+
+  it('negli ultimi millisecondi e al termine esatto non programma nulla di nuovo', () => {
+    for (const ms of [2495, 12_500]) {
+      const s = setup();
+      s.at(ms);
+      expect(s.sources()).toHaveLength(0);
+      expect(s.words).toEqual([]);
+    }
   });
 
   it('REQ-AUD-04: Suoni e Voce spenti hanno effetto immediato', () => {
