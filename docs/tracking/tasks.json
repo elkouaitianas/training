@@ -4086,21 +4086,21 @@
     "deps": [
       "T-921"
     ],
-    "status": "IN_REVIEW",
+    "status": "APPROVED",
     "owner": "claude-dev-922-a",
     "developer": "claude-dev-922-a",
-    "reviewer": null,
-    "completedBy": null,
+    "reviewer": "claude-review-922-a",
+    "completedBy": "claude-dev-922-a",
     "integratedBy": null,
-    "rounds": 0,
-    "updatedAt": "2026-12-23T02:32:22.665Z",
+    "rounds": 1,
+    "updatedAt": "2026-12-23T02:50:19.648Z",
     "issue": 62,
     "branch": "claude/t-922",
     "commit": "2e4ec57674af24d537e23e285f8fc251d93a9568",
     "pr": null,
     "checkpoint": "Bloccato: serve tests/e2e/pause.spec.ts (non ammesso). E2E 579 passati, 3 falliti. Revisione non richiesta.",
     "reason": null,
-    "review": null,
+    "review": "docs/reviews/T-922-r1.md",
     "history": [
       {
         "at": "2026-12-23T01:59:20.601Z",
@@ -4142,6 +4142,15 @@
         "from": "IN_PROGRESS",
         "to": "IN_REVIEW",
         "commit": "2e4ec57674af24d537e23e285f8fc251d93a9568"
+      },
+      {
+        "at": "2026-12-23T02:50:19.648Z",
+        "agent": "claude-review-922-a",
+        "command": "approve",
+        "from": "IN_REVIEW",
+        "to": "APPROVED",
+        "commit": "2e4ec57674af24d537e23e285f8fc251d93a9568",
+        "review": "docs/reviews/T-922-r1.md"
       }
     ]
   }
