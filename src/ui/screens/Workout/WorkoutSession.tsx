@@ -97,11 +97,8 @@ export function WorkoutSession({
   // La pagina può chiudersi in ogni momento: la voce resta "Interrotto" con la durata raggiunta.
   useEffect(() => {
     const added = entry.current;
-    if (status === 'idle' || !added) return;
-    const mark =
-      status === 'finished'
-        ? status
-        : `${status} ${index} ${Math.floor(snapshot.workoutElapsedMs / SAVE_EVERY_MS)}`;
+    if (!added) return;
+    const mark = `${status} ${index} ${Math.floor(snapshot.workoutElapsedMs / SAVE_EVERY_MS)}`;
     if (mark === savedMark.current) return;
     savedMark.current = mark;
     const result = summarize(timeline, snapshot);

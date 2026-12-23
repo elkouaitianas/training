@@ -439,8 +439,9 @@ describe('WorkoutSession: salvataggi parziali (REQ-HIST-01)', () => {
     await advance(3000); // cambio di passo: inizia l'esercizio
     expect(writes(history)).toEqual([partial(3000)]);
     for (let i = 0; i < 19; i++) await advance(100); // 4,9 s
+    await advance(99); // 4,999 s
     expect(writes(history)).toEqual([partial(3000)]);
-    await advance(100); // 5 s
+    await advance(1); // 5 s
     expect(writes(history)).toEqual([partial(3000), partial(5000)]);
     for (let i = 0; i < 100; i++) await advance(100); // fino a 15 s
     expect(writes(history)).toEqual([3000, 5000, 10_000, 15_000].map((ms) => partial(ms)));
