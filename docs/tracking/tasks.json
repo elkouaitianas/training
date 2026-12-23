@@ -4237,5 +4237,30 @@
         "commit": "7af6e03fd9ce0307680d91b1ff03de361a9a03e4"
       }
     ]
+  },
+  {
+    "id": "T-924",
+    "title": "Cartolina con i consigli all'inizio dell'allenamento",
+    "role": "DEV-UI",
+    "milestone": "M9",
+    "deps": [
+      "T-923"
+    ],
+    "status": "TODO",
+    "owner": null,
+    "developer": null,
+    "reviewer": null,
+    "completedBy": null,
+    "integratedBy": null,
+    "rounds": 0,
+    "updatedAt": null,
+    "issue": null,
+    "branch": null,
+    "commit": null,
+    "pr": null,
+    "checkpoint": null,
+    "reason": null,
+    "review": null,
+    "history": []
   }
 ]
