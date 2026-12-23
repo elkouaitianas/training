@@ -46,7 +46,7 @@ Solo l'Opus PM aggiorna questo file, dopo ogni review approvata.
 | REQ-RUN-12 | T-302, T-802, T-915 | U, E, M | `fullscreen.test.ts`, `fullscreen.spec.ts` | APPROVATO (T-302, T-915, T-802); M da fare (T-803) |
 | REQ-RUN-13 | T-402, T-802 | E, V | `run.visual.spec.ts`, `viewport.spec.ts` | APPROVATO (T-402, T-802) |
 | REQ-RUN-14 | T-302, T-404 | U, E | `visibility.test.ts`, `runner.test.ts`, `pause.spec.ts` | APPROVATO (T-302, T-404, T-405) |
-| REQ-RUN-15 | T-403, T-922 | C, E | `SummaryScreen.test.tsx`, `summary.test.ts`, `run.spec.ts` | APPROVATO (T-403, T-405) · v1.3 APPROVATO (T-903, `docs/reviews/T-903-r2.md`) |
+| REQ-RUN-15 | T-403, T-922 | C, E | `SummaryScreen.test.tsx`, `summary.test.ts`, `run.spec.ts` | APPROVATO (T-403, T-405) · v1.3 APPROVATO (T-903, `docs/reviews/T-903-r2.md`) · T-922 PASS (`docs/reviews/T-922-r1.md`) |
 | REQ-RUN-16 | T-402 | C, V | `RunScreen.test.tsx` | APPROVATO (T-402) · v1.3 APPROVATO (T-903, `docs/reviews/T-903-r2.md`) |
 | REQ-RUN-17 | T-402 | C, V | `RunScreen.test.tsx` | APPROVATO (T-402) · v1.3 APPROVATO (T-903, `docs/reviews/T-903-r2.md`) |
 | REQ-RUN-18 | T-402 | C, V | `RunScreen.test.tsx` | APPROVATO (T-402) · v1.3 APPROVATO (T-903, `docs/reviews/T-903-r2.md`) |
@@ -65,7 +65,7 @@ Solo l'Opus PM aggiorna questo file, dopo ogni review approvata.
 | REQ-AUD-05 | T-301 | U, M | `sounds.test.ts` | IN REVISIONE (T-301 APPROVATO; M da fare) |
 | REQ-AUD-06 | T-921 | U, E, M | `rhythm.test.ts`, `voice.test.ts`, `runner.test.ts`, `backup.test.ts`, `Settings.test.tsx`, `settings.spec.ts`, `rhythm.spec.ts` | T-921 PASS (`docs/reviews/T-921-r3.md`); M da fare |
 | REQ-SUG-01 | T-105, T-505 | U, E | `suggest.test.ts`, `suggest.spec.ts` | APPROVATO (T-105, T-502, T-505; D-064) |
-| REQ-HIST-01 | T-403, T-506, T-601, T-922 | U, E | `historyRepo.test.ts`, `HistoryScreen.test.tsx`, `history.spec.ts` | APPROVATO (T-601, T-403, T-405, T-506) · v1.3 VERIFICATO (T-906) |
+| REQ-HIST-01 | T-403, T-506, T-601, T-922 | U, E | `historyRepo.test.ts`, `HistoryScreen.test.tsx`, `history.spec.ts` | APPROVATO (T-601, T-403, T-405, T-506) · v1.3 VERIFICATO (T-906) · T-922 PASS (`docs/reviews/T-922-r1.md`) |
 | REQ-DATA-01 | T-601, T-801 | U, E | `db.test.ts`, `offline.spec.ts` | APPROVATO (T-601, T-801) |
 | REQ-DATA-02 | T-602, T-909 | U, E | `backup.test.ts` | APPROVATO (T-602, T-504, T-909) |
 | REQ-NFR-01 | T-801 | E, M | `offline.spec.ts` | IN SVILUPPO (T-801 APPROVATO; M in T-803) |
