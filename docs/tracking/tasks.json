@@ -4440,5 +4440,30 @@
       }
     ],
     "rejections": 1
+  },
+  {
+    "id": "T-926",
+    "title": "Coach: flessioni di fronte, GPU e motivi degli scarti",
+    "role": "DEV-UI",
+    "milestone": "M9",
+    "deps": [
+      "T-925"
+    ],
+    "status": "TODO",
+    "owner": null,
+    "developer": null,
+    "reviewer": null,
+    "completedBy": null,
+    "integratedBy": null,
+    "rounds": 0,
+    "updatedAt": null,
+    "issue": null,
+    "branch": null,
+    "commit": null,
+    "pr": null,
+    "checkpoint": null,
+    "reason": null,
+    "review": null,
+    "history": []
   }
 ]
