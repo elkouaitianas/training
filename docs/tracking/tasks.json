@@ -3955,17 +3955,17 @@
     "deps": [
       "T-920"
     ],
-    "status": "IN_PROGRESS",
+    "status": "IN_REVIEW",
     "owner": "claude-dev-921-a",
     "developer": "claude-dev-921-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-23T00:21:10.461Z",
+    "updatedAt": "2026-12-23T00:41:55.331Z",
     "issue": 60,
     "branch": "claude/t-921",
-    "commit": "71fc77bedb2a9ad1b9937fc35de3c2c4d364ea61",
+    "commit": "c1e02bf059d2f2ce410de4bad47167526fea1b93",
     "pr": null,
     "checkpoint": "Codice ed E2E mirati verdi. Restano mutazioni, suite completa, report.",
     "reason": null,
@@ -4003,6 +4003,14 @@
         "to": "IN_PROGRESS",
         "commit": "71fc77bedb2a9ad1b9937fc35de3c2c4d364ea61",
         "checkpoint": "Codice ed E2E mirati verdi. Restano mutazioni, suite completa, report."
+      },
+      {
+        "at": "2026-12-23T00:41:55.331Z",
+        "agent": "claude-dev-921-a",
+        "command": "review",
+        "from": "IN_PROGRESS",
+        "to": "IN_REVIEW",
+        "commit": "c1e02bf059d2f2ce410de4bad47167526fea1b93"
       }
     ]
   }
