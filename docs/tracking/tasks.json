@@ -4178,12 +4178,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-23T08:00:14.161Z",
+    "updatedAt": "2026-12-23T08:05:42.686Z",
     "issue": 64,
     "branch": "claude/t-923",
-    "commit": null,
+    "commit": "4b4687c3d7adb3077ec255108a52312644c2901f",
     "pr": null,
-    "checkpoint": null,
+    "checkpoint": "Codice e test aggiornati, unitari ed E2E mirati verdi; restano suite completa, mutazioni, report",
     "reason": null,
     "review": null,
     "history": [
@@ -4201,6 +4201,15 @@
         "command": "start",
         "from": "CLAIMED",
         "to": "IN_PROGRESS"
+      },
+      {
+        "at": "2026-12-23T08:05:42.686Z",
+        "agent": "claude-dev-923-a",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "commit": "4b4687c3d7adb3077ec255108a52312644c2901f",
+        "checkpoint": "Codice e test aggiornati, unitari ed E2E mirati verdi; restano suite completa, mutazioni, report"
       }
     ]
   }
