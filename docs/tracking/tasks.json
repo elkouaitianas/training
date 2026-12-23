@@ -4449,21 +4449,21 @@
     "deps": [
       "T-925"
     ],
-    "status": "IN_REVIEW",
+    "status": "IN_PROGRESS",
     "owner": "claude-dev-t926",
     "developer": "claude-dev-t926",
-    "reviewer": null,
+    "reviewer": "claude-review-926-a",
     "completedBy": null,
     "integratedBy": null,
-    "rounds": 0,
-    "updatedAt": "2026-12-23T20:29:07.903Z",
+    "rounds": 1,
+    "updatedAt": "2026-12-23T20:56:00.304Z",
     "issue": 70,
     "branch": "claude/t-926",
     "commit": "afcca4537bf518b1fcb13551e0c3a7ad9fc6dca8",
     "pr": null,
     "checkpoint": "Vista di fronte, GPU, motivi e avviso fatti. Verifiche finali.",
-    "reason": null,
-    "review": null,
+    "reason": "Soglia di fronte troppo severa; contesto GPU perso senza ripiego",
+    "review": "docs/reviews/T-926-r1.md",
     "history": [
       {
         "at": "2026-12-23T20:05:52.959Z",
@@ -4495,7 +4495,18 @@
         "from": "IN_PROGRESS",
         "to": "IN_REVIEW",
         "commit": "afcca4537bf518b1fcb13551e0c3a7ad9fc6dca8"
+      },
+      {
+        "at": "2026-12-23T20:56:00.304Z",
+        "agent": "claude-review-926-a",
+        "command": "reject",
+        "from": "IN_REVIEW",
+        "reason": "Soglia di fronte troppo severa; contesto GPU perso senza ripiego",
+        "to": "IN_PROGRESS",
+        "commit": "afcca4537bf518b1fcb13551e0c3a7ad9fc6dca8",
+        "review": "docs/reviews/T-926-r1.md"
       }
-    ]
+    ],
+    "rejections": 1
   }
 ]

@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-23 20:29 UTC · **54/59 integrati** · 3 disponibili · 0 inattivi
+Aggiornamento del 2026-12-23 20:56 UTC · **54/59 integrati** · 3 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -72,7 +72,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M9 · T-923 | [#64](https://github.com/elkouaitianas/training/issues/64) | DONE | claude-dev-923-a | T-922 | DEV-CORE · Via i suoni del ritmo, resta la voce |
 | M9 · T-924 | [#66](https://github.com/elkouaitianas/training/issues/66) | DONE | claude-dev-t924 | T-923 | DEV-UI · Cartolina con i consigli all'inizio dell'allenamento |
 | M9 · T-925 | [#68](https://github.com/elkouaitianas/training/issues/68) | DONE | claude-dev-t925 | T-924 | DEV-UI · Pagina di prova Coach&#58; conta le ripetizioni con la fotocamera |
-| M9 · T-926 | [#70](https://github.com/elkouaitianas/training/issues/70) | IN_REVIEW | claude-dev-t926 | T-925 | DEV-UI · Coach&#58; flessioni di fronte, GPU e motivi degli scarti |
+| M9 · T-926 | [#70](https://github.com/elkouaitianas/training/issues/70) | IN_PROGRESS | claude-dev-t926 | T-925 | DEV-UI · Coach&#58; flessioni di fronte, GPU e motivi degli scarti |
 
 ## Consegne
 
@@ -132,7 +132,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-923 | claude-dev-923-a | claude-dev-923-a | claude-review-923-a | 1 | 0 | claude-dev-923-a | claude-pm | — | 2026-12-23 08:38 |
 | T-924 | claude-dev-t924 | claude-dev-t924 | claude-review-924-b | 2 | 1 | claude-dev-t924 | claude-pm | — | 2026-12-23 13:14 |
 | T-925 | claude-dev-t925 | claude-dev-t925 | claude-review-925-b | 2 | 1 | claude-dev-t925 | claude-pm | — | 2026-12-23 17:35 |
-| T-926 | claude-dev-t926 | claude-dev-t926 | — | — | 0 | — | — | — | 2026-12-23 20:29 |
+| T-926 | claude-dev-t926 | claude-dev-t926 | claude-review-926-a | 1 | 1 | — | — | — | 2026-12-23 20:56 |
 
 ## Passaggi di consegne
 
@@ -192,7 +192,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-923 | claude/t-923 | Codice e test aggiornati, unitari ed E2E mirati verdi; restano suite completa, mutazioni, report | — |
 | T-924 | claude/t-924 | Correzioni r1 fatte. In corso le E2E. | — |
 | T-925 | claude/t-925 | Pagina, unit e E2E nuovi pronti; suite completa in corso. | — |
-| T-926 | claude/t-926 | Vista di fronte, GPU, motivi e avviso fatti. Verifiche finali. | — |
+| T-926 | claude/t-926 | Vista di fronte, GPU, motivi e avviso fatti. Verifiche finali. | Soglia di fronte troppo severa; contesto GPU perso senza ripiego |
 
 ## Attività per agente
 
@@ -278,6 +278,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | claude-review-923-a | 0 | 0 | 1 | 0 | 0 |
 | claude-review-924-b | 0 | 0 | 1 | 0 | 0 |
 | claude-review-925-b | 0 | 0 | 1 | 0 | 0 |
+| claude-review-926-a | 0 | 0 | 1 | 0 | 0 |
 | codex-content-701-a | 0 | 1 | 0 | 1 | 0 |
 | codex-dev-401-a | 0 | 1 | 0 | 1 | 0 |
 | codex-dev-909-a | 0 | 1 | 0 | 1 | 0 |
