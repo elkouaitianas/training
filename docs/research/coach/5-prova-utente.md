@@ -13,3 +13,20 @@ Telefono per terra, fotocamera frontale, modello `full`, nessun riavvio.
 
 - Di profilo il conteggio funziona. Di fronte non conta: la pagina non prevede quella vista. Causa probabile, non misurata: il filtro sul busto orizzontale e l'angolo del gomito, schiacciato dalla prospettiva.
 - La GPU sull'S25 funziona ed è più veloce negli squat. Una sola serie.
+
+## Seconda prova, versione T-926 (23-12-2026)
+
+Modello `full`, GPU, nessun riavvio.
+
+| N. | Esercizio | Vista scelta | Contate / vere | Usati | Punti non visibili | Scheletro | Postura | Segnale | Analisi/s |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | Flessioni | Di fronte | 10 / 10 | 72% | 25% (mani) | 0% | 0% | 0,37–1,56 | 18,1 |
+| 2 | Flessioni | Di lato | 0 / 2 | 0% | 30% (mani) | 5% | 58% | assente | 17,1 |
+| 3 | Flessioni | In diagonale | 0 / 8 | 19% | 8% (mani) | 17% | 44% | 67°–177° | 17,4 |
+| 4 | Flessioni | In diagonale | 8 / 8 | 48% | 6% (mani) | 32% | 12% | 53°–164° | 17,8 |
+| 5 | Ponte glutei | Di lato | 10 / 10 | 88% | 12% (piedi) | 0% | 0% | 101°–180° | 17,5 |
+| 6 | Squat | Di lato | 5 / 5 | 92% | 3% (piedi) | 0% | 0% | 51°–180° | 17,3 |
+
+- Di fronte funziona alla prima prova vera.
+- In diagonale è instabile: 0 su 8 e 8 su 8. Nella serie a 0 i filtri su postura e scheletro scartano il 61% dei fotogrammi. Causa probabile: il corpo è più rivolto verso il telefono e il busto appare accorciato.
+- Serie 2: probabile prova dell'avviso (di fronte con "Di lato" scelto). Da confermare con l'utente.
