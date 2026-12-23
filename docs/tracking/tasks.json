@@ -2117,7 +2117,8 @@
       "T-919",
       "T-920",
       "T-921",
-      "T-922"
+      "T-922",
+      "T-923"
     ],
     "status": "TODO",
     "owner": null,
@@ -4161,5 +4162,30 @@
         "commit": "2e4ec57674af24d537e23e285f8fc251d93a9568"
       }
     ]
+  },
+  {
+    "id": "T-923",
+    "title": "Via i suoni del ritmo, resta la voce",
+    "role": "DEV-CORE",
+    "milestone": "M9",
+    "deps": [
+      "T-922"
+    ],
+    "status": "TODO",
+    "owner": null,
+    "developer": null,
+    "reviewer": null,
+    "completedBy": null,
+    "integratedBy": null,
+    "rounds": 0,
+    "updatedAt": null,
+    "issue": null,
+    "branch": null,
+    "commit": null,
+    "pr": null,
+    "checkpoint": null,
+    "reason": null,
+    "review": null,
+    "history": []
   }
 ]
