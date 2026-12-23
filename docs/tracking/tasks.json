@@ -3962,12 +3962,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 1,
-    "updatedAt": "2026-12-23T00:55:51.806Z",
+    "updatedAt": "2026-12-23T00:57:51.497Z",
     "issue": 60,
     "branch": "claude/t-921",
-    "commit": "c1e02bf059d2f2ce410de4bad47167526fea1b93",
+    "commit": "2d5e50be1ec00d9084ec51bdba8fd2d677b6cfae",
     "pr": null,
-    "checkpoint": "Codice ed E2E mirati verdi. Restano mutazioni, suite completa, report.",
+    "checkpoint": "Correzione giro 1 pubblicata. Suite E2E completa in corso.",
     "reason": "Senza voce italiana utilizzabile spariscono parole e colpi 3-2-1",
     "review": "docs/reviews/T-921-r1.md",
     "history": [
@@ -4021,6 +4021,15 @@
         "to": "IN_PROGRESS",
         "commit": "c1e02bf059d2f2ce410de4bad47167526fea1b93",
         "review": "docs/reviews/T-921-r1.md"
+      },
+      {
+        "at": "2026-12-23T00:57:51.497Z",
+        "agent": "claude-dev-921-a",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "commit": "2d5e50be1ec00d9084ec51bdba8fd2d677b6cfae",
+        "checkpoint": "Correzione giro 1 pubblicata. Suite E2E completa in corso."
       }
     ],
     "rejections": 1
