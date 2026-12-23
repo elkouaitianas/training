@@ -58,6 +58,8 @@ const valid: BackupFile = {
     voice: true,
     vibration: false,
     rhythm: 'off',
+    tips: false,
+    tipStarts: 3,
   },
   history: [entry, { ...entry, id: 7, startedAt: 2_000, completed: false }],
 };
@@ -143,9 +145,14 @@ const rejected: [string, string, string][] = [
       top({ settings: without(valid.settings, k) }),
       ERR_FIELDS,
     ]),
-  ...['sound', 'voice', 'vibration'].map((k): [string, string, string] => [
+  ...['sound', 'voice', 'vibration', 'tips'].map((k): [string, string, string] => [
     `${k} non booleano`,
     settings({ [k]: 'true' }),
+    ERR_FIELDS,
+  ]),
+  ...[-1, 1.5, '1', null].map((v): [string, string, string] => [
+    `tipStarts = ${json(v)}`,
+    settings({ tipStarts: v }),
     ERR_FIELDS,
   ]),
   ['campo in più in una voce', history({ extra: 1 }), ERR_FIELDS],
@@ -220,7 +227,14 @@ describe('importBackup', () => {
     const db = await seeded();
     const old = { theme: 'auto', sound: false, voice: true, vibration: false };
     const text = top({ version: 1, settings: old });
-    const expected = { ...old, level: 'principiante', chosen: [], rhythm: 'last' };
+    const expected = {
+      ...old,
+      level: 'principiante',
+      chosen: [],
+      rhythm: 'last',
+      tips: true,
+      tipStarts: 0,
+    };
     expect(parseBackup(text)).toEqual({ ok: true, backup: { ...valid, settings: expected } });
     expect(await importBackup(db, text)).toEqual({ ok: true, historyCount: 2 });
     expect(await createSettingsRepo(db).get()).toEqual(expected);
@@ -253,12 +267,20 @@ describe('importBackup', () => {
     },
   );
 
+  it('REQ-DATA-02 REQ-TIP-03: un backup senza consigli resta importabile con i valori iniziali', async () => {
+    const db = await seeded();
+    await createSettingsRepo(db).update({ tips: false, tipStarts: 9 });
+    const old = without(without(valid.settings, 'tips'), 'tipStarts');
+    expect(await importBackup(db, top({ settings: old }))).toMatchObject({ ok: true });
+    expect(await createSettingsRepo(db).get()).toEqual({ ...old, tips: true, tipStarts: 0 });
+  });
+
   it('REQ-DATA-02: sostituisce tutti i dati, anche le righe non previste', async () => {
     const db = await seeded();
     await db.settings.put({ key: 'vecchia', value: 1 });
     expect(await importBackup(db, json(valid))).toEqual({ ok: true, historyCount: 2 });
     expect(await createSettingsRepo(db).get()).toEqual(valid.settings);
-    expect(await db.settings.count()).toBe(7);
+    expect(await db.settings.count()).toBe(9);
     expect(await db.history.toArray()).toEqual(valid.history);
   });
 
@@ -318,6 +340,8 @@ describe('exportBackup', () => {
       voice: fc.boolean(),
       vibration: fc.boolean(),
       rhythm: fc.constantFrom(...RHYTHMS),
+      tips: fc.boolean(),
+      tipStarts: fc.nat(),
     });
     const entryArb: fc.Arbitrary<HistoryEntry> = fc.record({
       id: fc.integer({ min: 1, max: 1_000_000 }),

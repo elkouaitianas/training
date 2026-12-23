@@ -26,11 +26,15 @@ describe('db', () => {
       voice: true,
       vibration: true,
       rhythm: 'last',
+      tips: true,
+      tipStarts: 0,
     });
     expect(DEFAULT_SETTINGS).toEqual({
       level: 'principiante',
       chosen: [],
       theme: 'auto',
+      tips: true,
+      tipStarts: 0,
       ...DEFAULT_FEEDBACK_SETTINGS,
     });
   });

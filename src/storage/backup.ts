@@ -72,6 +72,15 @@ export function parseBackup(json: string): ParseResult {
   ) {
     data.settings = { ...settings, level: DEFAULT_SETTINGS.level, chosen: [] };
   }
+  // I backup precedenti ai consigli (T-924) non hanno né l'interruttore né il conto.
+  if (
+    isObject(data.settings) &&
+    !Object.hasOwn(data.settings, 'tips') &&
+    !Object.hasOwn(data.settings, 'tipStarts')
+  ) {
+    const { tips, tipStarts } = DEFAULT_SETTINGS;
+    data.settings = { ...data.settings, tips, tipStarts };
+  }
   // I backup precedenti al conto delle ripetizioni (T-921) non lo contengono.
   if (isObject(data.settings)) {
     const rhythm = Object.hasOwn(data.settings, 'rhythm')

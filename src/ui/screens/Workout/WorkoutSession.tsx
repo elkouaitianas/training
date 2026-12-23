@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import type { Tip } from '../../../content';
 import type { Exercise, Workout } from '../../../domain/model/types';
 import type { Feedback } from '../../../feedback';
 import { defaultRunnerDeps, useWorkoutRunner } from '../../../runner';
@@ -21,6 +22,10 @@ export interface WorkoutSessionProps {
   autoStart: boolean;
   /** Tasto Indietro di Android: la sessione scrive qui la sua risposta. */
   backRef?: RefObject<BackHandler | null> | undefined;
+  /** Consiglio per questa partenza (REQ-TIP-02): vale quello del montaggio. */
+  tip?: Tip | null | undefined;
+  /** L'allenamento è partito: chiamata una volta sola. */
+  onStarted?: (() => void) | undefined;
 }
 
 /** Vero: l'allenamento è in corso e la schermata resta. Falso: si può uscire. */
@@ -40,11 +45,16 @@ export function WorkoutSession({
   onExit,
   autoStart,
   backRef,
+  tip = null,
+  onStarted,
 }: WorkoutSessionProps) {
   // Timeline e dipendenze nascono una volta sola per sessione (T-404, decisione 1).
   const [timeline] = useState(() => timelineOf(workout, exerciseOf));
   const [deps] = useState(() => defaultRunnerDeps(feedback));
   const [reducedMotion] = useState(prefersReducedMotion);
+  // La frase non cambia durante l'allenamento; chiusa, resta chiusa anche dopo la pausa.
+  const [card] = useState(tip);
+  const [tipClosedAt, setTipClosedAt] = useState<number | null>(null);
   const { snapshot, actions } = useWorkoutRunner(timeline, deps);
   const { status, index } = snapshot.state;
   const summary = useMemo(
@@ -91,7 +101,8 @@ export function WorkoutSession({
       }),
     );
     entry.current.catch(ignore);
-  }, [status, history, workout]);
+    onStarted?.();
+  }, [status, history, workout, onStarted]);
 
   // Salva a ogni cambio di passo, a ogni pausa, ogni 5 s di tempo attivo e alla fine (REQ-HIST-01).
   // La pagina può chiudersi in ogni momento: la voce resta "Interrotto" con la durata raggiunta.
@@ -128,6 +139,9 @@ export function WorkoutSession({
       onSkip={actions.skip}
       onCompleteReps={actions.completeReps}
       reducedMotion={reducedMotion}
+      tip={card}
+      tipClosedAt={tipClosedAt}
+      onCloseTip={() => setTipClosedAt(snapshot.workoutElapsedMs)}
     />
   );
 }

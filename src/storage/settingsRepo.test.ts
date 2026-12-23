@@ -33,6 +33,8 @@ describe('settingsRepo', () => {
       voice: true,
       vibration: true,
       rhythm: 'last',
+      tips: true,
+      tipStarts: 0,
     });
   });
 
@@ -55,6 +57,8 @@ describe('settingsRepo', () => {
       voice: false,
       vibration: false,
       rhythm: 'last',
+      tips: true,
+      tipStarts: 0,
     });
   });
 
@@ -86,6 +90,8 @@ describe('settingsRepo', () => {
       voice: false,
       vibration: false,
       rhythm: 'last',
+      tips: true,
+      tipStarts: 0,
     });
     first.close();
     const second = open(name);
@@ -97,6 +103,8 @@ describe('settingsRepo', () => {
       voice: false,
       vibration: false,
       rhythm: 'last',
+      tips: true,
+      tipStarts: 0,
     });
   });
 
@@ -130,6 +138,10 @@ describe('settingsRepo', () => {
     ['sound', null],
     ['voice', 0],
     ['vibration', 'dark'],
+    ['tips', 'true'],
+    ['tipStarts', -1],
+    ['tipStarts', 1.5],
+    ['tipStarts', '2'],
     ['rhythm', 'tamburo'],
     ['rhythm', true],
     ['rhythm', 'wave'],
@@ -156,6 +168,12 @@ describe('settingsRepo', () => {
     const db = open(freshName());
     await db.settings.put({ key: 'rhythm', value: stored });
     expect((await createSettingsRepo(db).get()).rhythm).toBe(read);
+  });
+
+  it('REQ-TIP-02 REQ-DATA-02: il conto degli allenamenti si salva e si rilegge', async () => {
+    const repo = createSettingsRepo(open(freshName()));
+    expect((await repo.update({ tips: false, tipStarts: 12 })).tipStarts).toBe(12);
+    expect(await repo.get()).toMatchObject({ tips: false, tipStarts: 12 });
   });
 
   it('REQ-SET-01: un patch con un valore non valido non salva neppure i valori validi', async () => {
@@ -185,6 +203,8 @@ describe('settingsRepo', () => {
       voice: false,
       vibration: true,
       rhythm: 'last',
+      tips: true,
+      tipStarts: 0,
     });
   });
 

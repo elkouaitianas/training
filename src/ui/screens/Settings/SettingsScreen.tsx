@@ -33,6 +33,7 @@ const SWITCHES = [
   ['sound', 'Suoni'],
   ['voice', 'Voce'],
   ['vibration', 'Vibrazione'],
+  ['tips', 'Consigli'],
 ] as const;
 
 interface Message {

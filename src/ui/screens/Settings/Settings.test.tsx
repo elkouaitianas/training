@@ -83,6 +83,7 @@ describe('Impostazioni', () => {
       ['Suoni', 'sound'],
       ['Voce', 'voice'],
       ['Vibrazione', 'vibration'],
+      ['Consigli', 'tips'],
     ] as const) {
       expect(toggle(name)).toHaveAttribute('aria-checked', 'true');
       for (const on of [false, true, false]) {
@@ -111,6 +112,8 @@ describe('Impostazioni', () => {
       voice: false,
       vibration: false,
       rhythm: 'last',
+      tips: false,
+      tipStarts: 0,
     });
   });
 

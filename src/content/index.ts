@@ -28,3 +28,4 @@ export const withTiming = (workout: Workout, timing: Workout): Workout => ({
     return { ...block, rounds, restBetweenRoundsSec, restBetweenStepsSec };
   }),
 });
+export { FUNNY_TIPS, tipFor, USEFUL_TIPS, type Tip, type TipArt } from './tips';
