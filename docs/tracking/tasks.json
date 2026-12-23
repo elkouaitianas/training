@@ -4171,17 +4171,17 @@
     "deps": [
       "T-922"
     ],
-    "status": "IN_PROGRESS",
+    "status": "IN_REVIEW",
     "owner": "claude-dev-923-a",
     "developer": "claude-dev-923-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-23T08:05:42.686Z",
+    "updatedAt": "2026-12-23T08:24:58.254Z",
     "issue": 64,
     "branch": "claude/t-923",
-    "commit": "4b4687c3d7adb3077ec255108a52312644c2901f",
+    "commit": "7af6e03fd9ce0307680d91b1ff03de361a9a03e4",
     "pr": null,
     "checkpoint": "Codice e test aggiornati, unitari ed E2E mirati verdi; restano suite completa, mutazioni, report",
     "reason": null,
@@ -4210,6 +4210,14 @@
         "to": "IN_PROGRESS",
         "commit": "4b4687c3d7adb3077ec255108a52312644c2901f",
         "checkpoint": "Codice e test aggiornati, unitari ed E2E mirati verdi; restano suite completa, mutazioni, report"
+      },
+      {
+        "at": "2026-12-23T08:24:58.254Z",
+        "agent": "claude-dev-923-a",
+        "command": "review",
+        "from": "IN_PROGRESS",
+        "to": "IN_REVIEW",
+        "commit": "7af6e03fd9ce0307680d91b1ff03de361a9a03e4"
       }
     ]
   }
