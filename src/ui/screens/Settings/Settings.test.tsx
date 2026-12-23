@@ -99,7 +99,7 @@ describe('Impostazioni', () => {
     ] as const) {
       fireEvent.click(button(name));
       expect(button(name)).toHaveAttribute('aria-pressed', 'true');
-      // Un livello, un tema e un ritmo.
+      // Un livello, un tema e un conto.
       expect(screen.getAllByRole('button', { pressed: true })).toHaveLength(3);
       expect((await saved).theme).toBe(theme);
     }
@@ -110,7 +110,7 @@ describe('Impostazioni', () => {
       sound: false,
       voice: false,
       vibration: false,
-      rhythm: 'wave',
+      rhythm: 'last',
     });
   });
 
@@ -120,7 +120,7 @@ describe('Impostazioni', () => {
       'Livello',
       'Tema',
       'Durante l’allenamento',
-      'Ritmo delle ripetizioni',
+      'Conto delle ripetizioni',
       'Backup',
     ]);
     const theme = screen.getByRole('group', { name: 'Tema' });
@@ -133,31 +133,23 @@ describe('Impostazioni', () => {
     expect(screen.queryByText(/scelte personali|annulla/i)).toBeNull();
   });
 
-  it('REQ-AUD-06 / REQ-SET-01: cinque ritmi con spiegazione, uno solo scelto', () => {
+  it('REQ-AUD-06 / REQ-SET-01: tre modi di contare con spiegazione, uno solo scelto', () => {
     const { onChange } = show();
-    const group = screen.getByRole('group', { name: 'Ritmo delle ripetizioni' });
+    const group = screen.getByRole('group', { name: 'Conto delle ripetizioni' });
     const choices = [...group.querySelectorAll('button')];
-    expect(choices.map((b) => b.textContent)).toEqual([
-      'Onda',
-      'Respiro',
-      'Battito',
-      'Conta',
-      'Come prima',
-    ]);
-    expect(choices.map((b) => b.getAttribute('aria-pressed'))).toEqual([
-      'true',
-      'false',
-      'false',
-      'false',
-      'false',
-    ]);
-    for (const choice of choices) expect(choice).toHaveAccessibleDescription(/\w{3,}/);
+    expect(choices.map((b) => b.textContent)).toEqual(['Ultime tre', 'Conta', 'Come prima']);
+    expect(choices.map((b) => b.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false']);
+    for (const [i, text] of [
+      'La voce dice tre, due, ultima.',
+      'La voce dice tutte le ripetizioni.',
+      'Tre colpi alla fine, senza voce.',
+    ].entries()) {
+      expect(choices[i]).toHaveAccessibleDescription(text);
+    }
     for (const [name, rhythm] of [
-      ['Respiro', 'breath'],
-      ['Battito', 'beat'],
       ['Conta', 'count'],
       ['Come prima', 'off'],
-      ['Onda', 'wave'],
+      ['Ultime tre', 'last'],
     ] as const) {
       fireEvent.click(button(name));
       expect(onChange).toHaveBeenLastCalledWith({ rhythm });

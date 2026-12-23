@@ -231,13 +231,13 @@ for (const theme of ['light', 'dark'] as const) {
   });
 }
 
-test('REQ-AUD-06 / REQ-SET-01 / REQ-DATA-02: il ritmo resta dopo il ricaricamento ed è nel backup', async ({
+test('REQ-AUD-06 / REQ-SET-01 / REQ-DATA-02: il conto scelto resta dopo il ricaricamento ed è nel backup', async ({
   page,
 }) => {
   await page.goto('./');
   await open(page);
-  // Chi aggiorna l’app parte da Onda.
-  await expect(button(page, 'Onda')).toHaveAttribute('aria-pressed', 'true');
+  // Chi aggiorna l’app parte da Ultime tre.
+  await expect(button(page, 'Ultime tre')).toHaveAttribute('aria-pressed', 'true');
   await button(page, 'Conta').click();
   await expect
     .poll(async () => JSON.stringify((await stored(page))[0]))
@@ -252,27 +252,32 @@ test('REQ-AUD-06 / REQ-SET-01 / REQ-DATA-02: il ritmo resta dopo il ricaricament
   delete old.settings.rhythm;
   await importFile(page, JSON.stringify(old));
   await expect(page.getByText('Backup importato.')).toBeVisible();
-  await expect(button(page, 'Onda')).toHaveAttribute('aria-pressed', 'true');
+  await expect(button(page, 'Ultime tre')).toHaveAttribute('aria-pressed', 'true');
+  // Un backup con un suono tolto si importa ancora.
+  await button(page, 'Come prima').click();
+  old.settings.rhythm = 'breath';
+  await importFile(page, JSON.stringify(old));
+  await expect(button(page, 'Ultime tre')).toHaveAttribute('aria-pressed', 'true');
   await importFile(page, backup);
   await expect(button(page, 'Conta')).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('REQ-AUD-06 / REQ-SET-01: ritmi da tastiera, con nome e spiegazione, senza tagli a 320x568', async ({
+test('REQ-AUD-06 / REQ-SET-01: il conto da tastiera, con nome e spiegazione, senza tagli a 320x568', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('./');
   await open(page);
-  const group = page.getByRole('group', { name: 'Ritmo delle ripetizioni' });
-  await expect(group.getByRole('button')).toHaveCount(5);
-  await group.getByRole('button', { name: 'Respiro' }).focus();
+  const group = page.getByRole('group', { name: 'Conto delle ripetizioni' });
+  await expect(group.getByRole('button')).toHaveCount(3);
+  await group.getByRole('button', { name: 'Conta' }).focus();
   await page.keyboard.press('Enter');
-  await expect(group.getByRole('button', { name: 'Respiro' })).toHaveAttribute(
+  await expect(group.getByRole('button', { name: 'Conta' })).toHaveAttribute(
     'aria-pressed',
     'true',
   );
-  await expect(group.getByRole('button', { name: 'Respiro' })).toHaveAccessibleDescription(
-    /Inspiri/,
+  await expect(group.getByRole('button', { name: 'Conta' })).toHaveAccessibleDescription(
+    /tutte le ripetizioni/,
   );
   for (const part of await group.locator('button, p').all()) {
     const box = await part.evaluate((el) => ({

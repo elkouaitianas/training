@@ -112,7 +112,7 @@ export function createRunner(timeline: Timeline, deps: RunnerDeps): Runner {
 
   let snapshot = buildSnapshot(0);
 
-  /** Il ritmo delle ripetizioni segue lo stesso tempo della figura e del numero. */
+  /** Il conto delle ripetizioni segue lo stesso tempo della figura e del numero. */
   function followRhythm({ segment, remainingMs: remaining }: RunnerSnapshot): void {
     deps.feedback.follow?.({
       status: state.status,

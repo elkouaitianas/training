@@ -32,7 +32,7 @@ describe('settingsRepo', () => {
       sound: true,
       voice: true,
       vibration: true,
-      rhythm: 'wave',
+      rhythm: 'last',
     });
   });
 
@@ -54,7 +54,7 @@ describe('settingsRepo', () => {
       sound: true,
       voice: false,
       vibration: false,
-      rhythm: 'wave',
+      rhythm: 'last',
     });
   });
 
@@ -85,7 +85,7 @@ describe('settingsRepo', () => {
       sound: false,
       voice: false,
       vibration: false,
-      rhythm: 'wave',
+      rhythm: 'last',
     });
     first.close();
     const second = open(name);
@@ -96,7 +96,7 @@ describe('settingsRepo', () => {
       sound: false,
       voice: false,
       vibration: false,
-      rhythm: 'wave',
+      rhythm: 'last',
     });
   });
 
@@ -132,6 +132,9 @@ describe('settingsRepo', () => {
     ['vibration', 'dark'],
     ['rhythm', 'tamburo'],
     ['rhythm', true],
+    ['rhythm', 'wave'],
+    ['rhythm', 'breath'],
+    ['rhythm', 'beat'],
   ])('REQ-SET-01: update rifiuta %s = %j e non salva nulla', async (key, value) => {
     const db = open(freshName());
     const repo = createSettingsRepo(db);
@@ -139,6 +142,20 @@ describe('settingsRepo', () => {
       repo.update({ [key]: value } as unknown as Partial<typeof DEFAULT_SETTINGS>),
     ).rejects.toThrow(new RegExp(`non valido.*"${key}"`));
     expect(await db.settings.count()).toBe(0);
+  });
+
+  it.each([
+    ['last', 'last'],
+    ['count', 'count'],
+    ['off', 'off'],
+    ['wave', 'last'],
+    ['breath', 'last'],
+    ['beat', 'last'],
+    ['tamburo', 'last'],
+  ])('REQ-AUD-06 REQ-SET-01: il ritmo salvato "%s" si legge "%s"', async (stored, read) => {
+    const db = open(freshName());
+    await db.settings.put({ key: 'rhythm', value: stored });
+    expect((await createSettingsRepo(db).get()).rhythm).toBe(read);
   });
 
   it('REQ-SET-01: un patch con un valore non valido non salva neppure i valori validi', async () => {
@@ -167,7 +184,7 @@ describe('settingsRepo', () => {
       sound: true,
       voice: false,
       vibration: true,
-      rhythm: 'wave',
+      rhythm: 'last',
     });
   });
 

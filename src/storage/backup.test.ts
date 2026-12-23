@@ -57,7 +57,7 @@ const valid: BackupFile = {
     sound: false,
     voice: true,
     vibration: false,
-    rhythm: 'beat',
+    rhythm: 'off',
   },
   history: [entry, { ...entry, id: 7, startedAt: 2_000, completed: false }],
 };
@@ -220,7 +220,7 @@ describe('importBackup', () => {
     const db = await seeded();
     const old = { theme: 'auto', sound: false, voice: true, vibration: false };
     const text = top({ version: 1, settings: old });
-    const expected = { ...old, level: 'principiante', chosen: [], rhythm: 'wave' };
+    const expected = { ...old, level: 'principiante', chosen: [], rhythm: 'last' };
     expect(parseBackup(text)).toEqual({ ok: true, backup: { ...valid, settings: expected } });
     expect(await importBackup(db, text)).toEqual({ ok: true, historyCount: 2 });
     expect(await createSettingsRepo(db).get()).toEqual(expected);
@@ -235,13 +235,23 @@ describe('importBackup', () => {
     expect(await snapshot(db)).toEqual(before);
   });
 
-  it('REQ-DATA-02 REQ-AUD-06: un backup senza ritmo resta importabile e lascia Onda', async () => {
+  it('REQ-DATA-02 REQ-AUD-06: un backup senza ritmo resta importabile e lascia Ultime tre', async () => {
     const db = await seeded();
     await createSettingsRepo(db).update({ rhythm: 'count' });
     const old = without(valid.settings, 'rhythm');
     expect(await importBackup(db, top({ settings: old }))).toMatchObject({ ok: true });
-    expect(await createSettingsRepo(db).get()).toEqual({ ...old, rhythm: 'wave' });
+    expect(await createSettingsRepo(db).get()).toEqual({ ...old, rhythm: 'last' });
   });
+
+  it.each(['wave', 'breath', 'beat'])(
+    'REQ-DATA-02 REQ-AUD-06: un backup con il ritmo "%s" si importa come Ultime tre',
+    async (rhythm) => {
+      const db = await seeded();
+      expect(await importBackup(db, settings({ rhythm }))).toMatchObject({ ok: true });
+      expect((await createSettingsRepo(db).get()).rhythm).toBe('last');
+      expect(await db.settings.get('rhythm')).toEqual({ key: 'rhythm', value: 'last' });
+    },
+  );
 
   it('REQ-DATA-02: sostituisce tutti i dati, anche le righe non previste', async () => {
     const db = await seeded();
