@@ -4356,14 +4356,14 @@
     "deps": [
       "T-924"
     ],
-    "status": "CLAIMED",
+    "status": "IN_PROGRESS",
     "owner": "claude-dev-t925",
     "developer": "claude-dev-t925",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-23T15:50:01.309Z",
+    "updatedAt": "2026-12-23T15:50:08.311Z",
     "issue": null,
     "branch": "claude/t-925",
     "commit": null,
@@ -4379,6 +4379,13 @@
         "from": "TODO",
         "to": "CLAIMED",
         "branch": "claude/t-925"
+      },
+      {
+        "at": "2026-12-23T15:50:08.311Z",
+        "agent": "claude-dev-t925",
+        "command": "start",
+        "from": "CLAIMED",
+        "to": "IN_PROGRESS"
       }
     ]
   }
