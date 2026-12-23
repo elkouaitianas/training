@@ -4171,21 +4171,30 @@
     "deps": [
       "T-922"
     ],
-    "status": "TODO",
-    "owner": null,
-    "developer": null,
+    "status": "CLAIMED",
+    "owner": "claude-dev-923-a",
+    "developer": "claude-dev-923-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": null,
+    "updatedAt": "2026-12-23T08:00:07.822Z",
     "issue": null,
-    "branch": null,
+    "branch": "claude/t-923",
     "commit": null,
     "pr": null,
     "checkpoint": null,
     "reason": null,
     "review": null,
-    "history": []
+    "history": [
+      {
+        "at": "2026-12-23T08:00:07.822Z",
+        "agent": "claude-dev-923-a",
+        "command": "claim",
+        "from": "TODO",
+        "to": "CLAIMED",
+        "branch": "claude/t-923"
+      }
+    ]
   }
 ]
