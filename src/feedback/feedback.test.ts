@@ -67,7 +67,7 @@ describe('REQ-AUD-01..04 orchestrazione del feedback', () => {
   });
 
   it('REQ-AUD-04 le impostazioni sono lette a ogni evento (effetto immediato)', () => {
-    const s: FeedbackSettings = { sound: true, voice: true, vibration: true };
+    const s: FeedbackSettings = { sound: true, voice: true, vibration: true, rhythm: 'off' };
     const { fb, log } = setup(() => s);
     const tick: EngineEvent = { type: 'COUNTDOWN_SECOND', secondsLeft: 3 };
     fb.handle([tick]);
@@ -80,9 +80,9 @@ describe('REQ-AUD-01..04 orchestrazione del feedback', () => {
 
   it('REQ-AUD-04 getSettings con oggetto nuovo a ogni chiamata, letto una volta per evento anche nella stessa handle', () => {
     const seq: FeedbackSettings[] = [
-      { sound: true, voice: true, vibration: true },
-      { sound: false, voice: true, vibration: true },
-      { sound: true, voice: false, vibration: false },
+      { sound: true, voice: true, vibration: true, rhythm: 'off' },
+      { sound: false, voice: true, vibration: true, rhythm: 'off' },
+      { sound: true, voice: false, vibration: false, rhythm: 'off' },
     ];
     let n = 0;
     const getSettings = vi.fn(() => ({ ...seq[n++]! }));
@@ -99,6 +99,7 @@ describe('REQ-AUD-01..04 orchestrazione del feedback', () => {
       sound: false,
       voice: false,
       vibration: false,
+      rhythm: 'off',
     }));
     fb.handle([{ type: 'FINISHED', completed: true }]);
     expect(sound.play).not.toHaveBeenCalled();

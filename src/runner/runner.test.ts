@@ -1052,3 +1052,36 @@ describe('defaultRunnerDeps', () => {
     }
   });
 });
+
+describe('REQ-AUD-06 REQ-ANI-04 il ritmo riceve lo stesso tempo della schermata', () => {
+  it('a ogni fotogramma, in pausa e alla ripresa; un errore non ferma il cronometro', () => {
+    const h = createHarness();
+    const follow = vi.fn<NonNullable<Feedback['follow']>>(() => {
+      throw new Error('audio rotto');
+    });
+    h.deps.feedback.follow = follow;
+    const runner = createRunner(timelineOf([reps('squat', 4)]), h.deps);
+    runner.start();
+    h.frame(3000);
+    h.frame(1000);
+    const snapshot = runner.getSnapshot();
+    expect(follow).toHaveBeenLastCalledWith({
+      status: 'running',
+      index: 1,
+      segment: snapshot.segment,
+      elapsedMs: 1000,
+    });
+    expect(snapshot.remainingMs).toBe(snapshot.segment!.durationMs - 1000);
+    runner.pause();
+    expect(follow).toHaveBeenLastCalledWith(
+      expect.objectContaining({ status: 'paused', elapsedMs: 1000 }),
+    );
+    h.time.now += 5000;
+    runner.resume();
+    expect(follow).toHaveBeenLastCalledWith(
+      expect.objectContaining({ status: 'running', elapsedMs: 1000 }),
+    );
+    runner.end();
+    expect(follow).toHaveBeenLastCalledWith(expect.objectContaining({ status: 'finished' }));
+  });
+});

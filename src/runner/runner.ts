@@ -112,6 +112,16 @@ export function createRunner(timeline: Timeline, deps: RunnerDeps): Runner {
 
   let snapshot = buildSnapshot(0);
 
+  /** Il ritmo delle ripetizioni segue lo stesso tempo della figura e del numero. */
+  function followRhythm({ segment, remainingMs: remaining }: RunnerSnapshot): void {
+    deps.feedback.follow?.({
+      status: state.status,
+      index: state.index,
+      segment,
+      elapsedMs: segment ? segment.durationMs - remaining : 0,
+    });
+  }
+
   function releaseResources(): void {
     guard(() => deps.wakeLock.release());
     guard(() => deps.fullscreen.exit());
@@ -145,6 +155,7 @@ export function createRunner(timeline: Timeline, deps: RunnerDeps): Runner {
     // In running lo snapshot segue il tempo; negli altri stati cambia solo con lo stato.
     if (changed || state.status === 'running') {
       snapshot = buildSnapshot(now);
+      guardSync(() => followRhythm(snapshot));
       for (const listener of [...listeners]) listener();
     }
   }

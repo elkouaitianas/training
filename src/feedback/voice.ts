@@ -1,6 +1,8 @@
 export interface Voice {
   speak(text: string): void;
   cancel(): void;
+  /** Falso se il dispositivo non può parlare. */
+  available?(): boolean;
 }
 
 export function createVoice(
@@ -29,7 +31,10 @@ export function createVoice(
     cached = italianVoice();
   });
 
+  let broken = false;
+
   return {
+    available: () => !!synth && !!Utterance && !broken,
     speak(text) {
       if (!synth || !Utterance) return;
       try {
@@ -41,7 +46,9 @@ export function createVoice(
         const v = cached ?? italianVoice();
         if (v) u.voice = v;
         synth.speak(u);
+        broken = false;
       } catch {
+        broken = true;
         // Voce non disponibile: nessun errore.
       }
     },

@@ -3,6 +3,8 @@ import type { SoundId } from './cues';
 export interface SoundPlayer {
   unlock(): Promise<void>;
   play(id: SoundId): void;
+  /** L'unico `AudioContext` dell'app, per il ritmo; `null` se non disponibile. */
+  context?(): AudioContext | null;
 }
 
 interface ToneSpec {
@@ -86,6 +88,7 @@ export function createSoundPlayer(deps: { createContext?: () => AudioContext } =
   }
 
   return {
+    context: getContext,
     async unlock() {
       const c = getContext();
       if (c) await resumeIfSuspended(c);
