@@ -658,24 +658,63 @@ describe('App', () => {
       expect(await startAndRead()).toContain(USEFUL_TIPS[1]!.text);
     });
 
-    it('partenza prima della lettura: non conta se i consigli salvati sono spenti', async () => {
-      await settingsRepo().update({ tips: false, tipStarts: 4 });
+    /** La prima lettura resta in attesa fino a `answer`; l'app parte con i valori iniziali. */
+    async function slow() {
       const db = openDatabase();
       const table = Object.getPrototypeOf(Object.getPrototypeOf(db.settings)) as typeof db.settings;
       const real = table.toArray as (this: unknown) => Promise<unknown[]>;
+      let release!: () => void;
+      const gate = new Promise<void>((resolve) => (release = resolve));
       let calls = 0;
       vi.spyOn(table, 'toArray').mockImplementation(function (this: typeof table) {
-        // La prima lettura non risponde mai: l'app parte con i valori iniziali.
-        const rows = calls++ ? real.call(this) : new Promise<unknown[]>(() => undefined);
-        return rows as ReturnType<typeof table.toArray>;
+        const rows = real.call(this);
+        return (calls++ ? rows : gate.then(() => rows)) as ReturnType<typeof table.toArray>;
       });
       vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
       render(<App levelWorkouts={long} catalog={catalog} history={history} feedback={feedback} />);
       await act(() => vi.advanceTimersByTimeAsync(2000));
       vi.useRealTimers();
-      click('Inizia');
-      await settled();
-      expect((await settingsRepo().get()).tipStarts).toBe(4);
+      return async () => {
+        await act(async () => release());
+        await settled();
+      };
+    }
+
+    it.each([false, true])(
+      'partenza prima della lettura, consigli salvati %s: nessuna cartolina, si parte subito',
+      async (tips) => {
+        await settingsRepo().update({ tips, tipStarts: 4 });
+        const answer = await slow();
+        click('Inizia');
+        expect(running()).toBe(true);
+        await advance(2000);
+        expect(card()).toBeNull();
+        await settled();
+        // La risposta durante l'allenamento non la fa comparire.
+        await answer();
+        expect(card()).toBeNull();
+        expect((await settingsRepo().get()).tipStarts).toBe(tips ? 5 : 4);
+      },
+    );
+
+    it('lettura in ritardo ma prima della partenza: la cartolina c’è', async () => {
+      const answer = await slow();
+      await answer();
+      expect(await startAndRead()).toContain(USEFUL_TIPS[0]!.text);
+    });
+
+    it('dopo un’importazione le impostazioni sono note: la cartolina c’è', async () => {
+      await settingsRepo().update({ tipStarts: 3 });
+      const backup = await exportBackup(openDatabase(), 0);
+      await slow();
+      click('Impostazioni');
+      fireEvent.change(screen.getByLabelText('File di backup'), {
+        target: { files: [new File([backup], 'b.json')] },
+      });
+      await act(async () => click('Sì, importa'));
+      await screen.findByText('Backup importato.');
+      await androidBack();
+      expect(await startAndRead()).toContain(USEFUL_TIPS[2]!.text);
     });
   });
 

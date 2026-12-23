@@ -100,6 +100,25 @@ test('REQ-TIP-01 REQ-RUN-13: da tastiera, con il fuoco visibile; poi il fuoco no
   await expect(page.locator('main.run')).toBeFocused();
 });
 
+for (const how of ['con Invio', 'a tempo']) {
+  test(`REQ-TIP-01 REQ-RUN-13: con movimento ridotto il fuoco non finisce su BODY, ${how}`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await home(page);
+    await start(page);
+    await card(page).focus();
+    if (how === 'con Invio') await page.keyboard.press('Enter');
+    else await page.clock.runFor(4100);
+    // Durante l'uscita non si vede e non prende tocchi.
+    await expect(card(page)).toHaveCSS('opacity', '0');
+    await expect(card(page)).toHaveCSS('pointer-events', 'none');
+    await page.clock.runFor(300);
+    await expect(card(page)).toHaveCount(0);
+    await expect(page.locator('main.run')).toBeFocused();
+  });
+}
+
 test('REQ-TIP-02 REQ-TIP-03: la partenza da "Vedi esercizi" la conta; spenta dalle Impostazioni resta spenta', async ({
   page,
 }) => {

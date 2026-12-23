@@ -89,7 +89,8 @@
     animation: none;
   }
 
+  /* Non `visibility: hidden`: toglierebbe il fuoco prima che passi alla schermata. */
   .run .tip-out {
-    visibility: hidden;
+    opacity: 0;
   }
 }

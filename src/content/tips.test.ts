@@ -60,6 +60,37 @@ describe('consigli', () => {
     expect(usefulOrder(chosen, numbers.length)).toEqual(numbers.map((n) => `U${n}`));
   });
 
+  it('REQ-TIP-01: il testo e l’ordine delle 24 frasi approvate non cambiano', () => {
+    expect(USEFUL_TIPS.map((tip) => tip.text)).toEqual([
+      'Serie finita prima? Tocca lo schermo e vai avanti.',
+      'Riposo troppo lungo? Saltalo col tasto in basso a destra.',
+      'Ti serve fiato? Metti in pausa, qui nessuno ti giudica.',
+      'Non guardare lo schermo: le ultime tre te le conta la voce.',
+      'Vuoi sentirle contare tutte? Impostazioni, scegli "Conta".',
+      'Nel riposo segui il cerchio: inspira, espira.',
+      'Dubbi su un esercizio? In "Vedi esercizi" trovi come si fa.',
+      'Troppo duro? In "Vedi esercizi" scegli la versione più facile.',
+      'Troppo facile? Alza il livello nelle Impostazioni.',
+      'Hai poco tempo? Nella Home trascina il colore e scegli i minuti.',
+      'Giri e riposi si cambiano prima di iniziare.',
+      "Niente internet? L'app funziona lo stesso, anche in cantina.",
+    ]);
+    expect(FUNNY_TIPS.map((tip) => tip.text)).toEqual([
+      'Il divano ti aspetta. Lascialo aspettare.',
+      'In questo momento un pigrone sta cercando il telecomando.',
+      'Il pigrone comincia lunedì. Tu hai già cominciato.',
+      'Cercare le ciabatte non vale come riscaldamento.',
+      'Sollevare il telecomando non conta come serie.',
+      'Il pigrone ha appena detto "ancora cinque minuti".',
+      'Il frigo non scappa. Tu, per ora, nemmeno.',
+      "Hai aperto l'app: il pigrone si è fermato molto prima.",
+      'Niente scuse: il tappetino ti ha già visto.',
+      "L'omino non si stanca mai. Però lui non ha i muscoli.",
+      "Tra poco suderai. Il divano ringrazia per l'assenza.",
+      'Anche oggi il pigrone si allena: a sbadigliare.',
+    ]);
+  });
+
   it('REQ-TIP-01: le frasi approvate sono 12 per tipo, con i disegni della tabella', () => {
     const arts = (list: typeof USEFUL_TIPS) => list.map((tip) => tip.art.slice(0, 3)).join(' ');
     expect(arts(USEFUL_TIPS)).toBe('ind ind res ind ind res ind sud ind ind ind ind');
