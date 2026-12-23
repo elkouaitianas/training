@@ -4253,12 +4253,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-23T12:01:30.138Z",
+    "updatedAt": "2026-12-23T12:08:33.484Z",
     "issue": 66,
     "branch": "claude/t-924",
     "commit": null,
     "pr": null,
-    "checkpoint": null,
+    "checkpoint": "Cartolina, frasi, impostazione e test unita pronti. Restano E2E e verifiche visive.",
     "reason": null,
     "review": null,
     "history": [
@@ -4276,6 +4276,14 @@
         "command": "start",
         "from": "CLAIMED",
         "to": "IN_PROGRESS"
+      },
+      {
+        "at": "2026-12-23T12:08:33.484Z",
+        "agent": "claude-dev-t924",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "checkpoint": "Cartolina, frasi, impostazione e test unita pronti. Restano E2E e verifiche visive."
       }
     ]
   }

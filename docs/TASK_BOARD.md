@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-23 12:02 UTC · **52/57 integrati** · 3 disponibili · 0 inattivi
+Aggiornamento del 2026-12-23 12:08 UTC · **52/57 integrati** · 3 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -128,7 +128,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-921 | claude-dev-921-a | claude-dev-921-a | claude-review-921-a | 3 | 2 | claude-dev-921-a | claude-pm | — | 2026-12-23 01:35 |
 | T-922 | claude-dev-922-a | claude-dev-922-a | claude-review-922-a | 1 | 0 | claude-dev-922-a | claude-pm | — | 2026-12-23 02:50 |
 | T-923 | claude-dev-923-a | claude-dev-923-a | claude-review-923-a | 1 | 0 | claude-dev-923-a | claude-pm | — | 2026-12-23 08:38 |
-| T-924 | claude-dev-t924 | claude-dev-t924 | — | — | 0 | — | — | — | 2026-12-23 12:01 |
+| T-924 | claude-dev-t924 | claude-dev-t924 | — | — | 0 | — | — | — | 2026-12-23 12:08 |
 
 ## Passaggi di consegne
 
@@ -186,7 +186,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-921 | claude/t-921 | Correzione giro 1 pubblicata. Suite E2E completa in corso. | — |
 | T-922 | claude/t-922 | Bloccato&#58; serve tests/e2e/pause.spec.ts (non ammesso). E2E 579 passati, 3 falliti. Revisione non richiesta. | — |
 | T-923 | claude/t-923 | Codice e test aggiornati, unitari ed E2E mirati verdi; restano suite completa, mutazioni, report | — |
-| T-924 | claude/t-924 | — | — |
+| T-924 | claude/t-924 | Cartolina, frasi, impostazione e test unita pronti. Restano E2E e verifiche visive. | — |
 
 ## Attività per agente
 
