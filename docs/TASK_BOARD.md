@@ -68,7 +68,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M9 · T-919 | [#54](https://github.com/elkouaitianas/training/issues/54) | DONE | claude-dev-919-a | T-913 | DOM · Ripetizioni delle varianti a parità di durata |
 | M9 · T-920 | [#58](https://github.com/elkouaitianas/training/issues/58) | DONE | claude-dev-920-a | T-802 | UI · Il numero delle ripetizioni scende |
 | M9 · T-921 | [#60](https://github.com/elkouaitianas/training/issues/60) | DONE | claude-dev-921-a | T-920 | DOM · Sentire il ritmo delle ripetizioni |
-| M9 · T-922 | — | CLAIMED | claude-dev-922-a | T-921 | DEV-UI · Durata giusta nello storico |
+| M9 · T-922 | — | IN_PROGRESS | claude-dev-922-a | T-921 | DEV-UI · Durata giusta nello storico |
 
 ## Consegne
 
