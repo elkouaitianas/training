@@ -4363,12 +4363,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-23T15:50:08.311Z",
+    "updatedAt": "2026-12-23T16:15:09.965Z",
     "issue": 68,
     "branch": "claude/t-925",
     "commit": null,
     "pr": null,
-    "checkpoint": null,
+    "checkpoint": "Pagina, unit e E2E nuovi pronti; suite completa in corso.",
     "reason": null,
     "review": null,
     "history": [
@@ -4386,6 +4386,14 @@
         "command": "start",
         "from": "CLAIMED",
         "to": "IN_PROGRESS"
+      },
+      {
+        "at": "2026-12-23T16:15:09.965Z",
+        "agent": "claude-dev-t925",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "checkpoint": "Pagina, unit e E2E nuovi pronti; suite completa in corso."
       }
     ]
   }
