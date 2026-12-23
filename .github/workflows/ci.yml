@@ -44,6 +44,10 @@ jobs:
       - name: Build
         run: npm run build
 
+      # Pagina di prova Coach (T-925): dopo l'app, fuori dalla sua precache.
+      - name: Build della pagina di prova
+        run: npm run build:lab
+
       # Usa la versione di Playwright fissata in package.json (1.63.0).
       - name: Installa i browser Playwright
         run: npx playwright install --with-deps chromium

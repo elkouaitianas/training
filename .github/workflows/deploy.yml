@@ -29,6 +29,7 @@ jobs:
         run: |
           npm ci
           npm run build
+          npm run build:lab
 
       - uses: actions/configure-pages@v5
 
