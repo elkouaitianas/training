@@ -28,6 +28,9 @@ export type BackHandler = () => boolean;
 
 const ignore = () => undefined;
 
+/** Tempo attivo massimo tra due salvataggi nello storico. */
+const SAVE_EVERY_MS = 5000;
+
 /** Un allenamento: esecuzione, pausa, riepilogo e voce nello storico. */
 export function WorkoutSession({
   workout,
@@ -43,14 +46,17 @@ export function WorkoutSession({
   const [deps] = useState(() => defaultRunnerDeps(feedback));
   const [reducedMotion] = useState(prefersReducedMotion);
   const { snapshot, actions } = useWorkoutRunner(timeline, deps);
-  const { status } = snapshot.state;
+  const { status, index } = snapshot.state;
   const summary = useMemo(
     () => (status === 'finished' ? summarize(timeline, snapshot) : null),
     [status, timeline, snapshot],
   );
   /** Id della voce di storico di questa sessione. */
   const entry = useRef<Promise<number> | null>(null);
-  const saved = useRef(false);
+  /** Scritture in coda, una alla volta: l'ultima richiesta è l'ultima scritta. */
+  const writes = useRef<Promise<unknown>>(Promise.resolve());
+  /** Cambia quando serve salvare. All'avvio coincide con la voce appena creata. */
+  const savedMark = useRef('running 0 0');
 
   useEffect(() => {
     // `start` non fa nulla se il runner è già partito.
@@ -87,11 +93,22 @@ export function WorkoutSession({
     entry.current.catch(ignore);
   }, [status, history, workout]);
 
+  // Salva a ogni cambio di passo, a ogni pausa, ogni 5 s di tempo attivo e alla fine (REQ-HIST-01).
+  // La pagina può chiudersi in ogni momento: la voce resta "Interrotto" con la durata raggiunta.
   useEffect(() => {
-    if (!summary || saved.current) return;
-    saved.current = true;
-    entry.current?.then((id) => history.finish(id, summary)).catch(ignore);
-  }, [summary, history]);
+    const added = entry.current;
+    if (status === 'idle' || !added) return;
+    const mark =
+      status === 'finished'
+        ? status
+        : `${status} ${index} ${Math.floor(snapshot.workoutElapsedMs / SAVE_EVERY_MS)}`;
+    if (mark === savedMark.current) return;
+    savedMark.current = mark;
+    const result = summarize(timeline, snapshot);
+    writes.current = writes.current
+      .then(async () => history.finish(await added, result))
+      .catch(ignore);
+  }, [status, index, snapshot, timeline, history]);
 
   if (summary) return <SummaryScreen summary={summary} onExit={onExit} />;
   if (status === 'paused') {
