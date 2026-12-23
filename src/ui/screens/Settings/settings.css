@@ -92,3 +92,12 @@
 .l-page .set-all {
   margin-top: 6px;
 }
+
+/* Una scelta per riga: il nome e sotto la sua spiegazione, a tutta larghezza. */
+.set-rhythm {
+  margin-top: 14px;
+}
+
+.set-rhythm p {
+  margin: 4px 0 0;
+}

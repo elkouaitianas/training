@@ -1,3 +1,4 @@
+import { RHYTHMS } from '../feedback/cues';
 import 'fake-indexeddb/auto';
 import * as fc from 'fast-check';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -56,6 +57,7 @@ const valid: BackupFile = {
     sound: false,
     voice: true,
     vibration: false,
+    rhythm: 'beat',
   },
   history: [entry, { ...entry, id: 7, startedAt: 2_000, completed: false }],
 };
@@ -132,11 +134,15 @@ const rejected: [string, string, string][] = [
     ERR_FIELDS,
   ],
   ['theme sconosciuto', settings({ theme: 'blu' }), ERR_FIELDS],
-  ...Object.keys(DEFAULT_SETTINGS).map((k): [string, string, string] => [
-    `impostazione ${k} mancante`,
-    top({ settings: without(valid.settings, k) }),
-    ERR_FIELDS,
-  ]),
+  ['rhythm sconosciuto', settings({ rhythm: 'tamburo' }), ERR_FIELDS],
+  // Il ritmo può mancare: i backup precedenti a T-921 non lo hanno.
+  ...Object.keys(DEFAULT_SETTINGS)
+    .filter((k) => k !== 'rhythm')
+    .map((k): [string, string, string] => [
+      `impostazione ${k} mancante`,
+      top({ settings: without(valid.settings, k) }),
+      ERR_FIELDS,
+    ]),
   ...['sound', 'voice', 'vibration'].map((k): [string, string, string] => [
     `${k} non booleano`,
     settings({ [k]: 'true' }),
@@ -214,7 +220,7 @@ describe('importBackup', () => {
     const db = await seeded();
     const old = { theme: 'auto', sound: false, voice: true, vibration: false };
     const text = top({ version: 1, settings: old });
-    const expected = { ...old, level: 'principiante', chosen: [] };
+    const expected = { ...old, level: 'principiante', chosen: [], rhythm: 'wave' };
     expect(parseBackup(text)).toEqual({ ok: true, backup: { ...valid, settings: expected } });
     expect(await importBackup(db, text)).toEqual({ ok: true, historyCount: 2 });
     expect(await createSettingsRepo(db).get()).toEqual(expected);
@@ -229,12 +235,20 @@ describe('importBackup', () => {
     expect(await snapshot(db)).toEqual(before);
   });
 
+  it('REQ-DATA-02 REQ-AUD-06: un backup senza ritmo resta importabile e lascia Onda', async () => {
+    const db = await seeded();
+    await createSettingsRepo(db).update({ rhythm: 'count' });
+    const old = without(valid.settings, 'rhythm');
+    expect(await importBackup(db, top({ settings: old }))).toMatchObject({ ok: true });
+    expect(await createSettingsRepo(db).get()).toEqual({ ...old, rhythm: 'wave' });
+  });
+
   it('REQ-DATA-02: sostituisce tutti i dati, anche le righe non previste', async () => {
     const db = await seeded();
     await db.settings.put({ key: 'vecchia', value: 1 });
     expect(await importBackup(db, json(valid))).toEqual({ ok: true, historyCount: 2 });
     expect(await createSettingsRepo(db).get()).toEqual(valid.settings);
-    expect(await db.settings.count()).toBe(6);
+    expect(await db.settings.count()).toBe(7);
     expect(await db.history.toArray()).toEqual(valid.history);
   });
 
@@ -293,6 +307,7 @@ describe('exportBackup', () => {
       sound: fc.boolean(),
       voice: fc.boolean(),
       vibration: fc.boolean(),
+      rhythm: fc.constantFrom(...RHYTHMS),
     });
     const entryArb: fc.Arbitrary<HistoryEntry> = fc.record({
       id: fc.integer({ min: 1, max: 1_000_000 }),

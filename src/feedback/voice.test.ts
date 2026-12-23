@@ -6,6 +6,8 @@ class FakeUtterance {
   rate = 0;
   pitch = 0;
   voice: unknown = null;
+  onstart: (() => void) | null = null;
+  onerror: ((event: { error: string }) => void) | null = null;
   constructor(public text: string) {}
 }
 
@@ -135,5 +137,127 @@ describe('REQ-AUD-02 voce', () => {
       throw new Error('boom');
     };
     expect(() => v.cancel()).not.toThrow();
+  });
+});
+
+describe('REQ-AUD-01 REQ-AUD-06 voce disponibile', () => {
+  const italian = { lang: 'it-IT', name: 'it' };
+  const arrive = (s: ReturnType<typeof fakeSynth>, voices: (typeof italian)[]) => {
+    s.synth.voices = voices;
+    s.listeners.voiceschanged!.forEach((cb) => cb());
+  };
+
+  it('falsa senza sintesi', () => {
+    expect(createVoice().available!()).toBe(false);
+  });
+
+  it('falsa con elenco vuoto o sole voci straniere; vera con una voce italiana', () => {
+    expect(make(fakeSynth([])).available!()).toBe(false);
+    expect(make(fakeSynth([{ lang: 'en-US', name: 'en' }])).available!()).toBe(false);
+    expect(make(fakeSynth([italian])).available!()).toBe(true);
+  });
+
+  it('voci arrivate dopo, con o senza evento', () => {
+    const s = fakeSynth([]);
+    const v = make(s);
+    arrive(s, [italian]);
+    expect(v.available!()).toBe(true);
+    const silent = fakeSynth([]);
+    const later = make(silent);
+    silent.synth.voices = [italian];
+    expect(later.available!()).toBe(true);
+  });
+
+  it('elenco vuoto ma la frase parte: vera (Android)', () => {
+    const s = fakeSynth([]);
+    const v = make(s);
+    v.speak('Squat');
+    expect(v.available!()).toBe(false);
+    s.spoken[0]!.onstart!();
+    expect(v.available!()).toBe(true);
+  });
+
+  it('sole voci straniere: falsa anche se la frase parte', () => {
+    const s = fakeSynth([{ lang: 'en-US', name: 'en' }]);
+    const v = make(s);
+    v.speak('a');
+    s.spoken[0]!.onstart!();
+    expect(v.available!()).toBe(false);
+  });
+
+  it('partita con l’elenco vuoto, poi arrivano sole voci straniere: falsa', () => {
+    const s = fakeSynth([]);
+    const v = make(s);
+    v.speak('a');
+    s.spoken[0]!.onstart!();
+    arrive(s, [{ lang: 'en-US', name: 'en' }]);
+    expect(v.available!()).toBe(false);
+  });
+
+  it('getVoices che lancia: vale la frase partita', () => {
+    const s = fakeSynth([]);
+    s.synth.getVoices = () => {
+      throw new Error('no');
+    };
+    const v = make(s);
+    v.speak('a');
+    s.spoken[0]!.onstart!();
+    expect(v.available!()).toBe(true);
+  });
+
+  it('partita, poi un errore: voiceschanged senza voce italiana non la riattiva', () => {
+    const s = fakeSynth([]);
+    const v = make(s);
+    v.speak('a');
+    s.spoken[0]!.onstart!();
+    s.spoken[0]!.onerror!({ error: 'synthesis-failed' });
+    arrive(s, []);
+    expect(v.available!()).toBe(false);
+  });
+
+  it.each(['interrupted', 'canceled'])('errore %s ignorato', (error) => {
+    const s = fakeSynth([italian]);
+    const v = make(s);
+    v.speak('a');
+    s.spoken[0]!.onerror!({ error });
+    expect(v.available!()).toBe(true);
+  });
+
+  it.each(['synthesis-failed', 'not-allowed'])(
+    'errore asincrono %s: falsa finché una frase non parte',
+    (error) => {
+      const s = fakeSynth([italian]);
+      const v = make(s);
+      v.speak('a');
+      s.spoken[0]!.onstart!();
+      s.spoken[0]!.onerror!({ error });
+      expect(v.available!()).toBe(false);
+      v.speak('b');
+      expect(s.spoken).toHaveLength(2);
+      expect(v.available!()).toBe(false);
+      s.spoken[1]!.onstart!();
+      expect(v.available!()).toBe(true);
+    },
+  );
+
+  it('dopo un errore torna vera con voiceschanged solo se c’è una voce italiana', () => {
+    const s = fakeSynth([italian]);
+    const v = make(s);
+    v.speak('a');
+    s.spoken[0]!.onerror!({ error: 'synthesis-failed' });
+    arrive(s, []);
+    expect(v.available!()).toBe(false);
+    arrive(s, [italian]);
+    expect(v.available!()).toBe(true);
+  });
+
+  it('speak che lancia: falsa', () => {
+    const s = fakeSynth([italian]);
+    s.synth.speak = () => {
+      throw new Error('no');
+    };
+    const v = make(s);
+    v.speak('a');
+    expect(v.available!()).toBe(false);
   });
 });

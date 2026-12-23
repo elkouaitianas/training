@@ -1,6 +1,7 @@
 import { CATALOG } from '../content';
 import { scaleOf } from '../domain/levels';
 import { LEVELS } from '../domain/model';
+import { RHYTHMS } from '../feedback/cues';
 import { DEFAULT_SETTINGS, THEME_CHOICES, type HomeWorkoutDb, type Settings } from './db';
 
 export interface SettingsRepo {
@@ -33,6 +34,7 @@ function isValidValue(key: SettingKey, value: unknown): boolean {
   if (key === 'level') return (LEVELS as readonly unknown[]).includes(value);
   if (key === 'chosen') return isChosen(value);
   if (key === 'theme') return (THEME_CHOICES as readonly unknown[]).includes(value);
+  if (key === 'rhythm') return (RHYTHMS as readonly unknown[]).includes(value);
   return typeof value === 'boolean';
 }
 

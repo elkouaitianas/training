@@ -32,6 +32,7 @@ describe('settingsRepo', () => {
       sound: true,
       voice: true,
       vibration: true,
+      rhythm: 'wave',
     });
   });
 
@@ -53,6 +54,7 @@ describe('settingsRepo', () => {
       sound: true,
       voice: false,
       vibration: false,
+      rhythm: 'wave',
     });
   });
 
@@ -83,6 +85,7 @@ describe('settingsRepo', () => {
       sound: false,
       voice: false,
       vibration: false,
+      rhythm: 'wave',
     });
     first.close();
     const second = open(name);
@@ -93,6 +96,7 @@ describe('settingsRepo', () => {
       sound: false,
       voice: false,
       vibration: false,
+      rhythm: 'wave',
     });
   });
 
@@ -126,6 +130,8 @@ describe('settingsRepo', () => {
     ['sound', null],
     ['voice', 0],
     ['vibration', 'dark'],
+    ['rhythm', 'tamburo'],
+    ['rhythm', true],
   ])('REQ-SET-01: update rifiuta %s = %j e non salva nulla', async (key, value) => {
     const db = open(freshName());
     const repo = createSettingsRepo(db);
@@ -161,6 +167,7 @@ describe('settingsRepo', () => {
       sound: true,
       voice: false,
       vibration: true,
+      rhythm: 'wave',
     });
   });
 

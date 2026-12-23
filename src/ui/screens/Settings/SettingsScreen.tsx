@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { LEVELS } from '../../../domain/model';
 import type { Catalog } from '../../../domain/model';
+import type { Rhythm } from '../../../feedback';
 import type { ImportResult, Settings, ThemeChoice } from '../../../storage';
 import { LEVEL_NAMES, TopBar } from '../../components';
 import '../Home/chips.css';
@@ -20,6 +21,14 @@ const THEMES: [ThemeChoice, string][] = [
   ['auto', 'Automatico'],
   ['light', 'Chiaro'],
   ['dark', 'Scuro'],
+];
+
+const RHYTHM_CHOICES: [Rhythm, string, string][] = [
+  ['wave', 'Onda', 'Una nota scende e sale con il corpo. La voce dice le ultime tre.'],
+  ['breath', 'Respiro', 'Inspiri quando scendi, espiri quando sali. Voce sulle ultime tre.'],
+  ['beat', 'Battito', 'Un colpo grave in basso, uno acuto in alto. Voce sulle ultime tre.'],
+  ['count', 'Conta', 'La voce dice le ripetizioni che restano. Nessun altro suono.'],
+  ['off', 'Come prima', 'Nessun ritmo: solo i segnali di sempre.'],
 ];
 
 const SWITCHES = [
@@ -238,6 +247,25 @@ export function SettingsScreen({
             <i aria-hidden="true" />
           </button>
         ))}
+      </section>
+      <section>
+        <h2 className="set-title">Ritmo delle ripetizioni</h2>
+        <div role="group" aria-label="Ritmo delle ripetizioni">
+          {RHYTHM_CHOICES.map(([value, name, text]) => (
+            <div key={value} className="set-rhythm">
+              <button
+                type="button"
+                className="level-chip"
+                aria-pressed={value === settings.rhythm}
+                aria-describedby={`rhythm-${value}`}
+                onClick={() => onChange({ rhythm: value })}
+              >
+                {name}
+              </button>
+              <p id={`rhythm-${value}`}>{text}</p>
+            </div>
+          ))}
+        </div>
       </section>
       <Backup onExport={onExport} onImport={onImport} />
     </main>
