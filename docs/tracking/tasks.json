@@ -4246,21 +4246,21 @@
     "deps": [
       "T-923"
     ],
-    "status": "IN_PROGRESS",
+    "status": "IN_REVIEW",
     "owner": "claude-dev-t924",
     "developer": "claude-dev-t924",
-    "reviewer": "claude-review-924-a",
+    "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 1,
-    "updatedAt": "2026-12-23T12:53:30.651Z",
+    "updatedAt": "2026-12-23T13:05:34.803Z",
     "issue": 66,
     "branch": "claude/t-924",
-    "commit": "a6924c603e5d80eeec91c697cf203229202b13d6",
+    "commit": "dfb2ebf76ca6b25e2905366fa0dfc88b61f05214",
     "pr": null,
     "checkpoint": "Correzioni r1 fatte. In corso le E2E.",
-    "reason": "Fuoco su BODY con movimento ridotto",
-    "review": "docs/reviews/T-924-r1.md",
+    "reason": null,
+    "review": null,
     "history": [
       {
         "at": "2026-12-23T12:01:23.538Z",
@@ -4319,6 +4319,14 @@
         "to": "IN_PROGRESS",
         "commit": "a6924c603e5d80eeec91c697cf203229202b13d6",
         "checkpoint": "Correzioni r1 fatte. In corso le E2E."
+      },
+      {
+        "at": "2026-12-23T13:05:34.803Z",
+        "agent": "claude-dev-t924",
+        "command": "review",
+        "from": "IN_PROGRESS",
+        "to": "IN_REVIEW",
+        "commit": "dfb2ebf76ca6b25e2905366fa0dfc88b61f05214"
       }
     ],
     "rejections": 1
