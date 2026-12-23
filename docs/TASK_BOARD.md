@@ -192,7 +192,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-923 | claude/t-923 | Codice e test aggiornati, unitari ed E2E mirati verdi; restano suite completa, mutazioni, report | — |
 | T-924 | claude/t-924 | Correzioni r1 fatte. In corso le E2E. | — |
 | T-925 | claude/t-925 | Pagina, unit e E2E nuovi pronti; suite completa in corso. | — |
-| T-926 | claude/t-926 | Vista di fronte, GPU, motivi e avviso fatti. Verifiche finali. | Soglia di fronte troppo severa; contesto GPU perso senza ripiego |
+| T-926 | claude/t-926 | Correzioni B1 e B2 della revisione r1 in corso. | Soglia di fronte troppo severa; contesto GPU perso senza ripiego |
 
 ## Attività per agente
 

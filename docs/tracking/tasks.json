@@ -4456,12 +4456,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 1,
-    "updatedAt": "2026-12-23T20:56:00.304Z",
+    "updatedAt": "2026-12-23T20:56:48.560Z",
     "issue": 70,
     "branch": "claude/t-926",
     "commit": "afcca4537bf518b1fcb13551e0c3a7ad9fc6dca8",
     "pr": null,
-    "checkpoint": "Vista di fronte, GPU, motivi e avviso fatti. Verifiche finali.",
+    "checkpoint": "Correzioni B1 e B2 della revisione r1 in corso.",
     "reason": "Soglia di fronte troppo severa; contesto GPU perso senza ripiego",
     "review": "docs/reviews/T-926-r1.md",
     "history": [
@@ -4505,6 +4505,15 @@
         "to": "IN_PROGRESS",
         "commit": "afcca4537bf518b1fcb13551e0c3a7ad9fc6dca8",
         "review": "docs/reviews/T-926-r1.md"
+      },
+      {
+        "at": "2026-12-23T20:56:48.560Z",
+        "agent": "claude-dev-t926",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "commit": "afcca4537bf518b1fcb13551e0c3a7ad9fc6dca8",
+        "checkpoint": "Correzioni B1 e B2 della revisione r1 in corso."
       }
     ],
     "rejections": 1
