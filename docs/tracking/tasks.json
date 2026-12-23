@@ -3955,21 +3955,30 @@
     "deps": [
       "T-920"
     ],
-    "status": "TODO",
-    "owner": null,
-    "developer": null,
+    "status": "CLAIMED",
+    "owner": "claude-dev-921-a",
+    "developer": "claude-dev-921-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": null,
+    "updatedAt": "2026-12-23T00:07:32.715Z",
     "issue": null,
-    "branch": null,
+    "branch": "claude/t-921",
     "commit": null,
     "pr": null,
     "checkpoint": null,
     "reason": null,
     "review": null,
-    "history": []
+    "history": [
+      {
+        "at": "2026-12-23T00:07:32.715Z",
+        "agent": "claude-dev-921-a",
+        "command": "claim",
+        "from": "TODO",
+        "to": "CLAIMED",
+        "branch": "claude/t-921"
+      }
+    ]
   }
 ]
