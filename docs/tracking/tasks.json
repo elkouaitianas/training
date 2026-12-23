@@ -4253,12 +4253,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-23T12:08:33.484Z",
+    "updatedAt": "2026-12-23T12:18:41.816Z",
     "issue": 66,
     "branch": "claude/t-924",
     "commit": null,
     "pr": null,
-    "checkpoint": "Cartolina, frasi, impostazione e test unita pronti. Restano E2E e verifiche visive.",
+    "checkpoint": "Layout verificato alle 4 dimensioni. In corso suite completa e mutazioni.",
     "reason": null,
     "review": null,
     "history": [
@@ -4284,6 +4284,14 @@
         "from": "IN_PROGRESS",
         "to": "IN_PROGRESS",
         "checkpoint": "Cartolina, frasi, impostazione e test unita pronti. Restano E2E e verifiche visive."
+      },
+      {
+        "at": "2026-12-23T12:18:41.816Z",
+        "agent": "claude-dev-t924",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "checkpoint": "Layout verificato alle 4 dimensioni. In corso suite completa e mutazioni."
       }
     ]
   }
