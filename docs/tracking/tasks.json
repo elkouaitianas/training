@@ -3955,21 +3955,21 @@
     "deps": [
       "T-920"
     ],
-    "status": "IN_PROGRESS",
+    "status": "IN_REVIEW",
     "owner": "claude-dev-921-a",
     "developer": "claude-dev-921-a",
-    "reviewer": "claude-review-921-a",
+    "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 1,
-    "updatedAt": "2026-12-23T00:57:51.497Z",
+    "updatedAt": "2026-12-23T01:09:14.568Z",
     "issue": 60,
     "branch": "claude/t-921",
-    "commit": "2d5e50be1ec00d9084ec51bdba8fd2d677b6cfae",
+    "commit": "97562fd51c8a2d4a280e783ce1fde63fa5d95694",
     "pr": null,
     "checkpoint": "Correzione giro 1 pubblicata. Suite E2E completa in corso.",
-    "reason": "Senza voce italiana utilizzabile spariscono parole e colpi 3-2-1",
-    "review": "docs/reviews/T-921-r1.md",
+    "reason": null,
+    "review": null,
     "history": [
       {
         "at": "2026-12-23T00:07:32.715Z",
@@ -4030,6 +4030,14 @@
         "to": "IN_PROGRESS",
         "commit": "2d5e50be1ec00d9084ec51bdba8fd2d677b6cfae",
         "checkpoint": "Correzione giro 1 pubblicata. Suite E2E completa in corso."
+      },
+      {
+        "at": "2026-12-23T01:09:14.568Z",
+        "agent": "claude-dev-921-a",
+        "command": "review",
+        "from": "IN_PROGRESS",
+        "to": "IN_REVIEW",
+        "commit": "97562fd51c8a2d4a280e783ce1fde63fa5d95694"
       }
     ],
     "rejections": 1
