@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-23 00:09 UTC · **49/54 integrati** · 3 disponibili · 0 inattivi
+Aggiornamento del 2026-12-23 00:14 UTC · **49/54 integrati** · 3 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -122,7 +122,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-918 | claude-pm | claude-pm | claude-review-918-a | 1 | 0 | claude-pm | claude-pm | — | 2026-12-22 16:11 |
 | T-919 | claude-dev-919-a | claude-dev-919-a | claude-review-919-a | 1 | 0 | claude-dev-919-a | claude-pm | — | 2026-12-22 20:57 |
 | T-920 | claude-dev-920-a | claude-dev-920-a | claude-review-920-a | 1 | 0 | claude-dev-920-a | claude-pm | — | 2026-12-23 00:07 |
-| T-921 | claude-dev-921-a | claude-dev-921-a | — | — | 0 | — | — | — | 2026-12-23 00:07 |
+| T-921 | claude-dev-921-a | claude-dev-921-a | — | — | 0 | — | — | — | 2026-12-23 00:14 |
 
 ## Passaggi di consegne
 
@@ -177,7 +177,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-918 | claude/t-918 | — | — |
 | T-919 | claude/t-919 | Bloccato&#58; serve ammettere PreStart/params.test.ts (2 test della regola vecchia). Correzione in docs/reports/T-919.md | — |
 | T-920 | claude/t-920 | Branch di sviluppo unito; controlli statici, unitari e mutazioni verdi; in corso suite E2E completa | — |
-| T-921 | claude/t-921 | — | — |
+| T-921 | claude/t-921 | Implementati ritmo, impostazione e unitari verdi. Restano E2E, mutazioni, report. | — |
 
 ## Attività per agente
 

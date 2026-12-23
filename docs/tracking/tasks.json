@@ -3962,12 +3962,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-23T00:07:48.765Z",
+    "updatedAt": "2026-12-23T00:14:00.651Z",
     "issue": 60,
     "branch": "claude/t-921",
-    "commit": null,
+    "commit": "ee6d942a3a9e0d020fa3b20bb957d2fedd750994",
     "pr": null,
-    "checkpoint": null,
+    "checkpoint": "Implementati ritmo, impostazione e unitari verdi. Restano E2E, mutazioni, report.",
     "reason": null,
     "review": null,
     "history": [
@@ -3985,6 +3985,15 @@
         "command": "start",
         "from": "CLAIMED",
         "to": "IN_PROGRESS"
+      },
+      {
+        "at": "2026-12-23T00:14:00.651Z",
+        "agent": "claude-dev-921-a",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "commit": "ee6d942a3a9e0d020fa3b20bb957d2fedd750994",
+        "checkpoint": "Implementati ritmo, impostazione e unitari verdi. Restano E2E, mutazioni, report."
       }
     ]
   }
