@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-23 02:19 UTC · **50/55 integrati** · 3 disponibili · 0 inattivi
+Aggiornamento del 2026-12-23 02:32 UTC · **50/55 integrati** · 3 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -68,7 +68,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M9 · T-919 | [#54](https://github.com/elkouaitianas/training/issues/54) | DONE | claude-dev-919-a | T-913 | DOM · Ripetizioni delle varianti a parità di durata |
 | M9 · T-920 | [#58](https://github.com/elkouaitianas/training/issues/58) | DONE | claude-dev-920-a | T-802 | UI · Il numero delle ripetizioni scende |
 | M9 · T-921 | [#60](https://github.com/elkouaitianas/training/issues/60) | DONE | claude-dev-921-a | T-920 | DOM · Sentire il ritmo delle ripetizioni |
-| M9 · T-922 | [#62](https://github.com/elkouaitianas/training/issues/62) | IN_PROGRESS | claude-dev-922-a | T-921 | DEV-UI · Durata giusta nello storico |
+| M9 · T-922 | [#62](https://github.com/elkouaitianas/training/issues/62) | IN_REVIEW | claude-dev-922-a | T-921 | DEV-UI · Durata giusta nello storico |
 
 ## Consegne
 
@@ -124,7 +124,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-919 | claude-dev-919-a | claude-dev-919-a | claude-review-919-a | 1 | 0 | claude-dev-919-a | claude-pm | — | 2026-12-22 20:57 |
 | T-920 | claude-dev-920-a | claude-dev-920-a | claude-review-920-a | 1 | 0 | claude-dev-920-a | claude-pm | — | 2026-12-23 00:07 |
 | T-921 | claude-dev-921-a | claude-dev-921-a | claude-review-921-a | 3 | 2 | claude-dev-921-a | claude-pm | — | 2026-12-23 01:35 |
-| T-922 | claude-dev-922-a | claude-dev-922-a | — | — | 0 | — | — | — | 2026-12-23 02:19 |
+| T-922 | claude-dev-922-a | claude-dev-922-a | — | — | 0 | — | — | — | 2026-12-23 02:32 |
 
 ## Passaggi di consegne
 
