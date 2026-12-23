@@ -10,7 +10,7 @@ export interface Feedback {
   unlock(): Promise<void>;
   handle(events: readonly EngineEvent[]): void;
   stop(): void;
-  /** Da chiamare a ogni nuovo snapshot: suono e voce seguono il tempo della figura. */
+  /** Da chiamare a ogni nuovo snapshot: il conto a voce segue il tempo della figura. */
   follow?(state: RhythmState): void;
 }
 
@@ -24,7 +24,7 @@ export function createFeedback(opts: {
   const sound = opts.sound ?? createSoundPlayer();
   const voice = opts.voice ?? createVoice();
   const haptics = opts.haptics ?? createHaptics();
-  const rhythm = createRhythmPlayer({ ...opts, sound, voice });
+  const rhythm = createRhythmPlayer({ getSettings: opts.getSettings, voice });
   /** Il segmento in corso è una serie a ripetizioni. */
   let repSet = false;
   return {
@@ -38,7 +38,7 @@ export function createFeedback(opts: {
         if (!cue) continue;
         if (cue.sound) sound.play(cue.sound);
         if (cue.speak) {
-          // La frase nuova sostituisce la parola del ritmo: il ritmo non deve più zittirla.
+          // La frase nuova sostituisce la parola del conto: il conto non deve più zittirla.
           rhythm.release();
           voice.speak(cue.speak);
         }
@@ -47,7 +47,6 @@ export function createFeedback(opts: {
     },
     follow: rhythm.follow,
     stop() {
-      rhythm.stop();
       voice.cancel();
     },
   };

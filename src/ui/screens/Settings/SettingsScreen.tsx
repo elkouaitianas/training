@@ -24,11 +24,9 @@ const THEMES: [ThemeChoice, string][] = [
 ];
 
 const RHYTHM_CHOICES: [Rhythm, string, string][] = [
-  ['wave', 'Onda', 'Una nota scende e sale con il corpo. La voce dice le ultime tre.'],
-  ['breath', 'Respiro', 'Inspiri quando scendi, espiri quando sali. Voce sulle ultime tre.'],
-  ['beat', 'Battito', 'Un colpo grave in basso, uno acuto in alto. Voce sulle ultime tre.'],
-  ['count', 'Conta', 'La voce dice le ripetizioni che restano. Nessun altro suono.'],
-  ['off', 'Come prima', 'Nessun ritmo: solo i segnali di sempre.'],
+  ['last', 'Ultime tre', 'La voce dice tre, due, ultima.'],
+  ['count', 'Conta', 'La voce dice tutte le ripetizioni.'],
+  ['off', 'Come prima', 'Tre colpi alla fine, senza voce.'],
 ];
 
 const SWITCHES = [
@@ -249,8 +247,8 @@ export function SettingsScreen({
         ))}
       </section>
       <section>
-        <h2 className="set-title">Ritmo delle ripetizioni</h2>
-        <div role="group" aria-label="Ritmo delle ripetizioni">
+        <h2 className="set-title">Conto delle ripetizioni</h2>
+        <div role="group" aria-label="Conto delle ripetizioni">
           {RHYTHM_CHOICES.map(([value, name, text]) => (
             <div key={value} className="set-rhythm">
               <button
