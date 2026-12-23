@@ -16,7 +16,12 @@ export default defineConfig({
       injectRegister: false, // la registrazione è in src/main.tsx
       includeManifestIcons: false, // le icone sono già in globPatterns
       // Il manifest lo aggiunge già il plugin.
-      workbox: { globPatterns: ['**/*'], globIgnores: ['manifest.webmanifest'] },
+      workbox: {
+        globPatterns: ['**/*'],
+        globIgnores: ['manifest.webmanifest'],
+        // La pagina di prova (tools/coach-lab) non è l'app: il suo indirizzo va in rete.
+        navigateFallbackDenylist: [/^\/training\/coach-lab/],
+      },
       manifest: {
         name: 'Home Workout',
         short_name: 'Workout',

@@ -1,0 +1,113 @@
+// Serie salvate sul telefono, soglie tarate ed esito. Solo numeri e testo: nessuna immagine.
+import type { Stats } from './count';
+import { EXERCISES, type Thresholds } from './pose';
+
+export interface Series extends Stats {
+  at: string;
+  exercise: string;
+  view: 'lato' | 'diagonale';
+  model: 'full' | 'lite';
+  delegate: 'CPU' | 'GPU';
+  source: 'camera' | 'video';
+  /** Ripetizioni, o secondi per il plank. */
+  counted: number;
+  real: number;
+  restarts: number;
+}
+
+export const VIEW_NAMES = { lato: 'di lato', diagonale: 'in diagonale' } as const;
+
+type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
+const SERIES = 'coach-lab.serie';
+const THRESHOLDS = 'coach-lab.soglie';
+
+function read(store: Store, key: string): unknown {
+  try {
+    return JSON.parse(store.getItem(key) ?? 'null');
+  } catch {
+    return null;
+  }
+}
+
+export const loadSeries = (store: Store): Series[] => {
+  const list = read(store, SERIES);
+  return Array.isArray(list) ? (list as Series[]) : [];
+};
+export const saveSeries = (store: Store, series: Series): void =>
+  store.setItem(SERIES, JSON.stringify([...loadSeries(store), series]));
+export const clearSeries = (store: Store): void => store.removeItem(SERIES);
+
+const allThresholds = (store: Store): Record<string, Thresholds> => {
+  const all = read(store, THRESHOLDS);
+  return all && typeof all === 'object' ? (all as Record<string, Thresholds>) : {};
+};
+/** Le soglie tarate per esercizio e vista, se ci sono. */
+export const loadThresholds = (store: Store, key: string): Thresholds | null =>
+  allThresholds(store)[key] ?? null;
+export function saveThresholds(store: Store, key: string, value: Thresholds | null): void {
+  const all = allThresholds(store);
+  if (value) all[key] = value;
+  else delete all[key];
+  store.setItem(THRESHOLDS, JSON.stringify(all));
+}
+
+export interface Total {
+  label: string;
+  series: number;
+  real: number;
+  errors: number;
+  outcome: string;
+}
+
+/**
+ * Esito per esercizio e vista. Ripetizioni: ogni serie entro ±1 e al massimo 2 errori su 50.
+ * Plank: ogni tenuta entro ±2 s.
+ */
+export function totals(list: readonly Series[]): Total[] {
+  return EXERCISES.flatMap((exercise) =>
+    (['lato', 'diagonale'] as const).flatMap((view) => {
+      const group = list.filter((s) => s.exercise === exercise.id && s.view === view);
+      if (!group.length) return [];
+      const plank = exercise.id === 'plank';
+      const real = group.reduce((sum, s) => sum + s.real, 0);
+      const errors = group.reduce((sum, s) => sum + Math.abs(s.counted - s.real), 0);
+      const limit = plank ? 2 : 1;
+      let outcome = 'soglia superata';
+      if (group.some((s) => Math.abs(s.counted - s.real) > limit)) outcome = 'soglia non superata';
+      // Con meno di 50 ripetizioni gli errori possono ancora rientrare solo se sono al più 2.
+      else if (!plank && errors > 2 && errors * 50 > 2 * real) outcome = 'soglia non superata';
+      else if (!plank && real < 50) outcome = `da completare (${real} di 50)`;
+      return [
+        {
+          label: `${exercise.name}, ${VIEW_NAMES[view]}`,
+          series: group.length,
+          real,
+          errors,
+          outcome,
+        },
+      ];
+    }),
+  );
+}
+
+export function describe(s: Series): string {
+  const exercise = EXERCISES.find((e) => e.id === s.exercise);
+  const unit = s.exercise === 'plank' ? ' s' : '';
+  return (
+    `${exercise?.name ?? s.exercise}, ${VIEW_NAMES[s.view]}: contate ${s.counted}${unit}, ` +
+    `vere ${s.real}${unit}. ${s.model} ${s.delegate}, ${s.source}. Visibile ${s.visiblePct}%. ` +
+    `Analisi/s ${s.fps} (peggior minuto ${s.fpsWorst}). Riavvii ${s.restarts}. ` +
+    `Durata ${s.durationS} s.`
+  );
+}
+
+export function toText(list: readonly Series[]): string {
+  return [
+    'Coach, risultati',
+    ...totals(list).map(
+      (t) => `${t.label}: ${t.series} serie, errori ${t.errors} su ${t.real}, ${t.outcome}`,
+    ),
+    '',
+    ...list.map((s, i) => `${i + 1}. ${s.at.slice(0, 16).replace('T', ' ')} ${describe(s)}`),
+  ].join('\n');
+}

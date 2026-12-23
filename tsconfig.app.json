@@ -18,6 +18,11 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src", "tools/pose-editor/**/*.ts", "tools/pose-editor/**/*.tsx"],
-  "exclude": ["tools/pose-editor/vite.config.ts"]
+  "include": [
+    "src",
+    "tools/pose-editor/**/*.ts",
+    "tools/pose-editor/**/*.tsx",
+    "tools/coach-lab/**/*.ts"
+  ],
+  "exclude": ["tools/pose-editor/vite.config.ts", "tools/coach-lab/vite.config.ts"]
 }

@@ -15,5 +15,11 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["vite.config.ts", "tools/pose-editor/vite.config.ts", "playwright.config.ts", "tests"]
+  "include": [
+    "vite.config.ts",
+    "tools/pose-editor/vite.config.ts",
+    "tools/coach-lab/vite.config.ts",
+    "playwright.config.ts",
+    "tests"
+  ]
 }

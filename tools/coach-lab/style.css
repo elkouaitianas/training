@@ -1,0 +1,202 @@
+/* Colori e carattere di "Il livello" (src/ui/theme). */
+@font-face {
+  font-family: 'Schibsted Grotesk';
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('../../public/fonts/SchibstedGrotesk.woff2') format('woff2');
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  font-size: 1.0625rem;
+  line-height: 1.4;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 900;
+}
+
+p,
+ul,
+ol {
+  margin: 0;
+}
+
+li {
+  margin-bottom: 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  margin-bottom: 0.25rem;
+  padding: 0;
+  font-weight: 700;
+}
+
+button {
+  min-height: 48px;
+  min-width: 48px;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--l-ink);
+  border-radius: 12px;
+  background: var(--l-bg);
+  color: var(--l-ink);
+  font: inherit;
+  font-weight: 700;
+}
+
+button[aria-pressed='true'],
+button.primary {
+  background: var(--l-act);
+  color: var(--l-on);
+}
+
+button:focus-visible {
+  outline: 3px solid var(--l-hot);
+  outline-offset: 2px;
+}
+
+.hidden {
+  display: none;
+}
+
+.hint {
+  font-weight: 700;
+  color: var(--l-hot);
+}
+
+.error {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+}
+
+.stepper button {
+  width: 72px;
+  height: 72px;
+  font-size: 2rem;
+}
+
+.real {
+  min-width: 3ch;
+  text-align: center;
+  font-size: 4rem;
+  font-weight: 900;
+}
+
+textarea {
+  width: 100%;
+  font: inherit;
+}
+
+/* Durante la serie: immagine a tutto schermo, testi sopra. */
+.stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #000;
+  color: #fff;
+  text-align: center;
+}
+
+.view,
+.view video,
+.view canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.view canvas {
+  color: #ffd23f;
+}
+
+.mirror {
+  transform: scaleX(-1);
+}
+
+.stage p {
+  position: absolute;
+  left: 0;
+  right: 0;
+  padding: 0 0.5rem;
+  text-shadow:
+    0 0 6px #000,
+    0 0 12px #000;
+}
+
+.stage .state {
+  top: 0.5rem;
+  font-size: 1.75rem;
+  font-weight: 900;
+}
+
+.stage .state.lost {
+  color: #ffd23f;
+}
+
+.stage .big {
+  top: 50%;
+  translate: 0 -50%;
+  opacity: 0.85;
+  font-size: min(55vw, 55vh);
+  font-weight: 900;
+  line-height: 1;
+}
+
+.stage .message {
+  bottom: 6rem;
+  font-size: 1.75rem;
+  font-weight: 900;
+}
+
+.stage .notice {
+  top: 3rem;
+  font-size: 1rem;
+}
+
+.stage button {
+  position: absolute;
+  bottom: 1rem;
+  left: 50%;
+  translate: -50% 0;
+  min-height: 64px;
+  min-width: 12rem;
+  border-color: #fff;
+  background: #ffd23f;
+  color: #0d1b4c;
+  font-size: 1.25rem;
+}
