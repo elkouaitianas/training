@@ -3955,21 +3955,21 @@
     "deps": [
       "T-920"
     ],
-    "status": "IN_REVIEW",
+    "status": "IN_PROGRESS",
     "owner": "claude-dev-921-a",
     "developer": "claude-dev-921-a",
-    "reviewer": null,
+    "reviewer": "claude-review-921-a",
     "completedBy": null,
     "integratedBy": null,
-    "rounds": 0,
-    "updatedAt": "2026-12-23T00:41:55.331Z",
+    "rounds": 1,
+    "updatedAt": "2026-12-23T00:55:51.806Z",
     "issue": 60,
     "branch": "claude/t-921",
     "commit": "c1e02bf059d2f2ce410de4bad47167526fea1b93",
     "pr": null,
     "checkpoint": "Codice ed E2E mirati verdi. Restano mutazioni, suite completa, report.",
-    "reason": null,
-    "review": null,
+    "reason": "Senza voce italiana utilizzabile spariscono parole e colpi 3-2-1",
+    "review": "docs/reviews/T-921-r1.md",
     "history": [
       {
         "at": "2026-12-23T00:07:32.715Z",
@@ -4011,7 +4011,18 @@
         "from": "IN_PROGRESS",
         "to": "IN_REVIEW",
         "commit": "c1e02bf059d2f2ce410de4bad47167526fea1b93"
+      },
+      {
+        "at": "2026-12-23T00:55:51.806Z",
+        "agent": "claude-review-921-a",
+        "command": "reject",
+        "from": "IN_REVIEW",
+        "reason": "Senza voce italiana utilizzabile spariscono parole e colpi 3-2-1",
+        "to": "IN_PROGRESS",
+        "commit": "c1e02bf059d2f2ce410de4bad47167526fea1b93",
+        "review": "docs/reviews/T-921-r1.md"
       }
-    ]
+    ],
+    "rejections": 1
   }
 ]
