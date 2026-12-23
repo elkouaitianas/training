@@ -30,3 +30,15 @@ Modello `full`, GPU, nessun riavvio.
 - Di fronte funziona alla prima prova vera.
 - In diagonale è instabile: 0 su 8 e 8 su 8. Nella serie a 0 i filtri su postura e scheletro scartano il 61% dei fotogrammi. Causa probabile: il corpo è più rivolto verso il telefono e il busto appare accorciato.
 - Serie 2: probabile prova dell'avviso (di fronte con "Di lato" scelto). Da confermare con l'utente.
+
+## Totale tenuto dal PM
+
+L'utente ha usato anche una finestra in incognito: i totali della pagina sono parziali. Vale questa tabella. Traguardo D-084: 50 ripetizioni per esercizio, al massimo 2 errori, ogni serie entro ±1.
+
+| Esercizio e vista | Ripetizioni vere | Errori | Mancano a 50 |
+|---|---|---|---|
+| Squat, di lato | 25 | 0 | 25 |
+| Flessioni, di fronte (da T-926) | 10 | 0 | 40 |
+| Ponte glutei, di lato | 10 | 0 | 40 |
+| Flessioni, di profilo | 5 | 0 | 45 |
+| Flessioni, in diagonale | 22 | 9 | non superata |
