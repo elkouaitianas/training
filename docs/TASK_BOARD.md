@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-23 12:18 UTC · **52/57 integrati** · 3 disponibili · 0 inattivi
+Aggiornamento del 2026-12-23 12:36 UTC · **52/57 integrati** · 3 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -70,7 +70,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M9 · T-921 | [#60](https://github.com/elkouaitianas/training/issues/60) | DONE | claude-dev-921-a | T-920 | DOM · Sentire il ritmo delle ripetizioni |
 | M9 · T-922 | [#62](https://github.com/elkouaitianas/training/issues/62) | DONE | claude-dev-922-a | T-921 | DEV-UI · Durata giusta nello storico |
 | M9 · T-923 | [#64](https://github.com/elkouaitianas/training/issues/64) | DONE | claude-dev-923-a | T-922 | DEV-CORE · Via i suoni del ritmo, resta la voce |
-| M9 · T-924 | [#66](https://github.com/elkouaitianas/training/issues/66) | IN_PROGRESS | claude-dev-t924 | T-923 | DEV-UI · Cartolina con i consigli all'inizio dell'allenamento |
+| M9 · T-924 | [#66](https://github.com/elkouaitianas/training/issues/66) | IN_REVIEW | claude-dev-t924 | T-923 | DEV-UI · Cartolina con i consigli all'inizio dell'allenamento |
 
 ## Consegne
 
@@ -128,7 +128,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-921 | claude-dev-921-a | claude-dev-921-a | claude-review-921-a | 3 | 2 | claude-dev-921-a | claude-pm | — | 2026-12-23 01:35 |
 | T-922 | claude-dev-922-a | claude-dev-922-a | claude-review-922-a | 1 | 0 | claude-dev-922-a | claude-pm | — | 2026-12-23 02:50 |
 | T-923 | claude-dev-923-a | claude-dev-923-a | claude-review-923-a | 1 | 0 | claude-dev-923-a | claude-pm | — | 2026-12-23 08:38 |
-| T-924 | claude-dev-t924 | claude-dev-t924 | — | — | 0 | — | — | — | 2026-12-23 12:18 |
+| T-924 | claude-dev-t924 | claude-dev-t924 | — | — | 0 | — | — | — | 2026-12-23 12:36 |
 
 ## Passaggi di consegne
 
