@@ -204,7 +204,7 @@ test('T-925: in background la fotocamera si spegne; lite e GPU partono', async (
   test.slow();
   await watchCamera(page);
   await open(page);
-  await button(page, 'lite').click();
+  await button(page, 'lite, meno preciso').click();
   await button(page, 'GPU').click();
   await button(page, 'Avvia fotocamera').click();
   // Con la GPU o con il ritorno alla CPU, l'analisi arriva.
@@ -272,16 +272,23 @@ test('T-925: un video, fine serie, risultati, copia e cancellazione', async ({ p
     .setInputFiles({ name: 'prova.webm', mimeType: 'video/webm', buffer });
   await expect(page.getByText('Quante ne hai fatte davvero?')).toBeVisible({ timeout: 60_000 });
   await expect(page.getByText('Contate 0.')).toBeVisible();
+  // Il numero vero parte vuoto: senza una scelta non si salva.
+  const real = page.getByLabel('Numero vero');
+  await expect(real).toHaveValue('');
+  await expect(button(page, 'Salva')).toBeDisabled();
+  await button(page, 'Più').click();
+  await expect(real).toHaveValue('0');
   await button(page, 'Più').click();
   await button(page, 'Più').click();
   await button(page, 'Meno').click();
   await expect(page.locator('p[role="status"]')).toHaveText('Errore: -1');
   await expectFits(page);
   await button(page, 'Salva').click();
-  await expect(page.locator('.total')).toHaveText(
-    'Squat, di lato: 1 serie, errori 1 su 1, da completare (1 di 50).',
+  // La serie da video è in elenco ma fuori dal totale.
+  await expect(page.locator('.total')).toHaveCount(0);
+  await expect(page.locator('ol li')).toContainText(
+    'contate 0, vere 1. full CPU, video, fuori dal totale.',
   );
-  await expect(page.locator('ol li')).toContainText('contate 0, vere 1. full CPU, video.');
   await expectFits(page);
 
   await button(page, 'Copia risultati').click();

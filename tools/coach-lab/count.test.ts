@@ -2,12 +2,23 @@ import { describe, expect, it } from 'vitest';
 import { lerpPose, poseAt, skeleton } from '../../src/animation';
 import { CATALOG } from '../../src/content';
 import type { Pose } from '../../src/domain/model/types';
-import { calibrate, createCounter, createGate, createHold, createWatchdog, stats } from './count';
+import {
+  calibrate,
+  createAnnouncer,
+  createCalibration,
+  createCounter,
+  createGate,
+  createHold,
+  createSteady,
+  createWatchdog,
+  stats,
+} from './count';
 import {
   angle,
   EXERCISES,
   exerciseById,
   framing,
+  FRAMING_OK,
   measure,
   plausible,
   type Exercise,
@@ -61,7 +72,10 @@ function sequence(exercise: Exercise, cycles: number, seconds: number): Point[][
 
 function count(exercise: Exercise, frames: (Point[] | null)[], thresholds = exercise.thresholds) {
   const counter = createCounter(exercise.rest, thresholds);
-  frames.forEach((f, i) => counter.push((i * 1000) / FPS, measure(f, exercise, SIZE).angle));
+  frames.forEach((f, i) => {
+    const m = measure(f, exercise, SIZE);
+    counter.push((i * 1000) / FPS, m.angle, m.hip);
+  });
   return counter.count;
 }
 
@@ -286,12 +300,12 @@ describe('rilevamento, inquadratura e misure', () => {
   });
 
   it('LAB-20: che cosa dire prima di partire', () => {
-    expect(framing(standing, squat, SIZE)).toBe('ok');
+    expect(framing(standing, squat, SIZE)).toBe(FRAMING_OK);
     expect(framing(null, squat, SIZE)).toBe('Non ti vedo');
-    expect(framing(move([27, 28], { v: 0.2 }), squat, SIZE)).toBe('Non ti vedo');
-    expect(framing(move([27, 28], { y: 1.1 }), squat, SIZE)).toBe('Allontanati');
+    expect(framing(move([27, 28], { v: 0.2 }), squat, SIZE)).toBe('Allontanati: non vedo i piedi.');
+    expect(framing(move([27, 28], { y: 1.1 }), squat, SIZE)).toBe('Allontanati: non vedo i piedi.');
     const far = standing.map((p) => ({ ...p, x: 0.5 + p.x / 10, y: 0.5 + p.y / 10 }));
-    expect(framing(far, squat, SIZE)).toBe('Avvicinati');
+    expect(framing(far, squat, SIZE)).toBe('Avvicinati.');
   });
 
   it('LAB-21: si parte dopo 2 s di fila', () => {
@@ -424,7 +438,7 @@ describe('limiti esatti', () => {
         squat,
         SIZE,
       ),
-    ).toBe('ok');
+    ).toBe(FRAMING_OK);
   });
 
   it('LAB-34: a parità di visibilità vale il lato sinistro', () => {
@@ -504,7 +518,7 @@ describe('limiti esatti', () => {
         squat,
         big,
       );
-    expect([size(190), size(210)]).toEqual(['Avvicinati', 'ok']);
+    expect([size(190), size(210)]).toEqual(['Avvicinati.', FRAMING_OK]);
   });
 
   it('LAB-38: plank sulla linea minima e buco di mezzo secondo', () => {
@@ -529,13 +543,14 @@ describe('limiti esatti', () => {
     expect(calibrate('alto', half(80, 180, 5).slice(1))).toBeNull();
     expect(calibrate('alto', half(150, 180, 10))).not.toBeNull();
     expect(calibrate('alto', half(150, 179, 10))).toBeNull();
-    // 100 valori: il 2% in basso e in alto si scarta.
-    const tails = [10, ...half(80, 180, 48), 250, 250];
-    expect(calibrate('alto', tails)).toEqual({ lo: 115, hi: 150 });
-    // Con 3 valori estremi per parte, invece, contano.
-    expect(calibrate('alto', [10, 10, 10, ...half(80, 180, 47), 250, 250, 250])!.lo).toBeLessThan(
-      110,
-    );
+    // Gli angoli assurdi, se meno del 10% per parte, non spostano le soglie.
+    const tails = (n: number) => [
+      ...Array<number>(n).fill(10),
+      ...half(80, 180, 50 - n),
+      ...Array<number>(n).fill(250),
+    ];
+    expect(calibrate('alto', tails(9))).toEqual({ lo: 115, hi: 150 });
+    expect(calibrate('alto', tails(14))!.lo).toBeLessThan(110);
     // Si arrotonda al grado più vicino.
     expect(calibrate('alto', half(80, 181, 10))).toEqual({ lo: 115, hi: 151 });
     expect(calibrate('basso', half(80, 182, 10))).toEqual({ lo: 111, hi: 146 });
@@ -552,5 +567,133 @@ describe('limiti esatti', () => {
     expect(stats(0, 120_000, second, 0).fpsWorst).toBe(1);
     expect(stats(0, 80_000, [...every(100, 0, 60_000), 79_000], 0).fpsWorst).toBe(0.1);
     expect(stats(0, 2600, [0, 1, 2], 2)).toMatchObject({ visiblePct: 67, fps: 1.2, durationS: 3 });
+  });
+});
+
+describe('taratura in diretta', () => {
+  const bridge = exerciseById('ponte');
+  const anglesOf = (e: Exercise, cycles: number) =>
+    sequence(e, cycles, 3).map((f) => measure(f, e, SIZE).angle!);
+  /** Spinge gli angoli finché la taratura dice di aver finito. */
+  function run(e: Exercise, angles: number[]) {
+    const calibration = createCalibration(e.rest);
+    const end = angles.findIndex((a, i) => calibration.push((i * 1000) / FPS, a));
+    return { calibration, end };
+  }
+  /** Alzarsi dopo il ponte: l'anca si chiude ben sotto l'angolo di riposo. */
+  const gettingUp = Array.from({ length: 60 }, (_, i) => Math.max(50, 128 - i * 4));
+  const five = (e: Exercise, th: { lo: number; hi: number }) => count(e, sequence(e, 5, 3), th);
+
+  it('LAB-42: finisce da sola a 5 ripetizioni, l’alzata non entra', () => {
+    const good = anglesOf(bridge, 5);
+    const all = [...good, ...gettingUp];
+    const { calibration, end } = run(bridge, all);
+    expect(end).toBeGreaterThan(0);
+    expect(end).toBeLessThan(good.length);
+    expect(calibration.reps).toBe(5);
+    expect(five(bridge, calibration.thresholds!)).toBe(5);
+    // La stessa serie intera, alzata compresa, darebbe soglie che non contano 5.
+    const th = calibrate('basso', all)!;
+    expect(five(bridge, th)).not.toBe(5);
+  });
+
+  it('LAB-43: con una sola ripetizione, o quattro, non si salva', () => {
+    for (const cycles of [1, 4]) {
+      const squat = exerciseById('squat');
+      const { calibration, end } = run(squat, anglesOf(squat, cycles));
+      expect([end, calibration.reps, calibration.thresholds]).toEqual([-1, cycles, null]);
+    }
+    const { calibration } = run(bridge, [...anglesOf(bridge, 3), ...gettingUp]);
+    expect(calibration.thresholds).toBeNull();
+  });
+
+  it('LAB-44: una taratura buona salva soglie che ricontano 5, per tutti gli esercizi', () => {
+    for (const e of reps) {
+      const { calibration } = run(e, anglesOf(e, 6));
+      expect([e.id, calibration.reps, five(e, calibration.thresholds!)]).toEqual([
+        e.id,
+        5,
+        5 * perCycle(e),
+      ]);
+    }
+  });
+});
+
+describe('bacino in fondo allo squat', () => {
+  const squat = exerciseById('squat');
+  /** `[angolo, altezza del bacino]` ogni 100 ms; busto di 100 px. */
+  function run(samples: [number, number][], torso = 100) {
+    const counter = createCounter('alto', squat.thresholds);
+    samples.forEach(([angle, y], i) => counter.push(i * 100, angle, { y, torso }));
+    return counter.count;
+  }
+  const many = (angle: number, y: number, n = 4): [number, number][] =>
+    Array.from({ length: n }, () => [angle, y]);
+  const up = many(175, 200);
+  const down = many(80, 300);
+
+  it('LAB-45: la gamba sbagliata in fondo non raddoppia la ripetizione', () => {
+    expect(run([...up, ...down, ...up])).toBe(1);
+    expect(run([...up, ...down, ...many(170, 298, 3), ...down, ...up])).toBe(1);
+    // Senza il bacino lo stesso salto varrebbe due.
+    expect(feed([...UP, ...DOWN, 170, 170, 170, ...DOWN, ...UP]).count).toBe(2);
+  });
+
+  it('LAB-46: basta risalire del 60%; una discesa minima non si controlla', () => {
+    expect(run([...up, ...down, ...many(175, 239)])).toBe(1);
+    expect(run([...up, ...down, ...many(175, 241)])).toBe(0);
+    // Discesa di 15 px su un busto di 100: vale solo l'angolo.
+    expect(run([...up, ...many(80, 215), ...many(175, 215)])).toBe(1);
+    expect(run([...up, ...many(80, 216), ...many(175, 216)])).toBe(0);
+    // Ogni ripetizione riparte dal proprio riposo: spostarsi di poco non blocca.
+    const moved = [...up, ...down, ...many(175, 230), ...many(80, 330), ...many(175, 230)];
+    expect(run(moved)).toBe(2);
+  });
+
+  it('LAB-47: il bacino serve solo a squat e affondi', () => {
+    for (const e of EXERCISES) {
+      const m = measure(sequence(e, 1, 3)[0]!, e, SIZE);
+      expect([e.id, !!m.hip]).toEqual([e.id, e.id === 'squat' || e.id === 'affondi']);
+    }
+    const m = measure(frameOf(clipOf(squat).poses['up']!), squat, SIZE);
+    expect(m.hip!.torso).toBeCloseTo(52);
+  });
+});
+
+describe('messaggi', () => {
+  const squat = exerciseById('squat');
+  const standing = frameOf(clipOf(squat).poses['up']!);
+  const hide = (frame: Point[], indices: number[]) =>
+    frame.map((p, i) => (indices.includes(i) ? { ...p, v: 0.1 } : p));
+
+  it('LAB-48: con la persona rilevata dice che cosa manca', () => {
+    const say = (indices: number[], e = squat) => framing(hide(standing, indices), e, SIZE);
+    expect(say([27, 28, 25, 26])).toBe('Allontanati: non vedo i piedi.');
+    expect(say([25, 26])).toBe('Allontanati: non vedo le ginocchia.');
+    expect(say([23, 24])).toBe('Allontanati: non vedo il bacino.');
+    expect(say([11, 12])).toBe('Allontanati: non vedo le spalle.');
+    expect(say([15, 16], exerciseById('flessioni'))).toBe('Allontanati: non vedo le mani.');
+    expect(say([13, 14], exerciseById('flessioni'))).toBe('Allontanati: non vedo i gomiti.');
+    // Le mani non servono allo squat.
+    expect(say([15, 16])).toBe(FRAMING_OK);
+    const stuck = standing.map((p, i) => (i === 0 ? { ...p, ...standing[27]!, v: 1 } : p));
+    expect(framing(stuck, squat, SIZE)).toBe('Resta fermo, ti sto cercando.');
+    expect(framing(null, squat, SIZE)).toBe('Non ti vedo');
+  });
+
+  it('LAB-49: il messaggio cambia solo se il nuovo dura', () => {
+    const steady = createSteady();
+    expect(steady(0, 'a')).toBe('a');
+    expect([steady(100, 'b'), steady(799, 'b')]).toEqual(['a', 'a']);
+    expect(steady(800, 'b')).toBe('b');
+    expect([steady(900, 'a'), steady(1000, 'b'), steady(2000, 'a')]).toEqual(['b', 'b', 'b']);
+  });
+
+  it('LAB-50: si dice solo se cambia, al massimo ogni 3 s', () => {
+    const announce = createAnnouncer();
+    expect(announce(0, 'a')).toBe('a');
+    expect([announce(100, 'b'), announce(2999, 'b')]).toEqual([null, null]);
+    expect(announce(3000, 'b')).toBe('b');
+    expect(announce(9000, 'b')).toBeNull();
   });
 });

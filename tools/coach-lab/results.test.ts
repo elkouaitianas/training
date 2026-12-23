@@ -80,6 +80,14 @@ describe('risultati', () => {
     ]);
   });
 
+  it('LAB-51: le serie da video restano nell’elenco ma non nel totale', () => {
+    const list = [series(10, 10), series(5, 10, { source: 'video' })];
+    expect(totals(list).map((t) => [t.series, t.errors])).toEqual([[1, 0]]);
+    expect(totals([series(5, 10, { source: 'video' })])).toEqual([]);
+    expect(toText(list)).toContain('video, fuori dal totale');
+    expect(toText(list)).toContain('2. ');
+  });
+
   it('LAB-27: il testo da copiare ha solo numeri e parole', () => {
     const text = toText([series(9, 10)]);
     expect(text).toContain('Squat, di lato: 1 serie, errori 1 su 10, da completare (10 di 50)');

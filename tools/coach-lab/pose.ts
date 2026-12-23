@@ -43,6 +43,8 @@ export interface Exercise {
   torso: 'vert' | 'oriz';
   /** Angolo a riposo: grande (`alto`) o piccolo (`basso`). */
   rest: 'alto' | 'basso';
+  /** La ripetizione è finita solo se anche il bacino è risalito. */
+  hip?: true;
   /** Soglie iniziali in gradi. Plank: `hi` è la linea minima del corpo. */
   thresholds: Thresholds;
 }
@@ -59,6 +61,7 @@ export const EXERCISES: readonly Exercise[] = [
     angle: ['anca', 'ginocchio', 'caviglia'],
     torso: 'vert',
     rest: 'alto',
+    hip: true,
     thresholds: { lo: 110, hi: 155 },
   },
   {
@@ -89,6 +92,7 @@ export const EXERCISES: readonly Exercise[] = [
     angle: ['anca', 'ginocchio', 'caviglia'],
     torso: 'vert',
     rest: 'alto',
+    hip: true,
     thresholds: { lo: 110, hi: 155 },
   },
   {
@@ -162,6 +166,14 @@ export interface Measure {
   angle: number | null;
   /** Plank: il corpo è appoggiato sulle braccia e in linea orizzontale. */
   supported: boolean;
+  /** Squat e affondi: altezza del bacino nell'immagine e lunghezza del busto, in pixel. */
+  hip?: Hip;
+}
+
+export interface Hip {
+  /** Cresce verso il basso. */
+  y: number;
+  torso: number;
 }
 
 export function measure(frame: Frame, exercise: Exercise, size: Size): Measure {
@@ -189,19 +201,35 @@ export function measure(frame: Frame, exercise: Exercise, size: Size): Measure {
     visible: true,
     angle: posture ? angle(at(a), at(b), at(c), size) : null,
     supported,
+    ...(exercise.hip && { hip: { y: hip.y * size.h, torso: distance(shoulder, hip, size) } }),
   };
 }
 
-export type Framing = 'ok' | 'Non ti vedo' | 'Allontanati' | 'Avvicinati';
+/** Le parti del corpo, dalla più utile da nominare. */
+const PARTS: readonly (readonly [Joint, string])[] = [
+  ['caviglia', 'i piedi'],
+  ['polso', 'le mani'],
+  ['ginocchio', 'le ginocchia'],
+  ['gomito', 'i gomiti'],
+  ['spalla', 'le spalle'],
+  ['anca', 'il bacino'],
+];
 
-/** Che cosa dire prima di partire. */
-export function framing(frame: Frame, exercise: Exercise, size: Size): Framing {
+export const FRAMING_OK = 'Così va bene, resta fermo.';
+
+/** Che cosa dire prima di partire. "Non ti vedo" solo quando non c'è nessuno. */
+export function framing(frame: Frame, exercise: Exercise, size: Size): string {
   if (!frame) return 'Non ti vedo';
   const at = visibleSide(frame, exercise.need);
+  // Con i piedi fuori campo il modello li mette spesso dentro l'immagine, ma poco visibili.
+  const missing = PARTS.find(
+    ([joint]) =>
+      exercise.need.includes(joint) && (at(joint).v < MIN_VISIBILITY || !inside(at(joint))),
+  );
+  if (missing) return `Allontanati: non vedo ${missing[1]}.`;
+  if (!plausible(frame, size)) return 'Resta fermo, ti sto cercando.';
   const points = exercise.need.map(at);
-  if (points.some((p) => !inside(p))) return 'Allontanati';
-  if (points.some((p) => p.v < MIN_VISIBILITY) || !plausible(frame, size)) return 'Non ti vedo';
   const span = (values: number[]) => Math.max(...values) - Math.min(...values);
   const extent = Math.max(span(points.map((p) => p.x)), span(points.map((p) => p.y)));
-  return extent < 0.2 ? 'Avvicinati' : 'ok';
+  return extent < 0.2 ? 'Avvicinati.' : FRAMING_OK;
 }

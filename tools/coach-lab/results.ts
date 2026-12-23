@@ -60,13 +60,15 @@ export interface Total {
 }
 
 /**
- * Esito per esercizio e vista. Ripetizioni: ogni serie entro ±1 e al massimo 2 errori su 50.
+ * Esito per esercizio e vista, con le sole serie dalla fotocamera. Ripetizioni: ogni serie entro ±1 e al massimo 2 errori su 50.
  * Plank: ogni tenuta entro ±2 s.
  */
 export function totals(list: readonly Series[]): Total[] {
   return EXERCISES.flatMap((exercise) =>
     (['lato', 'diagonale'] as const).flatMap((view) => {
-      const group = list.filter((s) => s.exercise === exercise.id && s.view === view);
+      const group = list.filter(
+        (s) => s.source === 'camera' && s.exercise === exercise.id && s.view === view,
+      );
       if (!group.length) return [];
       const plank = exercise.id === 'plank';
       const real = group.reduce((sum, s) => sum + s.real, 0);
@@ -95,7 +97,8 @@ export function describe(s: Series): string {
   const unit = s.exercise === 'plank' ? ' s' : '';
   return (
     `${exercise?.name ?? s.exercise}, ${VIEW_NAMES[s.view]}: contate ${s.counted}${unit}, ` +
-    `vere ${s.real}${unit}. ${s.model} ${s.delegate}, ${s.source}. Visibile ${s.visiblePct}%. ` +
+    `vere ${s.real}${unit}. ${s.model} ${s.delegate}, ` +
+    `${s.source === 'video' ? 'video, fuori dal totale' : s.source}. Visibile ${s.visiblePct}%. ` +
     `Analisi/s ${s.fps} (peggior minuto ${s.fpsWorst}). Riavvii ${s.restarts}. ` +
     `Durata ${s.durationS} s.`
   );

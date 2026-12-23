@@ -2,9 +2,27 @@
 import { createVoice } from '../../src/feedback/voice';
 import { onVisibilityChange } from '../../src/platform/visibility';
 import { createWakeLock } from '../../src/platform/wakeLock';
-import { createCounter, createGate, createHold, createWatchdog, stats, type Stats } from './count';
+import {
+  createAnnouncer,
+  createCalibration,
+  createCounter,
+  createGate,
+  createHold,
+  createSteady,
+  createWatchdog,
+  stats,
+  type Stats,
+} from './count';
 import { h } from './dom';
-import { framing, measure, plausible, type Exercise, type Frame, type Thresholds } from './pose';
+import {
+  framing,
+  FRAMING_OK,
+  measure,
+  plausible,
+  type Exercise,
+  type Frame,
+  type Thresholds,
+} from './pose';
 import type { FromWorker, ToWorker } from './protocol';
 import PoseWorker from './worker.ts?worker&inline';
 
@@ -22,8 +40,8 @@ export interface Outcome extends Stats {
   counted: number;
   delegate: 'CPU' | 'GPU';
   restarts: number;
-  /** Angoli visti, per la taratura. `[istante, angolo]`. */
-  angles: [number, number][];
+  /** Taratura riuscita: le soglie da salvare. */
+  thresholds: Thresholds | null;
 }
 
 /** `null`: annullata prima di iniziare a contare. */
@@ -75,7 +93,7 @@ export function runSession(
   const view = h('div', { className: file ? 'view' : 'view mirror' }, video, canvas);
   const state = h('p', { className: 'state', role: 'status' }, 'Preparo il rilevamento…');
   const big = h('p', { className: 'big' });
-  const message = h('p', { className: 'message' });
+  const message = h('p', { className: 'message advice' });
   const notice = h('p', { className: 'notice' });
   const end = h('button', { className: 'primary', onclick: () => finish() }, 'Annulla');
   root.replaceChildren(
@@ -95,6 +113,9 @@ export function runSession(
 
   let phase: 'inquadra' | 'conto' | 'serie' = 'inquadra';
   const gate = createGate();
+  const steady = createSteady();
+  const announce = createAnnouncer();
+  const calibration = config.calibration ? createCalibration(exercise.rest) : null;
   const watchdog = createWatchdog();
   let countdownEnd = 0;
   let shown = 0;
@@ -102,7 +123,6 @@ export function runSession(
   let start = 0;
   let visible = 0;
   const times: number[] = [];
-  const angles: [number, number][] = [];
   const counter = createCounter(exercise.rest, config.thresholds);
   const hold = createHold(config.thresholds.hi);
 
@@ -135,7 +155,7 @@ export function runSession(
       counted: plank ? hold.seconds : counter.count,
       delegate,
       restarts,
-      angles,
+      thresholds: calibration?.thresholds ?? null,
       ...stats(start, performance.now(), times, visible),
     });
   }
@@ -156,8 +176,9 @@ export function runSession(
   function begin(now: number): void {
     phase = 'serie';
     start = now;
-    big.textContent = plank ? '0' : String(counter.count);
-    message.textContent = config.calibration ? 'Taratura: fai 5 ripetizioni.' : '';
+    big.textContent = '0';
+    message.classList.remove('advice');
+    message.textContent = calibration ? 'Taratura: fai 5 ripetizioni. Finisce da sola.' : '';
     end.textContent = 'Termina';
   }
 
@@ -185,28 +206,44 @@ export function runSession(
     const now = performance.now();
     draw(points);
     const reading = measure(points, exercise, size);
-    state.textContent = reading.visible ? 'Ti vedo' : 'Non ti vedo';
-    state.classList.toggle('lost', !reading.visible);
+
     if (watchdog(now, !!points && !plausible(points, size))) {
       restarts++;
       post({ type: 'restart' });
       notice.textContent = `Rilevamento riavviato (${restarts}).`;
     }
+    const advice = framing(points, exercise, size);
+    const text = phase === 'inquadra' ? steady(now, advice) : '';
+    // Prima di partire "Non ti vedo" vale solo se non c'è nessuno: lo stato segue il messaggio.
+    const seen =
+      phase === 'serie' ? reading.visible : phase === 'conto' ? !!points : text !== 'Non ti vedo';
+    state.textContent = seen ? 'Ti vedo' : 'Non ti vedo';
+    state.classList.toggle('lost', !seen);
     if (phase === 'inquadra') {
-      const advice = framing(points, exercise, size);
-      message.textContent = advice === 'ok' ? 'Così va bene, resta fermo.' : advice;
-      if (gate(now, advice === 'ok')) {
+      message.textContent = text;
+      const spoken = announce(now, text);
+      if (spoken) voice.speak(spoken);
+      if (gate(now, advice === FRAMING_OK)) {
         phase = 'conto';
         countdownEnd = now + 5000;
+        message.classList.remove('advice');
         message.textContent = 'Mettiti in posizione.';
       }
     } else if (phase === 'serie') {
       times.push(now);
       if (reading.visible) visible++;
-      if (reading.angle !== null) angles.push([frameTime, reading.angle]);
+      if (calibration) {
+        if (reading.angle === null) return;
+        const before = calibration.reps;
+        const over = calibration.push(frameTime, reading.angle, reading.hip);
+        big.textContent = String(calibration.reps);
+        if (calibration.reps > before) voice.speak(String(calibration.reps));
+        if (over) finish();
+        return;
+      }
       const counted = plank
         ? hold.push(frameTime, reading.angle, reading.supported)
-        : counter.push(frameTime, reading.angle);
+        : counter.push(frameTime, reading.angle, reading.hip);
       if (!counted) return;
       const value = plank ? hold.seconds : counter.count;
       big.textContent = String(value);

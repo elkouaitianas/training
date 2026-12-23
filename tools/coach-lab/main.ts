@@ -2,7 +2,6 @@
 import '../../src/ui/theme/tokens.css';
 import '../../src/ui/theme/level.css';
 import './style.css';
-import { calibrate, createCounter } from './count';
 import { h } from './dom';
 import { EXERCISES, exerciseById, type Exercise } from './pose';
 import {
@@ -129,7 +128,7 @@ function setup(): void {
         'Modello',
         [
           ['full', 'full'],
-          ['lite', 'lite'],
+          ['lite', 'lite, meno preciso'],
         ],
         choice.model,
         (v) => (choice.model = v),
@@ -160,32 +159,30 @@ function start(file: File | null, calibration: boolean): void {
   };
   const done = (outcome: Outcome | null) => {
     if (!outcome) setup();
-    else if (calibration) calibrated(exercise, outcome);
+    else if (calibration) calibrated(outcome);
     else finished(exercise, config, outcome);
   };
   runSession(root, config, done, () => start(file, calibration));
 }
 
-function calibrated(exercise: Exercise, outcome: Outcome): void {
-  const thresholds = calibrate(
-    exercise.rest,
-    outcome.angles.map(([, angle]) => angle),
-  );
-  let text = 'Non ho visto abbastanza movimento. Le soglie non cambiano.';
-  if (thresholds) {
-    saveThresholds(localStorage, key(), thresholds);
-    const counter = createCounter(exercise.rest, thresholds);
-    for (const [t, angle] of outcome.angles) counter.push(t, angle);
-    text =
-      `Soglie salvate: ${thresholds.lo}° e ${thresholds.hi}°. ` +
-      `Con queste, nella taratura conto ${counter.count} ripetizioni.`;
-  }
+function calibrated(outcome: Outcome): void {
+  const { thresholds } = outcome;
+  if (thresholds) saveThresholds(localStorage, key(), thresholds);
   root.replaceChildren(
     h(
       'section',
       { className: 'page' },
       h('h1', {}, 'Taratura'),
-      h('p', { role: 'status' }, text),
+      h(
+        'p',
+        { role: 'status' },
+        thresholds
+          ? `Soglie salvate: ${thresholds.lo}° e ${thresholds.hi}°.`
+          : 'Non ho contato 5 ripetizioni complete. Le soglie restano quelle di prima.',
+      ),
+      ...(thresholds
+        ? []
+        : [h('button', { onclick: () => start(null, true) }, 'Ripeti la taratura')]),
       h('button', { className: 'primary', onclick: setup }, 'Continua'),
     ),
   );
@@ -193,35 +190,61 @@ function calibrated(exercise: Exercise, outcome: Outcome): void {
 
 function finished(exercise: Exercise, config: Config, outcome: Outcome): void {
   const plank = exercise.id === 'plank';
-  let real = outcome.counted;
-  const value = h('output', { className: 'real' });
   const error = h('p', { role: 'status' });
-  const change = (delta: number) => {
-    real = Math.max(0, real + delta);
-    value.textContent = String(real);
-    const diff = outcome.counted - real;
+  // Parte vuoto: un errore 0 deve essere una scelta, non un tocco distratto su "Salva".
+  const real = h('input', {
+    type: 'number',
+    min: '0',
+    inputMode: 'numeric',
+    className: 'real',
+    placeholder: '?',
+    oninput: () => show(),
+  });
+  real.setAttribute('aria-label', 'Numero vero');
+  const chosen = (): number | null =>
+    real.value === '' ? null : Math.max(0, Math.round(Number(real.value)));
+  const save = h('button', {
+    className: 'primary',
+    onclick: () => {
+      const value = chosen();
+      if (value === null) return;
+      const { thresholds, ...numbers } = outcome;
+      void thresholds; // Serve solo alla taratura.
+      saveSeries(localStorage, {
+        ...numbers,
+        at: new Date().toISOString(),
+        exercise: exercise.id,
+        view: choice.view,
+        model: config.model,
+        source: config.file ? 'video' : 'camera',
+        real: value,
+      });
+      results();
+    },
+  });
+  save.textContent = 'Salva';
+  const show = () => {
+    const value = chosen();
+    save.disabled = value === null;
+    if (value === null) {
+      error.textContent = 'Scrivi il numero, oppure tocca + o −.';
+      return;
+    }
+    const diff = outcome.counted - value;
     error.textContent = `Errore: ${diff > 0 ? '+' : ''}${diff}${plank ? ' s' : ''}`;
   };
-  change(0);
-  const save = () => {
-    const { angles, ...numbers } = outcome;
-    void angles; // Servono solo alla taratura.
-    saveSeries(localStorage, {
-      ...numbers,
-      at: new Date().toISOString(),
-      exercise: exercise.id,
-      view: choice.view,
-      model: config.model,
-      source: config.file ? 'video' : 'camera',
-      real,
-    });
-    results();
-  };
   const step = (delta: number, label: string, name: string) => {
-    const button = h('button', { onclick: () => change(delta) }, label);
+    // Dal campo vuoto il primo tocco scrive il numero contato.
+    const onclick = () => {
+      const value = chosen();
+      real.value = String(value === null ? outcome.counted : Math.max(0, value + delta));
+      show();
+    };
+    const button = h('button', { onclick }, label);
     button.setAttribute('aria-label', name);
     return button;
   };
+  show();
 
   root.replaceChildren(
     h(
@@ -230,9 +253,9 @@ function finished(exercise: Exercise, config: Config, outcome: Outcome): void {
       h('h1', {}, `${exercise.name}, ${VIEW_NAMES[choice.view]}`),
       h('p', {}, plank ? `Contati ${outcome.counted} s.` : `Contate ${outcome.counted}.`),
       h('p', {}, plank ? 'Quanti secondi hai tenuto davvero?' : 'Quante ne hai fatte davvero?'),
-      h('div', { className: 'stepper' }, step(-1, '−', 'Meno'), value, step(1, '+', 'Più')),
+      h('div', { className: 'stepper' }, step(-1, '−', 'Meno'), real, step(1, '+', 'Più')),
       error,
-      h('button', { className: 'primary', onclick: save }, 'Salva'),
+      save,
       h('button', { onclick: setup }, 'Scarta'),
     ),
   );

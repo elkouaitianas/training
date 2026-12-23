@@ -109,8 +109,14 @@ button:focus-visible {
 }
 
 .real {
-  min-width: 3ch;
+  width: 3.5ch;
+  border: 2px solid var(--l-far);
+  border-radius: 12px;
+  background: var(--l-bg);
+  color: var(--l-ink);
+  font-family: inherit;
   text-align: center;
+  appearance: textfield;
   font-size: 4rem;
   font-weight: 900;
 }
@@ -181,6 +187,20 @@ textarea {
   bottom: 6rem;
   font-size: 1.75rem;
   font-weight: 900;
+}
+
+.real::-webkit-inner-spin-button {
+  display: none;
+}
+
+/* Prima di partire il telefono è a 2,5 m: il consiglio è grande. */
+.stage .message.advice {
+  font-size: max(2.25rem, 12vmin);
+  line-height: 1.1;
+}
+
+button:disabled {
+  opacity: 0.45;
 }
 
 .stage .notice {

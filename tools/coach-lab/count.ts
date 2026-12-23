@@ -1,5 +1,5 @@
 // Conteggio delle ripetizioni, tenuta del plank, taratura e misure della serie. Senza DOM.
-import type { Exercise, Thresholds } from './pose';
+import type { Exercise, Hip, Thresholds } from './pose';
 
 /** Durata minima di una ripetizione. */
 const MIN_REP_MS = 500;
@@ -22,33 +22,47 @@ function median3() {
 
 /**
  * Macchina a stati con due soglie (isteresi). Una ripetizione va dal riposo alla posizione
- * attiva e torna al riposo: a metà non conta.
+ * attiva e torna al riposo: a metà non conta. Con `hip`, al ritorno anche il bacino deve aver
+ * ripreso il 60% della discesa: in fondo allo squat il modello a volte sbaglia la gamba.
  */
 export function createCounter(rest: Exercise['rest'], { lo, hi }: Thresholds) {
   const filter = median3();
+  const height = median3();
   let phase: 'attesa' | 'riposo' | 'attiva' = 'attesa';
   let leftRest = 0;
   let lastSeen = -Infinity;
   let count = 0;
+  /** Bacino all'ultimo riposo e nel punto più basso da allora (`y` cresce verso il basso). */
+  let restHip = 0;
+  let lowHip = 0;
   return {
     get count() {
       return count;
     },
     /** `angle` nullo = fotogramma da ignorare. Ritorna vero quando conta. */
-    push(t: number, angle: number | null): boolean {
+    push(t: number, angle: number | null, hip?: Hip): boolean {
       if (angle === null) return false;
       if (t - lastSeen > MAX_GAP_MS) {
         filter.clear();
+        height.clear();
         phase = 'attesa';
       }
       lastSeen = t;
       const value = filter.push(angle);
+      const y = hip ? height.push(hip.y) : 0;
+      lowHip = Math.max(lowHip, y);
       const atRest = rest === 'alto' ? value > hi : value < lo;
       const atActive = rest === 'alto' ? value < lo : value > hi;
       if (atRest) {
+        const drop = lowHip - restHip;
+        // Una discesa minima non dice nulla: vale solo l'angolo.
+        if (phase === 'attiva' && hip && drop > 0.15 * hip.torso && y > restHip + 0.4 * drop) {
+          return false;
+        }
         const done = phase === 'attiva' && t - leftRest >= MIN_REP_MS;
         phase = 'riposo';
         leftRest = t;
+        restHip = lowHip = y;
         if (done) count++;
         return done;
       }
@@ -92,11 +106,72 @@ export function calibrate(rest: Exercise['rest'], angles: readonly number[]): Th
   const sorted = angles.map((a) => filter.push(a)).sort((a, b) => a - b);
   if (sorted.length < 10) return null;
   const at = (q: number) => sorted[Math.round(q * (sorted.length - 1))]!;
-  const [min, max] = [at(0.02), at(0.98)];
+  // 10° e 90° percentile: in fondo il modello a volte dà angoli assurdi, e gli estremi
+  // renderebbero le soglie troppo severe per le serie seguenti.
+  const [min, max] = [at(0.1), at(0.9)];
   const range = max - min;
   if (range < 30) return null;
   const [low, high] = rest === 'alto' ? [0.35, 0.7] : [0.3, 0.65];
   return { lo: Math.round(min + low * range), hi: Math.round(min + high * range) };
+}
+
+export const CALIBRATION_REPS = 5;
+
+/** Istante, angolo e bacino di un fotogramma usato. */
+export type Sample = [t: number, angle: number, hip?: Hip];
+
+/**
+ * Taratura in diretta: a ogni fotogramma ricava le soglie da quanto visto e riconta. Con 5
+ * ripetizioni è finita: quello che segue (alzarsi, raggiungere il telefono) non entra.
+ */
+export function createCalibration(rest: Exercise['rest']) {
+  const samples: Sample[] = [];
+  let found: { thresholds: Thresholds; reps: number } | null = null;
+  return {
+    get reps() {
+      return found?.reps ?? 0;
+    },
+    /** Le soglie, solo se riprovate sulla taratura contano 5 ripetizioni. */
+    get thresholds(): Thresholds | null {
+      return found?.reps === CALIBRATION_REPS ? found.thresholds : null;
+    },
+    /** Vero quando la taratura è finita. */
+    push(...sample: Sample): boolean {
+      samples.push(sample);
+      const thresholds = calibrate(
+        rest,
+        samples.map(([, angle]) => angle),
+      );
+      if (!thresholds) return false;
+      const counter = createCounter(rest, thresholds);
+      for (const s of samples) counter.push(...s);
+      found = { thresholds, reps: counter.count };
+      return counter.count >= CALIBRATION_REPS;
+    },
+  };
+}
+
+/** Il messaggio cambia solo se quello nuovo dura: niente scatti. */
+export function createSteady(needed = 700) {
+  let shown = '';
+  let candidate = '';
+  let since = 0;
+  return (t: number, text: string): string => {
+    if (text !== candidate) [candidate, since] = [text, t];
+    if (!shown || t - since >= needed) shown = candidate;
+    return shown;
+  };
+}
+
+/** La frase da dire: solo quando cambia, al massimo una ogni 3 s. */
+export function createAnnouncer(pause = 3000) {
+  let said = '';
+  let at = -Infinity;
+  return (t: number, text: string): string | null => {
+    if (text === said || t - at < pause) return null;
+    [said, at] = [text, t];
+    return text;
+  };
 }
 
 /** Riavvia il rilevamento se lo scheletro resta non plausibile per 1 s. */
