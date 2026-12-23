@@ -4086,21 +4086,30 @@
     "deps": [
       "T-921"
     ],
-    "status": "TODO",
-    "owner": null,
-    "developer": null,
+    "status": "CLAIMED",
+    "owner": "claude-dev-922-a",
+    "developer": "claude-dev-922-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": null,
+    "updatedAt": "2026-12-23T01:59:20.601Z",
     "issue": null,
-    "branch": null,
+    "branch": "claude/t-922",
     "commit": null,
     "pr": null,
     "checkpoint": null,
     "reason": null,
     "review": null,
-    "history": []
+    "history": [
+      {
+        "at": "2026-12-23T01:59:20.601Z",
+        "agent": "claude-dev-922-a",
+        "command": "claim",
+        "from": "TODO",
+        "to": "CLAIMED",
+        "branch": "claude/t-922"
+      }
+    ]
   }
 ]
