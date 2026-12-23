@@ -177,6 +177,44 @@ describe('REQ-AUD-01 REQ-AUD-06 voce disponibile', () => {
     expect(v.available!()).toBe(true);
   });
 
+  it('sole voci straniere: falsa anche se la frase parte', () => {
+    const s = fakeSynth([{ lang: 'en-US', name: 'en' }]);
+    const v = make(s);
+    v.speak('a');
+    s.spoken[0]!.onstart!();
+    expect(v.available!()).toBe(false);
+  });
+
+  it('partita con l’elenco vuoto, poi arrivano sole voci straniere: falsa', () => {
+    const s = fakeSynth([]);
+    const v = make(s);
+    v.speak('a');
+    s.spoken[0]!.onstart!();
+    arrive(s, [{ lang: 'en-US', name: 'en' }]);
+    expect(v.available!()).toBe(false);
+  });
+
+  it('getVoices che lancia: vale la frase partita', () => {
+    const s = fakeSynth([]);
+    s.synth.getVoices = () => {
+      throw new Error('no');
+    };
+    const v = make(s);
+    v.speak('a');
+    s.spoken[0]!.onstart!();
+    expect(v.available!()).toBe(true);
+  });
+
+  it('partita, poi un errore: voiceschanged senza voce italiana non la riattiva', () => {
+    const s = fakeSynth([]);
+    const v = make(s);
+    v.speak('a');
+    s.spoken[0]!.onstart!();
+    s.spoken[0]!.onerror!({ error: 'synthesis-failed' });
+    arrive(s, []);
+    expect(v.available!()).toBe(false);
+  });
+
   it.each(['interrupted', 'canceled'])('errore %s ignorato', (error) => {
     const s = fakeSynth([italian]);
     const v = make(s);

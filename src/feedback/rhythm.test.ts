@@ -505,19 +505,20 @@ describe('REQ-AUD-06 / REQ-RUN-10 pausa, ripresa e interruzioni', () => {
     const s = setup();
     s.ctx.state = 'suspended';
     s.at(0);
-    s.at(16);
     expect(s.nodes).toHaveLength(0);
-    expect(s.ctx.resume).toHaveBeenCalledTimes(1);
+    expect(s.ctx.resume).toHaveBeenCalled();
   });
 
-  it('audio sospeso: finita una richiesta di ripresa, ne può partire un’altra', async () => {
+  it('una ripresa che non si chiude mai: la si chiede di nuovo, e il ritmo riparte', () => {
     const s = setup();
     s.ctx.state = 'suspended';
-    s.ctx.resume.mockRejectedValueOnce(new Error('no'));
+    s.ctx.resume.mockReturnValue(new Promise<void>(() => undefined));
     s.at(0);
-    await new Promise((resolve) => setTimeout(resolve));
     s.at(16);
     expect(s.ctx.resume).toHaveBeenCalledTimes(2);
+    s.ctx.state = 'running';
+    s.at(32);
+    expect(s.sources()).toHaveLength(2);
   });
 
   it('un errore audio non esce dal ritmo e la voce continua', () => {

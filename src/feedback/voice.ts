@@ -1,7 +1,10 @@
 export interface Voice {
   speak(text: string): void;
   cancel(): void;
-  /** Vero se c'è una voce italiana, o se una frase è partita davvero, e nessun errore dopo. */
+  /**
+   * Vero se c'è una voce italiana, o se l'elenco delle voci è vuoto e una frase è partita
+   * davvero; in entrambi i casi senza un errore dopo.
+   */
   available?(): boolean;
 }
 
@@ -25,9 +28,17 @@ export function createVoice(
     }
   }
 
+  function noVoiceList(): boolean {
+    try {
+      return !synth?.getVoices().length;
+    } catch {
+      return true;
+    }
+  }
+
   // Le voci possono arrivare dopo: riprova a ogni `voiceschanged`.
   let cached = synth ? italianVoice() : undefined;
-  /** Una frase è partita: su Android l'elenco delle voci può restare vuoto. */
+  /** Una frase è partita. Vale solo con l'elenco delle voci vuoto, come può restare su Android. */
   let started = false;
   /** L'ultima frase è fallita. */
   let broken = false;
@@ -39,7 +50,7 @@ export function createVoice(
   return {
     available() {
       cached ??= italianVoice();
-      return !!synth && !!Utterance && !broken && (started || !!cached);
+      return !!synth && !!Utterance && !broken && (!!cached || (started && noVoiceList()));
     },
     speak(text) {
       if (!synth || !Utterance) return;
