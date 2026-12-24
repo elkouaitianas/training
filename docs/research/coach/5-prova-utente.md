@@ -31,14 +31,32 @@ Modello `full`, GPU, nessun riavvio.
 - In diagonale è instabile: 0 su 8 e 8 su 8. Nella serie a 0 i filtri su postura e scheletro scartano il 61% dei fotogrammi. Causa probabile: il corpo è più rivolto verso il telefono e il busto appare accorciato.
 - Serie 2: probabile prova dell'avviso (di fronte con "Di lato" scelto). Da confermare con l'utente.
 
+## Terza prova, stessa versione (24-12-2026)
+
+Modello `full`, GPU, nessun riavvio.
+
+| N. | Esercizio | Vista | Contate / vere | Usati | Segnale | Analisi/s | Durata |
+|---|---|---|---|---|---|---|---|
+| 1 | Flessioni | Di fronte | 10 / 10 | 92% | 0,42–1,85 | 17 | 23 s |
+| 2 | Squat | Di lato | 25 / 25 | 96% | 42°–180° | 18,3 | 63 s |
+| 3 | Flessioni | Di lato | 15 / 15 | 89% | 53°–171° | 19,1 | 30 s |
+| 4 | Flessioni | Di lato | 15 / 15 | 87% | 67°–171° | 17,5 | 27 s |
+| 5 | Ponte glutei | Di lato, orizzontale | 40 / 40 | 99% | 125°–180° | 18,4 | 108 s |
+
+L'utente riferisce che il ponte, con il telefono in verticale, non si contava bene (serie non registrata).
+
 ## Totale tenuto dal PM
 
 L'utente ha usato anche una finestra in incognito: i totali della pagina sono parziali. Vale questa tabella. Traguardo D-084: 50 ripetizioni per esercizio, al massimo 2 errori, ogni serie entro ±1.
 
 | Esercizio e vista | Ripetizioni vere | Errori | Mancano a 50 |
 |---|---|---|---|
-| Squat, di lato | 25 | 0 | 25 |
-| Flessioni, di fronte (da T-926) | 10 | 0 | 40 |
-| Ponte glutei, di lato | 10 | 0 | 40 |
-| Flessioni, di profilo | 5 | 0 | 45 |
+| Squat, di lato | 50 | 0 | 0 |
+| Ponte glutei, di lato | 50 | 0 | 0 |
+| Flessioni, di profilo | 35 | 0 | 15 |
+| Flessioni, di fronte (da T-926) | 20 | 0 | 30 |
+| Flessioni, di profilo e di fronte insieme | 55 | 0 | 0 |
 | Flessioni, in diagonale | 22 | 9 | non superata |
+
+Non contate nel totale: 7 flessioni di fronte fatte prima di T-926 con la vista sbagliata (0 contate) e 2 fatte per provare l'avviso.
+La serie 2 della seconda prova era proprio la prova dell'avviso: comparso, serie partita comunque.
