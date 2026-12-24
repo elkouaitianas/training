@@ -4558,12 +4558,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-24T23:31:52.614Z",
+    "updatedAt": "2026-12-24T23:37:27.724Z",
     "issue": 72,
     "branch": "claude/t-927",
     "commit": null,
     "pr": null,
-    "checkpoint": null,
+    "checkpoint": "Simulatore 3D e segnali misurati (auto.ts, sim.ts). Ora pagina.",
     "reason": null,
     "review": null,
     "history": [
@@ -4581,6 +4581,14 @@
         "command": "start",
         "from": "CLAIMED",
         "to": "IN_PROGRESS"
+      },
+      {
+        "at": "2026-12-24T23:37:27.724Z",
+        "agent": "claude-dev-t927",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "checkpoint": "Simulatore 3D e segnali misurati (auto.ts, sim.ts). Ora pagina."
       }
     ]
   }
