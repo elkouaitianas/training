@@ -73,7 +73,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M9 · T-924 | [#66](https://github.com/elkouaitianas/training/issues/66) | DONE | claude-dev-t924 | T-923 | DEV-UI · Cartolina con i consigli all'inizio dell'allenamento |
 | M9 · T-925 | [#68](https://github.com/elkouaitianas/training/issues/68) | DONE | claude-dev-t925 | T-924 | DEV-UI · Pagina di prova Coach&#58; conta le ripetizioni con la fotocamera |
 | M9 · T-926 | [#70](https://github.com/elkouaitianas/training/issues/70) | DONE | claude-dev-t926 | T-925 | DEV-UI · Coach&#58; flessioni di fronte, GPU e motivi degli scarti |
-| M9 · T-927 | — | CLAIMED | claude-dev-t927 | T-926 | DEV-UI · Coach&#58; telefono fermo, senza scegliere la vista |
+| M9 · T-927 | — | IN_PROGRESS | claude-dev-t927 | T-926 | DEV-UI · Coach&#58; telefono fermo, senza scegliere la vista |
 
 ## Consegne
 
