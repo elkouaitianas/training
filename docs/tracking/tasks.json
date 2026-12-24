@@ -4542,5 +4542,30 @@
       }
     ],
     "rejections": 1
+  },
+  {
+    "id": "T-927",
+    "title": "Coach: telefono fermo, senza scegliere la vista",
+    "role": "DEV-UI",
+    "milestone": "M9",
+    "deps": [
+      "T-926"
+    ],
+    "status": "TODO",
+    "owner": null,
+    "developer": null,
+    "reviewer": null,
+    "completedBy": null,
+    "integratedBy": null,
+    "rounds": 0,
+    "updatedAt": null,
+    "issue": null,
+    "branch": null,
+    "commit": null,
+    "pr": null,
+    "checkpoint": null,
+    "reason": null,
+    "review": null,
+    "history": []
   }
 ]
