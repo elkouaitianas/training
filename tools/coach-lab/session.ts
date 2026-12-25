@@ -25,6 +25,7 @@ import {
   type Stats,
 } from './count';
 import { h } from './dom';
+import { createRecording, type Row } from './points';
 import {
   framing,
   FRAMING_OK,
@@ -68,8 +69,15 @@ export interface Outcome extends Stats {
   seen?: 'fronte' | 'diagonale' | 'lato';
 }
 
+/** I punti di una serie, da salvare in un file solo se l'utente lo chiede. */
+export interface Points {
+  size: Size;
+  thresholds: Thresholds;
+  frames: Row[];
+}
+
 /** `null`: annullata prima di iniziare a contare. */
-type Done = (outcome: Outcome | null) => void;
+type Done = (outcome: Outcome | null, points?: Points) => void;
 
 const BONES: readonly [number, number][] = [
   [11, 12],
@@ -94,6 +102,10 @@ const SIDE_ONLY = 'Mettiti di fianco al telefono.';
 /** Squat e affondi: senza il riferimento in piedi non si conta, e va detto. */
 const STAND_STILL = 'Fermati in piedi un momento: così conto.';
 const WAIT_STILL = 'Resta fermo in piedi.';
+/** Affondi: il passo si fa durante il conto, dopo che la pagina ha visto i piedi uniti. */
+const LUNGE_STEP = 'Sul posto: fai il passo adesso. Alternati: resta a piedi uniti.';
+/** A voce più corta: il "3" la interromperebbe. */
+const LUNGE_SAID = 'Sul posto, fai il passo.';
 /** Quanto il via può aspettare il riferimento. */
 const EXTRA_MS = 3000;
 
@@ -159,9 +171,11 @@ export function runSession(
   // Un fotogramma sbagliato non deve far parlare l'avviso.
   const steadyWarning = createSteady(1000);
   const tally = createTally();
+  const recording = createRecording();
   const calibration = config.calibration ? createCalibration(exercise.rest) : null;
   const watchdog = createWatchdog();
   let countdownEnd = 0;
+  let size: Size = { w: 0, h: 0 };
   let shown = 0;
   let restarts = 0;
   let start = 0;
@@ -217,7 +231,12 @@ export function runSession(
       thresholds = exercise.id === 'ponte' ? BRIDGE : riseThresholds(exercise.id as 'squat');
     }
     const view = pushups ? (chosen ?? 'lato') : seen;
-    done({
+    const points: Points = {
+      size: { w: size.w, h: size.h },
+      thresholds,
+      frames: recording.rows(),
+    };
+    const outcome: Outcome = {
       counted: count(),
       delegate,
       restarts,
@@ -229,7 +248,8 @@ export function runSession(
       ...(automatic && view && { seen: view }),
       thresholds: calibration?.thresholds ?? null,
       ...stats(start, performance.now(), times, seenFrames),
-    });
+    };
+    done(outcome, points);
   }
 
   function fail(text: string): void {
@@ -305,13 +325,14 @@ export function runSession(
     const ok = advice === FRAMING_OK;
     // Squat e affondi: prima del via serve il riferimento in piedi.
     if (ok && auto && exercise.id !== 'ponte' && !auto.ready) {
-      return { advice: 'Stai in piedi e fermo.', ok: false };
+      const together = exercise.id === 'affondi' ? 'a piedi uniti' : 'in piedi';
+      return { advice: `Stai ${together} e fermo.`, ok: false };
     }
     return { advice, ok };
   }
 
   function onPose(points: Frame): void {
-    const size = { w: video.videoWidth, h: video.videoHeight };
+    size = { w: video.videoWidth, h: video.videoHeight };
     const now = performance.now();
     draw(points);
     const before = count();
@@ -365,7 +386,8 @@ export function runSession(
           voice.speak(notice.textContent!);
         }
         if (auto) {
-          if (exercise.id !== 'ponte') message.textContent = 'Resta in piedi.';
+          if (exercise.id === 'squat') message.textContent = 'Resta in piedi.';
+          if (exercise.id === 'affondi') message.textContent = LUNGE_STEP;
           seen = facing(points!, size);
         }
       }
@@ -429,8 +451,9 @@ export function runSession(
       } else if (left !== shown) {
         shown = left;
         big.textContent = String(left);
-        // Con l'avviso, il 5 e il 4 lasciano il posto alla frase.
-        const wrong = warning.textContent;
+        // Con una frase da dire, il 5 e il 4 le lasciano il posto.
+        const step = auto && exercise.id === 'affondi' ? LUNGE_SAID : '';
+        const wrong = warning.textContent || step;
         if (!wrong || left <= 3) voice.speak(String(left));
         else if (left === 5) voice.speak(wrong);
       }
@@ -474,7 +497,10 @@ export function runSession(
       raf = requestAnimationFrame(loop);
     } else {
       busy = false;
+      const serie = phase === 'serie';
+      const before = count();
       onPose(data.points);
+      recording.push(frameTime, data.points, serie, serie && count() > before);
     }
   }
 

@@ -5,6 +5,7 @@ import {
   createTurn,
   facing,
   missingPart,
+  riseThresholds,
   support,
   type AutoId,
   type Reject,
@@ -699,6 +700,64 @@ describe('sequenze del verbale di revisione (T-927, primo giro)', () => {
   });
 });
 
+/** `d` di `S.lunge` per arrivare con il bacino a `hip` stature. */
+const depth = (stride: number, hip: number) => {
+  const top = S.lunge(0, stride).hip[1];
+  return (top - hip) / (top - 0.29);
+};
+
+describe('affondi di profondità normale (T-927, terzo giro)', () => {
+  it.each([
+    [0.38, 0.31],
+    [0.38, 0.33],
+    [0.38, 0.35],
+    [0.5, 0.31],
+    [0.5, 0.33],
+    [0.6, 0.31],
+    [0.6, 0.33],
+  ])(
+    'LAB-131: passo %s, bacino a %s stature: 6 su 6, prima o dopo il via',
+    (stride, hip) => {
+      const up = S.lunge(0, stride);
+      const reps: S.Step[] = [...times(6, rep(S.lunge(depth(stride, hip), stride), up)), [up, 1]];
+      expect(wrongIn('affondi', WAIT, [[up, 0.8], ...reps], 6)).toEqual([]);
+      const early: S.Step[] = [
+        [S.STAND, 4],
+        [up, 0.8],
+        [up, 2.2],
+      ];
+      expect(wrongIn('affondi', early, reps, 6)).toEqual([]);
+    },
+    20_000,
+  );
+
+  it('LAB-132: allontanarsi, avvicinarsi e camminare non sono affondi', () => {
+    const steps: S.Step[] = [
+      ...walk(1),
+      ...walk(2),
+      ...walk(1),
+      ...walk(-0.5),
+      [step([1, 0]), 1.5],
+      [S.STAND, 2],
+    ];
+    expect(wrongIn('affondi', WAIT, steps, 0)).toEqual([]);
+  }, 20_000);
+
+  it('LAB-133: in ginocchio 6 s per le scarpe: troppo lungo', () => {
+    const knee = S.lunge(1, 0.5);
+    const steps: S.Step[] = [
+      [knee, 1.2],
+      [knee, 6],
+      [S.STAND, 1.2],
+      [S.STAND, 2],
+    ];
+    expect(wrongIn('affondi', WAIT, steps, 0)).toEqual([]);
+    expect(session('affondi', WAIT, steps, { yaw: 90 }, 15).rejected).toEqual({
+      'troppo lungo': 1,
+    });
+  }, 20_000);
+});
+
 describe('soglie di squat (T-927, secondo giro)', () => {
   it('LAB-127: risalire a metà non è tornare in piedi', () => {
     const half = S.squat(0.5);
@@ -727,5 +786,237 @@ describe('soglie di squat (T-927, secondo giro)', () => {
       [far, 5],
     ];
     expect(session('squat', WAIT, steps, { yaw: 90 }, 15).count).toBe(0);
+  });
+});
+
+describe('soglie scritte nei risultati (T-927, terzo giro)', () => {
+  it('LAB-138: la prima è quella in basso, la seconda quella in alto', () => {
+    expect(riseThresholds('squat')).toEqual({ lo: 72, hi: 90 });
+    const lunge = riseThresholds('affondi');
+    expect(lunge.lo).toBeLessThan(lunge.hi);
+  });
+});
+
+describe('affondi, il passo durante il conto (T-927, terzo giro)', () => {
+  it.each([0.38, 0.6])('LAB-139: passo %s, al via il riferimento è già di adesso', (stride) => {
+    const up = S.lunge(0, stride);
+    // Piedi uniti fino all'inizio del conto, poi il passo; il via arriva 5 s dopo.
+    const steps: S.Step[] = [
+      [S.STAND, 2],
+      [up, 1],
+      [up, 4],
+    ];
+    for (const scene of HARSH) {
+      const auto = createAuto('affondi');
+      const frames = S.noisy(
+        S.play(S.STAND, steps, 15).map((p) => S.view(p, scene)),
+        { pixels: 2, drift: 3 },
+      );
+      frames.forEach((f, i) => auto.push((i * 1000) / 15, f, S.SIZE, false));
+      expect(auto.fresh(((frames.length - 1) * 1000) / 15), JSON.stringify(scene)).toBe(true);
+    }
+  });
+});
+
+describe('affondi, ogni regola ha la sua prova (T-927, terzo giro)', () => {
+  const up = S.lunge(0, 0.45);
+  /** Senza rumore: si conta dal primo fotogramma dopo `before`. */
+  function film3(before: S.Step[], steps: S.Step[], scene: S.Scene = {}, start = S.STAND) {
+    const pre = S.play(start, before, 15);
+    const all = [...pre, ...S.play(before.at(-1)![0], steps, 15).slice(1)];
+    return { frames: all.map((p): Frame => S.view(p, scene)), via: pre.length };
+  }
+  function play3({ frames, via }: { frames: Frame[]; via: number }) {
+    const auto = createAuto('affondi');
+    const angles: number[] = [];
+    let lost = false;
+    frames.forEach((f, i) => {
+      const reading = auto.push((i * 1000) / 15, f, S.SIZE, i >= via);
+      angles.push(reading.angle ?? 0);
+      lost ||= auto.lost((i * 1000) / 15);
+    });
+    return { count: auto.count, rejected: auto.rejected, ready: auto.ready, angles, lost };
+  }
+  const ready: S.Step[] = [
+    [S.STAND, 2],
+    [up, 1],
+    [up, 2],
+  ];
+  /** Frazione `d` dell’affondo, e ritorno in cima. */
+  const down = (d: number) => rep(S.lunge(d, 0.45), up);
+
+  it('LAB-140: mezzo affondo, anche dopo un molleggio, non conta', () => {
+    const after: S.Step[] = [[S.STAND, 2]];
+    const steps: S.Step[] = [[up, 1], [up, 1], ...down(0.2), ...down(0.42), [up, 1]];
+    expect(play3(film3(after, steps)).count).toBe(0);
+  });
+
+  it('LAB-141: chi è già divaricato e non si è mai visto a piedi uniti: il mezzo non conta', () => {
+    const steps = times(3, down(0.4));
+    expect(play3(film3([[up, 3]], steps, {}, up)).count).toBe(0);
+    expect(play3(film3([[up, 3]], times(3, down(1)), {}, up)).count).toBe(3);
+  });
+
+  it('LAB-142: il telefono più o meno inclinato dà lo stesso segnale', () => {
+    const at = (tilt: number) =>
+      Math.min(...play3(film3(ready, down(1), { tilt, distance: 3.2 })).angles.filter(Boolean));
+    expect(Math.abs(at(5) - at(18))).toBeLessThan(3);
+  });
+
+  it('LAB-143: due fotogrammi sbagliati non sono un affondo', () => {
+    const { frames, via } = film3(ready, [[up, 3]]);
+    const low = shift(frames[via + 10] as Point[], [23, 24], 0, 0.1);
+    frames.splice(via + 10, 2, low, low);
+    expect(play3({ frames, via }).count).toBe(0);
+  });
+
+  it('LAB-144: chi sparisce mentre è giù e ricompare in piedi non ha fatto un affondo', () => {
+    const { frames, via } = film3(ready, [
+      [S.lunge(1, 0.45), 1.2],
+      [up, 0],
+      [up, 2],
+    ]);
+    const bottom = via + 17;
+    frames.splice(bottom, 1, ...Array<Frame>(30).fill(null));
+    expect(play3({ frames, via }).count).toBe(0);
+  });
+
+  it('LAB-145: seduti per terra o prendendo da terra si viene scartati', () => {
+    const sit: S.Posture = { ...S.SIT, hands: S.STAND.hands };
+    const sat = play3(
+      film3(ready, [
+        [sit, 1.5],
+        [sit, 1],
+        [up, 1.5],
+        [up, 1],
+      ]),
+    );
+    expect(sat.count).toBe(0);
+    expect(sat.rejected['seduto']).toBeGreaterThan(0);
+    const pick = play3(
+      film3(
+        [[S.STAND, 3]],
+        [
+          [S.PICK, 1.2],
+          [S.STAND, 1.2],
+          [S.STAND, 1],
+        ],
+      ),
+    );
+    expect(pick.count).toBe(0);
+    expect(pick.rejected['mani a terra']).toBeGreaterThan(0);
+  });
+
+  it('LAB-146: la discesa iniziata prima del via non conta', () => {
+    const steps: S.Step[] = [...rep(S.lunge(1, 0.45), up).slice(2), [up, 1]];
+    expect(play3(film3([...ready, [S.lunge(1, 0.45), 1.2]], steps)).count).toBe(0);
+  });
+
+  it('LAB-147: fermi in cima non c’è avviso; fermi in basso sì', () => {
+    expect(play3(film3(ready, [[up, 8]])).lost).toBe(false);
+    expect(
+      play3(
+        film3(ready, [
+          [S.lunge(1, 0.45), 1.2],
+          [S.lunge(1, 0.45), 8],
+        ]),
+      ).lost,
+    ).toBe(true);
+  });
+
+  it('LAB-148: accovacciati non si dà il riferimento', () => {
+    expect(play3(film3([[S.CHAIR, 4]], [], {}, S.CHAIR)).ready).toBe(false);
+  });
+
+  it('LAB-149: in movimento il riferimento non è di adesso', () => {
+    const auto = createAuto('affondi');
+    const { frames } = film3([[S.STAND, 2], ...times(4, rep(S.squat(0.7), S.STAND, 0.5, 0))], []);
+    frames.forEach((f, i) => auto.push((i * 1000) / 15, f, S.SIZE, false));
+    expect(auto.fresh(((frames.length - 1) * 1000) / 15)).toBe(false);
+  });
+});
+
+describe('affondi, soglie fissate senza rumore (T-927, terzo giro)', () => {
+  /** 2 s a piedi uniti prima del via, poi `steps`; `edit` rovina i fotogrammi dopo il via. */
+  function total(
+    steps: S.Step[],
+    { scene = {}, before = [[S.STAND, 2]] as S.Step[], start = S.STAND, edit = keep } = {},
+  ) {
+    const pre = S.play(start, before, 15);
+    const all = [...pre, ...S.play(before.at(-1)![0], steps, 15).slice(1)];
+    const auto = createAuto('affondi');
+    all.forEach((p, i) => {
+      auto.push((i * 1000) / 15, edit(S.view(p, scene), i - pre.length), S.SIZE, i >= pre.length);
+    });
+    return auto.count;
+  }
+  const keep = (f: Point[], after: number) => (after < -1e9 ? [] : f);
+  const lunge = (stride: number, d: number) => rep(S.lunge(d, stride), S.lunge(0, stride));
+  const inPlace = (stride: number): S.Step[] => [
+    [S.lunge(0, stride), 1],
+    [S.lunge(0, stride), 1],
+  ];
+  const ready = (stride: number): S.Step[] => [
+    [S.STAND, 2],
+    [S.lunge(0, stride), 1],
+    [S.lunge(0, stride), 2],
+  ];
+  /** Le caviglie viste più in alto di `dy` per `frames` fotogrammi dopo il via. */
+  const ankles = (dy: number, frames: number) => (f: Point[], after: number) =>
+    after >= 0 && after < frames ? shift(f, [27, 28], 0, dy) : f;
+
+  it('LAB-150: passo fatto dopo il via e poi un mezzo affondo: non conta', () => {
+    expect(total([...inPlace(0.38), ...times(3, lunge(0.38, 0.45))])).toBe(0);
+  });
+
+  it('LAB-151: già divaricati, passo corto: l’affondo conta, il mezzo no', () => {
+    const up = S.lunge(0, 0.38);
+    const split = { before: [[up, 3]] as S.Step[], start: up };
+    expect(total(times(3, lunge(0.38, 0.55)), split)).toBe(3);
+    expect(total(times(3, lunge(0.38, 0.3)), split)).toBe(0);
+  });
+
+  it('LAB-152: dopo un molleggio la cima riparte dalla posa divaricata', () => {
+    const steps = [...inPlace(0.5), ...lunge(0.5, 0.25), ...times(3, lunge(0.5, 0.45))];
+    expect(total(steps)).toBe(0);
+  });
+
+  it('LAB-153: un piccolo rimbalzo mentre si scende non fa perdere l’affondo', () => {
+    const bounce: S.Step[] = [
+      [S.lunge(0.2, 0.38), 0.6],
+      [S.lunge(0.15, 0.38), 0.3],
+      ...lunge(0.38, 0.55),
+    ];
+    expect(total(times(3, bounce), { before: ready(0.38) })).toBe(3);
+  });
+
+  it('LAB-154: le caviglie alzate per poco non spostano il pavimento, a lungo sì', () => {
+    const steps = (d: number): S.Step[] => [[S.lunge(0, 0.38), 2], ...times(4, lunge(0.38, d))];
+    const before = ready(0.38);
+    expect(total(steps(0.35), { before, edit: ankles(-0.06, 60) })).toBe(0);
+    expect(total(steps(0.45), { before, edit: ankles(-0.06, 300) })).toBe(4);
+  });
+
+  it('LAB-155: in piedi più alti di quanto visto all’inizio: vale prima del via', () => {
+    const up = S.lunge(0, 0.6);
+    const before: S.Step[] = [
+      [up, 2],
+      [S.STAND, 1],
+      [S.STAND, 3],
+      [up, 1],
+      [up, 1],
+    ];
+    const scene = { yaw: 0, height: 1.9, distance: 3 };
+    expect(total(times(3, lunge(0.6, 0.45)), { before, start: up, scene })).toBe(0);
+  });
+
+  it('LAB-156: uno scarto non si trascina sulle ripetizioni dopo', () => {
+    const steps: S.Step[] = [
+      [S.PICK, 1.2],
+      [S.STAND, 1.2],
+      ...inPlace(0.45),
+      ...times(3, lunge(0.45, 1)),
+    ];
+    expect(total(steps)).toBe(3);
   });
 });

@@ -561,9 +561,6 @@ test('T-927: "Automatica" è la scelta iniziale, con una sola indicazione', asyn
     await expect(button(page, 'Ripetizioni')).toHaveAttribute('aria-pressed', 'true');
   }
   await expectFits(page);
-  await button(page, 'Affondi').click();
-  await expect(page.getByText('meglio sul posto e di fianco al telefono')).toBeVisible();
-  await expectFits(page);
   await button(page, 'Plank').click();
   await expect(button(page, 'Automatica')).toHaveCount(0);
   await expect(button(page, 'Movimenti liberi')).toHaveCount(0);
@@ -586,8 +583,36 @@ test('T-927: squat in automatica, i due conteggi fino ai risultati', async ({ pa
   await button(page, 'Termina').click();
   // Persona di fronte: il metodo "Di lato" non vede il ginocchio piegarsi.
   await expect(page.getByText('Contate 2 (metodo di prima 0).')).toBeVisible();
-  await expect(page.getByRole('heading')).toContainText('Squat, automatica (riconosciuta:');
+  // I punti si scaricano solo con il tocco.
+  const downloads: unknown[] = [];
+  page.on('download', (d) => downloads.push(d));
+  await expect(page.getByText('Solo le posizioni del corpo, nessuna immagine.')).toBeVisible();
   await button(page, 'Più').click();
+  await expectFits(page);
+  expect(downloads).toHaveLength(0);
+  const download = page.waitForEvent('download');
+  await button(page, 'Salva i punti della serie').click();
+  const saved = await download;
+  expect(saved.suggestedFilename()).toBe('coach-punti-squat.json');
+  const points = JSON.parse(await readFile(await saved.path(), 'utf8')) as {
+    frames: [number, number[] | null, number][];
+  };
+  expect(points).toMatchObject({
+    version: 1,
+    exercise: 'squat',
+    view: 'auto',
+    counted: 2,
+    real: 2,
+    thresholds: { lo: 72, hi: 90 },
+  });
+  expect(Object.keys(points).sort()).toEqual(
+    'before counted delegate exercise frames model real seen size thresholds version view'.split(
+      ' ',
+    ),
+  );
+  expect(points.frames.filter((f) => f[2]).length).toBe(2);
+  expect(points.frames[0]![0]).toBeLessThan(0);
+  await expect(page.getByRole('heading')).toContainText('Squat, automatica (riconosciuta:');
   await button(page, 'Salva').click();
   await expect(page.locator('.total')).toContainText('Squat, automatica: 1 serie');
   await expectFits(page);
@@ -616,6 +641,25 @@ test('T-927: chi si sposta durante il conto sente di fermarsi, mai uno 0 muto', 
   expect(await page.evaluate(() => (window as unknown as { fake: Fake }).fake.said)).toContain(
     'Resta fermo in piedi.',
   );
+});
+
+test('T-927: affondi, il passo si chiede durante il conto, dopo i piedi uniti', async ({
+  page,
+}) => {
+  test.slow();
+  await fakePose(page);
+  await open(page);
+  await button(page, 'Affondi').click();
+  await expect(page.getByText('Prima stai a piedi uniti.')).toBeVisible();
+  await expectFits(page);
+  await fake(page, { standing: true });
+  await button(page, 'Avvia fotocamera').click();
+  await expect(page.locator('.message')).toHaveText(
+    'Sul posto: fai il passo adesso. Alternati: resta a piedi uniti.',
+    { timeout: 15_000 },
+  );
+  await expect(button(page, 'Termina')).toBeVisible({ timeout: 10_000 });
+  expect(await said(page)).toContain('Sul posto, fai il passo.');
 });
 
 test('T-927: "Movimenti liberi" finisce da sola dopo 60 s e non chiede il numero', async ({

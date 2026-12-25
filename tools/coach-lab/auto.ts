@@ -17,33 +17,19 @@ export type AutoId = 'squat' | 'affondi' | 'ponte';
 export type Reject = 'mani a terra' | 'piedi spostati' | 'troppo lungo' | 'seduto';
 
 /**
- * Soglie di squat e affondi, in frazioni di quanto misurato in piedi.
- * - `up*`: tornati in cima. Nell'affondo le gambe restano divaricate: il bacino sta più basso.
+ * Soglie dello squat, in frazioni di quanto misurato in piedi.
+ * - `up*`: tornati in cima.
  * - `down*`: in basso. Squat a 0,72 = ginocchio circa 105°; a mezza corsa il bacino resta a 0,8.
  * - `legs`, `torso`: indizi che la discesa non è solo distanza (allontanandosi tutto
  *   rimpicciolisce insieme): le gambe calano rispetto al busto, oppure le spalle scendono più
  *   di quanto il busto si accorcia. Ne basta uno: di lato con il busto inclinato il primo non si
  *   vede. Con 0,92 per le gambe bastava un piccolo errore del modello per contare chi si allontana.
  */
-const RISES = {
-  squat: { upHip: 0.9, upShoulder: 0.9, hip: 0.72, shoulder: 0.83, legs: 0.85, torso: 0.85 },
-  affondi: { upHip: 0.72, upShoulder: 0.82, hip: 0.8, shoulder: 1, legs: 0.6, torso: 0 },
-};
-/**
- * Affondi: il riferimento preso a gambe già divaricate è basso. In piedi il bacino è almeno
- * a 1,55 busti da terra.
- */
-const LUNGE_HIP = 1.55;
-/** Le stesse soglie del bacino ×100, per i risultati. */
-export const riseThresholds = (id: 'squat' | 'affondi') => ({
-  lo: 100 * RISES[id].hip,
-  hi: 100 * RISES[id].upHip,
-});
-/**
- * In piedi le gambe sono circa 1,7 volte il busto; piegati scendono sotto 1,4. Negli affondi
- * sul posto ci si ferma anche a gambe divaricate, circa 1,25.
- */
-const STANDING_LEGS = { squat: 1.35, affondi: 1.15 };
+const RISE = { upHip: 0.9, upShoulder: 0.9, hip: 0.72, shoulder: 0.83, legs: 0.85, torso: 0.85 };
+/** In piedi le gambe sono circa 1,7 volte il busto; piegati scendono sotto 1,4. */
+const STANDING_LEGS = 1.35;
+/** Affondi: ci si ferma anche a gambe divaricate, con il bacino a circa 1,25 busti. */
+const STANDING_LUNGE = 1.15;
 const STILL_MS = 700; // fermo: abbastanza per non prendere il riferimento in movimento
 const RESTILL_MS = 2500; // fermo a lungo con un'altezza diversa: si è spostato
 const STILL = 0.04; // oscillazione ammessa da fermo, in altezze di spalle
@@ -182,9 +168,8 @@ function smooth() {
 const handsLow = (b: Body | null, floor: number, height: number): boolean =>
   !!b && b.wrists.some((w) => floor - w.y < HANDS_LOW * height);
 
-/** Squat e affondi: discesa di spalle e bacino rispetto alla posizione in piedi. */
-function createRise(id: 'squat' | 'affondi'): Auto {
-  const limits = RISES[id];
+/** Squat: discesa di spalle e bacino rispetto alla posizione in piedi. */
+function createRise(): Auto {
   const filter = smooth();
   /** La posizione in piedi: pavimento, altezze, gambe su busto e piedi. */
   let ref: {
@@ -255,22 +240,16 @@ function createRise(id: 'squat' | 'affondi'): Auto {
         Math.abs(hip - still.hip) > STILL * still.shoulder ||
         !footStill(still.ankles, b.ankles, FEET * still.shoulder);
       if (moved) still = { t, shoulder, hip, ankles: b.ankles };
-      else if (legs >= STANDING_LEGS[id] && t - still!.t >= STILL_MS) {
-        // Nel riferimento degli affondi le gambe possono essere già divaricate.
-        const tall = id === 'affondi' ? Math.max(hip, LUNGE_HIP * torso) : hip;
-        const top = shoulder + tall - hip;
-        const near = !ref || Math.abs(top / ref.shoulder - 1) < 0.1;
+      else if (legs >= STANDING_LEGS && t - still!.t >= STILL_MS) {
+        const near = !ref || Math.abs(shoulder / ref.shoulder - 1) < 0.1;
         // Prima del via ci si può spostare: vale subito. In serie un'altezza diversa vale solo
         // dopo una sosta lunga.
         // Chi si sposta tiene lo stesso rapporto gambe/busto: in fondo, da dietro, no.
-        const moved = !!ref && t - still!.t >= RESTILL_MS && legs > limits.legs * ref.legs;
-        // Affondi: gambe divaricate alla stessa altezza confermano il riferimento a piedi
-        // uniti, non lo sostituiscono: lì una caviglia coperta alza il pavimento.
-        if (id === 'affondi' && ref && near && legs < 0.8 * ref.legs) refAt = t;
-        else if (near || !counting || moved) {
+        const moved = !!ref && t - still!.t >= RESTILL_MS && legs > RISE.legs * ref.legs;
+        if (near || !counting || moved) {
           // Riferimento nuovo (si è spostato): la discesa vista prima non vale più.
           if (!near) [down, flag] = [false, null];
-          ref = { floor, shoulder: top, hip: tall, legs: tall / (top - tall), torso };
+          ref = { floor, shoulder, hip, legs, torso };
           refAt = t;
         }
       }
@@ -282,11 +261,11 @@ function createRise(id: 'squat' | 'affondi'): Auto {
       const bent = (ref.floor - hipY) / Math.max(1, hipY - shoulderY);
       const reading = { visible: true, angle: 100 * h, counted: false };
       // All’altezza del riferimento e a gambe tese: chi si è avvicinato ci passa solo piegandosi.
-      const straight = bent > limits.legs * ref.legs;
-      if (straight && s >= limits.upShoulder && s <= CLOSER) fitAt = t;
+      const straight = bent > RISE.legs * ref.legs;
+      if (straight && s >= RISE.upShoulder && s <= CLOSER) fitAt = t;
       // Prima del via non si tiene traccia delle discese.
       if (!counting) [down, flag, low] = [false, null, null];
-      if (s >= limits.upShoulder && h >= limits.upHip) {
+      if (s >= RISE.upShoulder && h >= RISE.upHip) {
         let counted = false;
         if (down && upAt !== null && t - upAt >= MIN_REP_MS) {
           // Al ritorno, quando si vede bene. Chi cammina sposta il bacino e tutti e due i
@@ -308,11 +287,142 @@ function createRise(id: 'squat' | 'affondi'): Auto {
       if (h < SAT) flag ??= 'seduto';
       if (handsLow(b, ref.floor, ref.shoulder)) flag ??= 'mani a terra';
       // Una ripetizione lenta si muove: conta solo la sosta, non il tempo sotto la soglia.
-      if (h > limits.hip) low = null;
+      if (h > RISE.hip) low = null;
       else if (!low || Math.abs(h - low.h) > LOW_STILL) low = { t, h };
       else if (t - low.t >= LOW_MS) flag ??= 'troppo lungo';
-      const apart = bent <= limits.legs * ref.legs || s <= (limits.torso * torso) / ref.torso;
-      if (h <= limits.hip && s <= limits.shoulder && apart) down = true;
+      const apart = bent <= RISE.legs * ref.legs || s <= (RISE.torso * torso) / ref.torso;
+      if (h <= RISE.hip && s <= RISE.shoulder && apart) down = true;
+      return reading;
+    },
+  };
+}
+
+/**
+ * Affondi. Il segnale è l'altezza del bacino in lunghezze di busto, 1 = in piedi: non cambia
+ * avvicinandosi o allontanandosi, quindi non serve guardare i piedi.
+ */
+const LUNGE = {
+  stand: 1.7, // altezza del bacino in piedi, in busti: vale finché non si vede di più
+  low: 0.66, // in basso, se si parte da 0,8 (passo lungo: 0,6 stature)…
+  slope: 0.3, // …e più su se si parte da più in alto: un passo corto ha più corsa
+  top: 0.9, // più in alto si è a piedi uniti: non è la cima dell'affondo
+  drop: 0.12, // corsa minima, in discesa e in risalita: metà di quella a passo lungo
+  back: 0.06, // risalita che fa ripartire la cima
+};
+/** Focale di una fotocamera principale, in lati lunghi dell'immagine. */
+const FOCAL = 0.74;
+const SMOOTH_MS = 300; // mediana del segnale
+const TORSO_MS = 500; // il busto cambia piano: solo con la distanza
+
+/** Squat e affondi: soglie di uscita e di rientro ×100, per i risultati. */
+export const riseThresholds = (id: 'squat' | 'affondi') =>
+  id === 'squat'
+    ? { lo: 100 * RISE.hip, hi: 100 * RISE.upHip }
+    : { lo: 100 * LUNGE.low, hi: 100 * (LUNGE.low + LUNGE.drop) };
+
+/**
+ * Righe dell'immagine in altezze vere, in distanze dal telefono. Il telefono inclinato verso
+ * l'alto schiaccia le parti alte: senza correzione il busto sembra più corto di un sesto. Il
+ * pavimento è all'altezza del telefono, quindi dà l'inclinazione.
+ */
+function heights(size: Size, floor: number) {
+  const f = FOCAL * Math.max(size.w, size.h);
+  const angle = (y: number) => Math.atan((size.h / 2 - y) / f);
+  return (y: number) => Math.tan(angle(y) - angle(floor));
+}
+
+/** Affondi: discesa del bacino dall'ultima cima, a piedi uniti o divaricati. */
+function createLunge(): Auto {
+  const filter = smooth();
+  let floor: number | null = null;
+  let torso = 0;
+  let recent: { t: number; v: number }[] = [];
+  /** Altezza del bacino in piedi, in busti. */
+  let stand: number | null = null;
+  let refAt = -Infinity;
+  let still: { t: number; v: number; n: number; sum: number } | null = null;
+  /** Ultima volta fuori dal basso: chi ci resta troppo va avvisato. */
+  let highAt: number | null = null;
+  let top = 0;
+  let bottom = 0;
+  let downAt: number | null = null;
+  let flag: Reject | null = null;
+  let lastSeen = -Infinity;
+  let count = 0;
+  const rejected: Auto['rejected'] = {};
+  return {
+    get count() {
+      return count;
+    },
+    get ready() {
+      return stand !== null;
+    },
+    rejected,
+    fresh: (t) => t - refAt <= FRESH_MS,
+    lost: (t) => highAt !== null && t - highAt > LOST_MS,
+    push(t, frame, size, counting = true) {
+      highAt ??= t;
+      const b = read(frame, size);
+      if (!('floor' in b)) return { visible: false, angle: null, counted: false, ...b };
+      const gap = t - lastSeen;
+      lastSeen = t;
+      // Dopo un buco non si sa che cosa è successo: si riparte da qui.
+      if (gap > 1000) [torso, recent, still, top, downAt, flag] = [0, [], null, 0, null, null];
+      // Anche i punti coperti: la media di due lati non salta quando uno sparisce, e nell'affondo
+      // il solo piede tutto a terra è quello davanti.
+      const mean = (i: number, axis: 'x' | 'y') => (frame![i]![axis] + frame![i + 1]![axis]) / 2;
+      const [hipY, shoulderY, dx, ankle] = filter([
+        mean(23, 'y') * size.h,
+        mean(11, 'y') * size.h,
+        (mean(11, 'x') - mean(23, 'x')) * size.w,
+        Math.max(frame![27]!.y, frame![28]!.y) * size.h,
+      ]) as [number, number, number, number];
+      // Il pavimento non si muove: la caviglia davanti a volte sparisce, e quella dietro è alzata.
+      floor = floor === null ? ankle : floor + (ankle - floor) * (ankle > floor ? 0.1 : 0.004);
+      const high = heights(size, floor);
+      const long = Math.hypot(high(shoulderY) - high(hipY), dx / FOCAL / Math.max(size.w, size.h));
+      torso = torso ? torso + (long - torso) * Math.min(1, gap / TORSO_MS) : long;
+      const now = high(hipY) / Math.max(1e-3, torso);
+      recent = [...recent, { t, v: now }].filter((r) => t - r.t <= SMOOTH_MS);
+      const sorted = recent.map((r) => r.v).sort((a, c) => a - c);
+      const value = (sorted[(sorted.length - 1) >> 1]! + sorted[sorted.length >> 1]!) / 2;
+
+      // Fermo in piedi, anche a gambe divaricate. Prima del via si misura a piedi uniti.
+      if (!still || Math.abs(value - still.v) > 0.1) still = { t, v: value, n: 0, sum: 0 };
+      still.n++;
+      still.sum += value;
+      const usual = still.sum / still.n;
+      if (t - still.t >= STILL_MS && usual >= STANDING_LUNGE) {
+        refAt = t;
+        if (stand === null) stand = Math.max(LUNGE.stand, usual);
+        else if (!counting && usual > 0.95 * stand) stand += 0.05 * (usual - stand);
+      }
+      if (stand === null) return { visible: true, angle: null, skip: 'postura', counted: false };
+
+      const u = value / stand;
+      const reading = { visible: true, angle: 100 * u, counted: false };
+      if (!counting) [top, bottom, downAt, flag] = [u, u, null, null];
+      if (downAt === null) {
+        highAt = t;
+        if (u > top || u >= bottom + LUNGE.back) [top, bottom] = [u, u];
+        const limit = LUNGE.low + LUNGE.slope * (Math.min(LUNGE.top, top) - 0.8);
+        if (u <= Math.min(limit, top - LUNGE.drop)) downAt = t;
+      }
+      bottom = Math.min(bottom, u);
+      if (downAt === null) return reading;
+      if (u < SAT) flag ??= 'seduto';
+      if (handsLow(b, floor, 2.7 * Math.hypot(b.shoulder.x - b.hip.x, b.shoulder.y - b.hip.y)))
+        flag ??= 'mani a terra';
+      if (t - downAt >= LOW_MS) flag ??= 'troppo lungo';
+      // Basta risalire della corsa minima: tornare alla cima vera, a passo lungo, non è sicuro.
+      if (u >= bottom + LUNGE.drop) {
+        if (flag) rejected[flag] = (rejected[flag] ?? 0) + 1;
+        else {
+          count++;
+          reading.counted = true;
+        }
+        [downAt, flag] = [null, null];
+      }
       return reading;
     },
   };
@@ -376,7 +486,8 @@ function createBridge(): Auto {
   };
 }
 
-export const createAuto = (id: AutoId): Auto => (id === 'ponte' ? createBridge() : createRise(id));
+export const createAuto = (id: AutoId): Auto =>
+  id === 'ponte' ? createBridge() : id === 'affondi' ? createLunge() : createRise();
 
 /**
  * Flessioni: come è girata la persona in appoggio. `mezzo*` = posizione intermedia, con la
