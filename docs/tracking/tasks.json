@@ -4551,17 +4551,17 @@
     "deps": [
       "T-926"
     ],
-    "status": "IN_PROGRESS",
+    "status": "IN_REVIEW",
     "owner": "claude-dev-t927",
     "developer": "claude-dev-t927",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-25T00:02:00.045Z",
+    "updatedAt": "2026-12-25T00:08:04.267Z",
     "issue": 72,
     "branch": "claude/t-927",
-    "commit": null,
+    "commit": "0522736621b2e48e88786ddf30594eb1f9d94e9a",
     "pr": null,
     "checkpoint": "161 unità, mutazioni uccise, E2E lab verdi. Ora report e consegna.",
     "reason": null,
@@ -4605,6 +4605,14 @@
         "from": "IN_PROGRESS",
         "to": "IN_PROGRESS",
         "checkpoint": "161 unità, mutazioni uccise, E2E lab verdi. Ora report e consegna."
+      },
+      {
+        "at": "2026-12-25T00:08:04.267Z",
+        "agent": "claude-dev-t927",
+        "command": "review",
+        "from": "IN_PROGRESS",
+        "to": "IN_REVIEW",
+        "commit": "0522736621b2e48e88786ddf30594eb1f9d94e9a"
       }
     ]
   }
