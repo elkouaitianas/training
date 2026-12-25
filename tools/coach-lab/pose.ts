@@ -31,7 +31,7 @@ export interface Thresholds {
   hi: number;
 }
 
-export type View = 'lato' | 'diagonale' | 'fronte';
+export type View = 'auto' | 'lato' | 'diagonale' | 'fronte';
 
 export interface Exercise {
   /** Flessioni di fronte: segnale e soglie sono un rapporto ×100, non gradi. */
@@ -186,7 +186,7 @@ export function plausible(points: readonly Point[], size: Size): boolean {
 }
 
 /** Perché un fotogramma non si usa. */
-export type Skip = 'nessuno' | 'punti' | 'scheletro' | 'postura';
+export type Skip = 'nessuno' | 'punti' | 'scheletro' | 'postura' | 'vista';
 
 export interface Measure {
   /** I punti necessari si vedono. */
@@ -218,7 +218,7 @@ export interface Hip {
 }
 
 /** I punti necessari che si vedono: di fronte servono i due lati, altrimenti il migliore. */
-function needed(frame: readonly Point[], exercise: Exercise) {
+export function needed(frame: readonly Point[], exercise: Exercise) {
   const at = visibleSide(frame, exercise.need);
   const points = exercise.need.flatMap((joint) =>
     (exercise.front ? JOINTS[joint].map((i) => frame[i]!) : [at(joint)]).map(
