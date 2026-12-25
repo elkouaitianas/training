@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-25 00:49 UTC · **55/60 integrati** · 3 disponibili · 0 inattivi
+Aggiornamento del 2026-12-25 01:16 UTC · **55/60 integrati** · 3 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -134,7 +134,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-924 | claude-dev-t924 | claude-dev-t924 | claude-review-924-b | 2 | 1 | claude-dev-t924 | claude-pm | — | 2026-12-23 13:14 |
 | T-925 | claude-dev-t925 | claude-dev-t925 | claude-review-925-b | 2 | 1 | claude-dev-t925 | claude-pm | — | 2026-12-23 17:35 |
 | T-926 | claude-dev-t926 | claude-dev-t926 | claude-review-926-b | 2 | 1 | claude-dev-t926 | claude-pm | — | 2026-12-23 21:18 |
-| T-927 | claude-dev-t927 | claude-dev-t927 | claude-review-927-a | 1 | 1 | — | — | — | 2026-12-25 00:49 |
+| T-927 | claude-dev-t927 | claude-dev-t927 | claude-review-927-a | 1 | 1 | — | — | — | 2026-12-25 01:16 |
 
 ## Passaggi di consegne
 
@@ -195,7 +195,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-924 | claude/t-924 | Correzioni r1 fatte. In corso le E2E. | — |
 | T-925 | claude/t-925 | Pagina, unit e E2E nuovi pronti; suite completa in corso. | — |
 | T-926 | claude/t-926 | Correzioni B1 e B2 della revisione r1 in corso. | — |
-| T-927 | claude/t-927 | Round 2&#58; B1-B3 corretti in auto.ts, ora prove di regressione. | Affondi e squat persi dopo uno spostamento; falsi conteggi da seduta e allontanamento |
+| T-927 | claude/t-927 | Round 2&#58; codice e prove fatti, E2E 75 ok; ora video, coverage, report. | Affondi e squat persi dopo uno spostamento; falsi conteggi da seduta e allontanamento |
 
 ## Attività per agente
 

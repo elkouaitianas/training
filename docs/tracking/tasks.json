@@ -4558,12 +4558,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 1,
-    "updatedAt": "2026-12-25T00:49:28.120Z",
+    "updatedAt": "2026-12-25T01:16:00.560Z",
     "issue": 72,
     "branch": "claude/t-927",
     "commit": "0522736621b2e48e88786ddf30594eb1f9d94e9a",
     "pr": null,
-    "checkpoint": "Round 2: B1-B3 corretti in auto.ts, ora prove di regressione.",
+    "checkpoint": "Round 2: codice e prove fatti, E2E 75 ok; ora video, coverage, report.",
     "reason": "Affondi e squat persi dopo uno spostamento; falsi conteggi da seduta e allontanamento",
     "review": "docs/reviews/T-927-r1.md",
     "history": [
@@ -4632,6 +4632,15 @@
         "to": "IN_PROGRESS",
         "commit": "0522736621b2e48e88786ddf30594eb1f9d94e9a",
         "checkpoint": "Round 2: B1-B3 corretti in auto.ts, ora prove di regressione."
+      },
+      {
+        "at": "2026-12-25T01:16:00.560Z",
+        "agent": "claude-dev-t927",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "commit": "0522736621b2e48e88786ddf30594eb1f9d94e9a",
+        "checkpoint": "Round 2: codice e prove fatti, E2E 75 ok; ora video, coverage, report."
       }
     ],
     "rejections": 1
