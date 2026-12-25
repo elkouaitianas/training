@@ -195,7 +195,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-924 | claude/t-924 | Correzioni r1 fatte. In corso le E2E. | — |
 | T-925 | claude/t-925 | Pagina, unit e E2E nuovi pronti; suite completa in corso. | — |
 | T-926 | claude/t-926 | Correzioni B1 e B2 della revisione r1 in corso. | — |
-| T-927 | claude/t-927 | R3 fermo al punto 2&#58; sugli avatar A 58/72 e mezzi 2/36, C 56/72 e 0/36. Patch A applicata nel worktree, non committata. Attendo decisione. | Affondi normali persi in vista automatica |
+| T-927 | claude/t-927 | R3&#58; PM sceglie A. Faccio punti 3-6 e controlli. | Affondi normali persi in vista automatica |
 
 ## Attività per agente
 
