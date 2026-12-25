@@ -4551,21 +4551,21 @@
     "deps": [
       "T-926"
     ],
-    "status": "IN_REVIEW",
+    "status": "IN_PROGRESS",
     "owner": "claude-dev-t927",
     "developer": "claude-dev-t927",
-    "reviewer": null,
+    "reviewer": "claude-review-927-a",
     "completedBy": null,
     "integratedBy": null,
-    "rounds": 0,
-    "updatedAt": "2026-12-25T00:08:04.267Z",
+    "rounds": 1,
+    "updatedAt": "2026-12-25T00:36:53.197Z",
     "issue": 72,
     "branch": "claude/t-927",
     "commit": "0522736621b2e48e88786ddf30594eb1f9d94e9a",
     "pr": null,
     "checkpoint": "161 unità, mutazioni uccise, E2E lab verdi. Ora report e consegna.",
-    "reason": null,
-    "review": null,
+    "reason": "Affondi e squat persi dopo uno spostamento; falsi conteggi da seduta e allontanamento",
+    "review": "docs/reviews/T-927-r1.md",
     "history": [
       {
         "at": "2026-12-24T23:31:50.095Z",
@@ -4613,7 +4613,18 @@
         "from": "IN_PROGRESS",
         "to": "IN_REVIEW",
         "commit": "0522736621b2e48e88786ddf30594eb1f9d94e9a"
+      },
+      {
+        "at": "2026-12-25T00:36:53.197Z",
+        "agent": "claude-review-927-a",
+        "command": "reject",
+        "from": "IN_REVIEW",
+        "reason": "Affondi e squat persi dopo uno spostamento; falsi conteggi da seduta e allontanamento",
+        "to": "IN_PROGRESS",
+        "commit": "0522736621b2e48e88786ddf30594eb1f9d94e9a",
+        "review": "docs/reviews/T-927-r1.md"
       }
-    ]
+    ],
+    "rejections": 1
   }
 ]
