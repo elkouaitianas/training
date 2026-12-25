@@ -4551,21 +4551,21 @@
     "deps": [
       "T-926"
     ],
-    "status": "IN_PROGRESS",
+    "status": "IN_REVIEW",
     "owner": "claude-dev-t927",
     "developer": "claude-dev-t927",
-    "reviewer": "claude-review-927-b",
+    "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 2,
-    "updatedAt": "2026-12-25T13:05:37.332Z",
+    "updatedAt": "2026-12-25T13:30:35.817Z",
     "issue": 72,
     "branch": "claude/t-927",
-    "commit": "0eb1a1799def7a075f06975f2a32b297dc59605f",
+    "commit": "3b12cfac9d2a5b84b2ee25f1413b3231d72fb24d",
     "pr": null,
     "checkpoint": "R3: punti 3-5 fatti, mutanti uccisi; ora controlli finali e report.",
-    "reason": "Affondi normali persi in vista automatica",
-    "review": "docs/reviews/T-927-r2.md",
+    "reason": null,
+    "review": null,
     "history": [
       {
         "at": "2026-12-24T23:31:50.095Z",
@@ -4704,6 +4704,14 @@
         "to": "IN_PROGRESS",
         "commit": "0eb1a1799def7a075f06975f2a32b297dc59605f",
         "checkpoint": "R3: punti 3-5 fatti, mutanti uccisi; ora controlli finali e report."
+      },
+      {
+        "at": "2026-12-25T13:30:35.817Z",
+        "agent": "claude-dev-t927",
+        "command": "review",
+        "from": "IN_PROGRESS",
+        "to": "IN_REVIEW",
+        "commit": "3b12cfac9d2a5b84b2ee25f1413b3231d72fb24d"
       }
     ],
     "rejections": 2
