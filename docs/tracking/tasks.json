@@ -4558,12 +4558,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 2,
-    "updatedAt": "2026-12-25T01:55:20.341Z",
+    "updatedAt": "2026-12-25T12:30:54.735Z",
     "issue": 72,
     "branch": "claude/t-927",
     "commit": "0eb1a1799def7a075f06975f2a32b297dc59605f",
     "pr": null,
-    "checkpoint": "Round 2: controlli verdi, scrivo il report.",
+    "checkpoint": "Round 3: leggo D-088, verbale r2 e patch A.",
     "reason": "Affondi normali persi in vista automatica",
     "review": "docs/reviews/T-927-r2.md",
     "history": [
@@ -4668,6 +4668,15 @@
         "to": "IN_PROGRESS",
         "commit": "0eb1a1799def7a075f06975f2a32b297dc59605f",
         "review": "docs/reviews/T-927-r2.md"
+      },
+      {
+        "at": "2026-12-25T12:30:54.735Z",
+        "agent": "claude-dev-t927",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "commit": "0eb1a1799def7a075f06975f2a32b297dc59605f",
+        "checkpoint": "Round 3: leggo D-088, verbale r2 e patch A."
       }
     ],
     "rejections": 2
