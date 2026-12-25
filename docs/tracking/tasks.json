@@ -4558,12 +4558,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-24T23:45:08.777Z",
+    "updatedAt": "2026-12-25T00:02:00.045Z",
     "issue": 72,
     "branch": "claude/t-927",
     "commit": null,
     "pr": null,
-    "checkpoint": "Pagina integrata, video locali 10/10. Ora test e verifiche.",
+    "checkpoint": "161 unità, mutazioni uccise, E2E lab verdi. Ora report e consegna.",
     "reason": null,
     "review": null,
     "history": [
@@ -4597,6 +4597,14 @@
         "from": "IN_PROGRESS",
         "to": "IN_PROGRESS",
         "checkpoint": "Pagina integrata, video locali 10/10. Ora test e verifiche."
+      },
+      {
+        "at": "2026-12-25T00:02:00.045Z",
+        "agent": "claude-dev-t927",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "checkpoint": "161 unità, mutazioni uccise, E2E lab verdi. Ora report e consegna."
       }
     ]
   }
