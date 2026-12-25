@@ -149,6 +149,7 @@ test('T-925: la pagina si apre, non si indicizza e non accende la fotocamera da 
   for (const name of ['Squat', 'Flessioni', 'Ponte glutei', 'Affondi', 'Plank']) {
     await expect(button(page, name)).toBeVisible();
   }
+  await button(page, 'Di lato').click();
   await expect(page.getByText('Telefono in verticale, a 2–2,5 m.')).toBeVisible();
   await button(page, 'Flessioni').click();
   await expect(button(page, 'Flessioni')).toHaveAttribute('aria-pressed', 'true');
@@ -267,6 +268,7 @@ test('T-925: un video, fine serie, risultati, copia e cancellazione', async ({ p
   const buffer = await greyVideo(page);
   await watchCamera(page);
   await open(page);
+  await button(page, 'Di lato').click();
   await page
     .locator('input[type=file]')
     .setInputFiles({ name: 'prova.webm', mimeType: 'video/webm', buffer });
@@ -370,11 +372,24 @@ test('T-925: con un service worker vecchio la prova si apre dopo aver chiuso l�
  */
 const fakePose = (page: Page) =>
   page.addInitScript(() => {
-    const fake = { low: false, delegate: 'GPU', said: [] as string[] };
+    const fake = { low: false, standing: false, delegate: 'GPU', said: [] as string[] };
     Object.assign(window, { fake });
     const speak = speechSynthesis.speak.bind(speechSynthesis);
     speechSynthesis.speak = (u) => (fake.said.push(u.text), speak(u));
+    /** In piedi davanti al telefono; `low` = in fondo allo squat. */
+    const standing = () => {
+      const [shoulder, hip, knee] = fake.low ? [0.55, 0.75, 0.82] : [0.35, 0.55, 0.72];
+      const rows = [shoulder, (shoulder + hip) / 2, hip, hip, knee, 0.9];
+      const all = Array.from({ length: 33 }, () => ({ x: 0.5, y: shoulder - 0.08, v: 0.9 }));
+      [11, 13, 15, 23, 25, 27].forEach((joint, row) =>
+        [-1, 1].forEach((side, i) => {
+          all[joint + i] = { x: 0.5 + side * 0.04, y: rows[row]!, v: 0.9 };
+        }),
+      );
+      return all;
+    };
     const points = () => {
+      if (fake.standing) return standing();
       const shoulder = fake.low ? 0.65 : 0.35;
       const all = Array.from({ length: 33 }, () => ({ x: 0.5, y: shoulder, v: 0.9 }));
       [-1, 1].forEach((side, i) => {
@@ -406,6 +421,7 @@ const fakePose = (page: Page) =>
   });
 interface Fake {
   low: boolean;
+  standing: boolean;
   delegate: string;
   said: string[];
 }
@@ -427,9 +443,9 @@ test('T-926: "Di fronte" solo per le flessioni; GPU iniziale e scelta ricordata'
   await expect(page.getByText('per terra e quasi dritto, a 2–2,5 m.')).toBeVisible();
   await expect(page.getByText('Soglie iniziali.')).toBeVisible();
   await expectFits(page);
-  // Cambiando esercizio la vista torna di lato.
+  // Per gli altri esercizi "Di fronte" non c'è: torna la vista automatica.
   await button(page, 'Squat').click();
-  await expect(button(page, 'Di lato')).toHaveAttribute('aria-pressed', 'true');
+  await expect(button(page, 'Automatica')).toHaveAttribute('aria-pressed', 'true');
   await button(page, 'CPU').click();
   await page.reload();
   await expect(button(page, 'CPU')).toHaveAttribute('aria-pressed', 'true');
@@ -440,6 +456,7 @@ test('T-926: avviso sulla posizione, che non blocca la partenza', async ({ page 
   await fakePose(page);
   await open(page);
   await button(page, 'Flessioni').click();
+  await button(page, 'Di lato').click();
   await button(page, 'Avvia fotocamera').click();
   const warning = page.getByRole('alert');
   await expect(warning).toHaveText('Sei di fronte, hai scelto Di lato.');
@@ -523,4 +540,100 @@ test('T-926: contesto WebGL perso a metà serie, si passa alla CPU', async ({ pa
   });
   await expect(notice).toHaveText('La GPU non funziona: uso la CPU.', { timeout: 60_000 });
   await expect(page.locator('.message')).toHaveText('Non ti vedo');
+});
+
+/** T-927. Una ripetizione con la persona finta: giù e su. */
+async function fakeRep(page: Page) {
+  await page.waitForTimeout(900);
+  await fake(page, { low: true });
+  await page.waitForTimeout(900);
+  await fake(page, { low: false });
+}
+
+test('T-927: "Automatica" è la scelta iniziale, con una sola indicazione', async ({ page }) => {
+  await open(page);
+  const hint = page.getByText('Non spostarlo tra un esercizio e l’altro.');
+  for (const name of ['Squat', 'Affondi', 'Flessioni', 'Ponte glutei']) {
+    await button(page, name).click();
+    await expect(button(page, 'Automatica')).toHaveAttribute('aria-pressed', 'true');
+    await expect(hint).toBeVisible();
+    await expect(button(page, 'Taratura (5 ripetizioni)')).toHaveCount(0);
+    await expect(button(page, 'Ripetizioni')).toHaveAttribute('aria-pressed', 'true');
+  }
+  await expectFits(page);
+  await button(page, 'Plank').click();
+  await expect(button(page, 'Automatica')).toHaveCount(0);
+  await expect(button(page, 'Movimenti liberi')).toHaveCount(0);
+  await expect(button(page, 'Di lato')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('T-927: squat in automatica, i due conteggi fino ai risultati', async ({ page, context }) => {
+  test.slow();
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await fakePose(page);
+  await open(page);
+  await fake(page, { standing: true });
+  await button(page, 'Avvia fotocamera').click();
+  await expect(button(page, 'Termina')).toBeVisible({ timeout: 15_000 });
+  await fakeRep(page);
+  await expect(page.locator('.big')).toHaveText('1');
+  await fakeRep(page);
+  await expect(page.locator('.big')).toHaveText('2');
+  await expectFits(page);
+  await button(page, 'Termina').click();
+  // Persona di fronte: il metodo "Di lato" non vede il ginocchio piegarsi.
+  await expect(page.getByText('Contate 2 (metodo di prima 0).')).toBeVisible();
+  await expect(page.getByRole('heading')).toContainText('Squat, automatica (riconosciuta:');
+  await button(page, 'Più').click();
+  await button(page, 'Salva').click();
+  await expect(page.locator('.total')).toContainText('Squat, automatica: 1 serie');
+  await expectFits(page);
+  await button(page, 'Copia risultati').click();
+  await expect(page.locator('p[role="status"]')).toHaveText('Copiato.');
+  const text = await page.evaluate(() => navigator.clipboard.readText());
+  expect(text).toContain('contate 2 (metodo di prima 0), vere 2.');
+  expect(text).toContain('soglie 0,72 e 0,90.');
+});
+
+test('T-927: "Movimenti liberi" finisce da sola dopo 60 s e non chiede il numero', async ({
+  page,
+}) => {
+  test.slow();
+  await page.clock.install();
+  await fakePose(page);
+  await open(page);
+  await fake(page, { standing: true });
+  await button(page, 'Movimenti liberi').click();
+  await button(page, 'Avvia fotocamera').click();
+  await expect(button(page, 'Termina')).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('.message')).toContainText('finisce da sola dopo 60 s.');
+  await page.clock.fastForward(61_000);
+  await expect(page.getByText('Conteggi falsi: 0 (metodo di prima 0).')).toBeVisible();
+  await expect(page.getByLabel('Numero vero')).toHaveCount(0);
+  expect(await said(page)).toContain('Fine. Prova finita.');
+  await expectFits(page);
+  await button(page, 'Salva').click();
+  await expect(page.locator('.total')).toHaveText(
+    'Movimenti liberi, Squat, automatica: 1 prova, conteggi falsi 0 (metodo di prima 0).',
+  );
+});
+
+test('T-927: flessioni in automatica, la vista si riconosce prima del via', async ({ page }) => {
+  test.slow();
+  await fakePose(page);
+  await open(page);
+  await button(page, 'Flessioni').click();
+  await button(page, 'Avvia fotocamera').click();
+  await expect(button(page, 'Termina')).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator('.notice')).toHaveText('Vista riconosciuta: di fronte.');
+  await expect(page.getByRole('alert')).toBeEmpty();
+  await expectFits(page);
+  await fakeRep(page);
+  await expect(page.locator('.big')).toHaveText('1');
+  await button(page, 'Termina').click();
+  await expect(page.getByText('Contate 1 (metodo di prima 0).')).toBeVisible();
+  await expect(page.getByRole('heading')).toHaveText(
+    'Flessioni, automatica (riconosciuta: di fronte)',
+  );
+  expect(await said(page)).toContain('Vista riconosciuta: di fronte.');
 });

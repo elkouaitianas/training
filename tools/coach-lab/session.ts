@@ -2,6 +2,7 @@
 import { createVoice } from '../../src/feedback/voice';
 import { onVisibilityChange } from '../../src/platform/visibility';
 import { createWakeLock } from '../../src/platform/wakeLock';
+import { autoFraming, createAuto, facing, RISE, BRIDGE, support, createTurn } from './auto';
 import {
   createAnnouncer,
   createCalibration,
@@ -25,6 +26,7 @@ import {
   position,
   type Exercise,
   type Frame,
+  type Size,
   type Thresholds,
   type View,
 } from './pose';
@@ -40,6 +42,10 @@ export interface Config {
   /** Un video scelto dal telefono, o `null` per la fotocamera. */
   file: File | null;
   calibration: boolean;
+  /** "Movimenti liberi": finisce da sola, ogni conteggio è falso. */
+  free: boolean;
+  /** Vista automatica: le flessioni di fronte, con le loro soglie. */
+  front: { exercise: Exercise; thresholds: Thresholds };
 }
 
 export interface Outcome extends Stats {
@@ -49,6 +55,9 @@ export interface Outcome extends Stats {
   reasons: Reasons;
   /** Taratura riuscita: le soglie da salvare. */
   thresholds: Thresholds | null;
+  /** Solo in vista automatica: il metodo "Di lato" e come era girata la persona. */
+  before?: number;
+  seen?: 'fronte' | 'diagonale' | 'lato';
 }
 
 /** `null`: annullata prima di iniziare a contare. */
@@ -70,6 +79,10 @@ const BONES: readonly [number, number][] = [
 ];
 
 const voice = createVoice();
+
+/** Durata della prova "Movimenti liberi". */
+export const FREE_MS = 60_000;
+const SIDE_ONLY = 'Mettiti di fianco al telefono.';
 
 function cameraError(error: unknown): string {
   const name = error instanceof DOMException ? error.name : '';
@@ -94,6 +107,13 @@ export function runSession(
 ): () => void {
   const { exercise, file } = config;
   const plank = exercise.id === 'plank';
+  const automatic = config.view === 'auto';
+  const pushups = automatic && exercise.id === 'flessioni';
+  // Squat, affondi e ponte: il conteggio nuovo. Le flessioni usano quello della vista vista.
+  const auto =
+    automatic && (exercise.id === 'squat' || exercise.id === 'affondi' || exercise.id === 'ponte')
+      ? createAuto(exercise.id)
+      : null;
 
   const video = h('video', { muted: true, playsInline: true });
   const canvas = h('canvas', {});
@@ -113,7 +133,7 @@ export function runSession(
   let worker: Worker | null = null;
   let url = '';
   let raf = 0;
-  let ready = false;
+  let workerReady = false;
   let busy = false;
   let lastMediaTime = -1;
   let frameTime = 0;
@@ -132,9 +152,17 @@ export function runSession(
   let shown = 0;
   let restarts = 0;
   let start = 0;
-  let visible = 0;
+  let seenFrames = 0;
   const times: number[] = [];
   const counter = createCounter(exercise.rest, config.thresholds);
+  const frontCounter = createCounter(config.front.exercise.rest, config.front.thresholds);
+  /** Flessioni in automatica: la vista riconosciuta, fissa per tutta la serie. */
+  let chosen: 'fronte' | 'lato' | null = null;
+  let candidate: 'fronte' | 'lato' | null = null;
+  const turn = createTurn();
+  let seen: Outcome['seen'];
+  /** Vista riconosciuta su un video: basta che duri 1 s. */
+  const videoView = createGate(1000);
   const hold = createHold(config.thresholds.hi);
 
   const wakeLock = createWakeLock();
@@ -158,17 +186,34 @@ export function runSession(
     window.removeEventListener('pagehide', onLeave);
   }
 
+  const isFront = () => chosen === 'fronte';
+  /** L'esercizio della vista in uso: anche prima di fissarla, per non credere assurdo il fronte. */
+  const active = () => ((chosen ?? candidate) === 'fronte' ? config.front.exercise : exercise);
+  const count = () => {
+    if (plank) return hold.seconds;
+    if (auto) return auto.count;
+    return isFront() ? frontCounter.count : counter.count;
+  };
+
   function finish(): void {
     if (!alive) return;
     stop();
     if (phase !== 'serie') return done(null);
+    let thresholds = isFront() ? config.front.thresholds : config.thresholds;
+    if (auto) thresholds = exercise.id === 'ponte' ? BRIDGE : RISE;
+    const view = pushups ? (chosen ?? 'lato') : seen;
     done({
-      counted: plank ? hold.seconds : counter.count,
+      counted: count(),
       delegate,
       restarts,
-      reasons: tally.result(config.thresholds),
+      reasons: {
+        ...tally.result(thresholds),
+        ...(auto && Object.keys(auto.rejected).length && { rejected: auto.rejected }),
+      },
+      ...(automatic && { before: counter.count }),
+      ...(automatic && view && { seen: view }),
       thresholds: calibration?.thresholds ?? null,
-      ...stats(start, performance.now(), times, visible),
+      ...stats(start, performance.now(), times, seenFrames),
     });
   }
 
@@ -192,6 +237,9 @@ export function runSession(
     warning.textContent = '';
     message.classList.remove('advice');
     message.textContent = calibration ? 'Taratura: fai 5 ripetizioni. Finisce da sola.' : '';
+    if (config.free) {
+      message.textContent = 'Movimenti liberi: finisce da sola dopo 60 s.';
+    }
     end.textContent = 'Termina';
   }
 
@@ -214,29 +262,75 @@ export function runSession(
     context.stroke();
   }
 
+  /** Fissa la vista delle flessioni, la scrive e la dice. */
+  function choose(view: 'fronte' | 'lato'): void {
+    chosen = view;
+    notice.textContent = `Vista riconosciuta: di ${view === 'lato' ? 'profilo' : 'fronte'}.`;
+  }
+
+  /** Flessioni in automatica, prima del via: che cosa dire, e se la vista è certa. */
+  function recognise(now: number, points: Frame, size: Size): { advice: string; ok: boolean } {
+    const position = support(points, size);
+    if (!position) return { advice: points ? 'Mettiti in appoggio.' : 'Non ti vedo', ok: false };
+    // Posizione intermedia: si chiede di girarsi, ma non per sempre.
+    const { view, forced } = turn(now, position);
+    if (!view) return { advice: 'Girati: di fronte o di profilo al telefono.', ok: false };
+    const same = candidate === view;
+    candidate = view;
+    const framed = framing(points, active(), size);
+    if (framed !== FRAMING_OK) return { advice: framed, ok: false };
+    const name = view === 'fronte' ? 'fronte' : 'profilo';
+    return { advice: forced ? `Uso la vista di ${name}, la più vicina.` : framed, ok: same };
+  }
+
+  /** Il consiglio prima di partire, e se si può partire. */
+  function ready(now: number, points: Frame, size: Size): { advice: string; ok: boolean } {
+    if (pushups) return recognise(now, points, size);
+    const advice = auto ? autoFraming(points, exercise, size) : framing(points, exercise, size);
+    const ok = advice === FRAMING_OK;
+    // Squat e affondi: prima del via serve il riferimento in piedi.
+    if (ok && auto && exercise.id !== 'ponte' && !auto.ready) {
+      return { advice: 'Stai in piedi e fermo.', ok: false };
+    }
+    return { advice, ok };
+  }
+
   function onPose(points: Frame): void {
     const size = { w: video.videoWidth, h: video.videoHeight };
     const now = performance.now();
     draw(points);
-    const reading = measure(points, exercise, size);
+    const before = count();
+    // In automatica il riferimento si prende anche prima del via, senza contare.
+    const own = auto?.push(frameTime, points, size, phase === 'serie');
+    const side = measure(points, exercise, size);
+    const front = pushups ? measure(points, config.front.exercise, size) : null;
 
-    if (watchdog(now, !!points && !isPlausible(points, exercise, size))) {
+    // In automatica squat, affondi e ponte: una vista insolita non è uno scheletro incastrato.
+    const stuck = own ? own.skip === 'scheletro' : !!points && !isPlausible(points, active(), size);
+    if (watchdog(now, stuck)) {
       restarts++;
       post({ type: 'restart' });
       notice.textContent = `Rilevamento riavviato (${restarts}).`;
     }
-    const advice = framing(points, exercise, size);
+    const { advice, ok } =
+      phase === 'inquadra' ? ready(now, points, size) : { advice: '', ok: false };
     const text = phase === 'inquadra' ? steady(now, advice) : '';
+    const reading = own ?? (isFront() ? front! : side);
     // Prima di partire "Non ti vedo" vale solo se non c'è nessuno: lo stato segue il messaggio.
-    const seen =
+    const visible =
       phase === 'serie' ? reading.visible : phase === 'conto' ? !!points : text !== 'Non ti vedo';
-    state.textContent = seen ? 'Ti vedo' : 'Non ti vedo';
-    state.classList.toggle('lost', !seen);
-    if (phase !== 'serie' && exercise.id === 'flessioni') {
+    state.textContent = visible ? 'Ti vedo' : 'Non ti vedo';
+    state.classList.toggle('lost', !visible);
+    let wrong: string | null = null;
+    if (phase !== 'serie' && !automatic && exercise.id === 'flessioni') {
+      wrong = mismatch(config.view, position(points, size));
+    } else if (auto && exercise.id === 'ponte') {
+      wrong = own!.skip === 'vista' ? SIDE_ONLY : '';
+    }
+    if (wrong !== null) {
       // Il primo valore vuoto resta: così un avviso deve durare prima di comparire.
-      const wrong = steadyWarning(now, mismatch(config.view, position(points, size)) || ' ');
-      const next = wrong.trim();
-      if (next && next !== warning.textContent && phase === 'conto') voice.speak(next);
+      const next = steadyWarning(now, wrong || ' ').trim();
+      if (next && next !== warning.textContent && phase !== 'inquadra') voice.speak(next);
       warning.textContent = next;
     }
     if (phase === 'inquadra') {
@@ -244,32 +338,53 @@ export function runSession(
       // L'avviso si dice al posto del consiglio; non blocca la partenza.
       const spoken = announce(now, warning.textContent || text);
       if (spoken) voice.speak(spoken);
-      if (gate(now, advice === FRAMING_OK)) {
+      if (gate(now, ok)) {
         phase = 'conto';
         countdownEnd = now + 5000;
         message.classList.remove('advice');
         message.textContent = 'Mettiti in posizione.';
+        if (pushups) {
+          choose(candidate!);
+          voice.speak(notice.textContent!);
+        }
+        if (auto) {
+          if (exercise.id !== 'ponte') message.textContent = 'Resta in piedi.';
+          seen = facing(points!, size);
+        }
       }
     } else if (phase === 'serie') {
+      // Un video parte subito: la vista si riconosce mentre tutti i conteggi vanno avanti.
+      if (file && pushups && !chosen) {
+        const position = support(points, size);
+        const clear = position === 'fronte' || position === 'lato' ? position : null;
+        if (videoView(frameTime, !!clear && clear === candidate)) choose(clear!);
+        candidate = clear;
+      }
+      if (file && auto && !seen && auto.ready) seen = facing(points!, size);
       times.push(now);
-      if (reading.visible) visible++;
+      if (reading.visible) seenFrames++;
       // Nel plank conta solo il corpo appoggiato.
-      const skip = reading.skip ?? (plank && !reading.supported ? 'postura' : undefined);
+      const skip =
+        reading.skip ??
+        (plank && !('supported' in reading && reading.supported) ? 'postura' : undefined);
       tally.push(frameTime, { ...reading, ...(skip && { skip }) });
       if (calibration) {
-        if (reading.angle === null) return;
-        const before = calibration.reps;
-        const over = calibration.push(frameTime, reading.angle, reading.hip, reading.hands);
+        if (side.angle === null) return;
+        const reps = calibration.reps;
+        const over = calibration.push(frameTime, side.angle, side.hip, side.hands);
         big.textContent = String(calibration.reps);
-        if (calibration.reps > before) voice.speak(String(calibration.reps));
+        if (calibration.reps > reps) voice.speak(String(calibration.reps));
         if (over) finish();
         return;
       }
-      const counted = plank
-        ? hold.push(frameTime, reading.angle, reading.supported)
-        : counter.push(frameTime, reading.angle, reading.hip, reading.hands);
-      if (!counted) return;
-      const value = plank ? hold.seconds : counter.count;
+      if (plank) hold.push(frameTime, side.angle, side.supported);
+      else {
+        // In automatica il metodo "Di lato" conta in parallelo, per il confronto.
+        counter.push(frameTime, side.angle, side.hip, side.hands);
+        if (front) frontCounter.push(frameTime, front.angle, front.hip, front.hands);
+      }
+      const value = count();
+      if (value <= before) return;
       big.textContent = String(value);
       // Il plank si annuncia ogni 5 secondi: ogni secondo coprirebbe la voce.
       if (!plank || value % 5 === 0) voice.speak(String(value));
@@ -297,7 +412,12 @@ export function runSession(
         else if (left === 5) voice.speak(wrong);
       }
     }
-    if (!ready || busy || video.readyState < 2 || video.currentTime === lastMediaTime) return;
+    if (phase === 'serie' && config.free && now - start >= FREE_MS) {
+      finish();
+      voice.speak('Fine. Prova finita.');
+      return;
+    }
+    if (!workerReady || busy || video.readyState < 2 || video.currentTime === lastMediaTime) return;
     busy = true;
     lastMediaTime = video.currentTime;
     // Per un video vale il suo tempo: il conteggio non dipende dalla velocità del telefono.
@@ -320,7 +440,7 @@ export function runSession(
       voice.speak(notice.textContent);
     }
     if (data.type === 'ready') {
-      ready = true;
+      workerReady = true;
       state.textContent = 'Non ti vedo';
       // Un video parte subito a contare: l'attesa e il conto alla rovescia ne salterebbero un pezzo.
       if (file) {

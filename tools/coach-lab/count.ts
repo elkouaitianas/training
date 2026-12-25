@@ -216,6 +216,10 @@ export interface Reasons {
   hidden: number;
   implausible: number;
   posture: number;
+  /** Ponte visto dalla testa o dai piedi (vista automatica). */
+  view?: number;
+  /** Movimenti visti ma non contati, con il motivo (vista automatica). */
+  rejected?: Partial<Record<string, number>>;
   /** La parte del corpo più spesso mancante. */
   part?: string;
   min?: number;
@@ -232,6 +236,7 @@ export function createTally() {
     punti: 0,
     scheletro: 0,
     postura: 0,
+    vista: 0,
   };
   const parts = new Map<string, number>();
   const values: { min?: number; max?: number } = {};
@@ -258,6 +263,7 @@ export function createTally() {
         hidden: pct(frames.punti),
         implausible: pct(frames.scheletro),
         posture: pct(frames.postura),
+        ...(frames.vista && { view: pct(frames.vista) }),
         ...(part && { part }),
         ...values,
         lo,
