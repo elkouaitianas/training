@@ -24,6 +24,8 @@ import { runSession, type Config, type Outcome } from './session';
 
 const root = document.getElementById('app')!;
 
+/** In avanti verso il telefono qualche affondo può saltare. */
+const LUNGE_HINT = 'Affondi: meglio sul posto e di fianco al telefono.';
 const choice = {
   exercise: 'squat' as Exercise['id'],
   view: 'auto' as View,
@@ -117,6 +119,9 @@ function setup(): void {
         (v) => (choice.view = v),
       ),
       h('p', { className: 'hint' }, automatic ? AUTO_HINT : exercise.hint),
+      ...(automatic && exercise.id === 'affondi'
+        ? [h('p', { className: 'hint' }, LUNGE_HINT)]
+        : []),
       ...(plank
         ? []
         : [

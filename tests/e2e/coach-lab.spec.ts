@@ -561,6 +561,9 @@ test('T-927: "Automatica" è la scelta iniziale, con una sola indicazione', asyn
     await expect(button(page, 'Ripetizioni')).toHaveAttribute('aria-pressed', 'true');
   }
   await expectFits(page);
+  await button(page, 'Affondi').click();
+  await expect(page.getByText('meglio sul posto e di fianco al telefono')).toBeVisible();
+  await expectFits(page);
   await button(page, 'Plank').click();
   await expect(button(page, 'Automatica')).toHaveCount(0);
   await expect(button(page, 'Movimenti liberi')).toHaveCount(0);
@@ -593,6 +596,26 @@ test('T-927: squat in automatica, i due conteggi fino ai risultati', async ({ pa
   const text = await page.evaluate(() => navigator.clipboard.readText());
   expect(text).toContain('contate 2 (metodo di prima 0), vere 2.');
   expect(text).toContain('soglie 0,72 e 0,90.');
+});
+
+test('T-927: chi si sposta durante il conto sente di fermarsi, mai uno 0 muto', async ({
+  page,
+}) => {
+  test.slow();
+  await fakePose(page);
+  await open(page);
+  await fake(page, { standing: true });
+  await button(page, 'Avvia fotocamera').click();
+  await expect(page.locator('.big')).toHaveText('4', { timeout: 15_000 });
+  await fake(page, { low: true });
+  await expect(page.locator('.message')).toHaveText('Resta fermo in piedi.', { timeout: 10_000 });
+  await expect(button(page, 'Termina')).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByText('Fermati in piedi un momento: così conto.')).toBeVisible({
+    timeout: 15_000,
+  });
+  expect(await page.evaluate(() => (window as unknown as { fake: Fake }).fake.said)).toContain(
+    'Resta fermo in piedi.',
+  );
 });
 
 test('T-927: "Movimenti liberi" finisce da sola dopo 60 s e non chiede il numero', async ({

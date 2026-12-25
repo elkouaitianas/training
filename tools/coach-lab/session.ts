@@ -2,7 +2,15 @@
 import { createVoice } from '../../src/feedback/voice';
 import { onVisibilityChange } from '../../src/platform/visibility';
 import { createWakeLock } from '../../src/platform/wakeLock';
-import { autoFraming, createAuto, facing, RISE, BRIDGE, support, createTurn } from './auto';
+import {
+  autoFraming,
+  createAuto,
+  facing,
+  riseThresholds,
+  BRIDGE,
+  support,
+  createTurn,
+} from './auto';
 import {
   createAnnouncer,
   createCalibration,
@@ -83,6 +91,11 @@ const voice = createVoice();
 /** Durata della prova "Movimenti liberi". */
 export const FREE_MS = 60_000;
 const SIDE_ONLY = 'Mettiti di fianco al telefono.';
+/** Squat e affondi: senza il riferimento in piedi non si conta, e va detto. */
+const STAND_STILL = 'Fermati in piedi un momento: così conto.';
+const WAIT_STILL = 'Resta fermo in piedi.';
+/** Quanto il via può aspettare il riferimento. */
+const EXTRA_MS = 3000;
 
 function cameraError(error: unknown): string {
   const name = error instanceof DOMException ? error.name : '';
@@ -200,7 +213,9 @@ export function runSession(
     stop();
     if (phase !== 'serie') return done(null);
     let thresholds = isFront() ? config.front.thresholds : config.thresholds;
-    if (auto) thresholds = exercise.id === 'ponte' ? BRIDGE : RISE;
+    if (auto) {
+      thresholds = exercise.id === 'ponte' ? BRIDGE : riseThresholds(exercise.id as 'squat');
+    }
     const view = pushups ? (chosen ?? 'lato') : seen;
     done({
       counted: count(),
@@ -326,6 +341,8 @@ export function runSession(
       wrong = mismatch(config.view, position(points, size));
     } else if (auto && exercise.id === 'ponte') {
       wrong = own!.skip === 'vista' ? SIDE_ONLY : '';
+    } else if (auto && phase === 'serie') {
+      wrong = auto.lost(frameTime) ? STAND_STILL : '';
     }
     if (wrong !== null) {
       // Il primo valore vuoto resta: così un avviso deve durare prima di comparire.
@@ -400,7 +417,13 @@ export function runSession(
     const now = performance.now();
     if (phase === 'conto') {
       const left = Math.ceil((countdownEnd - now) / 1000);
-      if (left <= 0) {
+      // Chi si è spostato durante il conto: il via aspetta un riferimento di adesso.
+      if (left <= 0 && auto && !auto.fresh(frameTime) && now < countdownEnd + EXTRA_MS) {
+        if (message.textContent !== WAIT_STILL) {
+          message.textContent = WAIT_STILL;
+          voice.speak(WAIT_STILL);
+        }
+      } else if (left <= 0) {
         begin(now);
         voice.speak('Via');
       } else if (left !== shown) {

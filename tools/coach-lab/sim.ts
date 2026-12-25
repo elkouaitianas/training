@@ -4,7 +4,7 @@ import type { Point, Size } from './pose';
 export const SIZE: Size = { w: 1280, h: 720 };
 /** Telefono a terra, in orizzontale, inclinato di 10° verso l'alto. */
 const CAMERA_HEIGHT = 0.08;
-const TILT = (10 * Math.PI) / 180;
+const TILT = 10;
 const FOCAL = 650;
 
 /** Nel piano della persona: in avanti e in alto, in stature. */
@@ -25,6 +25,9 @@ export interface Scene {
   height?: number;
   distance?: number;
   yaw?: number;
+  /** Fotocamera: focale in pixel e inclinazione verso l'alto in gradi. */
+  focal?: number;
+  tilt?: number;
 }
 
 const HIP = 0.53;
@@ -55,10 +58,11 @@ function joint(a: P, b: P, la: number, lb: number, bend: P): P {
 /** I 33 punti; quelli del lato lontano e coperto sono poco visibili. */
 export function view(
   posture: Posture,
-  { height = 1.72, distance = 2.8, yaw = 90 }: Scene = {},
+  { height = 1.72, distance = 2.8, yaw = 90, focal = FOCAL, tilt = TILT }: Scene = {},
   floor = false,
 ): Point[] {
   const psi = (yaw * Math.PI) / 180;
+  const slope = (tilt * Math.PI) / 180;
   const points: Point[] = Array.from({ length: 33 }, () => ({ x: 0.5, y: 0.5, v: 0 }));
   const depth: number[] = Array.from({ length: 33 }, () => 0);
   const [dx, dz] = posture.at ?? [0, 0];
@@ -67,12 +71,12 @@ export function view(
     const x = dx + m * Math.sin(psi) - side * Math.cos(psi);
     const z = distance + dz - m * Math.cos(psi) - side * Math.sin(psi);
     const up = y * height - CAMERA_HEIGHT;
-    const yc = up * Math.cos(TILT) - z * Math.sin(TILT);
-    const zc = z * Math.cos(TILT) + up * Math.sin(TILT);
+    const yc = up * Math.cos(slope) - z * Math.sin(slope);
+    const zc = z * Math.cos(slope) + up * Math.sin(slope);
     depth[i] = zc;
     points[i] = {
-      x: 0.5 + (FOCAL * x) / zc / SIZE.w,
-      y: 0.5 - (FOCAL * yc) / zc / SIZE.h,
+      x: 0.5 + (focal * x) / zc / SIZE.w,
+      y: 0.5 - (focal * yc) / zc / SIZE.h,
       v: 0.95,
     };
   };
@@ -136,15 +140,21 @@ export interface Noise {
   lost?: number;
   /** Probabilità che le gambe o le braccia si scambino. */
   swap?: number;
+  /** Errore che dura più fotogrammi, in pixel: ogni punto va a spasso per conto suo. */
+  drift?: number;
 }
 
-export function noisy(frames: Point[][], { pixels = 3, lost = 0.01, swap = 0.05 }: Noise = {}) {
+export function noisy(frames: Point[][], noise: Noise = {}) {
+  const { pixels = 3, lost = 0.01, swap = 0.05, drift = 0 } = noise;
+  const off = Array.from({ length: 33 }, () => [0, 0] as [number, number]);
   let seed = 11;
   const random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+  const wander = (i: number, axis: 0 | 1): number =>
+    (off[i]![axis] = 0.8 * off[i]![axis] + (random() - 0.5) * 2 * drift * 0.6);
   return frames.map((frame) => {
-    const f = frame.map((p) => ({
-      x: p.x + ((random() - 0.5) * 2 * pixels) / SIZE.w,
-      y: p.y + ((random() - 0.5) * 2 * pixels) / SIZE.h,
+    const f = frame.map((p, i) => ({
+      x: p.x + ((random() - 0.5) * 2 * pixels + wander(i, 0)) / SIZE.w,
+      y: p.y + ((random() - 0.5) * 2 * pixels + wander(i, 1)) / SIZE.h,
       v: random() < lost ? 0.2 : p.v,
     }));
     for (const i of [15, 27]) {
@@ -187,17 +197,21 @@ export function squat(d: number, arms: 'avanti' | 'giu' = 'avanti'): Posture {
   return { hip, shoulder, feet: FEET, hands: both(hand) };
 }
 
-/** Affondo sul posto: piede sinistro avanti, destro indietro sulla punta. */
-export function lunge(d: number): Posture {
-  const hip: P = [0, 0.51 - 0.22 * d];
+/**
+ * Affondo: `d` = 1 in basso; `stride` la distanza tra i piedi, con il centro a `center`. Sta
+ * avanti il piede `front` (0 sinistro); quello dietro è sulla punta.
+ */
+export function lunge(d: number, stride = 0.38, center = 0, front = 0): Posture {
+  // In alto le gambe divaricate sono quasi tese: più largo il passo, più basso il bacino.
+  const top = ANKLE + Math.sqrt((THIGH + SHANK) ** 2 - (stride / 2) ** 2) - 0.015;
+  const hip: P = [center, top - (top - 0.29) * d];
+  const ahead: P = [center + stride / 2, ANKLE];
+  const behind: P = [center - stride / 2, ANKLE + 0.05];
   return {
     hip,
     shoulder: lean(hip, 5 * d),
-    feet: [
-      [0.19, ANKLE],
-      [-0.19, ANKLE + 0.05],
-    ],
-    hands: both([0.02, hip[1]]),
+    feet: front ? [behind, ahead] : [ahead, behind],
+    hands: both([center + 0.02, hip[1]]),
   };
 }
 

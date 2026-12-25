@@ -458,7 +458,8 @@ describe('i singoli controlli', () => {
 
   it('LAB-111: le caviglie sbagliate al ritorno non bastano a dire che si è camminato', () => {
     const frames = film(S.STAND, set(S.squat(1)), { yaw: 90 }).map((f, i) =>
-      i > 30 ? shift(f, [27, 28], 0.1) : f,
+      // Un po’ sì e un po’ no: una ripetizione (3 s) con le caviglie a posto, una no; il cambio avviene in basso.
+      i > 30 && Math.floor((i - 5) / 45) % 2 ? shift(f, [27, 28], 0.1) : f,
     );
     expect(run('squat', frames).count).toBe(6);
   });
@@ -503,5 +504,228 @@ describe('i singoli controlli', () => {
     other(0, 'mezzo-lato');
     expect(other(10_000, 'mezzo-lato')).toEqual({ view: 'lato', forced: true });
     expect(createTurn()(99_000, 'fronte')).toEqual({ view: 'fronte', forced: false });
+  });
+});
+
+/** La fotocamera del verbale di revisione: più stretta, inclinata, con errori che durano. */
+const HARSH: S.Scene[] = [0, 30, 90, 135, 180].flatMap((yaw) =>
+  (
+    [
+      [1.55, 2.5],
+      [1.72, 3.3],
+      [1.9, 3],
+    ] as const
+  ).map(([height, distance]) => ({ yaw, height, distance, focal: 950, tilt: 15 })),
+);
+/**
+ * Come la pagina: `before` sono inquadratura e conto alla rovescia, in cui non si conta; il via
+ * arriva alla fine, o fino a 3 s dopo se il riferimento in piedi non è di adesso.
+ */
+function session(id: AutoId, before: S.Step[], steps: S.Step[], scene: S.Scene, fps: number) {
+  const pre = S.play(S.STAND, before, fps);
+  const all = [...pre, ...S.play(before.at(-1)![0], steps, fps).slice(1)];
+  const frames = S.noisy(
+    all.map((p) => S.view(p, scene)),
+    { pixels: 2, drift: 3 },
+  );
+  const auto = createAuto(id);
+  let began = false;
+  let lost = false;
+  frames.forEach((f, i) => {
+    const t = (i * 1000) / fps;
+    const late = i - (pre.length - 1);
+    began ||= late >= 0 && (auto.fresh(t) || late >= 3 * fps);
+    auto.push(t, f, S.SIZE, began);
+    lost ||= began && auto.lost(t);
+  });
+  return { count: auto.count, rejected: auto.rejected, lost };
+}
+const WAIT: S.Step[] = [[S.STAND, 7]];
+const wrongIn = (
+  id: AutoId,
+  before: S.Step[],
+  steps: S.Step[],
+  expected: number,
+  scenes: S.Scene[] = HARSH,
+) =>
+  scenes.flatMap((scene) =>
+    [10, 17].flatMap((fps) => {
+      const { count } = session(id, before, steps, scene, fps);
+      return count === expected ? [] : [`${JSON.stringify(scene)} @${fps}: ${count}`];
+    }),
+  );
+/** La stessa postura, spostata. */
+const there = (at: readonly [number, number], steps: S.Step[]) =>
+  steps.map(([p, s]): S.Step => [{ ...p, at }, s]);
+const walk = (z: number): S.Step[] => [
+  [{ ...step([0, z / 2]), feet: [[0.08, 0.1], S.STAND.feet[1]] }, 0.5],
+  [step([0, z]), 0.5],
+];
+const deepSet = (n: number) => times(n, rep(S.squat(1), S.STAND));
+
+describe('sequenze del verbale di revisione (T-927, primo giro)', () => {
+  it.each([0.38, 0.5, 0.55, 0.6])(
+    'LAB-116: affondi sul posto, passo %s fatto dopo il via: 6 su 6, le mezze no',
+    (stride) => {
+      const up = S.lunge(0, stride);
+      const reps = (depth: number): S.Step[] => [
+        [up, 1.5],
+        [up, 1],
+        ...times(6, rep(S.lunge(depth, stride), up)),
+      ];
+      expect(wrongIn('affondi', WAIT, reps(1), 6)).toEqual([]);
+      expect(wrongIn('affondi', WAIT, reps(0.3), 0).length).toBeLessThanOrEqual(2);
+    },
+    20_000,
+  );
+
+  it('LAB-117: affondi alternati in avanti verso il telefono: errori in pochi casi', () => {
+    const steps = [0, 1, 2, 3, 4, 5].flatMap((i): S.Step[] => {
+      const up = S.lunge(0, 0.55, 0.275, i % 2);
+      return [
+        [up, 0.7],
+        ...rep(S.lunge(1, 0.55, 0.275, i % 2), up, 1, 0.2),
+        [S.STAND, 0.7],
+        [S.STAND, 0.3],
+      ];
+    });
+    // 30 serie: al massimo due sbagliate (resta un limite, dichiarato nel report).
+    expect(wrongIn('affondi', WAIT, steps, 6).length).toBeLessThanOrEqual(2);
+  }, 20_000);
+
+  it.each([
+    ['negli ultimi 2 s del conto', 2, 1],
+    ['3 s prima del via', 4, 3],
+  ])(
+    'LAB-118: squat, mezzo passo indietro %s e poi 6 su 6',
+    (_, left, after) => {
+      const before: S.Step[] = [[S.STAND, 7 - left], ...walk(0.5), [step([0, 0.5]), after]];
+      expect(wrongIn('squat', before, there([0, 0.5], deepSet(6)), 6)).toEqual([]);
+    },
+    20_000,
+  );
+
+  it('LAB-119: chi si sposta durante la serie viene avvisato, e fermandosi riprende a contare', () => {
+    const away: S.Step[] = [[S.STAND, 1], ...walk(1.2), [step([0, 1.2]), 8]];
+    const steps = [...away, ...there([0, 1.2], deepSet(6))];
+    const result = session('squat', WAIT, steps, { yaw: 90, focal: 950, tilt: 15 }, 15);
+    expect(result).toMatchObject({ count: 6, lost: false });
+    // Senza fermarsi il riferimento resta quello di prima: la pagina deve saperlo.
+    const moving: S.Step[] = [
+      ...walk(1.2),
+      ...there([0, 1.2], times(8, rep(S.squat(1), S.STAND, 1, 0.1))),
+    ];
+    expect(session('squat', WAIT, moving, { yaw: 90, focal: 950, tilt: 15 }, 15).lost).toBe(true);
+  });
+
+  it('LAB-120: i piedi che scivolano di 30 cm in 25 ripetizioni non fermano il conto', () => {
+    const steps = Array.from({ length: 25 }, (_, i) =>
+      there([(0.3 * (i + 1)) / 25, 0], rep(S.squat(1), S.STAND, 1, 0.2)),
+    ).flat();
+    expect(wrongIn('squat', WAIT, steps, 25)).toEqual([]);
+  }, 30_000);
+
+  it.each([8, 20])(
+    'LAB-121: seduti %s s su una sedia e rialzati non è uno squat',
+    (seconds) => {
+      const sit: S.Step[] = [
+        [S.CHAIR, 1.2],
+        [S.CHAIR, seconds],
+        [S.STAND, 1.2],
+        [S.STAND, 3],
+      ];
+      expect(wrongIn('squat', WAIT, sit, 0)).toEqual([]);
+    },
+    20_000,
+  );
+
+  it('LAB-122: squat lento, 3 s giù e 3 s su con 3 s di pausa in basso: conta', () => {
+    const slow = times(6, rep(S.squat(1), S.STAND, 3, 3));
+    expect(
+      wrongIn(
+        'squat',
+        WAIT,
+        slow,
+        6,
+        SCENES.filter((s) => s.yaw <= 90),
+      ),
+    ).toEqual([]);
+  }, 30_000);
+
+  it('LAB-123: camminare 2 m via e tornare non conta', () => {
+    const steps = [
+      ...walk(0.7),
+      ...walk(1.4),
+      ...walk(2),
+      [step([0, 2]), 2] as S.Step,
+      ...walk(1.3),
+      ...walk(0.6),
+      ...walk(0),
+      [S.STAND, 3] as S.Step,
+    ];
+    expect(wrongIn('squat', WAIT, steps, 0)).toEqual([]);
+  }, 20_000);
+
+  it('LAB-124: un passo di lato mentre si è giù: piedi spostati, non conta', () => {
+    const moved = { ...S.squat(1), at: [0.35, 0] as const };
+    const steps: S.Step[] = [
+      [S.STAND, 1],
+      [S.squat(1), 1.2],
+      [moved, 0.5],
+      [step([0.35, 0]), 1.2],
+      [step([0.35, 0]), 2],
+    ];
+    const result = session('squat', WAIT, steps, { yaw: 90 }, 15);
+    expect(result.count).toBe(0);
+    expect(result.rejected['piedi spostati']).toBeGreaterThan(0);
+  });
+
+  it('LAB-125: giù con le mani a 12 cm da terra si sta prendendo qualcosa', () => {
+    const reach: S.Posture = {
+      ...S.squat(1),
+      hands: [
+        [0.1, 0.07],
+        [0.1, 0.07],
+      ],
+    };
+    const result = session('squat', WAIT, times(3, rep(reach, S.STAND)), { yaw: 90 }, 15);
+    expect(result.count).toBe(0);
+    expect(result.rejected['mani a terra']).toBeGreaterThan(0);
+  });
+
+  it('LAB-126: ponte visto quasi di testa: non si legge e lo dice', () => {
+    const frame = S.view(LIE, { yaw: 28 }, true);
+    expect(createAuto('ponte').push(0, frame, S.SIZE).skip).toBe('vista');
+  });
+});
+
+describe('soglie di squat (T-927, secondo giro)', () => {
+  it('LAB-127: risalire a metà non è tornare in piedi', () => {
+    const half = S.squat(0.5);
+    const steps: S.Step[] = [[S.STAND, 2], ...times(6, rep(S.squat(1), half))];
+    expect(session('squat', WAIT, steps, { yaw: 90 }, 15).count).toBe(0);
+  });
+
+  it('LAB-128: chi è accovacciato o seduto non dà il riferimento in piedi', () => {
+    const auto = createAuto('squat');
+    for (let i = 0; i < 60; i++) auto.push(i * 100, S.view(S.CHAIR, {}), S.SIZE, false);
+    expect(auto.ready).toBe(false);
+  });
+
+  it('LAB-129: avvicinati al telefono e mai fermi: il riferimento non vale più', () => {
+    const near = [0, -1] as const;
+    const steps = [...walk(-1), ...there(near, times(8, rep(S.squat(1), S.STAND, 1, 0.1)))];
+    expect(session('squat', WAIT, steps, { yaw: 90 }, 15).lost).toBe(true);
+  });
+
+  it('LAB-130: alzarsi più lontano e restare lì non completa una ripetizione', () => {
+    const far = step([0, 0.5]);
+    const steps: S.Step[] = [
+      [S.STAND, 1],
+      [S.squat(1), 1.2],
+      [far, 1.2],
+      [far, 5],
+    ];
+    expect(session('squat', WAIT, steps, { yaw: 90 }, 15).count).toBe(0);
   });
 });
