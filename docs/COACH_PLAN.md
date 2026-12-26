@@ -1,0 +1,46 @@
+# Piano del Coach nell'app (26-12-2026)
+
+Stato: **PROPOSTA**. Nessuno sviluppo prima dell'approvazione dell'utente. Decisioni già prese: D-084…D-091. Bozza: `prototypes/coach-flow/`.
+
+## Prima versione
+- Interruttore "Coach" in Prima della partenza, spento all'inizio. Senza Coach l'app non cambia.
+- Contati: squat, affondi, flessioni. Ponte dopo una prova superata. Tutto il resto a tempo, con scritta e voce "A tempo: non ti conto".
+- Telefono in verticale e fermo per tutto l'allenamento.
+
+## Una serie contata
+1. **Posizione:** la voce dice esercizio e come mettersi. Specchio grande, guida piccola. Il lato mancante si accende.
+2. **Via:** posa iniziale giusta e persona ferma, poi "tre, due, uno". Dopo 20 s senza vederla: a tempo.
+3. **Serie:** numero (ripetizioni che restano), guida, sagoma piccola. Il colore mostra le ripetizioni che restano. La voce segue il conteggio, mai l'orologio.
+4. **Uscita dall'inquadratura:** bordo acceso subito; dopo 1,5 s voce e specchio. Il conto resta fermo.
+5. **Fine:** ripetizioni fatte, o un tocco. Dopo 8 s senza ripetizioni la voce dice quante ne mancano. Dopo 20 s la serie si chiude come incompleta.
+
+## Requisiti da cambiare (con approvazione)
+| Requisito | Modifica, solo con Coach acceso |
+|---|---|
+| REQ-RUN-01, 08 | Un elemento in più: la sagoma |
+| REQ-RUN-03 | La serie contata finisce con le ripetizioni, non col tempo |
+| REQ-RUN-05, 07 | Fase "posizione" tra transizione ed esercizio contato |
+| REQ-RUN-18 | Nelle serie contate il colore mostra le ripetizioni |
+| REQ-AUD-06 | La voce dice tutte le ripetizioni contate |
+| REQ-HIST-01 | La durata reale comprende attese e serie lente |
+| REQ-DATA-01 | Scaricamento unico del modello (circa 20 MB) alla prima accensione, poi funziona senza rete. Nessuna immagine salvata o inviata |
+
+Le durate mostrate prima della partenza diventano indicative ("circa").
+
+## Ordine dei lavori
+| Passo | Contenuto | Perché in questo ordine |
+|---|---|---|
+| C1 | Pagina di prova: sagoma vera e prova lunga (10-15 min) con calore, batteria e velocità | Se il telefono non regge o la sagoma trema, il resto cambia |
+| C2 | Il conteggio passa in un modulo unico, usato da app e pagina di prova | Nessun codice doppio |
+| C3 | Motore: serie senza durata fissa, attesa, passaggio a tempo, serie incompleta | Si prova senza fotocamera |
+| C4 | Modello: scaricamento, uso senza rete, permesso negato, fotocamera persa | Requisito sui dati |
+| C5 | Schermate e voce, come nella bozza | Usa C2-C4 |
+| C6 | Interruttore, impostazioni, backup | Chiude il percorso |
+| C7 | Prova finale sul telefono, poi online | Validazione |
+
+## Rischi aperti
+- Calore e batteria: la serie più lunga misurata dura meno di 2 minuti.
+- Un'altra persona nell'inquadratura può essere scambiata per l'utente.
+- Affondi: anche i mezzi sono contati. Va detto nell'app o risolto prima.
+- Flessioni sulle ginocchia (livello principiante): mai provate. Restano a tempo finché non sono provate.
+- Dati di una sola persona e di un solo telefono.
