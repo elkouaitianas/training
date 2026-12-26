@@ -4741,17 +4741,17 @@
     "deps": [
       "T-927"
     ],
-    "status": "IN_PROGRESS",
+    "status": "IN_REVIEW",
     "owner": "claude-dev-t928",
     "developer": "claude-dev-t928",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-26T18:16:01.644Z",
+    "updatedAt": "2026-12-26T18:46:26.776Z",
     "issue": 74,
     "branch": "claude/t-928",
-    "commit": null,
+    "commit": "fbce9e7aac459825450a8aff5afbe818af625b1d",
     "pr": null,
     "checkpoint": null,
     "reason": null,
@@ -4771,6 +4771,14 @@
         "command": "start",
         "from": "CLAIMED",
         "to": "IN_PROGRESS"
+      },
+      {
+        "at": "2026-12-26T18:46:26.776Z",
+        "agent": "claude-dev-t928",
+        "command": "review",
+        "from": "IN_PROGRESS",
+        "to": "IN_REVIEW",
+        "commit": "fbce9e7aac459825450a8aff5afbe818af625b1d"
       }
     ]
   }
