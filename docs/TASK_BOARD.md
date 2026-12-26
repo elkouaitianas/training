@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-26 23:48 UTC · **57/64 integrati** · 5 disponibili · 0 inattivi
+Aggiornamento del 2026-12-26 23:48 UTC · **57/65 integrati** · 6 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -11,6 +11,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 - **T-914** · Tu · Ascolto dei nomi nuovi sul telefono
 - **T-930** · DEV-UI · Allenamento Cinque giri
 - **T-931** · DEV-CORE · Motore&#58; serie contate dal Coach
+- **T-932** · DEV-CORE · Modello del Coach&#58; scaricamento e uso senza rete
 
 ## Piano
 
@@ -80,6 +81,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M9 · T-929 | [#76](https://github.com/elkouaitianas/training/issues/76) | IN_PROGRESS | claude-dev-t929 | T-928 | DEV-UI · Coach&#58; sagoma, partenza quando sei pronto, ponte più sicuro |
 | M9 · T-930 | — | TODO | — | T-912 | DEV-UI · Allenamento Cinque giri |
 | M9 · T-931 | — | TODO | — | T-202 | DEV-CORE · Motore&#58; serie contate dal Coach |
+| M9 · T-932 | — | TODO | — | T-925 | DEV-CORE · Modello del Coach&#58; scaricamento e uso senza rete |
 
 ## Consegne
 
