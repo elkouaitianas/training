@@ -132,8 +132,21 @@ Principio (D-014): durante il workout **solo** le informazioni essenziali, leggi
 
 | ID | Requisito | Priorità | Criteri di accettazione | Dipendenze | Verifica |
 |---|---|---|---|---|---|
-| REQ-LEV-01 | L'utente sceglie un livello generale: Principiante (iniziale), Intermedio, Avanzato. Ogni workout usa le varianti adatte | MUST | Si cambia da Home, dettagli e impostazioni; resta dopo il riavvio; mai lo stesso esercizio due volte nello stesso blocco a causa dell'adattamento | REQ-EX-01, REQ-DATA-01 | U, E |
+| REQ-LEV-01 | L'utente sceglie un livello generale: Principiante (iniziale), Intermedio, Avanzato. Ogni workout usa le varianti adatte. Eccezione: "Circuito classico" tiene i suoi esercizi (D-095) | MUST | Si cambia da Home, dettagli e impostazioni; resta dopo il riavvio; mai lo stesso esercizio due volte nello stesso blocco a causa dell'adattamento | REQ-EX-01, REQ-DATA-01 | U, E |
 | REQ-LEV-02 | Prima della partenza l'utente cambia un esercizio con "più facile" o "più difficile"; l'app ricorda la scelta | MUST | La scelta vale in ogni workout e prevale sul livello generale; si annulla dalle impostazioni; il pulsante manca se la variante non esiste | REQ-LEV-01 | U, C, E |
+
+## 9ter. Coach (D-084…D-095, in sviluppo)
+
+Con il Coach spento l'app non cambia. Con il Coach acceso queste regole prevalgono su REQ-RUN-01, 03, 05, 07, 08, 18, REQ-AUD-06 e REQ-DATA-01.
+
+| ID | Requisito | Priorità | Criteri di accettazione | Dipendenze | Verifica |
+|---|---|---|---|---|---|
+| REQ-COA-01 | La serie contata finisce quando le ripetizioni sono fatte; un tocco la chiude prima | SHOULD | La durata mostrata prima della partenza è "circa" | REQ-RUN-03 | U, E |
+| REQ-COA-02 | Prima di ogni serie contata l'app aspetta che la persona sia in posizione e ferma | SHOULD | Dopo 40 s la serie passa a tempo e l'app lo dice | REQ-RUN-05 | U, E |
+| REQ-COA-03 | Voce e colore seguono le ripetizioni contate, non il tempo | SHOULD | La voce dice ogni ripetizione contata | REQ-AUD-06, REQ-RUN-18 | U, E |
+| REQ-COA-04 | Durante la serie l'utente si vede come sagoma in un riquadro piccolo | SHOULD | Nessun video durante la serie | REQ-RUN-01 | E, M |
+| REQ-COA-05 | Lo storico segna la durata vera, attese comprese | SHOULD | Una serie lenta non accorcia lo storico | REQ-HIST-01 | U |
+| REQ-COA-06 | Nessuna immagine è salvata o inviata. Il modello si scarica una volta, alla prima accensione, poi funziona senza rete | SHOULD | Nessuna richiesta verso altri siti | REQ-DATA-01 | E |
 
 ## 10. Storico
 

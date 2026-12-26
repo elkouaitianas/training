@@ -1,6 +1,6 @@
 # Piano del Coach nell'app (26-12-2026)
 
-Stato: **PROPOSTA**. Nessuno sviluppo prima dell'approvazione dell'utente. Decisioni già prese: D-084…D-091. Bozza: `prototypes/coach-flow/`.
+Stato: comportamenti approvati (D-095, requisiti REQ-COA-01…06). In sviluppo: T-929, T-931, T-932. Decisioni: D-084…D-095. Bozza: `prototypes/coach-flow/`.
 
 ## Prima versione
 - Interruttore "Coach" in Prima della partenza, spento all'inizio. Senza Coach l'app non cambia.
@@ -14,7 +14,7 @@ Stato: **PROPOSTA**. Nessuno sviluppo prima dell'approvazione dell'utente. Decis
 4. **Uscita dall'inquadratura:** bordo acceso subito; dopo 1,5 s voce e specchio. Il conto resta fermo.
 5. **Fine:** ripetizioni fatte, o un tocco. Dopo 8 s senza ripetizioni la voce dice quante ne mancano. Dopo 20 s la serie si chiude come incompleta.
 
-## Requisiti da cambiare (con approvazione)
+## Requisiti cambiati (approvati con D-095)
 | Requisito | Modifica, solo con Coach acceso |
 |---|---|
 | REQ-RUN-01, 08 | Un elemento in più: la sagoma |
