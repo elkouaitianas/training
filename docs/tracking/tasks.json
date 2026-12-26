@@ -4732,5 +4732,30 @@
       }
     ],
     "rejections": 2
+  },
+  {
+    "id": "T-928",
+    "title": "Coach: correzioni dai dati veri",
+    "role": "DEV-UI",
+    "milestone": "M9",
+    "deps": [
+      "T-927"
+    ],
+    "status": "TODO",
+    "owner": null,
+    "developer": null,
+    "reviewer": null,
+    "completedBy": null,
+    "integratedBy": null,
+    "rounds": 0,
+    "updatedAt": null,
+    "issue": null,
+    "branch": null,
+    "commit": null,
+    "pr": null,
+    "checkpoint": null,
+    "reason": null,
+    "review": null,
+    "history": []
   }
 ]

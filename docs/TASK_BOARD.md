@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-25 13:47 UTC · **56/60 integrati** · 3 disponibili · 0 inattivi
+Aggiornamento del 2026-12-26 18:15 UTC · **56/61 integrati** · 4 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -9,6 +9,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 - **T-704** · Tu · Ascolto dei nomi parlati sul telefono
 - **T-803** · Tu + Opus · Checklist manuale su Android
 - **T-914** · Tu · Ascolto dei nomi nuovi sul telefono
+- **T-928** · DEV-UI · Coach&#58; correzioni dai dati veri
 
 ## Piano
 
@@ -74,6 +75,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M9 · T-925 | [#68](https://github.com/elkouaitianas/training/issues/68) | DONE | claude-dev-t925 | T-924 | DEV-UI · Pagina di prova Coach&#58; conta le ripetizioni con la fotocamera |
 | M9 · T-926 | [#70](https://github.com/elkouaitianas/training/issues/70) | DONE | claude-dev-t926 | T-925 | DEV-UI · Coach&#58; flessioni di fronte, GPU e motivi degli scarti |
 | M9 · T-927 | [#72](https://github.com/elkouaitianas/training/issues/72) | DONE | claude-dev-t927 | T-926 | DEV-UI · Coach&#58; telefono fermo, senza scegliere la vista |
+| M9 · T-928 | — | TODO | — | T-927 | DEV-UI · Coach&#58; correzioni dai dati veri |
 
 ## Consegne
 
