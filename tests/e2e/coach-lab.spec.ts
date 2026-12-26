@@ -149,6 +149,7 @@ test('T-925: la pagina si apre, non si indicizza e non accende la fotocamera da 
   for (const name of ['Squat', 'Flessioni', 'Ponte glutei', 'Affondi', 'Plank']) {
     await expect(button(page, name)).toBeVisible();
   }
+  await expect(page.getByText(/in verticale, fermo .*alla distanza che lo spazio/)).toBeVisible();
   await button(page, 'Di lato').click();
   await expect(page.getByText('Telefono in verticale, a 2–2,5 m.')).toBeVisible();
   await button(page, 'Flessioni').click();
@@ -376,9 +377,9 @@ const fakePose = (page: Page) =>
     Object.assign(window, { fake });
     const speak = speechSynthesis.speak.bind(speechSynthesis);
     speechSynthesis.speak = (u) => (fake.said.push(u.text), speak(u));
-    /** In piedi davanti al telefono; `low` = in fondo allo squat. */
+    /** In piedi davanti al telefono; `low` = in fondo allo squat, con le cosce quasi parallele. */
     const standing = () => {
-      const [shoulder, hip, knee] = fake.low ? [0.55, 0.75, 0.82] : [0.35, 0.55, 0.72];
+      const [shoulder, hip, knee] = fake.low ? [0.55, 0.75, 0.76] : [0.35, 0.55, 0.72];
       const rows = [shoulder, (shoulder + hip) / 2, hip, hip, knee, 0.9];
       const all = Array.from({ length: 33 }, () => ({ x: 0.5, y: shoulder - 0.08, v: 0.9 }));
       [11, 13, 15, 23, 25, 27].forEach((joint, row) =>
