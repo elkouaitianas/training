@@ -53,7 +53,7 @@ Approvati con D-092: punto 1 (40 s), punto 6 e la nuova pagina di prova (T-929).
 3. **Ultima ripetizione:** se ne manca una e la persona è ferma da 5 s, la serie si chiude come completa. Alla fine l'app chiede se il conto era giusto.
 4. **Ponte:** controllo in più per sdraiarsi e alzarsi. Entra dopo altre due serie da 10-15 in giorni diversi (ogni serie entro ±1, al massimo un errore in tutto) e 60 s di movimenti liberi con "Ponte" senza falsi.
 5. **Sagoma:** riquadro largo a terra, braccia incerte nascoste, spenta a fine serie.
-6. **Primo passo ridotto:** solo "Gambe e glutei", con squat e affondi contati. Poi si allarga in base al livello usato davvero.
+6. **Primo passo ridotto:** "Gambe e glutei" e "Cinque giri" (D-093), con squat, affondi e flessioni contati. Livello intermedio per primo, poi si allarga.
 7. **C1 in due parti:** prova di 15 minuti subito, con la pagina attuale; poi sagoma e posizione pronta nella pagina di prova.
 8. **Motore:** stato per le serie contate dentro il motore. Un orologio finto nel runner falserebbe lo storico.
 9. **Modello:** circa 21 MB su disco. Non entra nel precache dell'app (limite di 2 MiB per file): cache propria alla prima accensione, con avanzamento e controllo.
