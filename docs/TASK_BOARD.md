@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-26 23:44 UTC · **57/62 integrati** · 3 disponibili · 0 inattivi
+Aggiornamento del 2026-12-26 23:45 UTC · **57/62 integrati** · 3 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -75,7 +75,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M9 · T-926 | [#70](https://github.com/elkouaitianas/training/issues/70) | DONE | claude-dev-t926 | T-925 | DEV-UI · Coach&#58; flessioni di fronte, GPU e motivi degli scarti |
 | M9 · T-927 | [#72](https://github.com/elkouaitianas/training/issues/72) | DONE | claude-dev-t927 | T-926 | DEV-UI · Coach&#58; telefono fermo, senza scegliere la vista |
 | M9 · T-928 | [#74](https://github.com/elkouaitianas/training/issues/74) | DONE | claude-dev-t928 | T-927 | DEV-UI · Coach&#58; correzioni dai dati veri |
-| M9 · T-929 | — | IN_PROGRESS | claude-dev-t929 | T-928 | DEV-UI · Coach&#58; sagoma, partenza quando sei pronto, ponte più sicuro |
+| M9 · T-929 | [#76](https://github.com/elkouaitianas/training/issues/76) | IN_PROGRESS | claude-dev-t929 | T-928 | DEV-UI · Coach&#58; sagoma, partenza quando sei pronto, ponte più sicuro |
 
 ## Consegne
 
