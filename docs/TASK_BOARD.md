@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-26 23:48 UTC · **57/65 integrati** · 4 disponibili · 0 inattivi
+Aggiornamento del 2026-12-26 23:48 UTC · **57/65 integrati** · 3 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -9,7 +9,6 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 - **T-704** · Tu · Ascolto dei nomi parlati sul telefono
 - **T-803** · Tu + Opus · Checklist manuale su Android
 - **T-914** · Tu · Ascolto dei nomi nuovi sul telefono
-- **T-932** · DEV-CORE · Modello del Coach&#58; scaricamento e uso senza rete
 
 ## Piano
 
@@ -79,7 +78,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M9 · T-929 | [#76](https://github.com/elkouaitianas/training/issues/76) | IN_PROGRESS | claude-dev-t929 | T-928 | DEV-UI · Coach&#58; sagoma, partenza quando sei pronto, ponte più sicuro |
 | M9 · T-930 | — | CLAIMED | claude-dev-t930 | T-912 | DEV-UI · Allenamento Cinque giri |
 | M9 · T-931 | — | CLAIMED | claude-dev-t931 | T-202 | DEV-CORE · Motore&#58; serie contate dal Coach |
-| M9 · T-932 | — | TODO | — | T-925 | DEV-CORE · Modello del Coach&#58; scaricamento e uso senza rete |
+| M9 · T-932 | — | CLAIMED | claude-dev-t932 | T-925 | DEV-CORE · Modello del Coach&#58; scaricamento e uso senza rete |
 
 ## Consegne
 
@@ -145,6 +144,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-929 | claude-dev-t929 | claude-dev-t929 | — | — | 0 | — | — | — | 2026-12-26 23:44 |
 | T-930 | claude-dev-t930 | claude-dev-t930 | — | — | 0 | — | — | — | 2026-12-26 23:48 |
 | T-931 | claude-dev-t931 | claude-dev-t931 | — | — | 0 | — | — | — | 2026-12-26 23:48 |
+| T-932 | claude-dev-t932 | claude-dev-t932 | — | — | 0 | — | — | — | 2026-12-26 23:48 |
 
 ## Passaggi di consegne
 
@@ -210,6 +210,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-929 | claude/t-929 | — | — |
 | T-930 | claude/t-930 | — | — |
 | T-931 | claude/t-931 | — | — |
+| T-932 | claude/t-932 | — | — |
 
 ## Attività per agente
 
@@ -260,6 +261,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | claude-dev-t929 | 1 | 1 | 0 | 0 | 0 |
 | claude-dev-t930 | 1 | 1 | 0 | 0 | 0 |
 | claude-dev-t931 | 1 | 1 | 0 | 0 | 0 |
+| claude-dev-t932 | 1 | 1 | 0 | 0 | 0 |
 | claude-pm | 0 | 1 | 1 | 1 | 47 |
 | claude-rev-t928 | 0 | 0 | 1 | 0 | 0 |
 | claude-review-104-b | 0 | 0 | 1 | 0 | 0 |
