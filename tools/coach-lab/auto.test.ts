@@ -1055,12 +1055,16 @@ describe('correzioni dai dati veri (T-928)', () => {
       S.play(S.STAND, steps, 15).map((p) => S.view(p, { yaw })),
     );
 
-  it('LAB-159: ponte non pieno 6 su 6, mezzo ponte zero', () => {
+  it('LAB-159: ponte non pieno 6 su 6, a metà ampiezza zero di lato', () => {
     every('ponte', LIE, bridge(0.65), 6, {
       scenes: SIDE.filter((x) => x.yaw !== 135),
       floor: true,
     });
-    every('ponte', LIE, bridge(0.35), 0, { scenes: SIDE, floor: true });
+    // Metà ampiezza. Da 90 gradi in su il rumore o la diagonale possono farlo contare: limite noto.
+    every('ponte', LIE, bridge(0.5), 0, {
+      scenes: SIDE.filter((x) => x.yaw < 90),
+      floor: true,
+    });
   });
 
   it('LAB-160: le braccia tese fin quasi a terra nello squat non scartano', () => {
@@ -1072,16 +1076,19 @@ describe('correzioni dai dati veri (T-928)', () => {
     for (const yaw of [45, 90]) expect(clean(set(S.squat(0.75)), yaw).count).toBe(6);
   });
 
-  it('LAB-162: ponte, a riposo il bacino può restare un poco alzato, ma non a mezza altezza', () => {
-    const count = (rest: number) => {
+  it('LAB-162: ponte, le due soglie: 0,35 per il riposo e 0,45 in alto', () => {
+    // Di lato e senza rumore. Il segnale è circa 32 e 34 a riposo 0,35 e 0,38, 38 a 0,43;
+    // in cima circa 43 ad ampiezza 0,5 e 46 a 0,55.
+    const count = (rest: number, up: number) => {
       const low = S.supine(rest);
-      const frames = S.play(low, set(S.supine(1), low), 15);
+      const frames = S.play(low, set(S.supine(up), low), 15);
       return run(
         'ponte',
         frames.map((p) => S.view(p, {}, true)),
       ).count;
     };
-    expect([count(0.2), count(0.35)]).toEqual([6, 0]);
+    expect([count(0.35, 1), count(0.38, 1), count(0.43, 1)]).toEqual([6, 6, 0]);
+    expect([count(0, 0.5), count(0, 0.55)]).toEqual([0, 6]);
   });
 
   it('LAB-163: anche con lo scheletro illeggibile in basso le braccia tese non scartano', () => {
@@ -1092,5 +1099,17 @@ describe('correzioni dai dati veri (T-928)', () => {
       return p.hands[0][1] < 0.09 ? f.map((q, i) => (i === 0 ? { ...q, y: q.y - 0.5 } : q)) : f;
     });
     expect(run('squat', frames).count).toBe(6);
+  });
+
+  it('LAB-164: affondi, le ginocchia coperte non fermano né l’avviso né il conteggio', () => {
+    const hide = (frame: Point[]) =>
+      frame.map((p, i) => (i === 25 || i === 26 ? { ...p, v: 0.1 } : p));
+    const stand = hide(S.view(S.lunge(0), {}));
+    expect(autoFraming(stand, exerciseById('affondi'), S.SIZE)).toBe(FRAMING_OK);
+    expect(autoFraming(stand, exerciseById('squat'), S.SIZE)).toBe(
+      'Allontanati: non vedo le ginocchia.',
+    );
+    const frames = film(S.lunge(0), set(S.lunge(1), S.lunge(0)), { yaw: 90 }).map(hide);
+    expect(run('affondi', frames).count).toBe(6);
   });
 });

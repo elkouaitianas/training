@@ -59,7 +59,7 @@ const FEET = 0.12; // spostamento ammesso di un piede, in altezze di spalle
  * Ponte: bacino rispetto al ginocchio, ×100. A terra circa 15, in alto circa 70; dal vero le
  * cime arrivano anche solo a 55, mezzo ponte a circa 40.
  */
-export const BRIDGE = { lo: 30, hi: 45 };
+export const BRIDGE = { lo: 35, hi: 45 };
 /** Ponte visto troppo dalla testa o dai piedi: il corpo è corto rispetto al ginocchio. */
 const BRIDGE_LENGTH = 1.4;
 
@@ -84,15 +84,20 @@ const PARTS = [
   [11, 'le spalle'],
   [23, 'il bacino'],
 ] as const;
-export const missingPart = (frame: NonNullable<Frame>): string | undefined =>
-  PARTS.find(([i]) =>
-    [frame[i]!, frame[i + 1]!].every((p) => p.v < 0.5 || p.x < 0 || p.x > 1 || p.y < 0 || p.y > 1),
+export const missingPart = (frame: NonNullable<Frame>, id?: string): string | undefined =>
+  PARTS.find(
+    ([i]) =>
+      // Il conteggio degli affondi non usa le ginocchia: non si chiedono.
+      !(id === 'affondi' && i === 25) &&
+      [frame[i]!, frame[i + 1]!].every(
+        (p) => p.v < 0.5 || p.x < 0 || p.x > 1 || p.y < 0 || p.y > 1,
+      ),
   )?.[1];
 
 /** Che cosa dire prima di partire, in vista automatica. */
 export function autoFraming(frame: Frame, exercise: Exercise, size: Size): string {
   if (!frame) return framing(frame, exercise, size);
-  const missing = missingPart(frame);
+  const missing = missingPart(frame, exercise.id);
   if (missing) return `Allontanati: non vedo ${missing}.`;
   if (!plausible(frame, size)) return 'Resta fermo, ti sto cercando.';
   const ys = [11, 12, 27, 28].map((i) => frame[i]!.y);
@@ -118,7 +123,8 @@ export function body(frame: NonNullable<Frame>, size: Size): Body | null {
     Spot[],
     Spot[],
   ];
-  if (!shoulders.length || !hips.length || !knees.length || !ankles.length) return null;
+  // Senza ginocchia `knee` non è un numero: ci arrivano solo gli affondi, che non lo usano.
+  if (!shoulders.length || !hips.length || !ankles.length) return null;
   return {
     shoulder: mean(shoulders),
     hip: mean(hips),
@@ -161,9 +167,9 @@ export interface Auto {
 }
 
 /** Fotogramma utilizzabile, o il motivo per cui non lo è. */
-function read(frame: Frame, size: Size): Body | Pick<Reading, 'skip' | 'missing'> {
+function read(frame: Frame, size: Size, id?: AutoId): Body | Pick<Reading, 'skip' | 'missing'> {
   if (!frame) return { skip: 'nessuno' };
-  const missing = missingPart(frame);
+  const missing = missingPart(frame, id);
   if (missing) return { skip: 'punti', missing };
   if (!plausible(frame, size)) return { skip: 'scheletro' };
   return body(frame, size) ?? { skip: 'punti' };
@@ -380,7 +386,7 @@ function createLunge(): Auto {
     lost: (t) => highAt !== null && t - highAt > LOST_MS,
     push(t, frame, size, counting = true) {
       highAt ??= t;
-      const b = read(frame, size);
+      const b = read(frame, size, 'affondi');
       if (!('floor' in b)) return { visible: false, angle: null, counted: false, ...b };
       const gap = t - lastSeen;
       lastSeen = t;
