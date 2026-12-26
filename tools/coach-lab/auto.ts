@@ -24,8 +24,19 @@ export type Reject = 'mani a terra' | 'piedi spostati' | 'troppo lungo' | 'sedut
  *   rimpicciolisce insieme): le gambe calano rispetto al busto, oppure le spalle scendono più
  *   di quanto il busto si accorcia. Ne basta uno: di lato con il busto inclinato il primo non si
  *   vede. Con 0,92 per le gambe bastava un piccolo errore del modello per contare chi si allontana.
+ * - `knee`: altezza del ginocchio su quella del bacino. A gambe tese è 0,5 a ogni distanza; con le
+ *   cosce parallele 1. I due indizi sopra dipendono dal busto, che girandosi cambia: da soli non
+ *   bastano.
  */
-const RISE = { upHip: 0.9, upShoulder: 0.9, hip: 0.72, shoulder: 0.83, legs: 0.85, torso: 0.85 };
+const RISE = {
+  upHip: 0.9,
+  upShoulder: 0.9,
+  hip: 0.72,
+  shoulder: 0.83,
+  legs: 0.85,
+  torso: 0.85,
+  knee: 0.65,
+};
 /** In piedi le gambe sono circa 1,7 volte il busto; piegati scendono sotto 1,4. */
 const STANDING_LEGS = 1.35;
 /** Affondi: ci si ferma anche a gambe divaricate, con il bacino a circa 1,25 busti. */
@@ -40,10 +51,15 @@ const FRESH_MS = 1000; // al via il riferimento deve essere di adesso
 const LOST_MS = 6000; // così a lungo senza tornare all'altezza del riferimento: va ripreso
 const CLOSER = 1.15; // più alto di così rispetto al riferimento: ci si è avvicinati
 const HANDS_LOW = 0.05; // polsi quasi all’altezza delle caviglie: si sta prendendo qualcosa
+// Nello squat le braccia tese arrivano quasi lì: si scarta solo più in basso (circa 1 cm in meno).
+const HANDS_PICK = 0.043;
 const SAT = 0.2; // bacino quasi a terra: nello squat profondo resta sopra 0,3
 const FEET = 0.12; // spostamento ammesso di un piede, in altezze di spalle
-/** Ponte: bacino rispetto al ginocchio, ×100. A terra circa 15, in alto circa 70. */
-export const BRIDGE = { lo: 35, hi: 55 };
+/**
+ * Ponte: bacino rispetto al ginocchio, ×100. A terra circa 15, in alto circa 70; dal vero le
+ * cime arrivano anche solo a 55, mezzo ponte a circa 40.
+ */
+export const BRIDGE = { lo: 30, hi: 45 };
 /** Ponte visto troppo dalla testa o dai piedi: il corpo è corto rispetto al ginocchio. */
 const BRIDGE_LENGTH = 1.4;
 
@@ -165,8 +181,8 @@ function smooth() {
   };
 }
 
-const handsLow = (b: Body | null, floor: number, height: number): boolean =>
-  !!b && b.wrists.some((w) => floor - w.y < HANDS_LOW * height);
+const handsLow = (b: Body | null, floor: number, height: number, limit = HANDS_LOW): boolean =>
+  !!b && b.wrists.some((w) => floor - w.y < limit * height);
 
 /** Squat: discesa di spalle e bacino rispetto alla posizione in piedi. */
 function createRise(): Auto {
@@ -213,7 +229,7 @@ function createRise(): Auto {
         if (
           b.skip === 'scheletro' &&
           ref &&
-          handsLow(body(frame!, size), ref.floor, ref.shoulder)
+          handsLow(body(frame!, size), ref.floor, ref.shoulder, HANDS_PICK)
         ) {
           flag ??= 'mani a terra';
         }
@@ -223,13 +239,14 @@ function createRise(): Auto {
       if (t - lastSeen > 1000) [still, down, flag, upAt, low] = [null, false, null, null, null];
       lastSeen = t;
       // Mediana di ogni punto prima delle differenze: un salto di un fotogramma sparisce.
-      const [shoulderY, hipY, floor, torso, x] = filter([
+      const [shoulderY, hipY, floor, torso, x, kneeY] = filter([
         b.shoulder.y,
         b.hip.y,
         b.floor,
         Math.hypot(b.shoulder.x - b.hip.x, b.shoulder.y - b.hip.y),
         b.hip.x,
-      ]) as [number, number, number, number, number];
+        b.knee.y,
+      ]) as [number, number, number, number, number, number];
       const [shoulder, hip] = [floor - shoulderY, floor - hipY];
       const legs = hip / Math.max(1, shoulder - hip);
 
@@ -285,13 +302,14 @@ function createRise(): Auto {
         return { ...reading, counted };
       }
       if (h < SAT) flag ??= 'seduto';
-      if (handsLow(b, ref.floor, ref.shoulder)) flag ??= 'mani a terra';
+      if (handsLow(b, ref.floor, ref.shoulder, HANDS_PICK)) flag ??= 'mani a terra';
       // Una ripetizione lenta si muove: conta solo la sosta, non il tempo sotto la soglia.
       if (h > RISE.hip) low = null;
       else if (!low || Math.abs(h - low.h) > LOW_STILL) low = { t, h };
       else if (t - low.t >= LOW_MS) flag ??= 'troppo lungo';
       const apart = bent <= RISE.legs * ref.legs || s <= (RISE.torso * torso) / ref.torso;
-      if (h <= RISE.hip && s <= RISE.shoulder && apart) down = true;
+      const folded = ref.floor - kneeY >= RISE.knee * (ref.floor - hipY);
+      if (h <= RISE.hip && s <= RISE.shoulder && apart && folded) down = true;
       return reading;
     },
   };

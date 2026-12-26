@@ -47,8 +47,9 @@ const isFree = () => choice.kind === 'free' && choice.exercise !== 'plank';
 const thresholdsFor = (exercise: Exercise, view: View): Thresholds =>
   loadThresholds(localStorage, `${exercise.id}.${view}`) ?? exercise.thresholds;
 const AUTO_HINT =
-  'Telefono per terra, in orizzontale e quasi dritto, di fianco al tappetino e a metà della ' +
-  'sua lunghezza, a 2,5–3 m. Non spostarlo tra un esercizio e l’altro.';
+  'Telefono per terra, in verticale, fermo e quasi dritto, di fianco al tappetino e a metà ' +
+  'della sua lunghezza, alla distanza che lo spazio permette. Non spostarlo tra un esercizio ' +
+  'e l’altro. Se lo spazio è poco, per gli esercizi a terra puoi metterlo in orizzontale.';
 const key = () => `${choice.exercise}.${view()}`;
 
 /** Gruppo di pulsanti a scelta singola. */
