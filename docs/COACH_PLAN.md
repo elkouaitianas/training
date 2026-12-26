@@ -45,7 +45,9 @@ Le durate mostrate prima della partenza diventano indicative ("circa").
 - Flessioni sulle ginocchia (livello principiante): mai provate. Restano a tempo finché non sono provate.
 - Dati di una sola persona e di un solo telefono.
 
-## Correzioni proposte dopo la quinta prova (26-12-2026, da approvare)
+## Correzioni dopo la quinta prova (26-12-2026)
+Approvati con D-092: punto 1 (40 s), punto 6 e la nuova pagina di prova (T-929). Il resto del piano resta da approvare.
+
 1. **Attesa:** 40 s al posto di 20 s, poi a tempo. Dopo due serie di fila a tempo il Coach si spegne per quell'allenamento.
 2. **Via:** posa iniziale giusta e 1 s fermo. La vista si riconosce alla prima ripetizione, non prima.
 3. **Ultima ripetizione:** se ne manca una e la persona è ferma da 5 s, la serie si chiude come completa. Alla fine l'app chiede se il conto era giusto.
