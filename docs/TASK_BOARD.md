@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-26 23:53 UTC · **57/65 integrati** · 3 disponibili · 0 inattivi
+Aggiornamento del 2026-12-26 23:58 UTC · **57/65 integrati** · 3 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -141,7 +141,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-926 | claude-dev-t926 | claude-dev-t926 | claude-review-926-b | 2 | 1 | claude-dev-t926 | claude-pm | — | 2026-12-23 21:18 |
 | T-927 | claude-dev-t927 | claude-dev-t927 | claude-review-927-c | 3 | 2 | claude-dev-t927 | claude-pm | — | 2026-12-25 13:47 |
 | T-928 | claude-dev-t928 | claude-dev-t928 | claude-rev-t928 | 2 | 1 | claude-dev-t928 | claude-pm | — | 2026-12-26 19:18 |
-| T-929 | claude-dev-t929 | claude-dev-t929 | — | — | 0 | — | — | — | 2026-12-26 23:48 |
+| T-929 | claude-dev-t929 | claude-dev-t929 | — | — | 0 | — | — | — | 2026-12-26 23:58 |
 | T-930 | claude-dev-t930 | claude-dev-t930 | — | — | 0 | — | — | — | 2026-12-26 23:53 |
 | T-931 | claude-dev-t931 | claude-dev-t931 | — | — | 0 | — | — | — | 2026-12-26 23:49 |
 | T-932 | claude-dev-t932 | claude-dev-t932 | — | — | 0 | — | — | — | 2026-12-26 23:53 |
@@ -207,7 +207,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-926 | claude/t-926 | Correzioni B1 e B2 della revisione r1 in corso. | — |
 | T-927 | claude/t-927 | R3&#58; punti 3-5 fatti, mutanti uccisi; ora controlli finali e report. | — |
 | T-928 | claude/t-928 | — | — |
-| T-929 | claude/t-929 | Posa pronta, sagoma e guardia del ponte scritte; simulazioni in corso. | — |
+| T-929 | claude/t-929 | Codice scritto, 10 file veri ok. Simulazioni del via in corso, poi test e E2E. | — |
 | T-930 | claude/t-930 | Lavoro non committato nel worktree t-930&#58; riposo per livello, circuito-classico, prove aggiornate. 5 prove rosse (atteso invariato per livello). E2E, lint, typecheck, build non eseguiti. | — |
 | T-931 | claude/t-931 | — | — |
 | T-932 | claude/t-932 | Prova tecnica superata&#58; rilevamento senza rete dalla cache propria. Modulo, build ed E2E scritti; restano unita e mutazioni. | — |
