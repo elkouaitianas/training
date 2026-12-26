@@ -45,17 +45,44 @@ Modello `full`, GPU, nessun riavvio.
 
 L'utente riferisce che il ponte, con il telefono in verticale, non si contava bene (serie non registrata).
 
+## Quarta prova, versione T-927, vista automatica (26-12-2026)
+
+Modello `full`, GPU, circa 17-18 analisi/s, nessun riavvio. Telefono **in verticale** (confermato dall'utente). Distanza stimata dai punti: circa 1,3-1,8 m.
+
+| Serie | Contate / vere | Metodo di prima |
+|---|---|---|
+| Squat di lato | 10 / 10 | 10 |
+| Squat di fronte | 10 / 10 | 10 |
+| Affondi sul posto | 10 / 10 | 8 |
+| Affondi alternati | 10 / 10 | 10 |
+| Flessioni | 10 / 10 | 10 |
+| Ponte glutei | 10 / 10 | 10 |
+| Movimenti liberi, 60 s | 1 / 0 | 1 |
+
+L'utente ha inviato sei file di punti. Restano fuori dal repository. Il ricalcolo dà gli stessi conteggi.
+Due sottoagenti hanno analizzato i file. Le varianti qui sotto sono simulate a partire da una sola persona.
+
+- **Falso conteggio:** l'utente si allontana dal telefono e torna. Bacino e spalle scendono nell'immagine come in uno squat. Rimedio provato: chiedere anche il ginocchio ad almeno 0,65 dell'altezza del bacino (camminando al massimo 0,55, negli squat veri da 1,09). Falsi da 1 a 0, squat veri invariati.
+- **Ponte:** cime 0,55-0,63 contro soglia 0,55. Con ampiezza al 95% conta 7 su 10. Con soglie 0,30/0,45 conta circa 10 fino al 75% di ampiezza e nessun mezzo ponte.
+- **Squat di lato:** i polsi scendono fino a 0,054 contro la soglia "mani a terra" 0,05. Con poco rumore in più si perdono le ultime ripetizioni.
+- **Affondi:** i mezzi affondi simulati (ginocchio a 112°) sono contati. Seduti a terra, i 60 s letti come affondi danno 1 falso.
+- **Velocità doppia:** squat di lato 4, squat di fronte 2, affondi 10, flessioni 6, ponte 9 su 10.
+- **Inquadratura:** nelle flessioni i piedi sono sempre fuori, nel ponte la testa è al bordo. Il conteggio funziona lo stesso.
+- **Spazio:** l'utente prova in salotto. 2,5 m sono difficili da avere: non possono essere un requisito.
+
 ## Totale tenuto dal PM
 
 L'utente ha usato anche una finestra in incognito: i totali della pagina sono parziali. Vale questa tabella. Traguardo D-084: 50 ripetizioni per esercizio, al massimo 2 errori, ogni serie entro ±1.
 
 | Esercizio e vista | Ripetizioni vere | Errori | Mancano a 50 |
 |---|---|---|---|
-| Squat, di lato | 50 | 0 | 0 |
-| Ponte glutei, di lato | 50 | 0 | 0 |
-| Flessioni, di profilo | 35 | 0 | 15 |
+| Squat, di lato | 60 | 0 | 0 |
+| Squat, di fronte (da T-927) | 10 | 0 | 40 |
+| Affondi, vista automatica (da T-927) | 20 | 0 | 30 |
+| Ponte glutei, di lato | 60 | 0 | 0 |
+| Flessioni, di profilo | 45 | 0 | 5 |
 | Flessioni, di fronte (da T-926) | 20 | 0 | 30 |
-| Flessioni, di profilo e di fronte insieme | 55 | 0 | 0 |
+| Flessioni, di profilo e di fronte insieme | 65 | 0 | 0 |
 | Flessioni, in diagonale | 22 | 9 | non superata |
 
 Non contate nel totale: 7 flessioni di fronte fatte prima di T-926 con la vista sbagliata (0 contate) e 2 fatte per provare l'avviso.
