@@ -4875,20 +4875,20 @@
     "deps": [
       "T-912"
     ],
-    "status": "BLOCKED",
+    "status": "IN_PROGRESS",
     "owner": "claude-dev-t930",
     "developer": "claude-dev-t930",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-26T23:51:22.788Z",
+    "updatedAt": "2026-12-26T23:53:47.737Z",
     "issue": 77,
     "branch": "claude/t-930",
     "commit": null,
     "pr": null,
     "checkpoint": "Lavoro non committato nel worktree t-930: riposo per livello, circuito-classico, prove aggiornate. 5 prove rosse (atteso invariato per livello). E2E, lint, typecheck, build non eseguiti.",
-    "reason": "Il contenuto approvato viola la regola del livello (REQ-LEV-01): l'app sostituisce esercizi a intermedio e avanzato. Serve una decisione PM/utente.",
+    "reason": null,
     "review": null,
     "history": [
       {
@@ -4914,6 +4914,13 @@
         "reason": "Il contenuto approvato viola la regola del livello (REQ-LEV-01): l'app sostituisce esercizi a intermedio e avanzato. Serve una decisione PM/utente.",
         "to": "BLOCKED",
         "checkpoint": "Lavoro non committato nel worktree t-930: riposo per livello, circuito-classico, prove aggiornate. 5 prove rosse (atteso invariato per livello). E2E, lint, typecheck, build non eseguiti."
+      },
+      {
+        "at": "2026-12-26T23:53:47.737Z",
+        "agent": "claude-dev-t930",
+        "command": "resume",
+        "from": "BLOCKED",
+        "to": "IN_PROGRESS"
       }
     ]
   },
