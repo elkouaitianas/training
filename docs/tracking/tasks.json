@@ -4741,21 +4741,21 @@
     "deps": [
       "T-927"
     ],
-    "status": "IN_PROGRESS",
+    "status": "IN_REVIEW",
     "owner": "claude-dev-t928",
     "developer": "claude-dev-t928",
-    "reviewer": "claude-rev-t928",
+    "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 1,
-    "updatedAt": "2026-12-26T18:58:44.826Z",
+    "updatedAt": "2026-12-26T19:06:51.770Z",
     "issue": 74,
     "branch": "claude/t-928",
-    "commit": "fbce9e7aac459825450a8aff5afbe818af625b1d",
+    "commit": "2c8dbfe4d7a7672557747d901a821b22decdb51f",
     "pr": null,
     "checkpoint": null,
-    "reason": "Affondi: avviso su ginocchia non usate dal conteggio",
-    "review": "docs/reviews/T-928-r1.md",
+    "reason": null,
+    "review": null,
     "history": [
       {
         "at": "2026-12-26T18:15:41.341Z",
@@ -4789,6 +4789,14 @@
         "to": "IN_PROGRESS",
         "commit": "fbce9e7aac459825450a8aff5afbe818af625b1d",
         "review": "docs/reviews/T-928-r1.md"
+      },
+      {
+        "at": "2026-12-26T19:06:51.770Z",
+        "agent": "claude-dev-t928",
+        "command": "review",
+        "from": "IN_PROGRESS",
+        "to": "IN_REVIEW",
+        "commit": "2c8dbfe4d7a7672557747d901a821b22decdb51f"
       }
     ],
     "rejections": 1
