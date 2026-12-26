@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-26 19:17 UTC · **56/61 integrati** · 3 disponibili · 0 inattivi
+Aggiornamento del 2026-12-26 19:18 UTC · **57/61 integrati** · 3 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -74,7 +74,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M9 · T-925 | [#68](https://github.com/elkouaitianas/training/issues/68) | DONE | claude-dev-t925 | T-924 | DEV-UI · Pagina di prova Coach&#58; conta le ripetizioni con la fotocamera |
 | M9 · T-926 | [#70](https://github.com/elkouaitianas/training/issues/70) | DONE | claude-dev-t926 | T-925 | DEV-UI · Coach&#58; flessioni di fronte, GPU e motivi degli scarti |
 | M9 · T-927 | [#72](https://github.com/elkouaitianas/training/issues/72) | DONE | claude-dev-t927 | T-926 | DEV-UI · Coach&#58; telefono fermo, senza scegliere la vista |
-| M9 · T-928 | [#74](https://github.com/elkouaitianas/training/issues/74) | APPROVED | claude-dev-t928 | T-927 | DEV-UI · Coach&#58; correzioni dai dati veri |
+| M9 · T-928 | [#74](https://github.com/elkouaitianas/training/issues/74) | DONE | claude-dev-t928 | T-927 | DEV-UI · Coach&#58; correzioni dai dati veri |
 
 ## Consegne
 
@@ -136,7 +136,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-925 | claude-dev-t925 | claude-dev-t925 | claude-review-925-b | 2 | 1 | claude-dev-t925 | claude-pm | — | 2026-12-23 17:35 |
 | T-926 | claude-dev-t926 | claude-dev-t926 | claude-review-926-b | 2 | 1 | claude-dev-t926 | claude-pm | — | 2026-12-23 21:18 |
 | T-927 | claude-dev-t927 | claude-dev-t927 | claude-review-927-c | 3 | 2 | claude-dev-t927 | claude-pm | — | 2026-12-25 13:47 |
-| T-928 | claude-dev-t928 | claude-dev-t928 | claude-rev-t928 | 2 | 1 | claude-dev-t928 | — | — | 2026-12-26 19:17 |
+| T-928 | claude-dev-t928 | claude-dev-t928 | claude-rev-t928 | 2 | 1 | claude-dev-t928 | claude-pm | — | 2026-12-26 19:18 |
 
 ## Passaggi di consegne
 
@@ -245,8 +245,8 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | claude-dev-t925 | 0 | 1 | 0 | 1 | 0 |
 | claude-dev-t926 | 0 | 1 | 0 | 1 | 0 |
 | claude-dev-t927 | 0 | 1 | 0 | 1 | 0 |
-| claude-dev-t928 | 1 | 1 | 0 | 1 | 0 |
-| claude-pm | 0 | 1 | 1 | 1 | 46 |
+| claude-dev-t928 | 0 | 1 | 0 | 1 | 0 |
+| claude-pm | 0 | 1 | 1 | 1 | 47 |
 | claude-rev-t928 | 0 | 0 | 1 | 0 | 0 |
 | claude-review-104-b | 0 | 0 | 1 | 0 | 0 |
 | claude-review-202-a | 0 | 0 | 1 | 0 | 0 |

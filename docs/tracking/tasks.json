@@ -4741,14 +4741,14 @@
     "deps": [
       "T-927"
     ],
-    "status": "APPROVED",
+    "status": "DONE",
     "owner": "claude-dev-t928",
     "developer": "claude-dev-t928",
     "reviewer": "claude-rev-t928",
     "completedBy": "claude-dev-t928",
-    "integratedBy": null,
+    "integratedBy": "claude-pm",
     "rounds": 2,
-    "updatedAt": "2026-12-26T19:17:56.006Z",
+    "updatedAt": "2026-12-26T19:18:30.589Z",
     "issue": 74,
     "branch": "claude/t-928",
     "commit": "2c8dbfe4d7a7672557747d901a821b22decdb51f",
@@ -4806,6 +4806,14 @@
         "to": "APPROVED",
         "commit": "2c8dbfe4d7a7672557747d901a821b22decdb51f",
         "review": "docs/reviews/T-928-r2.md"
+      },
+      {
+        "at": "2026-12-26T19:18:30.589Z",
+        "agent": "claude-pm",
+        "command": "done",
+        "from": "APPROVED",
+        "to": "DONE",
+        "commit": "2c8dbfe4d7a7672557747d901a821b22decdb51f"
       }
     ],
     "rejections": 1
