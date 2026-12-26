@@ -76,7 +76,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M9 · T-927 | [#72](https://github.com/elkouaitianas/training/issues/72) | DONE | claude-dev-t927 | T-926 | DEV-UI · Coach&#58; telefono fermo, senza scegliere la vista |
 | M9 · T-928 | [#74](https://github.com/elkouaitianas/training/issues/74) | DONE | claude-dev-t928 | T-927 | DEV-UI · Coach&#58; correzioni dai dati veri |
 | M9 · T-929 | [#76](https://github.com/elkouaitianas/training/issues/76) | IN_PROGRESS | claude-dev-t929 | T-928 | DEV-UI · Coach&#58; sagoma, partenza quando sei pronto, ponte più sicuro |
-| M9 · T-930 | [#77](https://github.com/elkouaitianas/training/issues/77) | IN_PROGRESS | claude-dev-t930 | T-912 | DEV-UI · Allenamento Cinque giri |
+| M9 · T-930 | [#77](https://github.com/elkouaitianas/training/issues/77) | BLOCKED | claude-dev-t930 | T-912 | DEV-UI · Allenamento Cinque giri |
 | M9 · T-931 | [#78](https://github.com/elkouaitianas/training/issues/78) | IN_PROGRESS | claude-dev-t931 | T-202 | DEV-CORE · Motore&#58; serie contate dal Coach |
 | M9 · T-932 | [#79](https://github.com/elkouaitianas/training/issues/79) | IN_PROGRESS | claude-dev-t932 | T-925 | DEV-CORE · Modello del Coach&#58; scaricamento e uso senza rete |
 
@@ -142,7 +142,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-927 | claude-dev-t927 | claude-dev-t927 | claude-review-927-c | 3 | 2 | claude-dev-t927 | claude-pm | — | 2026-12-25 13:47 |
 | T-928 | claude-dev-t928 | claude-dev-t928 | claude-rev-t928 | 2 | 1 | claude-dev-t928 | claude-pm | — | 2026-12-26 19:18 |
 | T-929 | claude-dev-t929 | claude-dev-t929 | — | — | 0 | — | — | — | 2026-12-26 23:48 |
-| T-930 | claude-dev-t930 | claude-dev-t930 | — | — | 0 | — | — | — | 2026-12-26 23:49 |
+| T-930 | claude-dev-t930 | claude-dev-t930 | — | — | 0 | — | — | — | 2026-12-26 23:51 |
 | T-931 | claude-dev-t931 | claude-dev-t931 | — | — | 0 | — | — | — | 2026-12-26 23:49 |
 | T-932 | claude-dev-t932 | claude-dev-t932 | — | — | 0 | — | — | — | 2026-12-26 23:49 |
 
@@ -208,7 +208,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-927 | claude/t-927 | R3&#58; punti 3-5 fatti, mutanti uccisi; ora controlli finali e report. | — |
 | T-928 | claude/t-928 | — | — |
 | T-929 | claude/t-929 | Posa pronta, sagoma e guardia del ponte scritte; simulazioni in corso. | — |
-| T-930 | claude/t-930 | — | — |
+| T-930 | claude/t-930 | Lavoro non committato nel worktree t-930&#58; riposo per livello, circuito-classico, prove aggiornate. 5 prove rosse (atteso invariato per livello). E2E, lint, typecheck, build non eseguiti. | Il contenuto approvato viola la regola del livello (REQ-LEV-01)&#58; l'app sostituisce esercizi a intermedio e avanzato. Serve una decisione PM/utente. |
 | T-931 | claude/t-931 | — | — |
 | T-932 | claude/t-932 | — | — |
 
