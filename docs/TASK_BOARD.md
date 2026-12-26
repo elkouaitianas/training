@@ -141,7 +141,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-926 | claude-dev-t926 | claude-dev-t926 | claude-review-926-b | 2 | 1 | claude-dev-t926 | claude-pm | — | 2026-12-23 21:18 |
 | T-927 | claude-dev-t927 | claude-dev-t927 | claude-review-927-c | 3 | 2 | claude-dev-t927 | claude-pm | — | 2026-12-25 13:47 |
 | T-928 | claude-dev-t928 | claude-dev-t928 | claude-rev-t928 | 2 | 1 | claude-dev-t928 | claude-pm | — | 2026-12-26 19:18 |
-| T-929 | claude-dev-t929 | claude-dev-t929 | — | — | 0 | — | — | — | 2026-12-26 23:44 |
+| T-929 | claude-dev-t929 | claude-dev-t929 | — | — | 0 | — | — | — | 2026-12-26 23:48 |
 | T-930 | claude-dev-t930 | claude-dev-t930 | — | — | 0 | — | — | — | 2026-12-26 23:48 |
 | T-931 | claude-dev-t931 | claude-dev-t931 | — | — | 0 | — | — | — | 2026-12-26 23:48 |
 | T-932 | claude-dev-t932 | claude-dev-t932 | — | — | 0 | — | — | — | 2026-12-26 23:48 |
@@ -207,7 +207,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-926 | claude/t-926 | Correzioni B1 e B2 della revisione r1 in corso. | — |
 | T-927 | claude/t-927 | R3&#58; punti 3-5 fatti, mutanti uccisi; ora controlli finali e report. | — |
 | T-928 | claude/t-928 | — | — |
-| T-929 | claude/t-929 | — | — |
+| T-929 | claude/t-929 | Posa pronta, sagoma e guardia del ponte scritte; simulazioni in corso. | — |
 | T-930 | claude/t-930 | — | — |
 | T-931 | claude/t-931 | — | — |
 | T-932 | claude/t-932 | — | — |
