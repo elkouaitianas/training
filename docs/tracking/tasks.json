@@ -4922,12 +4922,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-27T00:11:55.142Z",
+    "updatedAt": "2026-12-27T00:30:46.982Z",
     "issue": 77,
     "branch": "claude/t-930",
     "commit": "b3983652e822abe6d5b8cdbf35de18c29f3167de",
     "pr": null,
-    "checkpoint": "Implementato. Lint, typecheck, format, build, copertura verdi. E2E in corso.",
+    "checkpoint": "E2E Home corretti. Seconda passata completa in corso.",
     "reason": null,
     "review": null,
     "history": [
@@ -4970,6 +4970,15 @@
         "to": "IN_PROGRESS",
         "commit": "b3983652e822abe6d5b8cdbf35de18c29f3167de",
         "checkpoint": "Implementato. Lint, typecheck, format, build, copertura verdi. E2E in corso."
+      },
+      {
+        "at": "2026-12-27T00:30:46.982Z",
+        "agent": "claude-dev-t930",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "commit": "b3983652e822abe6d5b8cdbf35de18c29f3167de",
+        "checkpoint": "E2E Home corretti. Seconda passata completa in corso."
       }
     ]
   },
