@@ -53,7 +53,7 @@ Fonti: richiesta iniziale dell'utente, decisioni D-001…D-039 (`DECISIONS_LOG.m
 | REQ-EX-01 | Ogni esercizio ha: nome, nome parlato, descrizione, muscoli, istruzioni, errori comuni, livello, animazione, varianti più facili/difficili (se esistono), secondi stimati per ripetizione | MUST | Il validatore rifiuta esercizi con campi obbligatori mancanti | — | U |
 | REQ-EX-02 | Solo esercizi a corpo libero o con tappetino | MUST | Nessun esercizio richiede altra attrezzatura | — | R |
 | REQ-EX-03 | Ogni esercizio ha un'animazione con figura SVG parametrica (D-013) | MUST | Animazione in loop, mostra posizione iniziale e finale | REQ-ANI-01 | C, M |
-| REQ-EX-04 | Contenuti: 47 esercizi e 12 workout, 2 per categoria (D-024, D-070) | MUST | Elenco approvato dall'utente prima della realizzazione | REQ-EX-01 | R |
+| REQ-EX-04 | Contenuti: 47 esercizi e 13 workout, almeno 2 per categoria (D-024, D-070, D-093) | MUST | Elenco approvato dall'utente prima della realizzazione | REQ-EX-01 | R |
 | REQ-EX-05 | Nomi in italiano quando esiste un termine comune; altrimenti il termine usato in palestra, con nome parlato in grafia fonetica (D-028) | MUST | Ogni nome parlato verificato a orecchio su Android | — | U, M |
 
 ## 4. Schermata prima della partenza

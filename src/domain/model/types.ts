@@ -88,6 +88,8 @@ export interface Workout {
   categories: Category[];
   level: Level;
   equipment: Equipment;
+  /** I suoi esercizi restano quelli scritti: cambiano solo per scelta a mano (D-095). */
+  keepsExercises?: true;
   countdownSec: number;
   transitionSec: number;
   blocks: Block[];
