@@ -5298,12 +5298,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-27T12:12:11.059Z",
+    "updatedAt": "2026-12-27T12:19:23.668Z",
     "issue": 81,
     "branch": "claude/t-933",
     "commit": null,
     "pr": null,
-    "checkpoint": "Mutazioni tutte uccise. In corso suite completa.",
+    "checkpoint": "Suite E2E completa in corso.",
     "reason": null,
     "review": null,
     "history": [
@@ -5345,6 +5345,14 @@
         "from": "IN_PROGRESS",
         "to": "IN_PROGRESS",
         "checkpoint": "Mutazioni tutte uccise. In corso suite completa."
+      },
+      {
+        "at": "2026-12-27T12:19:23.668Z",
+        "agent": "claude-dev-t933",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "checkpoint": "Suite E2E completa in corso."
       }
     ]
   }
