@@ -5614,17 +5614,17 @@
     "deps": [
       "T-935"
     ],
-    "status": "IN_PROGRESS",
+    "status": "IN_REVIEW",
     "owner": "claude-dev-t936",
     "developer": "claude-dev-t936",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-27T17:22:53.848Z",
+    "updatedAt": "2026-12-27T17:44:52.514Z",
     "issue": 86,
     "branch": "claude/t-936",
-    "commit": "8faeab318d30c6da54238752de397c0d4e474a30",
+    "commit": "7d8b56db55b1c9abf2c146884e26705d3916bcbf",
     "pr": null,
     "checkpoint": "Punti 1-3 fatti con prove unitaria ed E2E. In corso i controlli.",
     "reason": null,
@@ -5653,6 +5653,14 @@
         "to": "IN_PROGRESS",
         "commit": "8faeab318d30c6da54238752de397c0d4e474a30",
         "checkpoint": "Punti 1-3 fatti con prove unitaria ed E2E. In corso i controlli."
+      },
+      {
+        "at": "2026-12-27T17:44:52.514Z",
+        "agent": "claude-dev-t936",
+        "command": "review",
+        "from": "IN_PROGRESS",
+        "to": "IN_REVIEW",
+        "commit": "7d8b56db55b1c9abf2c146884e26705d3916bcbf"
       }
     ]
   }
