@@ -13,6 +13,7 @@ import {
   openDatabase,
   type HistoryRepo,
 } from '../storage';
+import type { AppUpdate, UpdateState } from '../platform';
 import { App } from './App';
 
 let feedback: Feedback;
@@ -1030,5 +1031,101 @@ describe('D-096: riposi e livello nei dettagli, con "Circuito classico"', () => 
     expect([roundsShown(), restShown()]).toEqual(['4', '45']);
     setLevel('Principiante', 'Avanzato');
     await waitFor(() => expect([roundsShown(), restShown()]).toEqual(['4', '30']));
+  });
+});
+
+describe('versione nuova (T-933)', () => {
+  /** Il modulo vero è provato in `platform/appUpdate.test.ts`. */
+  function fakeUpdate() {
+    let state: UpdateState = 'none';
+    const listeners = new Set<() => void>();
+    return {
+      getState: () => state,
+      subscribe: (listener: () => void) => {
+        listeners.add(listener);
+        return () => void listeners.delete(listener);
+      },
+      apply: vi.fn(),
+      cancel: vi.fn(),
+      check: vi.fn(),
+      arrive: () =>
+        act(() => {
+          state = 'ready';
+          for (const listener of listeners) listener();
+        }),
+    } satisfies AppUpdate & { arrive: () => void };
+  }
+  const app = (update: AppUpdate) => (
+    <App
+      levelWorkouts={levelWorkouts}
+      catalog={catalog}
+      history={history}
+      feedback={feedback}
+      update={update}
+    />
+  );
+  const action = () => screen.queryByRole('button', { name: 'Aggiorna' });
+  const foreground = (state: DocumentVisibilityState = 'visible') => {
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue(state);
+    fireEvent(document, new Event('visibilitychange'));
+    vi.restoreAllMocks();
+  };
+
+  it('la Home propone "Aggiorna" e il tocco lo chiede', async () => {
+    const update = fakeUpdate();
+    await show(app(update));
+    expect(action()).toBeNull();
+    update.arrive();
+    click('Aggiorna');
+    expect(update.apply).toHaveBeenCalledTimes(1);
+    expect(update.cancel).not.toHaveBeenCalled();
+  });
+
+  it('mai fuori dalla Home: né durante l’allenamento né in pausa né prima', async () => {
+    const update = fakeUpdate();
+    await show(app(update));
+    click('Tutti gli allenamenti');
+    update.arrive();
+    expect(action()).toBeNull();
+    click(/Core breve/);
+    expect(screen.getByRole('button', { name: 'Inizia' })).toBeInTheDocument();
+    expect(action()).toBeNull();
+    click('Inizia');
+    expect(document.querySelector('main.run')).not.toBeNull();
+    expect(action()).toBeNull();
+    click('Pausa');
+    expect(action()).toBeNull();
+    expect(update.apply).not.toHaveBeenCalled();
+  });
+
+  it('lasciando la Home il tocco non vale più; al ritorno la riga c’è', async () => {
+    const update = fakeUpdate();
+    await show(app(update));
+    update.arrive();
+    click('Aggiorna');
+    click('Storico');
+    expect(update.cancel).toHaveBeenCalledTimes(1);
+    await androidBack();
+    expect(action()).not.toBeNull();
+    expect(update.cancel).toHaveBeenCalledTimes(1);
+  });
+
+  it('cerca quando torna in primo piano, solo nella Home', async () => {
+    const update = fakeUpdate();
+    const view = await show(app(update));
+    expect(update.check).not.toHaveBeenCalled();
+    foreground('hidden');
+    expect(update.check).not.toHaveBeenCalled();
+    foreground();
+    expect(update.check).toHaveBeenCalledTimes(1);
+    click('Storico');
+    foreground();
+    expect(update.check).toHaveBeenCalledTimes(1);
+    await androidBack();
+    foreground();
+    expect(update.check).toHaveBeenCalledTimes(2);
+    view.unmount();
+    foreground();
+    expect(update.check).toHaveBeenCalledTimes(2);
   });
 });

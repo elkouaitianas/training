@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
 import { CATALOG, personalWorkouts, tipFor, withTiming, workoutsAt } from '../content';
 import { choose } from '../domain/levels';
 import type { Catalog } from '../domain/model';
 import { createFeedback, DEFAULT_FEEDBACK_SETTINGS, type Feedback } from '../feedback';
+import { onVisibilityChange, type AppUpdate, type UpdateState } from '../platform';
 import {
   createHistoryRepo,
   createSettingsRepo,
@@ -26,12 +27,18 @@ import { useNavigation } from './navigation';
 /** Oltre questa attesa della lettura, la Home parte con i valori iniziali. */
 const READ_TIMEOUT_MS = 2000;
 
+/** Senza service worker (sviluppo e prove) non c'è mai una versione nuova. */
+const noUpdates = () => () => {};
+const noVersion = (): UpdateState => 'none';
+
 export interface AppProps {
   /** Gli allenamenti di un livello. */
   levelWorkouts?: typeof workoutsAt;
   catalog?: Catalog;
   history?: HistoryRepo;
   feedback?: Feedback;
+  /** La versione nuova dell'app (T-933). */
+  update?: AppUpdate;
 }
 
 export function App({
@@ -39,6 +46,7 @@ export function App({
   catalog = CATALOG.exercises,
   history,
   feedback,
+  update,
 }: AppProps) {
   const sessionBack = useRef<BackHandler | null>(null);
   const { route, go, back, openSheet, closeSheet } = useNavigation(sessionBack);
@@ -114,6 +122,19 @@ export function App({
       })
       .catch(() => {});
   };
+  const version = useSyncExternalStore(
+    update?.subscribe ?? noUpdates,
+    update?.getState ?? noVersion,
+  );
+  const atHome = route.screen === 'home';
+  // La versione nuova si cerca e si attiva solo dalla Home: altrove il tocco non vale più.
+  useEffect(() => {
+    if (!update) return;
+    if (!atHome) return update.cancel();
+    return onVisibilityChange((hidden) => {
+      if (!hidden) update.check();
+    });
+  }, [update, atHome]);
   // Il conto si legge dal salvato: le impostazioni in memoria possono essere quelle iniziali.
   // Non è una scelta dell'utente: non segna `touched`.
   const countTipStart = () => {
@@ -161,6 +182,8 @@ export function App({
           sheetOpen={route.sheet === true}
           onOpenSheet={openSheet}
           onCloseSheet={closeSheet}
+          update={version}
+          onUpdate={() => update?.apply()}
           // `flushSync`: la sessione nasce e parte dentro il tocco su "Inizia" (REQ-PRE-04).
           onStart={(workout) => flushSync(() => go({ screen: 'session', workout }))}
           onDetails={(workout) => go({ screen: 'prestart', workout })}
