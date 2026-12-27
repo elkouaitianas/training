@@ -1,10 +1,15 @@
 import type { Segment } from '../compiler';
 import { segmentElapsed } from './engine';
-import type { CoachState, EngineState } from './types';
+import { MAX_FALLBACKS, type CoachState, type EngineState } from './types';
 
 /** Fase del Coach nel segmento corrente; null se il segmento va a tempo. */
 export function coachPhase(s: EngineState): CoachState['phase'] {
   return s.status === 'finished' ? null : (s.coach?.phase ?? null);
+}
+
+/** Il Coach si è spento dopo troppi passaggi a tempo. */
+export function coachSpent(s: EngineState): boolean {
+  return (s.coach?.fallbacks.length ?? 0) >= MAX_FALLBACKS;
 }
 
 /** Ripetizioni che restano in attesa o in serie aperta; altrimenti null. */

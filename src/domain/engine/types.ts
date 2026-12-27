@@ -1,6 +1,9 @@
 import type { Segment } from '../compiler';
 
 /** Serie contate dal Coach (T-931). I tempi sono relativi al segmento: la pausa li ferma. */
+/** Passaggi a tempo dopo i quali il Coach si spegne. */
+export const MAX_FALLBACKS = 2;
+
 export interface CoachState {
   /** Id degli esercizi contati. Vale solo per i passi a ripetizioni. */
   counted: readonly string[];

@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { BodyFigure, cycleSeconds } from '../../../animation';
 import { plannedDurationMs } from '../../../domain/compiler';
 import { choose, easier, harder } from '../../../domain/levels';
@@ -24,6 +24,8 @@ export interface PreStartScreenProps {
   personal?: Personal | undefined;
   /** Avviso breve, letto anche dal lettore di schermo (D-076). */
   notice?: string | undefined;
+  /** L'interruttore del Coach (T-935). Senza: non compare. */
+  coach?: { control: ReactNode; on: boolean; preparing: boolean } | undefined;
 }
 
 /** Posa delle figure ferme: a circa metà del movimento, come nel prototipo. */
@@ -147,6 +149,7 @@ export function PreStartScreen({
   reducedMotion,
   personal,
   notice,
+  coach,
 }: PreStartScreenProps) {
   /** Una sola riga di esercizio aperta per volta. */
   const [openStep, setOpenStep] = useState<string | null>(null);
@@ -224,6 +227,7 @@ export function PreStartScreen({
           <div className="pre-col">
             <p className="pre-sum">
               <b data-testid="duration" aria-live="polite" aria-atomic="true">
+                {coach?.on && <small>circa </small>}
                 {clock(plannedDurationMs(timeline))}
               </b>
               <span>
@@ -242,6 +246,7 @@ export function PreStartScreen({
                 </p>
               </>
             )}
+            {coach?.control}
             <p className="pre-about">{workout.description}</p>
             {workout.blocks.map((_, block) => (
               <div
@@ -327,7 +332,13 @@ export function PreStartScreen({
           </div>
         </div>
         <div className="pre-dock">
-          <button type="button" className="pre-start" onClick={onStart}>
+          <button
+            type="button"
+            className="pre-start"
+            // `aria-disabled`: il fuoco resta qui mentre il Coach si prepara.
+            aria-disabled={coach?.preparing || undefined}
+            onClick={() => !coach?.preparing && onStart()}
+          >
             Inizia
           </button>
         </div>

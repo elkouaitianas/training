@@ -3,8 +3,9 @@
  * La pagina si ricarica solo dopo `apply()`, cioè dopo un tocco.
  *
  * Con due finestre: il tocco attiva la versione nuova per tutto il sito, ma l'altra finestra non
- * si ricarica e continua con il codice già in memoria. Vale finché l'app non carica file a
- * richiesta: l'attivazione toglie dalla cache quelli della versione vecchia.
+ * si ricarica e continua con il codice già in memoria. Il Coach (T-935) invece si carica a
+ * richiesta, e l'attivazione toglie dalla cache il file della versione vecchia: nell'altra
+ * finestra l'accensione può fallire, e l'app chiede di chiuderla e riaprirla.
  */
 export type UpdateState = 'none' | 'ready' | 'applying';
 

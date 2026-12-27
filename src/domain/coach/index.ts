@@ -10,4 +10,6 @@ export {
   type CoachPhase,
   type CoachStep,
 } from './coach';
-export type { Frame, Point, Size, Thresholds } from './pose';
+export { createAnnouncer, createSteady } from './count';
+export { createExit, sideOf, type Side } from './exit';
+export { FRAMING_OK, type Frame, type Point, type Size, type Thresholds } from './pose';

@@ -12,6 +12,8 @@ export interface RhythmState {
   segment: Segment | null;
   /** Tempo trascorso nel segmento. */
   elapsedMs: number;
+  /** Serie contata dal Coach: si dice ogni ripetizione, qualunque sia la scelta (REQ-COA-03). */
+  counted?: boolean;
 }
 
 export const isRepSet = (segment: Segment): boolean =>
@@ -51,14 +53,14 @@ export function createRhythmPlayer(opts: {
       speaking = false;
     },
     follow(state) {
-      const { segment } = state;
+      const { segment, counted = false } = state;
       // Segmento nuovo o ripartito da capo: si ricomincia.
       if (state.index !== index || state.elapsedMs < elapsed) spoken = -1;
       index = state.index;
       elapsed = state.elapsedMs;
 
       const settings = opts.getSettings();
-      const { rhythm } = settings;
+      const rhythm = counted ? 'count' : settings.rhythm;
       if (state.status !== 'running' || rhythm === 'off' || !segment || !isRepSet(segment)) {
         silence();
         return;
@@ -71,7 +73,10 @@ export function createRhythmPlayer(opts: {
       const rep = reps - left;
       if (rep === spoken) return;
       spoken = rep;
-      const word = repWord(rhythm, left, repMs);
+      // Contata: il totale si dice con la posizione, non al via.
+      if (counted && rep === 0) return;
+      // Contata: la cadenza la dà la persona, non c'è un minimo di durata.
+      const word = repWord(rhythm, left, counted ? Infinity : repMs);
       // Alla ripresa a metà ripetizione la parola è già passata.
       if (!settings.voice || !word || elapsed - rep * repMs > Math.min(500, repMs / 2)) return;
       speaking = true;

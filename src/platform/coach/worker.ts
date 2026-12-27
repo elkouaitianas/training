@@ -27,10 +27,20 @@ const detector = createDetector(async (delegate) => {
 });
 
 async function init(message: Extract<ToWorker, { type: 'init' }>): Promise<void> {
-  fileset = await FilesetResolver.forVisionTasks(message.wasm, true);
-  const response = await fetch(message.model);
-  if (!response.ok) throw new Error(`Modello non scaricato (${response.status})`);
-  model = new Uint8Array(await response.arrayBuffer());
+  if ('files' in message) {
+    const { loader, wasm } = message.files;
+    // Restano aperti finché il worker vive: il ripiego sulla CPU li rilegge.
+    fileset = {
+      wasmLoaderPath: URL.createObjectURL(loader),
+      wasmBinaryPath: URL.createObjectURL(wasm),
+    };
+    model = new Uint8Array(await message.files.model.arrayBuffer());
+  } else {
+    fileset = await FilesetResolver.forVisionTasks(message.wasm, true);
+    const response = await fetch(message.model);
+    if (!response.ok) throw new Error(`Modello non scaricato (${response.status})`);
+    model = new Uint8Array(await response.arrayBuffer());
+  }
   await detector.start(message.delegate);
 }
 

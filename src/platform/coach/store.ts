@@ -156,13 +156,17 @@ export function createCoachStore(deps: CoachDeps = {}) {
 
     /** Scarica ciò che manca. Se è già in corso, si aggancia allo stesso scaricamento. */
     download(onProgress?: Progress): Promise<void> {
-      if (!running) {
+      if (!running || running.abort.signal.aborted) {
+        // Uno scaricamento annullato può stare ancora scrivendo: si riparte quando ha finito.
+        const previous = running?.done.catch(() => {});
         const abort = new AbortController();
         const listeners = new Set<Progress>();
-        const done = fill(abort.signal, (received, all) =>
-          listeners.forEach((listener) => listener(received, all)),
-        ).finally(() => {
-          running = null;
+        const start = () =>
+          fill(abort.signal, (received, all) =>
+            listeners.forEach((listener) => listener(received, all)),
+          );
+        const done: Promise<void> = (previous ? previous.then(start) : start()).finally(() => {
+          if (running?.done === done) running = null;
         });
         running = { done, abort, listeners };
       }

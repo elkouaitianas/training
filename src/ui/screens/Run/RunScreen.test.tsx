@@ -562,3 +562,19 @@ describe('pagine di prova (supporto ai test)', () => {
     expect(document.body.textContent).toBe('Pagina di prova sconosciuta');
   });
 });
+
+describe('T-935: la figura guida ha un tempo suo', () => {
+  it('con il Coach segue il tempo di lavoro, non il segmento', () => {
+    const coach = { hint: null, edge: null, guideFromMs: null, slot: null, mirror: null };
+    const view = show({ coach });
+    const bySegment = figure();
+    view.unmount();
+    const { snapshot } = view.props;
+    show({ coach: { ...coach, guideFromMs: snapshot.workoutElapsedMs - 700 } });
+    const ex = exerciseOf(snapshot.segment!.exerciseId!);
+    const own = figure();
+    cleanup();
+    expect(own).toBe(figureAt(ex.id, 0.7 / cycleSeconds(ex.secondsPerRep, ex.animation)));
+    expect(own).not.toBe(bySegment);
+  });
+});

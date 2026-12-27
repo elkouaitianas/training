@@ -375,3 +375,34 @@ describe('Coach: l’interfaccia unica (T-934, REQ-COA-02)', () => {
     expect(index).toMatchObject({ createCoach, LOST_AFTER_MS, SIDE_ONLY, STAND_STILL });
   });
 });
+
+describe('Coach: il lato dell’uscita (T-935)', () => {
+  const at = (x: number, joint = 11): Point[] => {
+    const points: Point[] = Array.from({ length: 33 }, () => ({ x: 0.5, y: 0.5, v: 1 }));
+    points[joint] = { x, y: 0.5, v: 1 };
+    return points;
+  };
+
+  it.each([11, 12, 23, 24])('spalle o bacino (punto %i) oltre il margine', (joint) => {
+    expect(index.sideOf(at(0.019, joint))).toBe('left');
+    expect(index.sideOf(at(0.981, joint))).toBe('right');
+    expect(index.sideOf(at(0.02, joint))).toBeNull();
+    expect(index.sideOf(at(0.98, joint))).toBeNull();
+  });
+
+  it('gli altri punti e nessuno davanti non hanno lato', () => {
+    expect(index.sideOf(at(0, 15))).toBeNull();
+    expect(index.sideOf(null)).toBeNull();
+  });
+
+  it('il bordo arriva dopo 200 ms, prima dello specchio; sparito, resta il lato', () => {
+    const { push } = started('squat');
+    const out = push(still(at(0.999), 0.4));
+    expect(out[0]!.edge).toBeNull();
+    expect(out.at(-1)).toMatchObject({ edge: 'right', out: false });
+    expect(push(still(null, 0.3)).at(-1)!.edge).toBe('right');
+    expect(push(still(start('squat'), 0.3)).at(-1)!.edge).toBeNull();
+    // Dentro e poi sparito: non si sa da che lato.
+    expect(push(still(null, 0.5)).at(-1)!.edge).toBeNull();
+  });
+});
