@@ -1239,3 +1239,42 @@ describe('T-935: fine allenamento e pausa dopo il passaggio a tempo', () => {
     expect(runner.getSnapshot().segmentRun).toBe(before + 1);
   });
 });
+
+describe('T-935: che cosa sa il feedback del Coach', () => {
+  const setup = (steps: Step[], counted: string[]) => {
+    const h = createHarness();
+    const follow = vi.fn();
+    h.feedback.follow = follow;
+    const runner = createRunner(timelineOf(steps), h.deps, counted);
+    runner.start();
+    h.frame(3000);
+    return { h, runner, follow };
+  };
+
+  it('senza Coach nessun secondo argomento', () => {
+    const { h } = setup([reps('squat', 3)], []);
+    for (const call of h.feedback.handle.mock.calls) expect(call).toHaveLength(1);
+  });
+
+  it('serie aperta: il conto è della serie contata', () => {
+    const { runner, follow } = setup([reps('squat', 3)], ['squat']);
+    runner.coachReady();
+    expect(follow).toHaveBeenLastCalledWith(expect.objectContaining({ counted: true }));
+  });
+
+  it('un esercizio contato ma a tempo non è contato', () => {
+    const { h, runner } = setup([reps('plank', 3), time('squat', 5)], ['squat']);
+    runner.skip();
+    expect(h.feedback.handle.mock.lastCall![1]).toEqual({ untracked: true });
+  });
+
+  it('dopo due passaggi a tempo non si parla più di conto', () => {
+    const { h, runner } = setup([reps('squat', 3), reps('squat', 3), reps('plank', 3)], ['squat']);
+    runner.coachGiveUp();
+    runner.skip();
+    h.frame(5000);
+    runner.coachGiveUp();
+    runner.skip();
+    expect(h.feedback.handle.mock.lastCall!).toHaveLength(1);
+  });
+});

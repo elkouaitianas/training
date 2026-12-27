@@ -73,8 +73,7 @@ export function useCoachSwitch(loadCoach: typeof load = load) {
     turnOn,
     turnOff,
     /** Il Coach pronto da passare all'allenamento. */
-    ready: (): CoachSession | undefined =>
-      status === 'ready' ? (session.current ?? undefined) : undefined,
+    ready: (): CoachSession | undefined => session.current ?? undefined,
   };
 }
 

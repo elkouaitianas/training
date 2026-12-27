@@ -76,6 +76,7 @@ function fakeCoach() {
     load,
     progress: (step: Preparing) => act(async () => progress(step)),
     ready: () => act(async () => settle.ok()),
+    settled: () => settle,
     fail: (error: unknown) => act(async () => settle.fail(error)),
     show: (change: Partial<CoachView>) =>
       act(async () => {
@@ -192,6 +193,20 @@ describe('accensione (REQ-COA-06)', () => {
     await fake.fail({ kind: 'detector' });
     expect(screen.queryByRole('alert')).toBeNull();
     expect(toggle()).toHaveAttribute('aria-checked', 'false');
+  });
+
+  it('la preparazione superata non tocca quella nuova', async () => {
+    const { fake } = await mount();
+    await flip();
+    const [oldProgress] = fake.session.prepare.mock.calls[0]!;
+    const oldReady = fake.settled();
+    await press('Annulla');
+    await act(async () => oldReady.ok());
+    expect(toggle()).toHaveAttribute('aria-checked', 'false');
+    expect(status()).toBe('');
+    await flip();
+    await act(async () => oldProgress({ stage: 'load' }));
+    expect(status()).toBe('Preparo il Coach…');
   });
 
   it('spento prima che il codice arrivi: non si crea nessun Coach', async () => {

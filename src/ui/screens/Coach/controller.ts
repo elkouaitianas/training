@@ -211,7 +211,7 @@ export function createCoachController(
 
   /** La posizione: che cosa manca, scritto e detto. */
   function waiting(now: number, step: CoachStep): void {
-    const advice = !step.advice || step.advice === FRAMING_OK ? text.STILL : step.advice;
+    const advice = step.advice === FRAMING_OK ? text.STILL : step.advice;
     set.message = set.steady(now, advice);
     const spoken = set.announce(now, set.message);
     if (spoken) say(spoken);
@@ -291,7 +291,6 @@ export function createCoachController(
     if (!expecting) return;
     const now = deps.now();
     if (broken || now - analysedAt >= STALL_MS) {
-      analysedAt = now;
       // In pausa il motore lo ignora: qui si arriva solo in esecuzione, quindi si ripete.
       runner!.coachGiveUp();
       return;
@@ -337,6 +336,7 @@ export function createCoachController(
       client = deps.client(files!, { pose: onPose, error: fault });
       await client.ready;
     } catch (error) {
+      if (error instanceof CoachFailed) throw error;
       if (error instanceof CoachError && error.kind !== 'cancelled') {
         throw new CoachFailed(error.kind, { cause: error });
       }

@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CATALOG } from '../../../content';
 import { compile } from '../../../domain/compiler';
-import type { Frame } from '../../../domain/coach';
+import { STAND_STILL, type Frame } from '../../../domain/coach';
 import * as S from '../../../domain/coach/sim';
 import type { Step, Workout } from '../../../domain/model';
 import { createFeedback, DEFAULT_FEEDBACK_SETTINGS, type Cue } from '../../../feedback';
@@ -42,7 +42,12 @@ function setup(options: Options = {}) {
   const time = { now: 1000 };
   const tracks = [track()];
   const stream = { getTracks: () => tracks } as unknown as MediaStream;
-  const client = { events: null as PoseClientEvents | null, restart: vi.fn(), close: vi.fn() };
+  const client = {
+    events: null as PoseClientEvents | null,
+    restart: vi.fn(),
+    close: vi.fn(),
+    busy: false,
+  };
   let sent = 0;
   let videoTime = 0;
   let coachFrame: (() => void) | null = null;
@@ -63,7 +68,9 @@ function setup(options: Options = {}) {
       client.events = events;
       return {
         ready: options.ready ?? Promise.resolve(),
-        busy: false,
+        get busy() {
+          return client.busy;
+        },
         send: () => void sent++,
         restart: client.restart,
         close: client.close,
@@ -492,5 +499,129 @@ describe('guasti (REQ-COA-05, T-935)', () => {
     expect(h.deps.cancelFrame).toHaveBeenCalled();
     runner.restartSegment();
     expect(listener).not.toHaveBeenCalled();
+  });
+});
+
+describe('limiti e casi meno comuni (T-935)', () => {
+  const intro = (said: string[]) => said.filter((s) => s.includes('Mettiti in piedi'));
+
+  it('soglie: guasto dopo 5 s, promemoria dopo 8 s', () => {
+    expect([STALL_MS, REMIND_MS]).toEqual([5000, 8000]);
+  });
+
+  it('la presentazione si dice una volta, anche dopo la pausa', async () => {
+    const h = setup();
+    const { runner } = await h.run(...SQUAT);
+    h.hold(null, 4);
+    runner.pause();
+    runner.resume();
+    h.step(null);
+    expect(intro(h.said)).toHaveLength(1);
+  });
+
+  it('a Coach guasto la serie non viene presentata', async () => {
+    const h = setup();
+    const { runner } = await h.run(reps('squat', 3), reps('squat', 3));
+    h.client.events!.error();
+    h.step();
+    runner.skip();
+    h.step(undefined, 6000);
+    h.step();
+    expect(intro(h.said)).toHaveLength(1);
+    expect(h.said.at(-1)).toBe('Coach spento');
+  });
+
+  it('due serie a tempo per mancanza di analisi spengono la fotocamera', async () => {
+    const h = setup();
+    const { runner } = await h.run(reps('squat', 3), reps('squat', 3));
+    h.step(undefined, STALL_MS);
+    expect(h.tracks[0]!.stop).not.toHaveBeenCalled();
+    runner.skip();
+    h.step(undefined, 700);
+    if (runner.getSnapshot().segment!.kind !== 'exercise') runner.skip();
+    h.step(undefined, STALL_MS);
+    h.step(undefined, STALL_MS);
+    expect(runner.getSnapshot().state.coach?.fallbacks).toHaveLength(2);
+    expect(h.tracks[0]!.stop).toHaveBeenCalled();
+  });
+
+  it('fuori da un esercizio niente sottotitolo del Coach', async () => {
+    const h = setup();
+    const { runner } = await h.run(...SQUAT);
+    runner.skip();
+    expect(runner.getSnapshot().segment!.kind).toBe('transition');
+    expect(h.controller.getView().hint).toBeNull();
+  });
+
+  it('dopo l’ultima ripetizione il coach vecchio non scrive sulla serie nuova', async () => {
+    const h = setup();
+    const { runner } = await h.run(reps('squat', 3), reps('squat', 3));
+    h.hold(UP, 2);
+    h.rep();
+    h.rep();
+    h.rep();
+    expect(runner.getSnapshot().state.index).toBeGreaterThan(1);
+    expect(h.controller.getView().mirror).toBeNull();
+  });
+
+  it('avviso "fermati in piedi": una volta, dopo che regge', async () => {
+    const h = setup();
+    await h.run(...SQUAT);
+    h.hold(UP, 2);
+    h.hold(DOWN, 4);
+    expect(h.said).not.toContain(STAND_STILL);
+    expect(h.controller.getView().hint).not.toBe(STAND_STILL);
+    h.hold(DOWN, 8);
+    expect(h.controller.getView().hint).toBe(STAND_STILL);
+    expect(h.said.filter((s) => s === STAND_STILL)).toHaveLength(1);
+  });
+
+  it('fuori dall’inquadratura non si dice quante ne mancano', async () => {
+    const h = setup();
+    await h.run(...SQUAT);
+    h.hold(UP, 2);
+    h.hold(null, 10);
+    expect(h.said.join()).not.toContain('mancano');
+  });
+
+  it('rientrato e poi sparito: il lato di prima non vale più', async () => {
+    const h = setup();
+    await h.run(...SQUAT);
+    h.hold(UP, 2);
+    h.hold(shifted(UP, 0.49), 2);
+    h.hold(UP, 2);
+    h.hold(null, 2);
+    expect(h.controller.getView().mirror).toEqual({ message: 'Torna nell’inquadratura.' });
+  });
+
+  it('scheletro assurdo per 1 s: il rilevamento riparte', async () => {
+    const h = setup();
+    await h.run(...SQUAT);
+    const broken = UP.map((p, i) => ([13, 14, 25, 26].includes(i) ? { ...p, x: p.x + 0.3 } : p));
+    h.hold(broken, 1.5);
+    expect(h.client.restart).toHaveBeenCalled();
+  });
+
+  it('un fotogramma alla volta, e mai due volte lo stesso', async () => {
+    const h = setup();
+    await h.run(...SQUAT);
+    const before = h.sent();
+    h.step();
+    expect(h.sent()).toBe(before + 1);
+    h.step(undefined, 0);
+    expect(h.sent()).toBe(before + 1);
+    h.client.busy = true;
+    h.step();
+    expect(h.sent()).toBe(before + 1);
+  });
+
+  it('spento durante lo scaricamento: il rilevamento non parte', async () => {
+    const h = setup();
+    h.store.read.mockImplementationOnce(async () => {
+      h.controller.dispose();
+      return { loader: new Blob(), wasm: new Blob(), model: new Blob() };
+    });
+    await expect(h.controller.prepare(() => {})).rejects.toMatchObject({ kind: 'camera' });
+    expect(h.client.events).toBeNull();
   });
 });
