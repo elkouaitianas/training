@@ -9,7 +9,18 @@ import {
 
 type Actions = Pick<
   Runner,
-  'start' | 'pause' | 'resume' | 'skip' | 'restartSegment' | 'completeReps' | 'end'
+  | 'start'
+  | 'pause'
+  | 'resume'
+  | 'skip'
+  | 'restartSegment'
+  | 'completeReps'
+  | 'end'
+  | 'coachReady'
+  | 'coachRep'
+  | 'coachStill'
+  | 'coachLost'
+  | 'coachGiveUp'
 >;
 
 interface Slot {
@@ -21,35 +32,40 @@ interface Slot {
 const closed = new WeakSet<Runner>();
 
 /**
- * Un runner per ogni `timeline`, tenuto in `useState` (non in `useMemo`, la cui cache React può scartare). Le dipendenze `deps` valgono al momento della creazione.
+ * Un runner per ogni `timeline`, tenuto in `useState` (non in `useMemo`, la cui cache React può scartare). `deps` e `counted` (esercizi contati dal Coach) valgono al momento della creazione.
  * In StrictMode la pulizia chiude il runner: alla riattivazione ne nasce uno nuovo.
  */
 export function useWorkoutRunner(
   timeline: Timeline,
   deps: RunnerDeps,
+  counted?: readonly string[],
 ): { snapshot: RunnerSnapshot; actions: Actions } {
   const [initialDeps] = useState(deps);
+  const [initialCounted] = useState(counted);
   const [slot, setSlot] = useState<Slot>(() => ({
     timeline,
-    runner: createRunner(timeline, initialDeps),
+    runner: createRunner(timeline, initialDeps, initialCounted),
   }));
   let current = slot;
   if (slot.timeline !== timeline) {
     // Nuovo timeline: nuovo runner (la pulizia dell'effetto chiude il vecchio).
-    current = { timeline, runner: createRunner(timeline, initialDeps) };
+    current = { timeline, runner: createRunner(timeline, initialDeps, initialCounted) };
     setSlot(current);
   }
   const runner = current.runner;
 
   useEffect(() => {
     // StrictMode ha chiuso il runner: ne serve uno nuovo.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (closed.has(runner)) setSlot({ timeline, runner: createRunner(timeline, initialDeps) });
+    if (closed.has(runner)) {
+      const next = createRunner(timeline, initialDeps, initialCounted);
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setSlot({ timeline, runner: next });
+    }
     return () => {
       closed.add(runner);
       runner.dispose();
     };
-  }, [runner, timeline, initialDeps]);
+  }, [runner, timeline, initialDeps, initialCounted]);
 
   const snapshot = useSyncExternalStore(runner.subscribe, runner.getSnapshot);
   const actions = useMemo<Actions>(
@@ -61,6 +77,11 @@ export function useWorkoutRunner(
       restartSegment: runner.restartSegment,
       completeReps: runner.completeReps,
       end: runner.end,
+      coachReady: runner.coachReady,
+      coachRep: runner.coachRep,
+      coachStill: runner.coachStill,
+      coachLost: runner.coachLost,
+      coachGiveUp: runner.coachGiveUp,
     }),
     [runner],
   );

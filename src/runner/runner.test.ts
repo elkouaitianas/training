@@ -2,7 +2,7 @@ import { compile, plannedDurationMs, type Segment } from '../domain/compiler';
 import type { Catalog, Exercise, Step, Workout } from '../domain/model';
 import { validateWorkout } from '../domain/model';
 import type { EngineEvent } from '../domain/engine';
-import type { Feedback } from '../feedback';
+import { createFeedback, DEFAULT_FEEDBACK_SETTINGS, type Feedback } from '../feedback';
 import { systemClock } from '../platform';
 import { createRunner, defaultRunnerDeps, type RunnerDeps } from './runner';
 
@@ -1083,5 +1083,95 @@ describe('REQ-AUD-06 REQ-ANI-04 il ritmo riceve lo stesso tempo della schermata'
     );
     runner.end();
     expect(follow).toHaveBeenLastCalledWith(expect.objectContaining({ status: 'finished' }));
+  });
+});
+
+describe('T-931: serie contate dal Coach', () => {
+  const coachRunner = () => {
+    const h = createHarness();
+    const follow = vi.fn();
+    h.feedback.follow = follow;
+    const runner = createRunner(timelineOf([reps('squat', 3), reps('plank', 3)]), h.deps, [
+      'squat',
+    ]);
+    runner.start();
+    h.frame(3000);
+    return { h, runner, follow };
+  };
+
+  it('in attesa la voce tace; a serie aperta segue le ripetizioni', () => {
+    const { h, runner, follow } = coachRunner();
+    expect(follow).toHaveBeenLastCalledWith(expect.objectContaining({ segment: null }));
+    runner.coachReady();
+    h.time.now += 6000;
+    runner.coachRep();
+    expect(follow).toHaveBeenLastCalledWith(
+      expect.objectContaining({ elapsedMs: 2000, segment: runner.getSnapshot().segment }),
+    );
+    expect(runner.getSnapshot()).toMatchObject({ remainingMs: 4000, workoutElapsedMs: 9000 });
+    runner.coachRep();
+    runner.coachLost();
+    expect(runner.getSnapshot().state.coach?.lost).toBe(true);
+    runner.coachReady();
+    h.time.now += 5000;
+    runner.coachStill();
+    expect(runner.getSnapshot().state.index).toBe(2);
+  });
+
+  it('"rinuncia" arriva al motore; dopo dispose nessun ingresso ha effetto', () => {
+    const { h, runner } = coachRunner();
+    runner.coachGiveUp();
+    expect(runner.getSnapshot().state.coach?.phase).toBeNull();
+    expect(h.events.slice(-2)).toMatchObject([
+      { type: 'SEGMENT_STARTED', index: 1 },
+      { type: 'COACH_TIMED' },
+    ]);
+    runner.dispose();
+    const state = runner.getSnapshot().state;
+    runner.coachReady();
+    expect(runner.getSnapshot().state).toBe(state);
+  });
+});
+
+describe('T-931: la frase sul passaggio a tempo non è interrotta dal conto', () => {
+  const spoken = (rhythm: 'count' | 'last') => {
+    const h = createHarness();
+    const words: string[] = [];
+    const n = rhythm === 'count' ? 10 : 3;
+    const feedback = createFeedback({
+      catalog,
+      getSettings: () => ({ ...DEFAULT_FEEDBACK_SETTINGS, rhythm }),
+      sound: { play: () => undefined, unlock: () => Promise.resolve() },
+      haptics: { vibrate: () => undefined },
+      voice: { speak: (text) => words.push(text), cancel: () => words.push('<stop>') },
+    });
+    const timeline = timelineOf([reps('squat', n), reps('squat', n)]);
+    const runner = createRunner(timeline, { ...h.deps, feedback }, ['squat']);
+    runner.start();
+    h.frame(3000);
+    return { h, runner, words };
+  };
+
+  it.each(['count', 'last'] as const)('voce "%s": dopo la frase parla dalla seconda', (rhythm) => {
+    const { h, words } = spoken(rhythm);
+    words.length = 0;
+    h.frame(40_000);
+    h.frame(100);
+    expect(words).toEqual(['A tempo: non ti conto']);
+    h.frame(1900);
+    expect(words).toEqual(['A tempo: non ti conto', rhythm === 'count' ? '9' : 'due']);
+  });
+
+  it('"Coach spento" resta intero; "ricomincia" dopo torna al conto intero', () => {
+    const { h, runner, words } = spoken('count');
+    runner.coachGiveUp();
+    runner.skip();
+    h.frame(5000);
+    words.length = 0;
+    runner.coachGiveUp();
+    h.frame(100);
+    expect(words).toEqual(['Coach spento']);
+    runner.restartSegment();
+    expect(words.at(-1)).toBe('10');
   });
 });

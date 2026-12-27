@@ -9,11 +9,15 @@ import { expect, test, type Page } from '@playwright/test';
 const installed = (page: Page) =>
   page.evaluate(async () => void (await navigator.serviceWorker.ready));
 
-/** File della build, tranne il service worker e la libreria che lo fa funzionare. */
+/**
+ * File della build, tranne il service worker, la libreria che lo fa funzionare e i file del
+ * Coach, che si scaricano solo se lo si accende (T-932, `coach.spec.ts`).
+ */
 const builtFiles = async () =>
   (await readdir('dist', { recursive: true, withFileTypes: true }))
     .filter((entry) => entry.isFile() && !/^(sw|workbox-.+)\.js$/.test(entry.name))
     .map((entry) => `${entry.parentPath}/${entry.name}`.replace(/^dist\//, '/training/'))
+    .filter((path) => !path.startsWith('/training/coach/'))
     .sort();
 
 test('REQ-NFR-01, REQ-DATA-01: senza rete un workout completo finisce nello storico', async ({

@@ -70,16 +70,38 @@ Due sottoagenti hanno analizzato i file. Le varianti qui sotto sono simulate a p
 - **Inquadratura:** nelle flessioni i piedi sono sempre fuori, nel ponte la testa è al bordo. Il conteggio funziona lo stesso.
 - **Spazio:** l'utente prova in salotto. 2,5 m sono difficili da avere: non possono essere un requisito.
 
+## Quinta prova, versione T-928, vista automatica (26-12-2026, sera)
+
+Modello `full`, GPU, circa 17-18 analisi/s, nessun riavvio, telefono in verticale.
+
+| Serie | Contate / vere | Metodo di prima | Codice prima di T-928 (rilettura) |
+|---|---|---|---|
+| Ponte glutei | 10 / 10 | 1 | 9 |
+| Squat di lato | 10 / 10 | 10 | 9 |
+| Affondi | 10 / 10 | 10 | 10 |
+| Movimenti liberi, 60 s | 0 / 0 | 0 | 0 |
+
+Ogni correzione di T-928 cambia un file vero: soglia del ponte (9 → 10), "mani a terra" (9 → 10), camminata (un falso → 0, file del pomeriggio).
+
+- **Ponte partito da seduto:** l'utente si è sdraiato circa 11 s dopo il via. Nessun falso, ma per poco: il segnale ha superato la soglia per 0,34 s, il minimo è 0,5 s. In simulazione sdraiarsi piano o rialzarsi piano dà un falso. Rimedio provato in replica: confrontare la distanza spalle-caviglie con quella a riposo.
+- **Squat:** la vista è stata riconosciuta di fronte, poi l'utente si è girato. Il conteggio non ne risente. Le mani restano vicine alla soglia (0,05 contro 0,043).
+- **Sagoma con punti veri:** regge. Da fermo trema meno di 1,3 px (95% dei casi). A terra serve un riquadro largo. Braccia incerte nascoste, sagoma spenta a fine serie.
+- **Uscita dall'inquadratura:** riconoscibile in 0,3-0,5 s. Un solo caso.
+- **Posizione pronta:** posa iniziale e 1 s fermo. Nel ponte l'utente si è sdraiato circa 18 s dopo l'avvio della fotocamera: 20 s di attesa sono pochi.
+- **Copertura:** al livello avanzato nessun passo dei 12 workout usa gli esercizi contati.
+
+Simulazioni a partire da una sola persona.
+
 ## Totale tenuto dal PM
 
 L'utente ha usato anche una finestra in incognito: i totali della pagina sono parziali. Vale questa tabella. Traguardo D-084: 50 ripetizioni per esercizio, al massimo 2 errori, ogni serie entro ±1.
 
 | Esercizio e vista | Ripetizioni vere | Errori | Mancano a 50 |
 |---|---|---|---|
-| Squat, di lato | 60 | 0 | 0 |
+| Squat, di lato | 70 | 0 | 0 |
 | Squat, di fronte (da T-927) | 10 | 0 | 40 |
-| Affondi, vista automatica (da T-927) | 20 | 0 | 30 |
-| Ponte glutei, di lato | 60 | 0 | 0 |
+| Affondi, vista automatica (da T-927) | 30 | 0 | 20 |
+| Ponte glutei, di lato | 70 | 0 | 0 |
 | Flessioni, di profilo | 45 | 0 | 5 |
 | Flessioni, di fronte (da T-926) | 20 | 0 | 30 |
 | Flessioni, di profilo e di fronte insieme | 65 | 0 | 0 |

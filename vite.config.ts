@@ -1,6 +1,7 @@
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vitest/config';
+import { coachAssets } from './scripts/coach-assets.ts';
 
 // --l-bg del tema scuro (src/ui/theme/level.css). L'E2E `offline.spec.ts` controlla che coincidano.
 const DARK_BG = '#0a1230';
@@ -9,6 +10,7 @@ export default defineConfig({
   base: '/training/',
   plugins: [
     react(),
+    coachAssets(), // file del Coach in dist/coach (T-932)
     // Precache di tutta la build. `prompt` senza richiesta di aggiornamento: la nuova versione
     // si attiva solo quando l'app è stata chiusa, quindi mai durante un allenamento.
     VitePWA({
@@ -18,7 +20,8 @@ export default defineConfig({
       // Il manifest lo aggiunge già il plugin.
       workbox: {
         globPatterns: ['**/*'],
-        globIgnores: ['manifest.webmanifest'],
+        // I file del Coach (circa 21 MB) si scaricano solo se lo si accende, in una cache loro.
+        globIgnores: ['manifest.webmanifest', 'coach/**'],
         // La pagina di prova (tools/coach-lab) non è l'app: il suo indirizzo va in rete.
         navigateFallbackDenylist: [/^\/training\/coach-lab/],
       },

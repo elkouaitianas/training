@@ -105,7 +105,7 @@ async function screens(page: Page, level: LevelId, levelName: string) {
   await tap(page, 'Indietro');
 
   await tap(page, 'Tutti gli allenamenti');
-  await expect(page.locator('.all-row')).toHaveCount(12);
+  await expect(page.locator('.all-row')).toHaveCount(13);
   await checkScreen(page, `elenco ${size}`);
   await page.locator('.all-row', { hasText: longestWorkout.name }).click();
   await settle(page);

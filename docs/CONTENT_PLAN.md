@@ -69,15 +69,28 @@ Gli esercizi a tempo di sola tenuta (plank, barchetta, posizione del bambino, co
 
 Ogni esercizio avrà anche descrizione, muscoli, istruzioni, errori comuni e varianti (REQ-EX-01). Questi testi saranno scritti in T-702 e mostrati solo prima della partenza. Il Reviewer li controlla.
 
-## 3. Workout (12, 2 per categoria, ai tre livelli)
+## 3. Workout (13, almeno 2 per categoria, ai tre livelli)
 
 Nomi, sequenze, quantità, giri, riposi e durate delle 36 versioni sono in [T-912-PROPOSTA.md](T-912-PROPOSTA.md), approvata dall’utente il 22 dicembre 2026. Le tabelle non sono copiate qui.
+
+Il tredicesimo è **Circuito classico** (D-093, D-094, D-095), in fondo all’elenco, categoria Full Body, 5 giri. Descrizione: “Squat, flessioni, schiena e addome.”
+
+| Passo | Principiante | Intermedio | Avanzato |
+|---|---|---|---|
+| 1 | Squat 12 | Squat 15 | Squat 20 |
+| 2 | Flessioni sulle ginocchia 8 | Flessioni 10 | Flessioni 15 |
+| 3 | Superman 8 | Superman 10 | Superman 15 |
+| 4 | Crunch 12 | Crunch 15 | Bicicletta 20 |
+| Riposo tra i giri | 45 s | 45 s | 30 s |
+| Durata | 12:35 | 14:37 | 17:47 |
+
+I suoi esercizi restano quelli scritti: il livello non li cambia. Cambiano solo con “più facile” o “più difficile”. La versione avanzata non sta in nessuna fascia di durata e compare con “Tutti”.
 
 Valori comuni: preparazione 10 s, transizione 5 s. Ogni workout ha un solo blocco. Solo W10 ha un riposo tra esercizi (10 s). Le durate sono calcolate dal compilatore sui valori iniziali (REQ-HOME-03). Imposta l’attrezzatura di ogni scheda su Tappetino.
 
 L’app parte dalle versioni Principiante, il livello iniziale (REQ-LEV-01). L’utente cambia livello da Home, dettagli e Impostazioni (T-913).
 
-Ogni esercizio della lista è usato in almeno una delle 36 versioni.
+Ogni esercizio della lista è usato in almeno una delle 39 versioni.
 
 ### Varianti facilitate
 
