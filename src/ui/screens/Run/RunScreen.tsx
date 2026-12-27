@@ -4,6 +4,7 @@ import { breathAt } from '../../../animation/breath';
 import { cycleSeconds } from '../../../animation/pose';
 import type { Tip } from '../../../content';
 import type { Segment } from '../../../domain/compiler';
+import { coachPhase } from '../../../domain/engine';
 import type { Exercise } from '../../../domain/model/types';
 import type { RunnerSnapshot } from '../../../runner';
 import { Level } from '../../components/Level';
@@ -137,13 +138,16 @@ export function RunScreen({
   const elapsedMs = segment.durationMs - remainingMs;
   const clip = exercise.animation;
 
+  // Coach in attesa della posizione: la serie non si chiude a mano, c'è "Salta" (D-098).
+  const waiting = coachPhase(snapshot.state) === 'waiting';
+
   const guarded = kind === 'countdown' && elapsedMs < START_GUARD_MS;
   const unlessGuarded = (action: () => void) => () => {
     if (!guarded) action();
   };
 
   function handleTap(event: MouseEvent<HTMLElement>) {
-    if (kind !== 'exercise' || reps === null) return;
+    if (kind !== 'exercise' || reps === null || waiting) return;
     if ((event.target as Element).closest('button')) return;
     onCompleteReps();
   }
@@ -181,7 +185,7 @@ export function RunScreen({
     </div>
   );
   const number =
-    kind === 'exercise' && reps !== null ? (
+    kind === 'exercise' && reps !== null && !waiting ? (
       // Serie a ripetizioni: il numero è il comando per la tastiera. `key`: una serie
       // nuova è un pulsante nuovo, così un tasto premuto non chiude anche quella.
       <button

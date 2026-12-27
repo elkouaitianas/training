@@ -472,7 +472,8 @@ const fakePose = (page: Page) =>
           message.type === 'init'
             ? { type: 'ready', delegate: fake.delegate }
             : { type: 'pose', delegate: fake.delegate, points: points() };
-        if (message.type !== 'restart') setTimeout(() => this.onmessage?.({ data }), 30);
+        // 40 ms, non 30: a ridosso di due disegni (33 ms) pochi ms cambiano le analisi al secondo.
+        if (message.type !== 'restart') setTimeout(() => this.onmessage?.({ data }), 40);
       }
       terminate() {
         this.onmessage = null;

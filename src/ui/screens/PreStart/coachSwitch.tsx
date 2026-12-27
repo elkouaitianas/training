@@ -92,8 +92,7 @@ export function useCoachSwitch(loadCoach: typeof load = load) {
     problem,
     turnOn,
     turnOff,
-    /** Il Coach pronto da passare all'allenamento. */
-    /** Da qui il Coach è dell'allenamento. */
+    /** Il Coach pronto, se c'è: da qui è dell'allenamento. */
     take: (): CoachSession | undefined => {
       handedOver.current = !!session.current;
       return session.current ?? undefined;
