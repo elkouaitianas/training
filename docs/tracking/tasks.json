@@ -5381,7 +5381,7 @@
     "integratedBy": null,
     "rounds": 0,
     "updatedAt": "2026-12-27T12:30:00.300Z",
-    "issue": null,
+    "issue": 83,
     "branch": "claude/t-934",
     "commit": null,
     "pr": null,
