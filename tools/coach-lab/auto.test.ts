@@ -773,7 +773,12 @@ describe('soglie di squat (T-927, secondo giro)', () => {
 
   it('LAB-129: avvicinati al telefono e mai fermi: il riferimento non vale più', () => {
     const near = [0, -1] as const;
-    const steps = [...walk(-1), ...there(near, times(8, rep(S.squat(1), S.STAND, 1, 0.1)))];
+    // Una ripetizione prima di avvicinarsi: poi il riferimento non si aggiorna più al volo.
+    const steps = [
+      ...rep(S.squat(1), S.STAND),
+      ...walk(-1),
+      ...there(near, times(8, rep(S.squat(1), S.STAND, 1, 0.1))),
+    ];
     expect(session('squat', WAIT, steps, { yaw: 90 }, 15).lost).toBe(true);
   });
 
@@ -1111,5 +1116,95 @@ describe('correzioni dai dati veri (T-928)', () => {
     );
     const frames = film(S.lunge(0), set(S.lunge(1), S.lunge(0)), { yaw: 90 }).map(hide);
     expect(run('affondi', frames).count).toBe(6);
+  });
+});
+
+describe('riferimento aggiornabile e ponte più sicuro (T-929)', () => {
+  /** Conta dal primo fotogramma, come dopo un via immediato. */
+  const counted = (id: AutoId, steps: S.Step[], scene: S.Scene = {}, floor = false) => {
+    const auto = createAuto(id);
+    S.play(steps[0]![0], steps, 15).forEach((p, i) =>
+      auto.push((i * 1000) / 15, S.view(p, scene, floor), S.SIZE, i > 15),
+    );
+    return auto.count;
+  };
+
+  it('LAB-173: squat, chi si sposta prima della prima ripetizione riparte da lì', () => {
+    for (const z of [0.6, -0.6]) {
+      const at = (p: S.Posture): S.Posture => ({ ...p, at: [0, z] });
+      const steps: S.Step[] = [
+        [S.STAND, 2],
+        [at(S.STAND), 0.8],
+        [at(S.STAND), 1.3],
+        ...times(3, rep(at(S.squat(1)), at(S.STAND))),
+      ];
+      expect([z, counted('squat', steps, { yaw: 90 })]).toEqual([z, 3]);
+    }
+  });
+
+  it('LAB-174: affondi, l’altezza in piedi si aggiorna fino alla prima ripetizione', () => {
+    /** Di lato, con il busto e il bacino in pixel da terra. */
+    const body = (hip: number, torso = 100): Point[] => {
+      const points: Point[] = Array.from({ length: 33 }, () => ({ x: 0.5, y: 0.5, v: 0.9 }));
+      const floor = 600;
+      for (const [i, y] of [
+        [11, floor - hip - torso],
+        [23, floor - hip],
+        [25, floor - hip / 2],
+        [27, floor],
+      ] as const) {
+        points[i] = points[i + 1] = { x: 0.5, y: y / S.SIZE.h, v: 0.9 };
+      }
+      return points;
+    };
+    const run = (stood: number) => {
+      const auto = createAuto('affondi');
+      let t = 0;
+      const hold = (hip: number, seconds: number, counting = true) => {
+        for (let i = 0; i < seconds * 15; i++) {
+          auto.push((t += 66), body(hip), S.SIZE, counting);
+        }
+      };
+      hold(180, 2, false);
+      hold(stood, 5);
+      // In fondo: 0,72 dell'altezza presa prima del via.
+      hold(128, 1);
+      hold(stood, 1);
+      return auto.count;
+    };
+    expect(run(180)).toBe(0);
+    expect(run(196)).toBe(1);
+  });
+
+  /** Ponte di lato: `back` è quanto le spalle stanno indietro rispetto ai piedi. */
+  const near = (up: number, back: number): S.Posture => {
+    const p = S.supine(up);
+    return { ...p, shoulder: [-back, p.shoulder[1]], hip: [-back / 2, p.hip[1]] };
+  };
+  /** `seconds` 0: subito in cima, senza i fotogrammi di mezzo. */
+  const bridge = (rest: S.Posture, top: S.Posture, seconds = 1.2): S.Step[] => [
+    [rest, 1.5],
+    ...times(3, rep(top, rest, seconds, 0.8)),
+  ];
+  const LYING = near(0, 0.58);
+
+  it('LAB-175: la salita con le spalle molto più vicine ai piedi non vale', () => {
+    const to = (back: number) => counted('ponte', bridge(LYING, near(1, back), 0), {}, true);
+    expect(to(0.58)).toBe(3);
+    // 0,9 del riposo vale, 0,66 no.
+    expect(to(0.52)).toBe(3);
+    expect(to(0.38)).toBe(0);
+  });
+
+  it('LAB-176: il riferimento è l’ultimo riposo, non il primo', () => {
+    // Ci si sposta e si riposa più raccolti: da lì il ponte vale.
+    const closer = near(0, 0.4);
+    const steps: S.Step[] = [
+      [LYING, 1.5],
+      [closer, 2],
+      [closer, 1],
+      ...times(3, rep(near(1, 0.4), closer)),
+    ];
+    expect(counted('ponte', steps, {}, true)).toBe(3);
   });
 });

@@ -60,6 +60,11 @@ const FEET = 0.12; // spostamento ammesso di un piede, in altezze di spalle
  * cime arrivano anche solo a 55, mezzo ponte a circa 40.
  */
 export const BRIDGE = { lo: 35, hi: 45 };
+/**
+ * Ponte: sdraiandosi e alzandosi le spalle si avvicinano ai piedi. Sotto questa parte della
+ * distanza orizzontale dell'ultimo riposo, la salita non vale.
+ */
+const BRIDGE_REST = 0.8;
 /** Ponte visto troppo dalla testa o dai piedi: il corpo è corto rispetto al ginocchio. */
 const BRIDGE_LENGTH = 1.4;
 
@@ -265,11 +270,11 @@ function createRise(): Auto {
       if (moved) still = { t, shoulder, hip, ankles: b.ankles };
       else if (legs >= STANDING_LEGS && t - still!.t >= STILL_MS) {
         const near = !ref || Math.abs(shoulder / ref.shoulder - 1) < 0.1;
-        // Prima del via ci si può spostare: vale subito. In serie un'altezza diversa vale solo
-        // dopo una sosta lunga.
+        // Fino alla prima ripetizione ci si può spostare: vale subito. Poi un'altezza diversa
+        // vale solo dopo una sosta lunga.
         // Chi si sposta tiene lo stesso rapporto gambe/busto: in fondo, da dietro, no.
         const moved = !!ref && t - still!.t >= RESTILL_MS && legs > RISE.legs * ref.legs;
-        if (near || !counting || moved) {
+        if (near || !counting || (count === 0 && !down) || moved) {
           // Riferimento nuovo (si è spostato): la discesa vista prima non vale più.
           if (!near) [down, flag] = [false, null];
           ref = { floor, shoulder, hip, legs, torso };
@@ -419,7 +424,9 @@ function createLunge(): Auto {
       if (t - still.t >= STILL_MS && usual >= STANDING_LUNGE) {
         refAt = t;
         if (stand === null) stand = Math.max(LUNGE.stand, usual);
-        else if (!counting && usual > 0.95 * stand) stand += 0.05 * (usual - stand);
+        else if ((!counting || (count === 0 && downAt === null)) && usual > 0.95 * stand) {
+          stand += 0.05 * (usual - stand);
+        }
       }
       if (stand === null) return { visible: true, angle: null, skip: 'postura', counted: false };
 
@@ -458,6 +465,8 @@ function createBridge(): Auto {
   const filter = smooth();
   let count = 0;
   let restAnkles: Spot[] | null = null;
+  /** Distanza orizzontale tra spalle e caviglie all'ultimo riposo. */
+  let restLength = 0;
   let ready = false;
   const rejected: Auto['rejected'] = {};
   return {
@@ -496,6 +505,9 @@ function createBridge(): Auto {
       if (odd) return { ...none, skip: 'scheletro' };
       ready = true;
       const angle = (100 * hip) / knee;
+      // Le spalle troppo vicine ai piedi: ci si sta alzando o sdraiando, non è il ponte.
+      if (length < BRIDGE_REST * restLength) return skip('postura');
+      if (angle < BRIDGE.lo) restLength = length;
       let counted = counting && counter.push(t, angle);
       if (angle < BRIDGE.lo) restAnkles ??= b.ankles;
       if (counted) {
