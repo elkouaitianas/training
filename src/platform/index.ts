@@ -5,3 +5,5 @@ export type { WakeLockController } from './wakeLock';
 export { createFullscreen } from './fullscreen';
 export type { FullscreenController } from './fullscreen';
 export { onVisibilityChange } from './visibility';
+export { createAppUpdate } from './appUpdate';
+export type { AppUpdate, UpdateState } from './appUpdate';

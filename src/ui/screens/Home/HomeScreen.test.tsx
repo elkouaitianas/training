@@ -713,3 +713,56 @@ describe('HomeScreen: livello', () => {
     expect(bars()).toEqual(['1', '0.35', '0.35']);
   });
 });
+
+describe('versione nuova (T-933)', () => {
+  const props = {
+    catalog,
+    choices: HOME_CHOICES,
+    level: 'principiante',
+    sheetOpen: false,
+    onChoose: vi.fn(),
+    onOpenSheet: vi.fn(),
+    onCloseSheet: vi.fn(),
+    onLevel: vi.fn(),
+    onStart: vi.fn(),
+    onDetails: vi.fn(),
+    onList: vi.fn(),
+    onHistory: vi.fn(),
+    onSettings: vi.fn(),
+  } as const;
+  /** Il contenitore nello strato che riceve i tocchi. */
+  const notice = () => document.querySelector('.l-empty .home-update, .home-page > .home-update')!;
+  const action = () => screen.queryByRole('button', { name: 'Aggiorna' });
+
+  for (const [name, workouts] of [
+    ['con il catalogo', WORKOUTS],
+    ['senza allenamenti', []],
+  ] as const) {
+    it(`REQ-NFR-05: ${name}, la riga compare solo con una versione nuova`, () => {
+      const onUpdate = vi.fn();
+      const view = render(<HomeScreen {...props} workouts={workouts} onUpdate={onUpdate} />);
+      // Il contenitore c'è già prima: così il lettore di schermo annuncia la riga.
+      const region = notice();
+      expect(region).toHaveAttribute('aria-live', 'polite');
+      expect(region).toBeEmptyDOMElement();
+      expect(screen.queryByText('Nuova versione')).toBeNull();
+      expect(action()).toBeNull();
+
+      view.rerender(
+        <HomeScreen {...props} workouts={workouts} update="ready" onUpdate={onUpdate} />,
+      );
+      expect(notice()).toBe(region);
+      expect(region).toHaveTextContent('Nuova versioneAggiorna');
+      expect(action()).toHaveAttribute('aria-disabled', 'false');
+      expect(action()).toHaveAttribute('data-key', 'update');
+      fireEvent.click(action()!);
+      expect(onUpdate).toHaveBeenCalledTimes(1);
+      expect(screen.queryByRole('dialog')).toBeNull();
+
+      view.rerender(
+        <HomeScreen {...props} workouts={workouts} update="applying" onUpdate={onUpdate} />,
+      );
+      expect(action()).toHaveAttribute('aria-disabled', 'true');
+    });
+  }
+});

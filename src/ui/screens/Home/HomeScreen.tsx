@@ -11,6 +11,7 @@ import { flushSync } from 'react-dom';
 import { BodyFigure, cycleSeconds } from '../../../animation';
 import type { Catalog, Category, Level as UserLevel, Workout } from '../../../domain/model';
 import { suggest } from '../../../domain/suggest';
+import type { UpdateState } from '../../../platform';
 import { Level, LevelButton, LevelOptions, Sheet, useSheet } from '../../components';
 import { prefersReducedMotion } from '../Workout/session';
 import { formatDuration } from '../Workout/summary';
@@ -45,6 +46,9 @@ export interface HomeScreenProps {
   onList: () => void;
   onHistory: () => void;
   onSettings: () => void;
+  /** La versione nuova dell'app (T-933). */
+  update?: UpdateState;
+  onUpdate?: () => void;
 }
 
 const MIN = 10;
@@ -125,6 +129,8 @@ export function HomeScreen({
   onList,
   onHistory,
   onSettings,
+  update = 'none',
+  onUpdate,
 }: HomeScreenProps) {
   const { minutes, category } = choices;
   const [still] = useState(prefersReducedMotion);
@@ -184,6 +190,30 @@ export function HomeScreen({
     </div>
   );
 
+  const press = (key: string) => ({
+    'data-key': key,
+    'data-pressed': pressed === key || undefined,
+  });
+
+  // Il contenitore c'è sempre: il lettore di schermo annuncia ciò che vi compare.
+  const notice = (
+    <div className="home-update" aria-live="polite">
+      {update !== 'none' && (
+        <>
+          <span>Nuova versione</span>
+          <button
+            type="button"
+            aria-disabled={update === 'applying'}
+            {...press('update')}
+            onClick={onUpdate}
+          >
+            Aggiorna
+          </button>
+        </>
+      )}
+    </div>
+  );
+
   const sheetNode = (
     <Sheet
       {...sheet.props}
@@ -218,6 +248,7 @@ export function HomeScreen({
           <h1 className="sr-only">Home Workout</h1>
           <div className="home-page">
             {bar}
+            {notice}
             <p>Nessun allenamento disponibile. Il catalogo è in costruzione.</p>
           </div>
         </main>
@@ -232,11 +263,6 @@ export function HomeScreen({
     const next = clamp(minutes + step, MIN, MAX);
     if (next !== minutes) onChoose({ minutes: next });
   };
-  const press = (key: string) => ({
-    'data-key': key,
-    'data-pressed': pressed === key || undefined,
-  });
-
   const release = () => {
     gesture.current = null;
     setDrag(null);
@@ -316,6 +342,7 @@ export function HomeScreen({
             <div className="home-page">
               {bar}
               <div className="home-ask">
+                {notice}
                 <p className="home-say">Ho</p>
                 <div className="home-minutes">{minutes}</div>
                 <p className="home-say">

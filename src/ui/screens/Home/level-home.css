@@ -97,7 +97,42 @@
 }
 
 .home-ask {
+  position: relative;
   flex: none;
+}
+
+/*
+ * "Nuova versione" (T-933) sta a destra di "Ho", dove la riga è vuota: non sposta niente.
+ * Sopra il numero, se si toccano.
+ */
+.home-update {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.home-ask .home-update {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 0;
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.home-update span {
+  text-align: right;
+}
+
+.home-update button {
+  min-width: 48px;
+  height: 48px;
+  padding: 0 16px;
+  border-radius: 14px;
+  font-size: 18px;
+  font-weight: 750;
+  background: color-mix(in srgb, currentColor 18%, transparent);
 }
 
 .home-page .home-say {
@@ -254,6 +289,11 @@
     padding-top: 46px;
   }
 
+  /* Sulla riga di "Ho", sotto i pulsanti in alto. */
+  .home-ask .home-update {
+    top: 44px;
+  }
+
   .home-ask,
   .home-proposal {
     flex: 1 1 0;
@@ -298,6 +338,10 @@
     padding-top: 48px;
   }
 
+  .home-ask .home-update {
+    top: 46px;
+  }
+
   .home-minutes {
     margin-block: 2px 4px;
     font-size: min(max(22dvh, min(100dvh - 210px, 44dvh)), 30vw);
@@ -333,6 +377,13 @@
 
   .home-steps {
     margin-top: 3px;
+  }
+}
+
+/* Colonna stretta (es. 320x568, 568x260): "Nuova versione" va su due righe e non tocca "Ho". */
+@media (max-width: 359px), (orientation: landscape) and (max-height: 520px) {
+  .home-update span {
+    max-width: 4.5em;
   }
 }
 
