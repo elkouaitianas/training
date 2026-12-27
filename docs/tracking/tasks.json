@@ -4833,12 +4833,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-27T00:16:56.686Z",
+    "updatedAt": "2026-12-27T00:21:05.597Z",
     "issue": 76,
     "branch": "claude/t-929",
     "commit": null,
     "pr": null,
-    "checkpoint": "Mutazioni fatte. Controlli finali e screenshot.",
+    "checkpoint": "Screenshot visti. Report, E2E completo, commit.",
     "reason": null,
     "review": null,
     "history": [
@@ -4888,6 +4888,14 @@
         "from": "IN_PROGRESS",
         "to": "IN_PROGRESS",
         "checkpoint": "Mutazioni fatte. Controlli finali e screenshot."
+      },
+      {
+        "at": "2026-12-27T00:21:05.597Z",
+        "agent": "claude-dev-t929",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "checkpoint": "Screenshot visti. Report, E2E completo, commit."
       }
     ]
   },
