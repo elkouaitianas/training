@@ -4826,21 +4826,21 @@
     "deps": [
       "T-928"
     ],
-    "status": "IN_REVIEW",
+    "status": "APPROVED",
     "owner": "claude-dev-t929",
     "developer": "claude-dev-t929",
-    "reviewer": null,
-    "completedBy": null,
+    "reviewer": "claude-rev-t929",
+    "completedBy": "claude-dev-t929",
     "integratedBy": null,
-    "rounds": 2,
-    "updatedAt": "2026-12-27T11:50:55.381Z",
+    "rounds": 3,
+    "updatedAt": "2026-12-27T11:58:33.706Z",
     "issue": 76,
     "branch": "claude/t-929",
     "commit": "e088a4c62d30a7fd5530f10026870958627b5af9",
     "pr": null,
     "checkpoint": "Round 3: correzioni e prove fatte; report, merge e controlli.",
     "reason": null,
-    "review": null,
+    "review": "docs/reviews/T-929-r3.md",
     "history": [
       {
         "at": "2026-12-26T23:44:04.174Z",
@@ -4958,6 +4958,15 @@
         "from": "IN_PROGRESS",
         "to": "IN_REVIEW",
         "commit": "e088a4c62d30a7fd5530f10026870958627b5af9"
+      },
+      {
+        "at": "2026-12-27T11:58:33.706Z",
+        "agent": "claude-rev-t929",
+        "command": "approve",
+        "from": "IN_REVIEW",
+        "to": "APPROVED",
+        "commit": "e088a4c62d30a7fd5530f10026870958627b5af9",
+        "review": "docs/reviews/T-929-r3.md"
       }
     ],
     "rejections": 2
