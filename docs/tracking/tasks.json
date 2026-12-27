@@ -4826,21 +4826,21 @@
     "deps": [
       "T-928"
     ],
-    "status": "IN_REVIEW",
+    "status": "IN_PROGRESS",
     "owner": "claude-dev-t929",
     "developer": "claude-dev-t929",
-    "reviewer": null,
+    "reviewer": "claude-rev-t929",
     "completedBy": null,
     "integratedBy": null,
-    "rounds": 0,
-    "updatedAt": "2026-12-27T00:26:42.757Z",
+    "rounds": 1,
+    "updatedAt": "2026-12-27T00:37:16.976Z",
     "issue": 76,
     "branch": "claude/t-929",
     "commit": "79f8e476ab7d86e9b6e8627a7652fd12f7d7055e",
     "pr": null,
     "checkpoint": "Screenshot visti. Report, E2E completo, commit.",
-    "reason": null,
-    "review": null,
+    "reason": "Ponte: dopo un riposo piu corto del 20% (telefono allontanato, piedi avvicinati) il conteggio resta fermo senza avviso",
+    "review": "docs/reviews/T-929-r1.md",
     "history": [
       {
         "at": "2026-12-26T23:44:04.174Z",
@@ -4904,8 +4904,19 @@
         "from": "IN_PROGRESS",
         "to": "IN_REVIEW",
         "commit": "79f8e476ab7d86e9b6e8627a7652fd12f7d7055e"
+      },
+      {
+        "at": "2026-12-27T00:37:16.976Z",
+        "agent": "claude-rev-t929",
+        "command": "reject",
+        "from": "IN_REVIEW",
+        "reason": "Ponte: dopo un riposo piu corto del 20% (telefono allontanato, piedi avvicinati) il conteggio resta fermo senza avviso",
+        "to": "IN_PROGRESS",
+        "commit": "79f8e476ab7d86e9b6e8627a7652fd12f7d7055e",
+        "review": "docs/reviews/T-929-r1.md"
       }
-    ]
+    ],
+    "rejections": 1
   },
   {
     "id": "T-930",
