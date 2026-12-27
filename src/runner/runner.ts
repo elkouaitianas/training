@@ -113,6 +113,8 @@ export function createRunner(
   let disposed = false;
   let released = false;
   const listeners = new Set<() => void>();
+  /** Nel segmento corrente si è detto il passaggio a tempo: la prima parola del conto tace. */
+  let announced = false;
 
   /** Orologio monotono: il tempo non torna mai indietro (il motore lo presuppone). */
   function readNow(): number {
@@ -135,14 +137,19 @@ export function createRunner(
 
   /**
    * Il conto delle ripetizioni segue lo stesso tempo della figura e del numero.
-   * In attesa del Coach la voce tace.
+   * In attesa del Coach la voce tace; così la prima ripetizione dopo l'annuncio di un passaggio
+   * a tempo, per non interrompere la frase.
    */
   function followRhythm({ segment, remainingMs: remaining }: RunnerSnapshot): void {
+    const elapsedMs = segment ? segment.durationMs - remaining : 0;
+    const muted =
+      coachPhase(state) === 'waiting' ||
+      (announced && elapsedMs < segment!.durationMs / (segment!.target as { reps: number }).reps);
     deps.feedback.follow?.({
       status: state.status,
       index: state.index,
-      segment: coachPhase(state) === 'waiting' ? null : segment,
-      elapsedMs: segment ? segment.durationMs - remaining : 0,
+      segment: muted ? null : segment,
+      elapsedMs,
     });
   }
 
@@ -168,6 +175,9 @@ export function createRunner(
     const result = step(state, now);
     const changed = result.state !== state;
     state = result.state;
+    if (result.events.some((e) => e.type === 'SEGMENT_STARTED')) {
+      announced = result.events.some((e) => e.type === 'COACH_TIMED' || e.type === 'COACH_OFF');
+    }
     if (result.events.length > 0) guardSync(() => deps.feedback.handle(result.events));
     if (state.status === 'finished' && !released) {
       released = true;

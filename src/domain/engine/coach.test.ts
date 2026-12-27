@@ -115,7 +115,10 @@ describe('REQ-WK-05 / D-090: attesa della posizione', () => {
     g.events.length = 0;
     g.run(tick, now);
     expect(coachPhase(g.state)).toBeNull();
-    expect(g.events).toEqual([{ type: 'SEGMENT_STARTED', index: 1, segment: g.state.timeline[1] }]);
+    expect(g.events).toEqual([
+      { type: 'SEGMENT_STARTED', index: 1, segment: g.state.timeline[1] },
+      { type: 'COACH_TIMED' },
+    ]);
     expect(g.state.segmentStartAt).toBe(43_000);
     expect(remainingMs(g.state, now)).toBe(20_000 - (now - 43_000));
     expect(workoutElapsedMs(g.state, now)).toBe(now);
@@ -297,17 +300,88 @@ describe('D-092: due serie di fila a tempo spengono il Coach', () => {
     expect(count(g.events, 'COACH_OFF')).toBe(1);
   });
 
-  it('una serie con "pronto" tra le due azzera il conto', () => {
+  it.each([
+    ['il tocco', completeReps],
+    ['le ripetizioni', coachRep],
+  ])('una serie contata chiusa con %s tra le due azzera il conto', (_name, close) => {
     const g = game().toFirst();
     g.run(coachGiveUp, 4000);
     g.run(tick, 29_000);
     g.run(coachReady, 30_000);
-    g.run(completeReps, 31_000);
+    for (let i = 0; i < (close === coachRep ? 10 : 1); i++) g.run(close, 31_000);
     g.run(tick, 36_000);
     g.run(coachGiveUp, 37_000);
     expect(count(g.events, 'COACH_OFF')).toBe(0);
     g.run(tick, 62_000);
     expect(coachPhase(g.state)).toBe('waiting');
+  });
+});
+
+describe('T-931 round 2: conto delle serie passate a tempo', () => {
+  it('"pronto" non basta: due serie rinunciate a serie aperta spengono il Coach', () => {
+    const g = game().toFirst();
+    g.run(coachReady, 4000);
+    g.run(coachGiveUp, 5000);
+    g.run(tick, 30_000);
+    g.run(coachReady, 31_000);
+    g.run(coachGiveUp, 32_000);
+    expect(count(g.events, 'COACH_OFF')).toBe(1);
+  });
+
+  it.each([
+    ['incompleta', tick],
+    ['chiusa da "ferma"', coachStill],
+  ])('una serie %s azzera il conto', (_name, close) => {
+    const g = game([squat(2), squat(2), squat(2)]).toFirst();
+    g.run(coachGiveUp, 4000);
+    g.run(tick, 13_000); // 4 s a tempo, poi 5 s di transizione
+    g.run(coachReady, 14_000);
+    g.reps(15_000);
+    g.run(close, 35_000);
+    g.run(tick, 40_000);
+    expect(coachPhase(g.state)).toBe('waiting');
+    g.run(coachGiveUp, 41_000);
+    expect(count(g.events, 'COACH_OFF')).toBe(0);
+    expect(count(g.events, 'COACH_TIMED')).toBe(2);
+  });
+
+  it('salta o tocco in attesa non azzerano il conto', () => {
+    for (const close of [skip, completeReps]) {
+      const g = game().toFirst();
+      g.run(coachGiveUp, 4000);
+      g.run(tick, 29_000);
+      g.run(close, 30_000);
+      g.run(tick, 35_000);
+      g.run(coachGiveUp, 36_000);
+      expect(count(g.events, 'COACH_OFF')).toBe(1);
+    }
+  });
+
+  it('"ricomincia" sulla stessa serie non vale come seconda serie, ma è detto di nuovo', () => {
+    const g = game().toFirst();
+    g.run(tick, 43_000);
+    g.run(restartSegment, 44_000);
+    g.run(tick, 84_000);
+    expect(count(g.events, 'COACH_OFF')).toBe(0);
+    expect(count(g.events, 'COACH_TIMED')).toBe(2);
+  });
+
+  it('la seconda di fila dice solo COACH_OFF', () => {
+    const g = game().toFirst();
+    g.run(coachGiveUp, 4000);
+    g.run(tick, 29_000);
+    g.events.length = 0;
+    g.run(coachGiveUp, 30_000);
+    expect(g.events.map((e) => e.type)).toEqual(['SEGMENT_STARTED', 'COACH_OFF']);
+  });
+
+  it('un ingresso arrivato prima del tick non perde il SEGMENT_STARTED del segmento', () => {
+    const g = game().toFirst();
+    g.run(coachGiveUp, 4000);
+    g.run(tick, 28_999);
+    g.events.length = 0;
+    const { events } = g.run(coachGiveUp, 29_000);
+    expect(events.map((e) => e.type)).toEqual(['SEGMENT_STARTED', 'SEGMENT_STARTED', 'COACH_OFF']);
   });
 });
 

@@ -47,7 +47,7 @@ export function createEngine(timeline: Segment[], counted: readonly string[] = [
         reps: 0,
         lastRepMs: 0,
         lost: false,
-        fallbacks: 0,
+        fallbacks: [],
         incomplete: [],
       },
     }),
@@ -87,7 +87,7 @@ function enter(s: EngineState): EngineState {
   if (!s.coach) return s;
   const segment = s.timeline[s.index]!;
   const counted =
-    s.coach.fallbacks < MAX_FALLBACKS &&
+    s.coach.fallbacks.length < MAX_FALLBACKS &&
     segment.kind === 'exercise' &&
     segment.target !== undefined &&
     'reps' in segment.target &&
@@ -97,11 +97,13 @@ function enter(s: EngineState): EngineState {
 
 /** La serie corrente riparte da `at` a tempo, come senza Coach. */
 function toTimed(s: EngineState, at: number, spentMs: number): Result {
-  const fallbacks = s.coach!.fallbacks + 1;
+  // Una serie ricominciata vale una volta sola.
+  const before = s.coach!.fallbacks;
+  const fallbacks = before.includes(s.index) ? before : [...before, s.index];
   const events: EngineEvent[] = [
     { type: 'SEGMENT_STARTED', index: s.index, segment: s.timeline[s.index]! },
+    { type: fallbacks.length === MAX_FALLBACKS ? 'COACH_OFF' : 'COACH_TIMED' },
   ];
-  if (fallbacks === MAX_FALLBACKS) events.push({ type: 'COACH_OFF' });
   return {
     state: {
       ...withCoach(s, { phase: null, fallbacks }),
@@ -111,6 +113,10 @@ function toTimed(s: EngineState, at: number, spentMs: number): Result {
     events,
   };
 }
+
+/** Una serie contata chiusa senza passare a tempo interrompe la fila. */
+const closeCounted = (s: EngineState): EngineState =>
+  s.coach?.phase === 'set' ? withCoach(s, { fallbacks: [] }) : s;
 
 /** Avanza lo stato running fino a `now`, attraversando i segmenti necessari. */
 function advance(s: EngineState, now: number): Result {
@@ -131,6 +137,7 @@ function advance(s: EngineState, now: number): Result {
         continue;
       }
       if (phase === 'set') {
+        state = closeCounted(state);
         state = withCoach(state, { incomplete: [...state.coach!.incomplete, state.index] });
       } else {
         events.push(...countdownEvents(segment, 0, state.lastCountdownSecond).events);
@@ -231,8 +238,10 @@ function markSkipped(s: EngineState): EngineState {
 }
 
 /** Chiude il segmento corrente (skip / completeReps) su uno stato già avanzato. */
-function closeCurrent(s: EngineState, now: number, prior: EngineEvent[]): Result {
-  const elapsed = segmentElapsed(s, now);
+function closeCurrent(open: EngineState, now: number, prior: EngineEvent[]): Result {
+  // Il tempo va letto prima: dipende dalla fase del Coach.
+  const elapsed = segmentElapsed(open, now);
+  const s = closeCounted(open);
   const activeMsBeforeSegment = s.activeMsBeforeSegment + elapsed;
   const next = s.timeline[s.index + 1];
   if (!next) {
@@ -349,7 +358,7 @@ export function coachReady(s: EngineState, now: number): Result {
   return coachInput(s, now, ['waiting', 'set'], (state, elapsed) => {
     const { phase, lost } = state.coach!;
     if (phase === 'set') return noop(lost ? withCoach(state, { lost: false }) : state);
-    return noop(withCoach(state, { phase: 'set', lastRepMs: elapsed, fallbacks: 0 }));
+    return noop(withCoach(state, { phase: 'set', lastRepMs: elapsed }));
   });
 }
 

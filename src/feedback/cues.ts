@@ -60,6 +60,8 @@ function rawCue(event: EngineEvent, catalog: Catalog): Cue | null {
       return event.completed
         ? { sound: 'finish', speak: 'Allenamento completato', vibrate: 'long' }
         : null;
+    case 'COACH_TIMED':
+      return { speak: 'A tempo: non ti conto' };
     case 'COACH_OFF':
       return { speak: 'Coach spento' };
     case 'PAUSED':

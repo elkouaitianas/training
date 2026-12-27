@@ -12,8 +12,8 @@ export interface CoachState {
   lastRepMs: number;
   /** La fotocamera ha perso la persona: "ferma" non vale. */
   lost: boolean;
-  /** Serie contate di fila passate a tempo. A 2 il Coach è spento. */
-  fallbacks: number;
+  /** Indici delle serie contate di fila passate a tempo. Con 2 il Coach è spento. */
+  fallbacks: readonly number[];
   /** Indici delle serie chiuse perché senza ripetizioni. */
   incomplete: readonly number[];
 }
@@ -40,6 +40,8 @@ export interface EngineState {
 export type EngineEvent =
   | { type: 'SEGMENT_STARTED'; index: number; segment: Segment }
   | { type: 'COUNTDOWN_SECOND'; secondsLeft: 3 | 2 | 1 }
+  /** La serie passa a tempo. Quando è la seconda di fila arriva solo COACH_OFF. */
+  | { type: 'COACH_TIMED' }
   | { type: 'COACH_OFF' }
   | { type: 'PAUSED' }
   | { type: 'RESUMED' }
