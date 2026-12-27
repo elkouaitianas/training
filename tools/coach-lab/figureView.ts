@@ -1,6 +1,13 @@
 // La sagoma sullo schermo (T-929): un SVG ridisegnato a ogni quadro, tra un'analisi e l'altra.
-import { band, between, BOX, createVisibility, scale, shapes } from './figure';
-import type { Frame, Size } from './pose';
+import {
+  band,
+  between,
+  BOX,
+  createVisibility,
+  scale,
+  shapes,
+} from '../../src/animation/coachFigure';
+import type { Frame, Size } from '../../src/domain/coach/pose';
 
 const SVG = 'http://www.w3.org/2000/svg';
 

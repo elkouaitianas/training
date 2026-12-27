@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { createCalibration, createCounter, createTally } from './count';
-import { createDetector, type Delegate } from './detector';
+import { createCalibration, createCounter, createTally } from '../../src/domain/coach/count';
+import { createDetector, type Delegate } from '../../src/platform/coach/detector';
 import {
   exerciseById,
   exerciseFor,
@@ -13,7 +13,7 @@ import {
   position,
   type Frame,
   type Point,
-} from './pose';
+} from '../../src/domain/coach/pose';
 import {
   describeReasons,
   loadDelegate,

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { band, between, BOX, createExit, createVisibility, scale, shapes } from './figure';
-import type { Point } from './pose';
-import * as S from './sim';
+import { createExit } from '../domain/coach/exit';
+import { band, between, BOX, createVisibility, scale, shapes } from './coachFigure';
+import type { Point } from '../domain/coach/pose';
+import * as S from '../domain/coach/sim';
 
 const person = () => S.view(S.STAND, { yaw: 0 });
 const seen = (frame: Point[], joints: number[], v: number) =>

@@ -1,5 +1,5 @@
 // Messaggi tra la pagina e il worker.
-import type { Frame } from './pose';
+import type { Frame } from '../../domain/coach/pose';
 
 export type ToWorker =
   | { type: 'init'; wasm: string; model: string; delegate: 'CPU' | 'GPU' }
