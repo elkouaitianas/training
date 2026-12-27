@@ -29,6 +29,16 @@ const series = (counted: number, real: number, more: Partial<Series> = {}): Seri
 const outcome = (list: Series[]) => totals(list).map((t) => t.outcome);
 const tens = (...counted: number[]) => counted.map((c) => series(c, 10));
 
+describe('attesa del via (T-929)', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('LAB-183: i secondi di attesa si salvano e si copiano; senza, non si scrivono', () => {
+    saveSeries(localStorage, series(10, 10, { waited: 12 }));
+    expect(toText(loadSeries(localStorage))).toContain('Durata 40 s. Via dopo 12 s.');
+    expect(toText([series(10, 10)])).not.toContain('Via dopo');
+  });
+});
+
 describe('risultati', () => {
   beforeEach(() => localStorage.clear());
 
