@@ -57,3 +57,9 @@ Approvati con D-092: punto 1 (40 s), punto 6 e la nuova pagina di prova (T-929).
 7. **C1 in due parti:** prova di 15 minuti subito, con la pagina attuale; poi sagoma e posizione pronta nella pagina di prova.
 8. **Motore:** stato per le serie contate dentro il motore. Un orologio finto nel runner falserebbe lo storico.
 9. **Modello:** circa 21 MB su disco. Non entra nel precache dell'app (limite di 2 MiB per file): cache propria alla prima accensione, con avanzamento e controllo.
+
+## Da fare con le schermate (dalla revisione di T-931)
+- Fotocamera guasta o persa: usare "rinuncia", non solo "persa". Altrimenti il Coach può restare acceso.
+- Correggere `src/runner/runner.ts:147`: errore nascosto se l'ultima serie è passata a tempo. Aggiungere la prova di pausa e ripresa subito dopo la frase (`runner.ts:178`).
+- Segnale al "pronto"; riepilogo che distingue le serie incomplete; tempo proprio per la figura a serie aperta.
+- Ascoltare sul telefono "A tempo: non ti conto": il margine prima del numero è circa 0,5 s.
