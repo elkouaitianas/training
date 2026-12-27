@@ -268,16 +268,13 @@ export function createCoachController(
     if (points) set.side = step.edge ?? (step.out ? set.side : null);
     set.edge = step.edge;
     const wasWaiting = coachPhase(before.state) === 'waiting';
-    const started = run;
     if (step.input) runner![step.input]();
-    // Con l'ultima ripetizione la serie è chiusa e `set` è già quello nuovo.
-    if (run === started) {
-      const phase = coachPhase(runner!.getSnapshot().state);
-      if (phase === 'waiting') waiting(now, step);
-      else if (phase === 'set') {
-        if (wasWaiting) ready(points);
-        else counting(now, points, step);
-      }
+    // Con l'ultima ripetizione la serie è chiusa: il segmento dopo non è mai già aperto.
+    const phase = coachPhase(runner!.getSnapshot().state);
+    if (phase === 'waiting') waiting(now, step);
+    else if (phase === 'set') {
+      if (wasWaiting) ready(points);
+      else counting(now, points, step);
     }
     if (step.input === 'coachRep') {
       report.counted = true;

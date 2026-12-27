@@ -512,7 +512,7 @@ describe('limiti e casi meno comuni (T-935)', () => {
   it('la presentazione si dice una volta, anche dopo la pausa', async () => {
     const h = setup();
     const { runner } = await h.run(...SQUAT);
-    h.hold(null, 4);
+    h.hold(null, 8);
     runner.pause();
     runner.resume();
     h.step(null);
@@ -574,6 +574,25 @@ describe('limiti e casi meno comuni (T-935)', () => {
     h.hold(DOWN, 8);
     expect(h.controller.getView().hint).toBe(STAND_STILL);
     expect(h.said.filter((s) => s === STAND_STILL)).toHaveLength(1);
+  });
+
+  it('l’avviso deve reggere un secondo oltre la perdita del riferimento', async () => {
+    const h = setup();
+    await h.run(...SQUAT);
+    h.hold(UP, 2);
+    const from = h.time.now;
+    while (!h.said.includes(STAND_STILL) && h.time.now - from < 30_000) h.step(DOWN);
+    expect(h.time.now - from).toBeGreaterThanOrEqual(7000);
+  });
+
+  it('spento mentre il rilevamento parte: la preparazione non riesce', async () => {
+    let start!: () => void;
+    const h = setup({ ready: new Promise<void>((resolve) => (start = resolve)) });
+    const done = h.controller.prepare(() => {});
+    await vi.waitFor(() => expect(h.client.events).not.toBeNull());
+    h.controller.dispose();
+    start();
+    await expect(done).rejects.toMatchObject({ kind: 'camera' });
   });
 
   it('fuori dall’inquadratura non si dice quante ne mancano', async () => {
