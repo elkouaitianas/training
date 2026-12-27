@@ -4943,21 +4943,21 @@
     "deps": [
       "T-912"
     ],
-    "status": "IN_REVIEW",
+    "status": "IN_PROGRESS",
     "owner": "claude-dev-t930",
     "developer": "claude-dev-t930",
-    "reviewer": null,
+    "reviewer": "claude-rev-t930",
     "completedBy": null,
     "integratedBy": null,
-    "rounds": 0,
-    "updatedAt": "2026-12-27T00:50:56.314Z",
+    "rounds": 1,
+    "updatedAt": "2026-12-27T01:10:41.998Z",
     "issue": 77,
     "branch": "claude/t-930",
     "commit": "a2ee22c766e11e8b9fedb2144d99deac64c160c4",
     "pr": null,
     "checkpoint": "E2E Home corretti. Seconda passata completa in corso.",
-    "reason": null,
-    "review": null,
+    "reason": "Cambio di livello nei dettagli: il riposo di Circuito classico resta quello del livello precedente (avanzato 45 s, 18:48 invece di 30 s, 17:47)",
+    "review": "docs/reviews/T-930-r1.md",
     "history": [
       {
         "at": "2026-12-26T23:48:39.543Z",
@@ -5015,8 +5015,19 @@
         "from": "IN_PROGRESS",
         "to": "IN_REVIEW",
         "commit": "a2ee22c766e11e8b9fedb2144d99deac64c160c4"
+      },
+      {
+        "at": "2026-12-27T01:10:41.998Z",
+        "agent": "claude-rev-t930",
+        "command": "reject",
+        "from": "IN_REVIEW",
+        "reason": "Cambio di livello nei dettagli: il riposo di Circuito classico resta quello del livello precedente (avanzato 45 s, 18:48 invece di 30 s, 17:47)",
+        "to": "IN_PROGRESS",
+        "commit": "a2ee22c766e11e8b9fedb2144d99deac64c160c4",
+        "review": "docs/reviews/T-930-r1.md"
       }
-    ]
+    ],
+    "rejections": 1
   },
   {
     "id": "T-931",
