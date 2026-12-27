@@ -1,4 +1,4 @@
-import { useState, type RefObject } from 'react';
+import { useEffect, useState, type RefObject } from 'react';
 import { flushSync } from 'react-dom';
 import type { Tip } from '../../../content';
 import type { Catalog, Exercise, Level, Workout } from '../../../domain/model/types';
@@ -6,6 +6,9 @@ import type { Feedback } from '../../../feedback';
 import type { HistoryRepo } from '../../../storage';
 import { prefersReducedMotion, WorkoutSession, type BackHandler } from '../Workout';
 import { LEVEL_NAMES } from '../../components';
+import { coachOffered } from '../Coach/ids';
+import type { CoachSession } from '../Coach/types';
+import { CoachSwitch, useCoachSwitch } from './coachSwitch';
 import { applyEdits, NO_EDITS, recordEdits } from './params';
 import { PreStartScreen } from './PreStartScreen';
 
@@ -44,6 +47,10 @@ export interface PreStartFlowProps {
   /** Per la sessione: il consiglio di questa partenza e l'avviso che è partita. */
   tip?: Tip | null;
   onStarted?: () => void;
+  /** Questo dispositivo può accendere il Coach (T-935). */
+  coach?: boolean;
+  /** Solo per le prove. */
+  loadCoach?: Parameters<typeof useCoachSwitch>[0];
 }
 
 /**
@@ -62,18 +69,30 @@ export function PreStartFlow({
   direct = false,
   tip,
   onStarted,
+  coach = false,
+  loadCoach,
 }: PreStartFlowProps) {
   const [edits, setEdits] = useState(NO_EDITS);
   const [notice, setNotice] = useState('');
   /** Il workout partito: da qui non cambia più. */
-  const [running, setRunning] = useState(direct ? workout : null);
+  const [running, setRunning] = useState<{ workout: Workout; coach?: CoachSession } | null>(
+    direct ? { workout } : null,
+  );
   const [reducedMotion] = useState(prefersReducedMotion);
   const edited = applyEdits(workout, edits);
+  const coachSwitch = useCoachSwitch(loadCoach);
+  const offered = coach && coachOffered(edited);
+  // Un altro livello toglie l'interruttore: il Coach si spegne.
+  const { status, turnOff } = coachSwitch;
+  useEffect(() => {
+    if (!offered && status !== 'off') turnOff();
+  }, [offered, status, turnOff]);
 
   if (running) {
     return (
       <WorkoutSession
-        workout={running}
+        workout={running.workout}
+        coach={running.coach}
         exerciseOf={exerciseOf}
         history={history}
         feedback={feedback}
@@ -89,6 +108,15 @@ export function PreStartFlow({
     <PreStartScreen
       workout={edited}
       exerciseOf={exerciseOf}
+      coach={
+        offered
+          ? {
+              control: <CoachSwitch {...coachSwitch} />,
+              on: status !== 'off',
+              preparing: status === 'preparing',
+            }
+          : undefined
+      }
       onChange={(next) => {
         setNotice('');
         setEdits(recordEdits(edits, workout, edited, next));
@@ -116,7 +144,8 @@ export function PreStartFlow({
       // `flushSync`: la sessione nasce e chiama `start` dentro il tocco su "Inizia",
       // prima che il gestore finisca (REQ-PRE-04, architettura §9).
       onStart={() => {
-        flushSync(() => setRunning(edited));
+        const ready = offered ? coachSwitch.take() : undefined;
+        flushSync(() => setRunning({ workout: edited, ...(ready && { coach: ready }) }));
         onStart?.();
       }}
       onExit={onExit}

@@ -71,6 +71,11 @@
   letter-spacing: -0.02em;
 }
 
+.pre-sum small {
+  font-size: 22px;
+  font-weight: 750;
+}
+
 .prestart h2.pre-block {
   margin: 16px 0 4px;
   font-size: 19px;
@@ -291,4 +296,79 @@
   .prestart .pre-start {
     min-height: 52px;
   }
+}
+
+/* Coach (T-935): una riga con l'interruttore, poi che cosa succede. */
+.pre-coach {
+  padding: 4px 0 8px;
+}
+
+.pre-coach-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+  font-size: 18px;
+}
+
+.prestart .pre-switch {
+  flex: none;
+  display: grid;
+  align-items: center;
+  width: 76px;
+  height: 48px;
+  padding: 0 6px;
+  border-radius: 24px;
+  background: color-mix(in srgb, currentColor 18%, transparent);
+}
+
+.pre-switch span {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--l-ink);
+}
+
+.prestart .pre-switch[aria-checked='true'] {
+  background: var(--l-act);
+}
+
+.pre-switch[aria-checked='true'] span {
+  justify-self: end;
+  background: var(--l-on);
+}
+
+.prestart .pre-coach p {
+  font-size: 16px;
+}
+
+.prestart .pre-coach .pre-coach-ready,
+.prestart .pre-coach [role='alert'] {
+  padding-top: 8px;
+  font-weight: 750;
+}
+
+.pre-coach [role='status'] p {
+  padding-top: 8px;
+}
+
+.pre-coach-wait {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding-top: 8px;
+}
+
+.pre-coach progress {
+  width: 100%;
+  height: 10px;
+  accent-color: var(--l-ink);
+}
+
+.prestart .pre-coach-action {
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 14px;
+  font-weight: 750;
+  background: color-mix(in srgb, currentColor 18%, transparent);
 }

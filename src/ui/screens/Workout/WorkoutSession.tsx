@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
 import type { Tip } from '../../../content';
 import type { Exercise, Workout } from '../../../domain/model/types';
 import type { Feedback } from '../../../feedback';
 import { defaultRunnerDeps, useWorkoutRunner } from '../../../runner';
 import type { HistoryRepo } from '../../../storage';
+import { COUNTED_IDS } from '../Coach/ids';
+import type { CoachSession } from '../Coach/types';
 import { PauseScreen } from '../Pause';
 import { RunScreen } from '../Run';
 import { SummaryScreen } from '../Summary';
@@ -26,12 +28,16 @@ export interface WorkoutSessionProps {
   tip?: Tip | null | undefined;
   /** L'allenamento è partito: chiamata una volta sola. */
   onStarted?: (() => void) | undefined;
+  /** Il Coach acceso e pronto (T-935). Vale quello del montaggio. */
+  coach?: CoachSession | undefined;
 }
 
 /** Vero: l'allenamento è in corso e la schermata resta. Falso: si può uscire. */
 export type BackHandler = () => boolean;
 
 const ignore = () => undefined;
+const noView = () => null;
+const noSubscribe = () => ignore;
 
 /** Tempo attivo massimo tra due salvataggi nello storico. */
 const SAVE_EVERY_MS = 5000;
@@ -47,6 +53,7 @@ export function WorkoutSession({
   backRef,
   tip = null,
   onStarted,
+  coach,
 }: WorkoutSessionProps) {
   // Timeline e dipendenze nascono una volta sola per sessione (T-404, decisione 1).
   const [timeline] = useState(() => timelineOf(workout, exerciseOf));
@@ -55,7 +62,12 @@ export function WorkoutSession({
   // La frase non cambia durante l'allenamento; chiusa, resta chiusa anche dopo la pausa.
   const [card] = useState(tip);
   const [tipClosedAt, setTipClosedAt] = useState<number | null>(null);
-  const { snapshot, actions } = useWorkoutRunner(timeline, deps);
+  const [guide] = useState(() => coach);
+  const [lookup] = useState(() => exerciseOf);
+  const { snapshot, actions, runner } = useWorkoutRunner(timeline, deps, guide && COUNTED_IDS);
+  const view = useSyncExternalStore(guide?.subscribe ?? noSubscribe, guide?.getView ?? noView);
+  // Prima della partenza: il Coach deve vedere il primo segmento.
+  useEffect(() => guide?.bind(runner, feedback, lookup), [guide, runner, feedback, lookup]);
   const { status, index } = snapshot.state;
   const summary = useMemo(
     () => (status === 'finished' ? summarize(timeline, snapshot) : null),
@@ -118,7 +130,23 @@ export function WorkoutSession({
       .catch(ignore);
   }, [status, index, snapshot, timeline, history]);
 
-  if (summary) return <SummaryScreen summary={summary} onExit={onExit} />;
+  if (summary) {
+    return (
+      <SummaryScreen
+        summary={summary}
+        onExit={onExit}
+        coach={
+          view
+            ? {
+                incomplete: snapshot.state.coach?.incomplete.length ?? 0,
+                counted: view.counted,
+                lunges: view.lunges,
+              }
+            : undefined
+        }
+      />
+    );
+  }
   if (status === 'paused') {
     return (
       <PauseScreen
@@ -131,8 +159,31 @@ export function WorkoutSession({
       />
     );
   }
+  const Mirror = guide?.Mirror as CoachSession['Mirror'];
+  const mirror = view?.mirror;
   return (
     <RunScreen
+      coach={
+        view
+          ? {
+              hint: view.hint,
+              edge: view.edge,
+              guideFromMs: view.guideFromMs,
+              slot: view.sagoma ? guide!.setSlot : null,
+              mirror: mirror
+                ? (parts) => (
+                    <Mirror
+                      {...parts}
+                      stream={guide!.stream()}
+                      message={mirror.message}
+                      exercise={exerciseOf(snapshot.segment!.exerciseId!)}
+                      reducedMotion={reducedMotion}
+                    />
+                  )
+                : null,
+            }
+          : undefined
+      }
       snapshot={snapshot}
       exerciseOf={exerciseOf}
       onPause={actions.pause}

@@ -1,6 +1,6 @@
 // Serie salvate sul telefono, soglie tarate ed esito. Solo numeri e testo: nessuna immagine.
-import type { Reasons, Stats } from './count';
-import { EXERCISES, format, type Thresholds, type View } from './pose';
+import type { Reasons, Stats } from '../../src/domain/coach/count';
+import { EXERCISES, format, type Thresholds, type View } from '../../src/domain/coach/pose';
 
 export interface Series extends Stats {
   at: string;

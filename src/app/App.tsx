@@ -22,6 +22,7 @@ import { PreStartFlow } from '../ui/screens/PreStart';
 import { SettingsScreen } from '../ui/screens/Settings';
 import type { BackHandler } from '../ui/screens/Workout';
 import { applyTheme } from '../ui/theme';
+import { readCoachFlag } from './coachFlag';
 import { useNavigation } from './navigation';
 
 /** Oltre questa attesa della lettura, la Home parte con i valori iniziali. */
@@ -48,6 +49,7 @@ export function App({
   feedback,
   update,
 }: AppProps) {
+  const [coachAllowed] = useState(() => readCoachFlag());
   const sessionBack = useRef<BackHandler | null>(null);
   const { route, go, back, openSheet, closeSheet } = useNavigation(sessionBack);
   const [db] = useState(() => openDatabase());
@@ -227,6 +229,7 @@ export function App({
           }}
           history={historyRepo}
           feedback={signals}
+          coach={coachAllowed}
           tip={loaded && settings.tips ? tipFor(settings.tipStarts, settings) : null}
           onStarted={() => settings.tips && countTipStart()}
           onStart={() => go({ screen: 'session', workout: route.workout })}

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createVoice } from './voice';
 
 class FakeUtterance {
@@ -8,6 +8,7 @@ class FakeUtterance {
   voice: unknown = null;
   onstart: (() => void) | null = null;
   onerror: ((event: { error: string }) => void) | null = null;
+  onend: (() => void) | null = null;
   constructor(public text: string) {}
 }
 
@@ -259,5 +260,37 @@ describe('REQ-AUD-01 REQ-AUD-06 voce disponibile', () => {
     const v = make(s);
     v.speak('a');
     expect(v.available!()).toBe(false);
+  });
+});
+
+describe('fine della frase (revisione T-935, 1)', () => {
+  const make = (s: ReturnType<typeof fakeSynth>) =>
+    createVoice({
+      speechSynthesis: s.synth as unknown as SpeechSynthesis,
+      Utterance: FakeUtterance as unknown as typeof SpeechSynthesisUtterance,
+    });
+
+  it('avvisa quando la voce ha finito davvero, o non parlerà', () => {
+    const s = fakeSynth([]);
+    const done = vi.fn();
+    make(s).speak('a', done);
+    s.spoken[0]!.onstart!();
+    expect(done).not.toHaveBeenCalled();
+    s.spoken[0]!.onend!();
+    expect(done).toHaveBeenCalledTimes(1);
+    make(s).speak('b', done);
+    s.spoken[1]!.onerror!({ error: 'interrupted' });
+    expect(done).toHaveBeenCalledTimes(2);
+  });
+
+  it('senza voce, o se non parte, avvisa subito', () => {
+    const done = vi.fn();
+    createVoice({}).speak('a', done);
+    const s = fakeSynth([]);
+    s.synth.speak = () => {
+      throw new Error('no');
+    };
+    make(s).speak('a', done);
+    expect(done).toHaveBeenCalledTimes(2);
   });
 });

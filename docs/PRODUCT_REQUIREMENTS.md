@@ -141,9 +141,9 @@ Con il Coach spento l'app non cambia. Con il Coach acceso queste regole prevalgo
 
 | ID | Requisito | Priorità | Criteri di accettazione | Dipendenze | Verifica |
 |---|---|---|---|---|---|
-| REQ-COA-01 | La serie contata finisce quando le ripetizioni sono fatte; un tocco la chiude prima | SHOULD | La durata mostrata prima della partenza è "circa" | REQ-RUN-03 | U, E |
+| REQ-COA-01 | La serie contata finisce quando le ripetizioni sono fatte; un tocco la chiude prima. Durante l'attesa della posizione il tocco non fa nulla: c'è "Salta" (D-098) | SHOULD | La durata mostrata prima della partenza è "circa" | REQ-RUN-03 | U, E |
 | REQ-COA-02 | Prima di ogni serie contata l'app aspetta che la persona sia in posizione e ferma | SHOULD | Dopo 40 s la serie passa a tempo e l'app lo dice | REQ-RUN-05 | U, E |
-| REQ-COA-03 | Voce e colore seguono le ripetizioni contate, non il tempo | SHOULD | La voce dice ogni ripetizione contata | REQ-AUD-06, REQ-RUN-18 | U, E |
+| REQ-COA-03 | Voce e colore seguono le ripetizioni contate, non il tempo | SHOULD | La voce dice ogni ripetizione contata, qualunque sia la scelta del conto a voce. Con la voce spenta tace (D-098) | REQ-AUD-06, REQ-RUN-18 | U, E |
 | REQ-COA-04 | Durante la serie l'utente si vede come sagoma in un riquadro piccolo | SHOULD | Nessun video durante la serie | REQ-RUN-01 | E, M |
 | REQ-COA-05 | Lo storico segna la durata vera, attese comprese | SHOULD | Una serie lenta non accorcia lo storico | REQ-HIST-01 | U |
 | REQ-COA-06 | Nessuna immagine è salvata o inviata. Il modello si scarica una volta, alla prima accensione, poi funziona senza rete | SHOULD | Nessuna richiesta verso altri siti | REQ-DATA-01 | E |
