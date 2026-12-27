@@ -75,11 +75,12 @@ const install = (page: Page) =>
       const shoulder = low ? 0.65 : 0.35;
       const all = Array.from({ length: 33 }, () => ({ x: 0.5, y: shoulder, v: 0.9 }));
       [-1, 1].forEach((side, i) => {
-        const x = 0.5 + side * 0.08;
+        // Spalle larghe circa metà dell'altezza sulle mani, in un'immagine verticale.
+        const x = 0.5 + side * 0.19;
         all[11 + i] = { x, y: shoulder, v: 0.9 };
-        all[13 + i] = { x: x + side * 0.02, y: (shoulder + 0.8) / 2, v: 0.9 };
+        all[13 + i] = { x: x + side * 0.045, y: (shoulder + 0.8) / 2, v: 0.9 };
         all[15 + i] = { x, y: 0.8, v: 0.9 };
-        all[23 + i] = { x: 0.5 + side * 0.05, y: shoulder + 0.18, v: 0.9 };
+        all[23 + i] = { x: 0.5 + side * 0.12, y: shoulder + 0.18, v: 0.9 };
         all[25 + i]!.v = all[27 + i]!.v = 0.1;
       });
       return all;
