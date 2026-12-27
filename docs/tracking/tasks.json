@@ -5473,12 +5473,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-27T14:07:55.559Z",
+    "updatedAt": "2026-12-27T14:27:45.642Z",
     "issue": 85,
     "branch": "claude/t-935",
-    "commit": "3f259f1da218b2047fef83adccc2ab92b71f7d2c",
+    "commit": "c3dec07232cc23e78b0917bff94ad3b0fdaa1cc5",
     "pr": null,
-    "checkpoint": "Unit e integrazione verdi (2739). In corso mutazioni, poi suite completa e report.",
+    "checkpoint": "Mutazioni chiuse. In corso controlli finali, suite E2E completa e report.",
     "reason": null,
     "review": null,
     "history": [
@@ -5532,6 +5532,15 @@
         "to": "IN_PROGRESS",
         "commit": "3f259f1da218b2047fef83adccc2ab92b71f7d2c",
         "checkpoint": "Unit e integrazione verdi (2739). In corso mutazioni, poi suite completa e report."
+      },
+      {
+        "at": "2026-12-27T14:27:45.642Z",
+        "agent": "claude-dev-t935",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "commit": "c3dec07232cc23e78b0917bff94ad3b0fdaa1cc5",
+        "checkpoint": "Mutazioni chiuse. In corso controlli finali, suite E2E completa e report."
       }
     ]
   }
