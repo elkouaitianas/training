@@ -4833,12 +4833,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-27T00:08:33.953Z",
+    "updatedAt": "2026-12-27T00:16:56.686Z",
     "issue": 76,
     "branch": "claude/t-929",
     "commit": null,
     "pr": null,
-    "checkpoint": "Unit ok, E2E quasi verdi. Restano screenshot, mutazioni, controlli finali.",
+    "checkpoint": "Mutazioni fatte. Controlli finali e screenshot.",
     "reason": null,
     "review": null,
     "history": [
@@ -4880,6 +4880,14 @@
         "from": "IN_PROGRESS",
         "to": "IN_PROGRESS",
         "checkpoint": "Unit ok, E2E quasi verdi. Restano screenshot, mutazioni, controlli finali."
+      },
+      {
+        "at": "2026-12-27T00:16:56.686Z",
+        "agent": "claude-dev-t929",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "checkpoint": "Mutazioni fatte. Controlli finali e screenshot."
       }
     ]
   },
