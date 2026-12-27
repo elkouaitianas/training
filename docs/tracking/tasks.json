@@ -4926,17 +4926,17 @@
     "deps": [
       "T-912"
     ],
-    "status": "IN_PROGRESS",
+    "status": "IN_REVIEW",
     "owner": "claude-dev-t930",
     "developer": "claude-dev-t930",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-27T00:30:46.982Z",
+    "updatedAt": "2026-12-27T00:50:56.314Z",
     "issue": 77,
     "branch": "claude/t-930",
-    "commit": "b3983652e822abe6d5b8cdbf35de18c29f3167de",
+    "commit": "a2ee22c766e11e8b9fedb2144d99deac64c160c4",
     "pr": null,
     "checkpoint": "E2E Home corretti. Seconda passata completa in corso.",
     "reason": null,
@@ -4990,6 +4990,14 @@
         "to": "IN_PROGRESS",
         "commit": "b3983652e822abe6d5b8cdbf35de18c29f3167de",
         "checkpoint": "E2E Home corretti. Seconda passata completa in corso."
+      },
+      {
+        "at": "2026-12-27T00:50:56.314Z",
+        "agent": "claude-dev-t930",
+        "command": "review",
+        "from": "IN_PROGRESS",
+        "to": "IN_REVIEW",
+        "commit": "a2ee22c766e11e8b9fedb2144d99deac64c160c4"
       }
     ]
   },
