@@ -5363,5 +5363,31 @@
         "commit": "70e9be25413aa8e53fa526f70028b03399444614"
       }
     ]
+  },
+  {
+    "id": "T-934",
+    "title": "Coach: conteggio in un modulo unico",
+    "role": "DEV-CORE",
+    "milestone": "M9",
+    "deps": [
+      "T-929",
+      "T-932"
+    ],
+    "status": "TODO",
+    "owner": null,
+    "developer": null,
+    "reviewer": null,
+    "completedBy": null,
+    "integratedBy": null,
+    "rounds": 0,
+    "updatedAt": null,
+    "issue": null,
+    "branch": null,
+    "commit": null,
+    "pr": null,
+    "checkpoint": null,
+    "reason": null,
+    "review": null,
+    "history": []
   }
 ]

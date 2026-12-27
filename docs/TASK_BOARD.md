@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-27 12:29 UTC · **61/66 integrati** · 3 disponibili · 0 inattivi
+Aggiornamento del 2026-12-27 12:29 UTC · **61/67 integrati** · 4 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -9,6 +9,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 - **T-704** · Tu · Ascolto dei nomi parlati sul telefono
 - **T-803** · Tu + Opus · Checklist manuale su Android
 - **T-914** · Tu · Ascolto dei nomi nuovi sul telefono
+- **T-934** · DEV-CORE · Coach&#58; conteggio in un modulo unico
 
 ## Piano
 
@@ -80,6 +81,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M9 · T-931 | [#78](https://github.com/elkouaitianas/training/issues/78) | DONE | claude-dev-t931 | T-202 | DEV-CORE · Motore&#58; serie contate dal Coach |
 | M9 · T-932 | [#79](https://github.com/elkouaitianas/training/issues/79) | DONE | claude-dev-t932 | T-925 | DEV-CORE · Modello del Coach&#58; scaricamento e uso senza rete |
 | M9 · T-933 | [#81](https://github.com/elkouaitianas/training/issues/81) | IN_REVIEW | claude-dev-t933 | T-801 | DEV-UI · Nuova versione&#58; Aggiorna nella Home |
+| M9 · T-934 | — | TODO | — | T-929, T-932 | DEV-CORE · Coach&#58; conteggio in un modulo unico |
 
 ## Consegne
 
