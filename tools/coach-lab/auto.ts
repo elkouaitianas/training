@@ -488,11 +488,11 @@ function createBridge(): Auto {
     push(t, frame, size, counting = true) {
       const none = { visible: false, angle: null, counted: false };
       // Al via vale la posa del via, non quello che si è visto prima.
-      if (counting && !started) rest = null;
+      if (counting && !started) rest = restAnkles = null;
       started = counting;
       if (frame) seenAt = t;
       else if (t - seenAt > BRIDGE_LOST_MS) {
-        rest = null;
+        rest = restAnkles = null;
         // Anche la mediana riparte: non deve mescolare i corpi di prima con quelli di dopo.
         filter = smooth();
       }
@@ -504,12 +504,17 @@ function createBridge(): Auto {
       const b = odd ? body(frame!, size) : found;
       if (!b || !('floor' in b)) return { ...none, ...found };
       const floor = (b.floor + b.shoulder.y) / 2;
-      const [knee, hip, shoulder, length] = filter([
+      // Per la guardia la media dei due lati, anche coperti: di tre quarti i due piedi non hanno la
+      // stessa x, e passare da uno all'altro sembrerebbe uno spostamento.
+      const across = (i: number) => ((frame![i]!.x + frame![i + 1]!.x) / 2) * size.w;
+      const [knee, hip, shoulder, length, chest, feet] = filter([
         floor - b.knee.y,
         floor - b.hip.y,
         floor - b.shoulder.y,
         Math.abs(b.shoulder.x - b.ankles[0]!.x),
-      ]) as [number, number, number, number];
+        across(11),
+        across(27),
+      ]) as [number, number, number, number, number, number];
       const skip = (why: 'postura' | 'vista') => ({
         visible: true,
         angle: null,
@@ -524,10 +529,11 @@ function createBridge(): Auto {
       const angle = (100 * hip) / knee;
       // Le spalle andate verso i piedi: ci si sta alzando o sdraiando, non è il ponte. Se invece
       // si sono mossi i piedi, o si è di nuovo sdraiati e fermi altrove, il riposo è quello nuovo.
+      const span = Math.abs(chest - feet);
       const near = BRIDGE_REST * (rest?.length ?? 0);
-      const moved = rest !== null && length < near && Math.abs(b.shoulder.x - rest.ankle) < near;
+      const moved = rest !== null && span < near && Math.abs(across(11) - rest.ankle) < near;
       if (moved && !(still && angle < BRIDGE.lo)) return skip('postura');
-      if (angle < BRIDGE.lo) rest = { length, ankle: b.ankles[0]!.x };
+      if (angle < BRIDGE.lo) rest = { length: span, ankle: feet };
       let counted = counting && counter.push(t, angle);
       if (angle < BRIDGE.lo) restAnkles ??= b.ankles;
       if (counted) {

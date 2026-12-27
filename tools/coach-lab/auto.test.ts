@@ -1266,4 +1266,36 @@ describe('riferimento aggiornabile e ponte più sicuro (T-929)', () => {
     // Dopo più di un secondo senza nessuno il riposo di prima non vale, anche senza fermarsi.
     expect(parts(before, [3, true], [[...lie(0.3), ...bridges(3)], true, FAR])).toBe(6);
   });
+
+  it('LAB-189: ponte in diagonale, il lato lontano che va e viene non fa scartare le salite', () => {
+    // Prima il piede lontano, poi la spalla (contano in media: serve uno scarto doppio).
+    for (const [far, near, other, gap] of [
+      [27, 28, 12, 0.06],
+      [11, 12, 28, 0.12],
+    ] as const) {
+      const auto = createAuto('ponte');
+      const steps = [...lie(2), ...bridges(6)];
+      S.play(steps[0]![0], steps, 15).forEach((p, i) => {
+        const frame = S.view(p, FAR, true);
+        // Di tre quarti il lato lontano ha un'altra x; qui si vede solo mentre si sale.
+        const seen = frame[near]!;
+        const inward = Math.sign(frame[other]!.x - seen.x) * gap;
+        frame[far] = { ...seen, x: seen.x + inward, v: p.hip[1] > 0.08 ? 0.6 : 0.4 };
+        auto.push(i * 66, frame, S.SIZE, true);
+      });
+      expect([far, auto.count]).toEqual([far, 6]);
+    }
+  });
+
+  it('LAB-190: sdraiati 20 cm più in là, la prima ripetizione conta', () => {
+    const there = (p: S.Posture): S.Posture => ({ ...p, at: [0.2, 0] });
+    const then: S.Step[] = [
+      ...lie(2, there(DOWN)),
+      ...bridges(10, there(DOWN), there(S.supine(1))),
+    ];
+    // Prima del via, senza uscire: al via il riposo dei piedi riparte.
+    expect(parts([lie(2), false, FAR], [then, true, FAR])).toBe(10);
+    // In serie, dopo essere usciti.
+    expect(parts([lie(2), true, FAR], [3, true], [then, true, FAR])).toBe(10);
+  });
 });
