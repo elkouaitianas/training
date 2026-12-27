@@ -111,6 +111,8 @@ const WAIT_STILL = 'Resta fermo in piedi.';
 const PATIENCE_MS = 40_000;
 export const PATIENCE_TEXT = 'Dopo 40 s l’app passerebbe a tempo. Qui aspetto ancora.';
 const BACK_IN = 'Torna nell’inquadratura';
+/** Fuori da così tanto: si dice anche a voce. */
+const SAY_OUT_MS = 1500;
 /** Affondi: il passo si fa durante il conto, dopo che la pagina ha visto i piedi uniti. */
 const LUNGE_STEP = 'Sul posto: fai il passo adesso. Alternati: resta a piedi uniti.';
 /** A voce più corta: il "3" la interromperebbe. */
@@ -220,6 +222,8 @@ export function runSession(
   let patient = true;
   let figure: ReturnType<typeof createFigureView> | null = null;
   const exit = createExit();
+  const away = createExit(SAY_OUT_MS);
+  let called = false;
   let out = false;
   let serieText = '';
 
@@ -316,6 +320,8 @@ export function runSession(
     if (pushups) choose(candidate!);
     waited = Math.round((now - cameraAt) / 1000);
     begin(now);
+    // L'avviso dell'attesa non ha più senso.
+    if (notice.textContent === PATIENCE_TEXT) notice.textContent = '';
     message.textContent = serieText =
       exercise.id === 'affondi' ? 'Via! Sul posto: fai il passo adesso.' : 'Via!';
     voice.speak(pushups ? `Via. ${notice.textContent}` : 'Via');
@@ -337,6 +343,10 @@ export function runSession(
       return;
     }
     figure.push(now, points);
+    // Sdraiati lo schermo non si legge: oltre 1,5 s fuori si dice, una volta per uscita.
+    const long = away(frameTime, points);
+    if (long && !called) voice.speak(BACK_IN);
+    called = long;
     const gone = exit(frameTime, points);
     if (gone === out) return;
     out = gone;
@@ -406,6 +416,8 @@ export function runSession(
     const own = auto?.push(frameTime, points, size, phase === 'serie');
     const side = measure(points, exercise, size);
     const front = pushups ? measure(points, config.front.exercise, size) : null;
+    // Ponte visto troppo dalla testa o dai piedi: il conteggio sbaglierebbe.
+    const tooFrontal = !!auto && exercise.id === 'ponte' && own!.skip === 'vista';
 
     // In automatica squat, affondi e ponte: una vista insolita non è uno scheletro incastrato.
     const stuck = own ? own.skip === 'scheletro' : !!points && !isPlausible(points, active(), size);
@@ -417,9 +429,12 @@ export function runSession(
     let { advice, ok } =
       phase === 'inquadra' ? ready(now, points, size) : { advice: '', ok: false };
     if (posture && phase === 'inquadra') {
-      const pose = posture(frameTime, points, size);
       // Prima l'inquadratura, poi la posa, poi il riferimento e la fermezza.
-      const framed = pushups ? ok : autoFraming(points, exercise, size) === FRAMING_OK;
+      const inView = pushups ? ok : autoFraming(points, exercise, size) === FRAMING_OK;
+      const framed = inView && !tooFrontal;
+      if (inView && tooFrontal) advice = SIDE_ONLY;
+      // L'inquadratura deve reggere per tutto il secondo di fermo: senza, si ricomincia.
+      const pose = posture(frameTime, framed ? points : null, size);
       if (framed && pose.missing) advice = pose.missing;
       ok = ok && pose.ok && (!auto || auto.fresh(frameTime));
     }
@@ -445,7 +460,8 @@ export function runSession(
       warning.textContent = next;
     }
     if (phase === 'inquadra') {
-      message.textContent = text;
+      // La stessa frase non si scrive due volte.
+      message.textContent = text === warning.textContent ? '' : text;
       // L'avviso si dice al posto del consiglio; non blocca la partenza.
       const spoken = announce(now, warning.textContent || text);
       if (spoken) voice.speak(spoken);

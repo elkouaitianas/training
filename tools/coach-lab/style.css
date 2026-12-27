@@ -288,3 +288,48 @@ button:disabled {
 .stage.doing .figure {
   display: block;
 }
+
+/* In orizzontale numero e sagoma stanno fianco a fianco: in colonna si coprirebbero. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .stage.doing {
+    display: grid;
+    grid-template:
+      'state state' auto
+      'notice notice' auto
+      'warning warning' auto
+      'big figure' minmax(0, 1fr)
+      'message message' auto
+      / 1fr 1fr;
+    justify-items: center;
+    align-items: center;
+    padding-bottom: 5.5rem;
+  }
+
+  .stage.doing .state {
+    grid-area: state;
+  }
+
+  .stage.doing .notice {
+    grid-area: notice;
+    margin: 0;
+  }
+
+  .stage.doing .warning {
+    grid-area: warning;
+    margin: 0;
+  }
+
+  .stage.doing .big {
+    grid-area: big;
+    margin: 0;
+  }
+
+  .stage.doing .message {
+    grid-area: message;
+    margin: 0;
+  }
+
+  .stage.doing .figure {
+    grid-area: figure;
+  }
+}

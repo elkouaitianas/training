@@ -113,6 +113,11 @@ describe('sagoma (T-929)', () => {
     }
   });
 
+  it('LAB-188: lo stesso controllo, più paziente, per dirlo a voce dopo 1,5 s', () => {
+    const away = createExit(1500);
+    expect([0, 1400, 1500, 1600].map((t) => away(t, null))).toEqual([false, false, true, true]);
+  });
+
   it('LAB-182: l’unità è il busto, o le spalle quando il busto si accorcia', () => {
     const points = person();
     const set = (i: number, x: number, y: number) => void (points[i] = { x, y, v: 1 });

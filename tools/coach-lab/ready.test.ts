@@ -88,6 +88,21 @@ describe('via quando sei pronto (T-929)', () => {
     expect(sway(300, [15, 16])).not.toBeNull();
   });
 
+  it('LAB-187: un solo fotogramma che salta non blocca il via', () => {
+    const jumped = person({
+      11: [560, 300],
+      13: [500, 400],
+      15: [500, 500],
+      23: [500, 500],
+      25: [500, 670],
+      27: [500, 840],
+    });
+    const ready = createReady('squat');
+    let result = ready(0, standing(), SIZE);
+    for (let i = 1; i <= 16; i++) result = ready(i * 66, i === 8 ? jumped : standing(), SIZE);
+    expect(result.ok).toBe(true);
+  });
+
   it('LAB-167: di tre quarti il lato coperto salta da solo e non blocca', () => {
     expect(first('squat', (i) => moved(standing(), i % 3 ? 0 : 60, [24, 28]))).toBe(1000);
   });
