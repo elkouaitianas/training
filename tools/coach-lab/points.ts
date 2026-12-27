@@ -1,8 +1,8 @@
 // I punti del corpo di una serie, per salvarli in un file e rifare il conteggio. Solo numeri.
 import type { Frame } from './pose';
 
-/** Secondi tenuti prima del via: bastano per il riferimento in piedi. */
-const BEFORE_MS = 10_000;
+/** Tenuti prima del via: anche il tempo per mettersi in posizione. */
+const BEFORE_MS = 60_000;
 
 /** Istante dal via in ms, 33 punti di seguito (x, y, visibilità) e 1 se lì è scattato il conto. */
 export type Row = [t: number, points: number[] | null, counted: 0 | 1];

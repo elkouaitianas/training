@@ -44,10 +44,10 @@ describe('punti della serie (T-927)', () => {
     expect(file.frames.filter((r) => r[2]).length).toBe(count);
   });
 
-  it('LAB-135: dal via in poi gli istanti partono da 0; prima restano solo 10 s', () => {
-    const { rows } = record(30);
-    expect(rows[0]![0]).toBeGreaterThanOrEqual(-10_100);
-    expect(rows[0]![0]).toBeLessThan(-9000);
+  it('LAB-135: dal via in poi gli istanti partono da 0; prima restano solo 60 s', () => {
+    const { rows } = record(90);
+    expect(rows[0]![0]).toBeGreaterThanOrEqual(-60_100);
+    expect(rows[0]![0]).toBeLessThan(-59_000);
     expect(rows.filter((r) => r[0] === 0)).toHaveLength(1);
     expect(rows[0]![1]).toHaveLength(99);
     // x e y con 4 decimali (meno di un pixel), la visibilità con 2.
