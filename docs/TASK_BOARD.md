@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-27 13:16 UTC · **62/67 integrati** · 3 disponibili · 0 inattivi
+Aggiornamento del 2026-12-27 13:17 UTC · **63/67 integrati** · 3 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -80,7 +80,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M9 · T-931 | [#78](https://github.com/elkouaitianas/training/issues/78) | DONE | claude-dev-t931 | T-202 | DEV-CORE · Motore&#58; serie contate dal Coach |
 | M9 · T-932 | [#79](https://github.com/elkouaitianas/training/issues/79) | DONE | claude-dev-t932 | T-925 | DEV-CORE · Modello del Coach&#58; scaricamento e uso senza rete |
 | M9 · T-933 | [#81](https://github.com/elkouaitianas/training/issues/81) | DONE | claude-dev-t933 | T-801 | DEV-UI · Nuova versione&#58; Aggiorna nella Home |
-| M9 · T-934 | [#83](https://github.com/elkouaitianas/training/issues/83) | APPROVED | claude-dev-t934 | T-929, T-932 | DEV-CORE · Coach&#58; conteggio in un modulo unico |
+| M9 · T-934 | [#83](https://github.com/elkouaitianas/training/issues/83) | DONE | claude-dev-t934 | T-929, T-932 | DEV-CORE · Coach&#58; conteggio in un modulo unico |
 
 ## Consegne
 
@@ -148,7 +148,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-931 | claude-dev-t931 | claude-dev-t931 | claude-rev-t931 | 2 | 1 | claude-dev-t931 | claude-pm | — | 2026-12-27 00:15 |
 | T-932 | claude-dev-t932 | claude-dev-t932 | claude-rev-t932 | 1 | 0 | claude-dev-t932 | claude-pm | — | 2026-12-27 00:34 |
 | T-933 | claude-dev-t933 | claude-dev-t933 | claude-rev-t933 | 1 | 0 | claude-dev-t933 | claude-pm | — | 2026-12-27 12:46 |
-| T-934 | claude-dev-t934 | claude-dev-t934 | claude-rev-t934 | 1 | 0 | claude-dev-t934 | — | — | 2026-12-27 13:16 |
+| T-934 | claude-dev-t934 | claude-dev-t934 | claude-rev-t934 | 1 | 0 | claude-dev-t934 | claude-pm | — | 2026-12-27 13:17 |
 
 ## Passaggi di consegne
 
@@ -269,8 +269,8 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | claude-dev-t931 | 0 | 1 | 0 | 1 | 0 |
 | claude-dev-t932 | 0 | 1 | 0 | 1 | 0 |
 | claude-dev-t933 | 0 | 1 | 0 | 1 | 0 |
-| claude-dev-t934 | 1 | 1 | 0 | 1 | 0 |
-| claude-pm | 0 | 1 | 1 | 1 | 52 |
+| claude-dev-t934 | 0 | 1 | 0 | 1 | 0 |
+| claude-pm | 0 | 1 | 1 | 1 | 53 |
 | claude-rev-t928 | 0 | 0 | 1 | 0 | 0 |
 | claude-rev-t929 | 0 | 0 | 1 | 0 | 0 |
 | claude-rev-t930 | 0 | 0 | 1 | 0 | 0 |
