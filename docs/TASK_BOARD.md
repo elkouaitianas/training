@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-27 00:01 UTC · **57/65 integrati** · 3 disponibili · 0 inattivi
+Aggiornamento del 2026-12-27 00:06 UTC · **57/65 integrati** · 3 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -78,7 +78,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M9 · T-929 | [#76](https://github.com/elkouaitianas/training/issues/76) | IN_PROGRESS | claude-dev-t929 | T-928 | DEV-UI · Coach&#58; sagoma, partenza quando sei pronto, ponte più sicuro |
 | M9 · T-930 | [#77](https://github.com/elkouaitianas/training/issues/77) | IN_PROGRESS | claude-dev-t930 | T-912 | DEV-UI · Allenamento Cinque giri |
 | M9 · T-931 | [#78](https://github.com/elkouaitianas/training/issues/78) | IN_REVIEW | claude-dev-t931 | T-202 | DEV-CORE · Motore&#58; serie contate dal Coach |
-| M9 · T-932 | [#79](https://github.com/elkouaitianas/training/issues/79) | IN_PROGRESS | claude-dev-t932 | T-925 | DEV-CORE · Modello del Coach&#58; scaricamento e uso senza rete |
+| M9 · T-932 | [#79](https://github.com/elkouaitianas/training/issues/79) | IN_REVIEW | claude-dev-t932 | T-925 | DEV-CORE · Modello del Coach&#58; scaricamento e uso senza rete |
 
 ## Consegne
 
@@ -144,7 +144,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-929 | claude-dev-t929 | claude-dev-t929 | — | — | 0 | — | — | — | 2026-12-26 23:58 |
 | T-930 | claude-dev-t930 | claude-dev-t930 | — | — | 0 | — | — | — | 2026-12-26 23:53 |
 | T-931 | claude-dev-t931 | claude-dev-t931 | — | — | 0 | — | — | — | 2026-12-27 00:01 |
-| T-932 | claude-dev-t932 | claude-dev-t932 | — | — | 0 | — | — | — | 2026-12-27 00:01 |
+| T-932 | claude-dev-t932 | claude-dev-t932 | — | — | 0 | — | — | — | 2026-12-27 00:06 |
 
 ## Passaggi di consegne
 

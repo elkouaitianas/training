@@ -4989,17 +4989,17 @@
     "deps": [
       "T-925"
     ],
-    "status": "IN_PROGRESS",
+    "status": "IN_REVIEW",
     "owner": "claude-dev-t932",
     "developer": "claude-dev-t932",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-27T00:01:21.581Z",
+    "updatedAt": "2026-12-27T00:06:04.596Z",
     "issue": 79,
     "branch": "claude/t-932",
-    "commit": null,
+    "commit": "b23cebae5b4263f292c0f588b804812b52354504",
     "pr": null,
     "checkpoint": "Modulo, unita, mutazioni e copertura verdi. Restano E2E finali, report e consegna.",
     "reason": null,
@@ -5035,6 +5035,14 @@
         "from": "IN_PROGRESS",
         "to": "IN_PROGRESS",
         "checkpoint": "Modulo, unita, mutazioni e copertura verdi. Restano E2E finali, report e consegna."
+      },
+      {
+        "at": "2026-12-27T00:06:04.596Z",
+        "agent": "claude-dev-t932",
+        "command": "review",
+        "from": "IN_PROGRESS",
+        "to": "IN_REVIEW",
+        "commit": "b23cebae5b4263f292c0f588b804812b52354504"
       }
     ]
   }
