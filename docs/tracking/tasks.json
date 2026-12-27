@@ -5614,14 +5614,14 @@
     "deps": [
       "T-935"
     ],
-    "status": "CLAIMED",
+    "status": "IN_PROGRESS",
     "owner": "claude-dev-t936",
     "developer": "claude-dev-t936",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-27T17:19:56.212Z",
+    "updatedAt": "2026-12-27T17:20:06.898Z",
     "issue": null,
     "branch": "claude/t-936",
     "commit": null,
@@ -5637,6 +5637,13 @@
         "from": "TODO",
         "to": "CLAIMED",
         "branch": "claude/t-936"
+      },
+      {
+        "at": "2026-12-27T17:20:06.898Z",
+        "agent": "claude-dev-t936",
+        "command": "start",
+        "from": "CLAIMED",
+        "to": "IN_PROGRESS"
       }
     ]
   }
