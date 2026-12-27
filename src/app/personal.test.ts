@@ -9,7 +9,7 @@ const ids = (workouts: ReturnType<typeof personalWorkouts>) =>
   workouts.map((w) => w.blocks.flatMap((b) => b.steps.map((s) => s.exerciseId)));
 
 describe('personalWorkouts', () => {
-  it.each(LEVELS)('REQ-LEV-01: senza scelte dà i 12 allenamenti di %s, invariati', (level) => {
+  it.each(LEVELS)('REQ-LEV-01: senza scelte dà i 13 allenamenti di %s, invariati', (level) => {
     expect(personalWorkouts({ level, chosen: [] }, catalog)).toEqual(workoutsAt(level));
   });
 

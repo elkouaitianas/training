@@ -39,18 +39,18 @@ test("REQ-HOME-01: all'apertura c'è la proposta, senza schermate intermedie", a
   await expect(button(page, 'Livello: Principiante')).toBeVisible();
 });
 
-test('REQ-HOME-02 / REQ-HOME-03 / REQ-HOME-04: i filtri sui 12 workout veri', async ({ page }) => {
+test('REQ-HOME-02 / REQ-HOME-03 / REQ-HOME-04: i filtri sui 13 workout veri', async ({ page }) => {
   await page.goto('./');
   await button(page, 'Tutti gli allenamenti').click();
   const names = page.locator('.all-row b');
-  await expect(names).toHaveCount(12);
-  await expect(page.locator('.all-row svg')).toHaveCount(12);
+  await expect(names).toHaveCount(13);
+  await expect(page.locator('.all-row svg')).toHaveCount(13);
   await expect(page.locator('.all-row').first()).toHaveText('Corpo intero rapido 11 minuti');
   const category = page.getByRole('group', { name: 'Categoria' });
   const duration = page.getByRole('group', { name: 'Durata' });
 
   for (const [value, expected] of [
-    ['Full Body', ['Corpo intero rapido', 'Corpo intero completo']],
+    ['Full Body', ['Corpo intero rapido', 'Corpo intero completo', 'Circuito classico']],
     ['Parte alta', ['Braccia e spalle', 'Petto, spalle e schiena']],
     ['Parte bassa', ['Gambe e glutei', 'Gambe forti e stabili']],
     ['Core', ['Addome in azione', 'Core e controllo']],
@@ -70,6 +70,7 @@ test('REQ-HOME-02 / REQ-HOME-03 / REQ-HOME-04: i filtri sui 12 workout veri', as
     'Addome in azione',
     'Cardio rapido',
     'Risveglio in movimento',
+    'Circuito classico',
   ]);
   await duration.getByRole('button', { name: '20–30 min' }).click();
   await expect(names).toHaveText([
@@ -451,13 +452,25 @@ function contrasts(page: Page) {
   });
 }
 
-/** Nomi di allenamento e di categoria più lunghi. */
+/** Nomi di allenamento e di categoria più lunghi, con i minuti (da 20) a cui sono proposti. */
 const LONGEST = [
-  ['Parte alta', 'Braccia e spalle'],
-  ['Mobilità', 'Mobilità e allungamento'],
-  ['Parte bassa', 'Gambe e glutei'],
-  ['Full Body', 'Corpo intero rapido'],
+  ['Parte alta', 'Braccia e spalle', 20],
+  ['Mobilità', 'Mobilità e allungamento', 20],
+  ['Parte bassa', 'Gambe e glutei', 20],
+  // A 20 minuti Full Body propone "Circuito classico", più corto.
+  ['Full Body', 'Corpo intero rapido', 25],
 ] as const;
+
+/** Controlla la Home con ognuno dei nomi di `LONGEST`; alla fine i minuti tornano 20. */
+async function checkLongest(page: Page) {
+  for (const [category, name, asked] of LONGEST) {
+    await chooseCategory(page, category);
+    if (asked === 25) await button(page, '5 minuti in più').click();
+    await expect(proposal(page)).toHaveText(name);
+    expect(await problems(page), category).toEqual([]);
+    if (asked === 25) await button(page, '5 minuti in meno').click();
+  }
+}
 
 for (const theme of ['dark', 'light'] as const) {
   for (const [width, height] of sizes) {
@@ -479,11 +492,7 @@ for (const theme of ['dark', 'light'] as const) {
       // Il colore è tutto lo schermo.
       expect(await page.locator('.l-full').boundingBox()).toEqual({ x: 0, y: 0, width, height });
 
-      for (const [category, name] of LONGEST) {
-        await chooseCategory(page, category);
-        await expect(proposal(page)).toHaveText(name);
-        expect(await problems(page), category).toEqual([]);
-      }
+      await checkLongest(page);
       // 30 minuti, Parte alta: il nome più lungo della categoria.
       await chooseCategory(page, 'Parte alta');
       await button(page, '5 minuti in più').click();
@@ -519,11 +528,7 @@ for (const [width, height] of [
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('./');
     await page.evaluate(() => document.fonts.ready);
-    for (const [category, name] of LONGEST) {
-      await chooseCategory(page, category);
-      await expect(proposal(page)).toHaveText(name);
-      expect(await problems(page), category).toEqual([]);
-    }
+    await checkLongest(page);
   });
 }
 
@@ -680,13 +685,9 @@ for (const [width, height, least] of [
         await expect(minutes(page)).toHaveCSS('font-size', '90px');
       if (width === 915) await expect(minutes(page)).toHaveCSS('font-size', '157px');
       if (height > 600) return;
-      // I nomi di `LONGEST` sono quelli di 20 minuti.
+      // I nomi di `LONGEST` partono da 20 minuti.
       await page.reload();
-      for (const [category, name] of LONGEST) {
-        await chooseCategory(page, category);
-        await expect(proposal(page)).toHaveText(name);
-        expect(await problems(page), category).toEqual([]);
-      }
+      await checkLongest(page);
     });
   }
 }

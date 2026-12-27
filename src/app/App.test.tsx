@@ -289,7 +289,7 @@ describe('App', () => {
   it('REQ-HIST-01 / REQ-HOME-01: senza proprietà usa il catalogo e lo storico veri', async () => {
     await show(<App />);
     openList();
-    expect(document.querySelectorAll('.all-row')).toHaveLength(12);
+    expect(document.querySelectorAll('.all-row')).toHaveLength(13);
     click(/Corpo intero rapido/);
     expect(title()).toBe('Corpo intero rapido');
     click('Inizia');

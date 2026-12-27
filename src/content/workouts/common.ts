@@ -18,13 +18,16 @@ export const time = (exerciseId: string, seconds: number): Step => ({
 /** Un passo uguale per tutti, oppure uno per livello: principiante, intermedio, avanzato. */
 export type Row = Step | readonly [Step, Step, Step];
 
+/** Un riposo uguale per tutti, oppure uno per livello, come i passi. */
+export type Rest = number | readonly [number, number, number];
+
 /** Le tre versioni di un allenamento. */
 export type Versions = Readonly<Record<Level, Workout>>;
 
 export const workout = (
-  data: Pick<Workout, 'id' | 'name' | 'description' | 'categories'> & {
+  data: Pick<Workout, 'id' | 'name' | 'description' | 'categories' | 'keepsExercises'> & {
     rounds: number;
-    restBetweenRoundsSec: number;
+    restBetweenRoundsSec: Rest;
     restBetweenStepsSec?: number;
     steps: readonly Row[];
   },
@@ -41,7 +44,10 @@ export const workout = (
         rounds,
         steps: steps.map((row) => ('kind' in row ? row : (row[column] as Step))),
         restBetweenStepsSec: restBetweenStepsSec ?? DEFAULTS.restBetweenStepsSec,
-        restBetweenRoundsSec,
+        restBetweenRoundsSec:
+          typeof restBetweenRoundsSec === 'number'
+            ? restBetweenRoundsSec
+            : restBetweenRoundsSec[column]!,
       },
     ],
   });

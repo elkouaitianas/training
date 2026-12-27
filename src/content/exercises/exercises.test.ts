@@ -617,7 +617,7 @@ describe('clip (REQ-ANI-01, REQ-EX-03)', () => {
   });
 });
 
-describe('REQ-LEV-01, REQ-SUG-01: i 12 workout reali', () => {
+describe('REQ-LEV-01, REQ-SUG-01: i 13 workout reali', () => {
   const { exercises, workouts } = CATALOG;
   const LEVELS: Level[] = ['principiante', 'intermedio', 'avanzato'];
   const at = (level: Level): Workout[] =>
@@ -625,7 +625,7 @@ describe('REQ-LEV-01, REQ-SUG-01: i 12 workout reali', () => {
 
   it.each(LEVELS)('REQ-LEV-01: al livello %s sono tutti validi', (level) => {
     const adapted = at(level);
-    expect(adapted).toHaveLength(12);
+    expect(adapted).toHaveLength(13);
     for (const w of adapted) expect(validateWorkout(w, exercises), w.id).toEqual([]);
   });
 
