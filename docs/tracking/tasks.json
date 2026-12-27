@@ -4940,17 +4940,17 @@
     "deps": [
       "T-202"
     ],
-    "status": "IN_PROGRESS",
+    "status": "IN_REVIEW",
     "owner": "claude-dev-t931",
     "developer": "claude-dev-t931",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-26T23:49:19.937Z",
+    "updatedAt": "2026-12-27T00:01:38.143Z",
     "issue": 78,
     "branch": "claude/t-931",
-    "commit": null,
+    "commit": "e508e24cda1384324dd08bbb1949e8609223b4bc",
     "pr": null,
     "checkpoint": null,
     "reason": null,
@@ -4970,6 +4970,14 @@
         "command": "start",
         "from": "CLAIMED",
         "to": "IN_PROGRESS"
+      },
+      {
+        "at": "2026-12-27T00:01:38.143Z",
+        "agent": "claude-dev-t931",
+        "command": "review",
+        "from": "IN_PROGRESS",
+        "to": "IN_REVIEW",
+        "commit": "e508e24cda1384324dd08bbb1949e8609223b4bc"
       }
     ]
   },
