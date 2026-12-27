@@ -4960,12 +4960,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 1,
-    "updatedAt": "2026-12-27T01:15:04.501Z",
+    "updatedAt": "2026-12-27T02:24:25.875Z",
     "issue": 77,
     "branch": "claude/t-930",
     "commit": "a2ee22c766e11e8b9fedb2144d99deac64c160c4",
     "pr": null,
-    "checkpoint": "Correzione D-096 fatta, controlli in corso (E2E).",
+    "checkpoint": "E2E verdi (666). Commit e consegna in corso.",
     "reason": "Cambio di livello nei dettagli: il riposo di Circuito classico resta quello del livello precedente (avanzato 45 s, 18:48 invece di 30 s, 17:47)",
     "review": "docs/reviews/T-930-r1.md",
     "history": [
@@ -5044,6 +5044,15 @@
         "to": "IN_PROGRESS",
         "commit": "a2ee22c766e11e8b9fedb2144d99deac64c160c4",
         "checkpoint": "Correzione D-096 fatta, controlli in corso (E2E)."
+      },
+      {
+        "at": "2026-12-27T02:24:25.875Z",
+        "agent": "claude-dev-t930",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "commit": "a2ee22c766e11e8b9fedb2144d99deac64c160c4",
+        "checkpoint": "E2E verdi (666). Commit e consegna in corso."
       }
     ],
     "rejections": 1
