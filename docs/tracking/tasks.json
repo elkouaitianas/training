@@ -4957,14 +4957,14 @@
     "deps": [
       "T-202"
     ],
-    "status": "APPROVED",
+    "status": "DONE",
     "owner": "claude-dev-t931",
     "developer": "claude-dev-t931",
     "reviewer": "claude-rev-t931",
     "completedBy": "claude-dev-t931",
-    "integratedBy": null,
+    "integratedBy": "claude-pm",
     "rounds": 2,
-    "updatedAt": "2026-12-27T00:15:16.416Z",
+    "updatedAt": "2026-12-27T00:15:34.454Z",
     "issue": 78,
     "branch": "claude/t-931",
     "commit": "9f2f9d583bcdf3c7f97ccdbbbf5764fdbf542b8a",
@@ -5022,6 +5022,14 @@
         "to": "APPROVED",
         "commit": "9f2f9d583bcdf3c7f97ccdbbbf5764fdbf542b8a",
         "review": "docs/reviews/T-931-r2.md"
+      },
+      {
+        "at": "2026-12-27T00:15:34.454Z",
+        "agent": "claude-pm",
+        "command": "done",
+        "from": "APPROVED",
+        "to": "DONE",
+        "commit": "9f2f9d583bcdf3c7f97ccdbbbf5764fdbf542b8a"
       }
     ],
     "rejections": 1
