@@ -63,3 +63,8 @@ Approvati con D-092: punto 1 (40 s), punto 6 e la nuova pagina di prova (T-929).
 - Correggere `src/runner/runner.ts:147`: errore nascosto se l'ultima serie è passata a tempo. Aggiungere la prova di pausa e ripresa subito dopo la frase (`runner.ts:178`).
 - Segnale al "pronto"; riepilogo che distingue le serie incomplete; tempo proprio per la figura a serie aperta.
 - Ascoltare sul telefono "A tempo: non ti conto": il margine prima del numero è circa 0,5 s.
+
+Dalla revisione di T-932:
+- Dopo una messa online, un'app vecchia ancora aperta può leggere file nuovi e dare "danneggiato" fino al riavvio: dirlo con parole semplici o mettere la versione negli indirizzi.
+- Manca una prova: la cache vecchia si cancella solo dopo il segno "pronto" (`store.ts:123`).
+- `model()` è copiata da `tools/coach-lab`: unirla quando il conteggio passa nel modulo comune (C2).
