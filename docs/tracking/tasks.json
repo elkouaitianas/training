@@ -5473,12 +5473,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-27T13:26:26.450Z",
+    "updatedAt": "2026-12-27T14:01:57.038Z",
     "issue": 85,
     "branch": "claude/t-935",
-    "commit": "8b08a3a8a2d21b2eb25fb4af1f79f1f1c3f76341",
+    "commit": "3c506980d29f50d17a11caafdf93ef875f3bb0c9",
     "pr": null,
-    "checkpoint": "Prima versione di schermate e controllo. Restano E2E, screenshot, prove e mutazioni.",
+    "checkpoint": "E2E del Coach scritti e verdi su due progetti. Restano prove unitarie, mutazioni, suite completa, report.",
     "reason": null,
     "review": null,
     "history": [
@@ -5505,6 +5505,15 @@
         "to": "IN_PROGRESS",
         "commit": "8b08a3a8a2d21b2eb25fb4af1f79f1f1c3f76341",
         "checkpoint": "Prima versione di schermate e controllo. Restano E2E, screenshot, prove e mutazioni."
+      },
+      {
+        "at": "2026-12-27T14:01:57.038Z",
+        "agent": "claude-dev-t935",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "commit": "3c506980d29f50d17a11caafdf93ef875f3bb0c9",
+        "checkpoint": "E2E del Coach scritti e verdi su due progetti. Restano prove unitarie, mutazioni, suite completa, report."
       }
     ]
   }
