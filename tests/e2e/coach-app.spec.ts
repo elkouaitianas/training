@@ -363,9 +363,9 @@ test('REQ-COA-01/02/03/04: allenamento completo con Gambe e glutei', async ({ pa
   await expect(message(page)).toHaveText('Non ti vedo');
   await expect(count(page)).toHaveText('3');
   await expect(page.locator('.coach-video')).toBeVisible();
-  await expect.poll(() => said(page)).toContain(
-    'Scuòt, 3 volte. Mettiti in piedi davanti al telefono.',
-  );
+  await expect
+    .poll(() => said(page))
+    .toContain('Scuòt, 3 volte. Mettiti in piedi davanti al telefono.');
   await shot(page, '06-posizione');
   await checkScreen(page, 'posizione');
   await fake(page, { gone: false });

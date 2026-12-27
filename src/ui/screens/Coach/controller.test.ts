@@ -135,7 +135,11 @@ function setup(options: Options = {}) {
       videoWidth: { value: S.SIZE.w },
       videoHeight: { value: S.SIZE.h },
     });
-    const runner = createRunner(compile(workout(steps), CATALOG.exercises), runnerDeps, COUNTED_IDS);
+    const runner = createRunner(
+      compile(workout(steps), CATALOG.exercises),
+      runnerDeps,
+      COUNTED_IDS,
+    );
     const unbind = controller.bind(runner, feedback, (id) => CATALOG.exercises[id]!);
     const slot = document.createElement('div');
     controller.setSlot(slot);

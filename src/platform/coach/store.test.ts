@@ -400,3 +400,30 @@ describe('cache del Coach (REQ-DATA-01)', () => {
     }
   });
 });
+
+describe('createCoachStore: ordine delle scritture (T-935)', () => {
+  it('le versioni vecchie si cancellano solo dopo aver segnato la nuova come completa', async () => {
+    const fake = fakeCaches();
+    await fake.caches.open('coach-vecchia');
+    const order: string[] = [];
+    const remove = fake.caches.delete.bind(fake.caches);
+    fake.caches.delete = async (name) => {
+      order.push(`delete ${name}`);
+      return remove(name);
+    };
+    const open = fake.caches.open.bind(fake.caches);
+    fake.caches.open = async (name) => {
+      const cache = await open(name);
+      const put = cache.put.bind(cache);
+      cache.put = async (url, response) => {
+        await put(url as string, response);
+        order.push('put');
+      };
+      return cache;
+    };
+    const { store } = setup({}, fake);
+    await store.download();
+    // Tre file e il segno di completezza, poi la cancellazione.
+    expect(order).toEqual(['put', 'put', 'put', 'put', 'delete coach-vecchia']);
+  });
+});

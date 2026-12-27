@@ -1175,3 +1175,67 @@ describe('T-931: la frase sul passaggio a tempo non è interrotta dal conto', ()
     expect(words.at(-1)).toBe('10');
   });
 });
+
+describe('T-935: fine allenamento e pausa dopo il passaggio a tempo', () => {
+  const setup = (steps: Step[]) => {
+    const h = createHarness();
+    const follow = vi.fn();
+    h.feedback.follow = follow;
+    const runner = createRunner(timelineOf(steps), h.deps, ['squat']);
+    runner.start();
+    h.frame(3000);
+    return { h, runner, follow };
+  };
+
+  it('l’ultima serie passata a tempo finisce: la voce segue anche la fine', () => {
+    const { h, runner, follow } = setup([reps('squat', 3)]);
+    runner.coachGiveUp();
+    h.frame(20_000);
+    expect(runner.getSnapshot().state.status).toBe('finished');
+    expect(follow).toHaveBeenLastCalledWith(
+      expect.objectContaining({ status: 'finished', segment: null }),
+    );
+  });
+
+  it('pausa e ripresa subito dopo la frase: la prima ripetizione resta zitta', () => {
+    const { h, runner, follow } = setup([reps('squat', 3)]);
+    runner.coachGiveUp();
+    runner.pause();
+    runner.resume();
+    h.frame(100);
+    expect(follow).toHaveBeenLastCalledWith(expect.objectContaining({ segment: null }));
+    h.frame(2000);
+    expect(follow).toHaveBeenLastCalledWith(
+      expect.objectContaining({ segment: runner.getSnapshot().segment }),
+    );
+    expect(follow.mock.lastCall![0]).not.toHaveProperty('counted');
+  });
+
+  it('dice al feedback se la serie aspetta il via e se l’esercizio non è contato', () => {
+    const { h, runner } = setup([reps('squat', 3), reps('plank', 3)]);
+    const last = () => h.feedback.handle.mock.lastCall!;
+    expect(last()[1]).toEqual({ waiting: true });
+    runner.coachReady();
+    expect(follow(runner)).toBe('set');
+    runner.coachRep();
+    runner.coachRep();
+    runner.coachRep();
+    // La transizione verso un esercizio non contato.
+    expect(last()[0]).toContainEqual(expect.objectContaining({ type: 'SEGMENT_STARTED' }));
+    expect(last()[1]).toEqual({ untracked: true });
+    h.frame(5000);
+    expect(last()).toHaveLength(1);
+  });
+  const follow = (runner: ReturnType<typeof createRunner>) =>
+    runner.getSnapshot().state.coach?.phase;
+
+  it('segmentRun cresce a ogni partenza, anche con lo stesso indice', () => {
+    const { runner } = setup([reps('squat', 3)]);
+    const before = runner.getSnapshot().segmentRun!;
+    runner.restartSegment();
+    expect(runner.getSnapshot().segmentRun).toBe(before + 1);
+    runner.pause();
+    runner.resume();
+    expect(runner.getSnapshot().segmentRun).toBe(before + 1);
+  });
+});

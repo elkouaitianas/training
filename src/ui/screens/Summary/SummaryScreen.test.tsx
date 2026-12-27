@@ -53,3 +53,52 @@ describe('SummaryScreen', () => {
     expect(main.getAttribute('style')).toBeNull();
   });
 });
+
+describe('SummaryScreen con il Coach (T-935)', () => {
+  const summary = {
+    durationMs: 60_000,
+    exercisesCompleted: 3,
+    roundsCompleted: 1,
+    completed: true,
+  };
+
+  it('distingue le serie incomplete, senza cambiare gli esercizi completati', () => {
+    render(
+      <SummaryScreen
+        summary={summary}
+        onExit={vi.fn()}
+        coach={{ incomplete: 2, counted: false, lunges: true }}
+      />,
+    );
+    expect(rows()).toEqual([
+      'Durata01:00',
+      'Esercizi completati3',
+      'Giri completati1',
+      'Serie incomplete2',
+    ]);
+    expect(screen.queryByRole('group')).toBeNull();
+  });
+
+  it('REQ-COA-04: la domanda è facoltativa e la risposta si vede', () => {
+    const onExit = vi.fn();
+    render(
+      <SummaryScreen
+        summary={summary}
+        onExit={onExit}
+        coach={{ incomplete: 0, counted: true, lunges: false }}
+      />,
+    );
+    expect(rows()).toHaveLength(3);
+    const group = screen.getByRole('group', { name: 'Il conto era giusto?' });
+    const [yes, no] = [...group.querySelectorAll('button')];
+    expect([yes!.textContent, no!.textContent]).toEqual(['Sì', 'No']);
+    expect(yes).toHaveAttribute('aria-pressed', 'false');
+    expect(no).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(yes!);
+    expect(yes).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(no!);
+    expect(yes).toHaveAttribute('aria-pressed', 'false');
+    expect(no).toHaveAttribute('aria-pressed', 'true');
+    expect(onExit).not.toHaveBeenCalled();
+  });
+});
