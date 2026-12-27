@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-27 17:21 UTC · **64/69 integrati** · 3 disponibili · 0 inattivi
+Aggiornamento del 2026-12-27 17:22 UTC · **64/69 integrati** · 3 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -152,7 +152,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-933 | claude-dev-t933 | claude-dev-t933 | claude-rev-t933 | 1 | 0 | claude-dev-t933 | claude-pm | — | 2026-12-27 12:46 |
 | T-934 | claude-dev-t934 | claude-dev-t934 | claude-rev-t934 | 1 | 0 | claude-dev-t934 | claude-pm | — | 2026-12-27 13:17 |
 | T-935 | claude-dev-t935 | claude-dev-t935 | claude-rev-t935 | 2 | 1 | claude-dev-t935 | claude-pm | — | 2026-12-27 17:19 |
-| T-936 | claude-dev-t936 | claude-dev-t936 | — | — | 0 | — | — | — | 2026-12-27 17:20 |
+| T-936 | claude-dev-t936 | claude-dev-t936 | — | — | 0 | — | — | — | 2026-12-27 17:22 |
 
 ## Passaggi di consegne
 
@@ -222,7 +222,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-933 | claude/t-933 | Suite E2E completa in corso. | — |
 | T-934 | claude/t-934 | Spostamento fatto, confronto prima/dopo a zero differenze; controlli completi in corso. | — |
 | T-935 | claude/t-935 | Difetti 1-9 corretti con prove. In corso tutti i controlli e l'E2E completa. | — |
-| T-936 | claude/t-936 | — | — |
+| T-936 | claude/t-936 | Punti 1-3 fatti con prove unitaria ed E2E. In corso i controlli. | — |
 
 ## Attività per agente
 
