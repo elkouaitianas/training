@@ -5248,5 +5248,30 @@
         "commit": "b23cebae5b4263f292c0f588b804812b52354504"
       }
     ]
+  },
+  {
+    "id": "T-933",
+    "title": "Nuova versione: Aggiorna nella Home",
+    "role": "DEV-UI",
+    "milestone": "M9",
+    "deps": [
+      "T-801"
+    ],
+    "status": "TODO",
+    "owner": null,
+    "developer": null,
+    "reviewer": null,
+    "completedBy": null,
+    "integratedBy": null,
+    "rounds": 0,
+    "updatedAt": null,
+    "issue": null,
+    "branch": null,
+    "commit": null,
+    "pr": null,
+    "checkpoint": null,
+    "reason": null,
+    "review": null,
+    "history": []
   }
 ]
