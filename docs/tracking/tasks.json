@@ -5614,14 +5614,14 @@
     "deps": [
       "T-935"
     ],
-    "status": "APPROVED",
+    "status": "DONE",
     "owner": "claude-dev-t936",
     "developer": "claude-dev-t936",
     "reviewer": "claude-rev-t936",
     "completedBy": "claude-dev-t936",
-    "integratedBy": null,
+    "integratedBy": "claude-pm",
     "rounds": 1,
-    "updatedAt": "2026-12-27T17:58:05.622Z",
+    "updatedAt": "2026-12-27T17:58:25.568Z",
     "issue": 86,
     "branch": "claude/t-936",
     "commit": "7d8b56db55b1c9abf2c146884e26705d3916bcbf",
@@ -5670,6 +5670,14 @@
         "to": "APPROVED",
         "commit": "7d8b56db55b1c9abf2c146884e26705d3916bcbf",
         "review": "docs/reviews/T-936-r1.md"
+      },
+      {
+        "at": "2026-12-27T17:58:25.568Z",
+        "agent": "claude-pm",
+        "command": "done",
+        "from": "APPROVED",
+        "to": "DONE",
+        "commit": "7d8b56db55b1c9abf2c146884e26705d3916bcbf"
       }
     ]
   }
