@@ -1,5 +1,11 @@
 import type { Segment } from '../domain/compiler';
 import {
+  coachGiveUp as engineCoachGiveUp,
+  coachLost as engineCoachLost,
+  coachPhase,
+  coachReady as engineCoachReady,
+  coachRep as engineCoachRep,
+  coachStill as engineCoachStill,
   completeReps as engineCompleteReps,
   createEngine,
   currentRound,
@@ -60,6 +66,16 @@ export interface Runner {
   skip(): void;
   restartSegment(): void;
   completeReps(): void;
+  /** Coach: la persona è in posizione. Senza esercizi contati i metodi coach* non fanno nulla. */
+  coachReady(): void;
+  /** Coach: una ripetizione contata. */
+  coachRep(): void;
+  /** Coach: persona ferma da 5 s (si può ripetere). */
+  coachStill(): void;
+  /** Coach: persona persa. */
+  coachLost(): void;
+  /** Coach: rinuncia, la serie va a tempo. */
+  coachGiveUp(): void;
   end(): void;
   /** Stesso oggetto finché nulla cambia (per useSyncExternalStore). */
   getSnapshot(): RunnerSnapshot;
@@ -85,8 +101,13 @@ function guardSync(call: () => void): void {
   }
 }
 
-export function createRunner(timeline: Timeline, deps: RunnerDeps): Runner {
-  let state = createEngine(timeline);
+export function createRunner(
+  timeline: Timeline,
+  deps: RunnerDeps,
+  /** Id degli esercizi contati dal Coach. */
+  counted: readonly string[] = [],
+): Runner {
+  let state = createEngine(timeline, counted);
   let lastNow = Number.NEGATIVE_INFINITY;
   let frameId: number | null = null;
   let disposed = false;
@@ -112,12 +133,15 @@ export function createRunner(timeline: Timeline, deps: RunnerDeps): Runner {
 
   let snapshot = buildSnapshot(0);
 
-  /** Il conto delle ripetizioni segue lo stesso tempo della figura e del numero. */
+  /**
+   * Il conto delle ripetizioni segue lo stesso tempo della figura e del numero.
+   * In attesa del Coach la voce tace.
+   */
   function followRhythm({ segment, remainingMs: remaining }: RunnerSnapshot): void {
     deps.feedback.follow?.({
       status: state.status,
       index: state.index,
-      segment,
+      segment: coachPhase(state) === 'waiting' ? null : segment,
       elapsedMs: segment ? segment.durationMs - remaining : 0,
     });
   }
@@ -201,6 +225,11 @@ export function createRunner(timeline: Timeline, deps: RunnerDeps): Runner {
     skip: action(engineSkip),
     restartSegment: action(engineRestartSegment),
     completeReps: action(engineCompleteReps),
+    coachReady: action(engineCoachReady),
+    coachRep: action(engineCoachRep),
+    coachStill: action(engineCoachStill),
+    coachLost: action(engineCoachLost),
+    coachGiveUp: action(engineCoachGiveUp),
     end: action(engineEnd),
     getSnapshot: () => snapshot,
     subscribe(listener) {

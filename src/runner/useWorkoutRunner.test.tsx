@@ -182,4 +182,61 @@ describe('useWorkoutRunner', () => {
     unmount();
     expect(t.frames.size).toBe(0);
   });
+
+  it('T-931: gli esercizi contati valgono per il runner e le azioni del Coach lo muovono', () => {
+    const t = setup();
+    const timeline = compile(
+      {
+        ...workout(10),
+        blocks: [
+          {
+            rounds: 1,
+            steps: [{ kind: 'reps', exerciseId: 'plank', reps: 3 }],
+            restBetweenStepsSec: 0,
+            restBetweenRoundsSec: 0,
+          },
+        ],
+      },
+      catalog,
+    );
+    const { result } = renderHook(() => useWorkoutRunner(timeline, t.deps, ['plank']), {
+      reactStrictMode: true,
+    });
+    act(() => result.current.actions.start());
+    act(() => t.frame(3000));
+    expect(result.current.snapshot.state.coach?.phase).toBe('waiting');
+    act(() => result.current.actions.coachReady());
+    act(() => result.current.actions.coachRep());
+    act(() => result.current.actions.coachRep());
+    act(() => result.current.actions.coachLost());
+    expect(result.current.snapshot.state.coach).toMatchObject({ reps: 2, lost: true });
+    act(() => result.current.actions.coachReady());
+    act(() => t.frame(5000));
+    act(() => result.current.actions.coachStill());
+    expect(result.current.snapshot.state.status).toBe('finished');
+  });
+
+  it('T-931: "rinuncia" dal hook', () => {
+    const t = setup();
+    const timeline = compile(
+      {
+        ...workout(10),
+        countdownSec: 0,
+        blocks: [
+          {
+            rounds: 1,
+            steps: [{ kind: 'reps', exerciseId: 'plank', reps: 3 }],
+            restBetweenStepsSec: 0,
+            restBetweenRoundsSec: 0,
+          },
+        ],
+      },
+      catalog,
+    );
+    const { result } = renderHook(() => useWorkoutRunner(timeline, t.deps, ['plank']));
+    act(() => result.current.actions.start());
+    expect(result.current.snapshot.state.coach?.phase).toBe('waiting');
+    act(() => result.current.actions.coachGiveUp());
+    expect(result.current.snapshot.state.coach?.phase).toBeNull();
+  });
 });

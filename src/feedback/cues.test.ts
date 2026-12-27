@@ -167,3 +167,10 @@ describe('REQ-AUD-04 filtro delle impostazioni (8 combinazioni)', () => {
     ).toBeNull();
   });
 });
+
+describe('D-092: il Coach si spegne', () => {
+  it('lo dice a voce; con la voce spenta non resta nulla', () => {
+    expect(cueFor({ type: 'COACH_OFF' }, catalog, all)).toEqual({ speak: 'Coach spento' });
+    expect(cueFor({ type: 'COACH_OFF' }, catalog, { ...all, voice: false })).toBeNull();
+  });
+});

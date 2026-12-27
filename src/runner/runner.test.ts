@@ -1085,3 +1085,47 @@ describe('REQ-AUD-06 REQ-ANI-04 il ritmo riceve lo stesso tempo della schermata'
     expect(follow).toHaveBeenLastCalledWith(expect.objectContaining({ status: 'finished' }));
   });
 });
+
+describe('T-931: serie contate dal Coach', () => {
+  const coachRunner = () => {
+    const h = createHarness();
+    const follow = vi.fn();
+    h.feedback.follow = follow;
+    const runner = createRunner(timelineOf([reps('squat', 3), reps('plank', 3)]), h.deps, [
+      'squat',
+    ]);
+    runner.start();
+    h.frame(3000);
+    return { h, runner, follow };
+  };
+
+  it('in attesa la voce tace; a serie aperta segue le ripetizioni', () => {
+    const { h, runner, follow } = coachRunner();
+    expect(follow).toHaveBeenLastCalledWith(expect.objectContaining({ segment: null }));
+    runner.coachReady();
+    h.time.now += 6000;
+    runner.coachRep();
+    expect(follow).toHaveBeenLastCalledWith(
+      expect.objectContaining({ elapsedMs: 2000, segment: runner.getSnapshot().segment }),
+    );
+    expect(runner.getSnapshot()).toMatchObject({ remainingMs: 4000, workoutElapsedMs: 9000 });
+    runner.coachRep();
+    runner.coachLost();
+    expect(runner.getSnapshot().state.coach?.lost).toBe(true);
+    runner.coachReady();
+    h.time.now += 5000;
+    runner.coachStill();
+    expect(runner.getSnapshot().state.index).toBe(2);
+  });
+
+  it('"rinuncia" arriva al motore; dopo dispose nessun ingresso ha effetto', () => {
+    const { h, runner } = coachRunner();
+    runner.coachGiveUp();
+    expect(runner.getSnapshot().state.coach?.phase).toBeNull();
+    expect(h.events.at(-1)).toMatchObject({ type: 'SEGMENT_STARTED', index: 1 });
+    runner.dispose();
+    const state = runner.getSnapshot().state;
+    runner.coachReady();
+    expect(runner.getSnapshot().state).toBe(state);
+  });
+});
