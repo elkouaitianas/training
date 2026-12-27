@@ -18,7 +18,7 @@ import {
   type Stats,
 } from '../../src/domain/coach/count';
 import { h } from './dom';
-import { createFigureView } from './figureView';
+import { createFigureView } from '../../src/ui/screens/Coach/figureView';
 import { createRecording, type Row } from '../../src/domain/coach/points';
 import { facing } from '../../src/domain/coach/auto';
 import {

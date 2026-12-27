@@ -3,7 +3,7 @@
 import { autoFraming, BRIDGE, createAuto, createTurn, riseThresholds, support } from './auto';
 import type { AutoId } from './auto';
 import { createCounter, createGate, createWatchdog } from './count';
-import { createExit } from './exit';
+import { createExit, sideOf, type Side } from './exit';
 import {
   exerciseById,
   exerciseFor,
@@ -55,6 +55,8 @@ export interface CoachStep {
   reading: Pick<Measure, 'visible' | 'angle' | 'skip' | 'missing'>;
   /** Fuori dall'inquadratura da almeno `LOST_AFTER_MS`, a serie aperta. */
   out: boolean;
+  /** Lato dell'immagine da cui la persona sta uscendo, subito (200 ms); `null` = nessuno. */
+  edge: Side | null;
   /** Lo scheletro è incastrato: riavviare il rilevamento. */
   restart: boolean;
 }
@@ -80,6 +82,9 @@ export function createCoach(id: CoachExercise, options: CoachOptions = {}) {
   /** A serie aperta: di nuovo nella posa di partenza e fermi. */
   const rest = createReady(id);
   const away = createExit(LOST_AFTER_MS);
+  /** Per il bordo: l'uscita breve, e l'ultimo lato visto (chi sparisce è uscito da lì). */
+  const near = createExit();
+  let side: Side | null = null;
   let phase: CoachPhase = 'waiting';
   /** Flessioni: la vista riconosciuta, fissa per tutta la serie. */
   let chosen: 'fronte' | 'lato' | null = null;
@@ -181,9 +186,11 @@ export function createCoach(id: CoachExercise, options: CoachOptions = {}) {
     /** `t`: istante del fotogramma in ms; `now`: orologio, se il fotogramma viene da un video. */
     push(t: number, points: Frame, size: Size, now = t): CoachStep {
       const before = count();
+      if (points) side = sideOf(points);
+      const edge = near(t, points) ? side : null;
       // Il riferimento si prende anche prima del via, senza contare.
       const own = auto?.push(t, points, size, phase === 'set');
-      const side = measure(points, exercise, size);
+      const profile = measure(points, exercise, size);
       const frontal = pushups ? measure(points, front, size) : null;
       // Ponte visto troppo dalla testa o dai piedi: il conteggio sbaglierebbe.
       const tooFrontal = id === 'ponte' && own!.skip === 'vista';
@@ -194,7 +201,7 @@ export function createCoach(id: CoachExercise, options: CoachOptions = {}) {
       const restart = watchdog(now, stuck);
       const { advice, ok } =
         phase === 'waiting' ? prepare(t, now, points, size, tooFrontal) : { advice: '', ok: false };
-      const reading = own ?? (chosen === 'fronte' ? frontal! : side);
+      const reading = own ?? (chosen === 'fronte' ? frontal! : profile);
       let warning: string | null = null;
       if (id === 'ponte') warning = tooFrontal ? SIDE_ONLY : '';
       else if (auto && phase === 'set') warning = auto.lost(t) ? STAND_STILL : '';
@@ -209,7 +216,7 @@ export function createCoach(id: CoachExercise, options: CoachOptions = {}) {
           if (videoView(t, !!clear && clear === candidate)) chosen = clear;
           candidate = clear;
         }
-        sideCounter.push(t, side.angle, side.hip, side.hands);
+        sideCounter.push(t, profile.angle, profile.hip, profile.hands);
         if (frontal) frontCounter.push(t, frontal.angle, frontal.hip, frontal.hands);
         out = away(t, points);
         const still = rest(t, points, size).ok;
@@ -225,7 +232,7 @@ export function createCoach(id: CoachExercise, options: CoachOptions = {}) {
         phase = 'set';
         input = 'coachReady';
       }
-      return { input, advice, ok, warning, reading, out, restart };
+      return { input, advice, ok, warning, reading, out, edge, restart };
     },
   };
 }

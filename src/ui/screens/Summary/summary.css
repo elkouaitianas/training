@@ -76,6 +76,49 @@
   outline-offset: 3px;
 }
 
+.summary-coach {
+  margin-bottom: 16px;
+}
+
+.summary-coach h2 {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 750;
+}
+
+.summary-coach p {
+  margin: 4px 0 0;
+}
+
+.summary-coach div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.summary-coach button {
+  min-height: 52px;
+  border: 2px solid currentColor;
+  border-radius: 14px;
+  font: inherit;
+  font-weight: 750;
+  color: inherit;
+  background: none;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+.summary-coach button[aria-pressed='true'] {
+  color: var(--l-bg);
+  background: var(--l-ink);
+}
+
+.summary-coach button:focus-visible {
+  outline: 3px solid var(--l-ink);
+  outline-offset: 3px;
+}
+
 @media (max-height: 520px) {
   .summary {
     padding-top: 12px;

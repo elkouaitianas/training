@@ -33,6 +33,25 @@ export const VIBRATION_MS: Record<VibrationId, number> = {
   long: 200,
 };
 
+/** Che cosa sa chi chiama oltre all'evento (Coach). */
+export interface CueContext {
+  /** La serie aspetta il "pronto": il segnale di inizio arriverà al via, non ora. */
+  waiting?: boolean;
+  /** L'esercizio annunciato non sarà contato (Coach acceso). */
+  untracked?: boolean;
+}
+
+export const TIMED_PHRASE = 'A tempo: non ti conto';
+
+/** Toglie i canali disattivati; `null` se non resta nulla. */
+export function filterCue(raw: Cue, settings: FeedbackSettings): Cue | null {
+  const cue: Cue = {};
+  if (settings.sound && raw.sound) cue.sound = raw.sound;
+  if (settings.voice && raw.speak) cue.speak = raw.speak;
+  if (settings.vibration && raw.vibrate) cue.vibrate = raw.vibrate;
+  return cue.sound || cue.speak || cue.vibrate ? cue : null;
+}
+
 /** Tabella unica dei segnali (TECHNICAL_ARCHITECTURE §9), prima del filtro delle impostazioni. */
 function rawCue(event: EngineEvent, catalog: Catalog): Cue | null {
   switch (event.type) {
@@ -61,7 +80,7 @@ function rawCue(event: EngineEvent, catalog: Catalog): Cue | null {
         ? { sound: 'finish', speak: 'Allenamento completato', vibrate: 'long' }
         : null;
     case 'COACH_TIMED':
-      return { speak: 'A tempo: non ti conto' };
+      return { speak: TIMED_PHRASE };
     case 'COACH_OFF':
       return { speak: 'Coach spento' };
     case 'PAUSED':
@@ -82,14 +101,18 @@ export function cueFor(
   settings: FeedbackSettings,
   /** Serie a ripetizioni con la voce disponibile: la voce può sostituire i colpi 3-2-1. */
   voiceCounts = false,
+  context: CueContext = {},
 ): Cue | null {
   const raw = rawCue(event, catalog);
   if (!raw) return null;
-  const cue: Cue = {};
+  if (event.type === 'SEGMENT_STARTED') {
+    if (context.waiting && event.segment.kind === 'exercise') return null;
+    if (context.untracked && raw.speak && event.segment.kind !== 'rest') {
+      raw.speak = `${raw.speak}. ${TIMED_PHRASE}`;
+    }
+  }
   const replaced =
     voiceCounts && event.type === 'COUNTDOWN_SECOND' && settings.voice && settings.rhythm !== 'off';
-  if (settings.sound && raw.sound && !replaced) cue.sound = raw.sound;
-  if (settings.voice && raw.speak) cue.speak = raw.speak;
-  if (settings.vibration && raw.vibrate) cue.vibrate = raw.vibrate;
-  return cue.sound || cue.speak || cue.vibrate ? cue : null;
+  if (replaced) delete raw.sound;
+  return filterCue(raw, settings);
 }

@@ -39,7 +39,7 @@ export function useWorkoutRunner(
   timeline: Timeline,
   deps: RunnerDeps,
   counted?: readonly string[],
-): { snapshot: RunnerSnapshot; actions: Actions } {
+): { snapshot: RunnerSnapshot; actions: Actions; runner: Runner } {
   const [initialDeps] = useState(deps);
   const [initialCounted] = useState(counted);
   const [slot, setSlot] = useState<Slot>(() => ({
@@ -85,5 +85,5 @@ export function useWorkoutRunner(
     }),
     [runner],
   );
-  return { snapshot, actions };
+  return { snapshot, actions, runner };
 }

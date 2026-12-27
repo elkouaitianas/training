@@ -1,0 +1,186 @@
+/*
+ * Schermate del Coach (T-935), su "Il livello": colori dai token `--l-*`, stesso carattere.
+ * Lo specchio prende il posto della schermata; la sagoma sta tra Pausa e Salta.
+ */
+
+/* Il video da analizzare: deve esistere nella pagina, ma non si vede. */
+.coach-source {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.coach-mirror {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: 10px;
+  height: 100%;
+  padding: 16px;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.coach-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.coach-head .run-count {
+  flex: none;
+  margin: 0;
+  font-size: min(20vw, 14dvh);
+}
+
+.coach-title {
+  min-width: 0;
+  text-align: left;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.coach-name {
+  font-size: max(1.5rem, 3.6dvh);
+  font-weight: 750;
+  line-height: 1.1;
+}
+
+.coach-message {
+  /* Due righe tenute libere: il video non salta quando la frase cambia. */
+  min-height: 2.4em;
+  color: var(--l-hot);
+  font-size: max(1.2rem, 3dvh);
+  font-weight: 750;
+  line-height: 1.2;
+}
+
+.coach-view {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #0a1230;
+}
+
+.coach-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform: scaleX(-1);
+}
+
+.coach-guide {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  box-sizing: border-box;
+  width: min(34%, 26dvh);
+  aspect-ratio: 1.25;
+  padding: 4px;
+  border-radius: 10px;
+}
+
+.coach-guide svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Durante la serie: la riga dei comandi fa posto alla sagoma. */
+.run-coach-set .run-controls {
+  align-items: flex-end;
+  min-height: min(146px, 24dvh);
+}
+
+.coach-mini {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  box-sizing: content-box;
+  display: grid;
+  place-items: center;
+  height: min(146px, 24dvh);
+  aspect-ratio: 82 / 146;
+  translate: -50% 0;
+  overflow: hidden;
+  border: 3px solid #e8edff;
+  border-radius: 14px;
+  background: #0a1230;
+  color: #e8edff;
+  pointer-events: none;
+}
+
+.coach-mini:has(.floor) {
+  aspect-ratio: 146 / 112;
+}
+
+.coach-mini .figure {
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+}
+
+.coach-mini .figure.mirror {
+  transform: scaleX(-1);
+}
+
+/* Il bordo si accende dal lato dove si sta uscendo. */
+.coach-edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 18px;
+  background: #ffd23f;
+  pointer-events: none;
+}
+
+.coach-edge-left {
+  left: 0;
+}
+
+.coach-edge-right {
+  right: 0;
+}
+
+/* Telefono in orizzontale: scritte a sinistra, specchio a destra. */
+@media (min-aspect-ratio: 23/20) {
+  .coach-mirror {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    column-gap: 16px;
+  }
+
+  .coach-mirror .run-meta {
+    grid-column: 1 / 3;
+  }
+
+  .coach-head {
+    grid-area: 2 / 1;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .coach-head .run-count {
+    font-size: min(18vw, 20dvh);
+  }
+
+  .coach-title {
+    text-align: center;
+  }
+
+  .coach-view {
+    grid-area: 2 / 2 / 4 / 3;
+  }
+
+  .coach-mirror .run-controls {
+    grid-area: 3 / 1;
+  }
+}

@@ -8,6 +8,8 @@ const DARK_BG = '#0a1230';
 
 export default defineConfig({
   base: '/training/',
+  // Il worker del Coach importa il caricatore del wasm: serve il formato a moduli.
+  worker: { format: 'es' },
   plugins: [
     react(),
     coachAssets(), // file del Coach in dist/coach (T-932)
@@ -69,6 +71,7 @@ export default defineConfig({
         'src/ui/screens/Home/**',
         'src/ui/screens/Settings/**',
         'src/ui/screens/History/**',
+        'src/ui/screens/Coach/**',
         'src/ui/components/**',
         'src/app/**',
       ],
@@ -88,6 +91,7 @@ export default defineConfig({
         'src/ui/screens/Home/**': { lines: 90, branches: 85 },
         'src/ui/screens/Settings/**': { lines: 90, branches: 85 },
         'src/ui/screens/History/**': { lines: 90, branches: 85 },
+        'src/ui/screens/Coach/**': { lines: 90, branches: 85 },
         'src/ui/components/**': { lines: 90, branches: 85 },
         'src/app/**': { lines: 90, branches: 85 },
       },

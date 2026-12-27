@@ -1,4 +1,4 @@
-import type { KeyboardEvent, MouseEvent } from 'react';
+import type { KeyboardEvent, MouseEvent, ReactNode } from 'react';
 import { BodyFigure } from '../../../animation/BodyFigure';
 import { breathAt } from '../../../animation/breath';
 import { cycleSeconds } from '../../../animation/pose';
@@ -12,7 +12,29 @@ import { levelValue } from './level';
 import { TipCard } from './Tip';
 import './run.css';
 
+/** Ciò che il Coach aggiunge alla schermata (T-935). */
+export interface RunCoach {
+  /** Sottotitolo dell'esercizio; `null`: quello di sempre. */
+  hint: string | null;
+  edge: 'left' | 'right' | null;
+  /** Tempo di lavoro da cui riparte la figura; `null`: segue il segmento. */
+  guideFromMs: number | null;
+  /** Il posto della sagoma; `null`: niente sagoma. */
+  slot: ((element: HTMLElement | null) => void) | null;
+  /** Lo specchio grande al posto della schermata; `null`: la schermata di sempre. */
+  mirror:
+    | ((parts: {
+        name: string;
+        count: ReactNode;
+        meta: ReactNode;
+        controls: ReactNode;
+        guideMs: number;
+      }) => ReactNode)
+    | null;
+}
+
 export interface RunScreenProps {
+  coach?: RunCoach | undefined;
   snapshot: RunnerSnapshot;
   exerciseOf: (id: string) => Exercise;
   onPause: () => void;
@@ -101,7 +123,9 @@ export function RunScreen({
   tip = null,
   tipClosedAt = null,
   onCloseTip = () => undefined,
+  coach,
 }: RunScreenProps) {
+  const sagoma = coach?.slot ?? null;
   const { segment, remainingMs, workoutElapsedMs, currentRound } = snapshot;
   if (!segment) return null;
 
@@ -137,6 +161,9 @@ export function RunScreen({
   let sub: string | null = null;
   if (kind === 'transition') sub = 'Preparati';
   else if (kind !== 'exercise') sub = `Dopo: ${exercise.name}, ${goal(target)}`;
+  if (kind === 'exercise' && coach?.hint != null) sub = coach.hint;
+  const from = kind === 'exercise' ? (coach?.guideFromMs ?? null) : null;
+  const guideMs = from === null ? elapsedMs : workoutElapsedMs - from;
 
   // In una serie vale il totale: il corpo non cambia mentre il numero scende (100 -> 99).
   const { length } = String(kind === 'exercise' && reps !== null ? reps : count);
@@ -145,79 +172,99 @@ export function RunScreen({
   // "10:00": oggi il riposo arriva a 9:57, ma un numero così non va tagliato.
   if (length > 4) countClass += ' run-count-longest';
 
+  const meta = (
+    <div className="run-meta">
+      <span>
+        Giro {currentRound} di {segment.roundsTotal}
+      </span>
+      <span>{formatDuration(workoutElapsedMs)}</span>
+    </div>
+  );
+  const number =
+    kind === 'exercise' && reps !== null ? (
+      // Serie a ripetizioni: il numero è il comando per la tastiera. `key`: una serie
+      // nuova è un pulsante nuovo, così un tasto premuto non chiude anche quella.
+      <button
+        key={snapshot.state.index}
+        ref={keepFocus}
+        type="button"
+        className={countClass}
+        aria-label={`${reps} ${reps === 1 ? 'ripetizione' : 'ripetizioni'}, completa la serie`}
+        onKeyDown={ignoreRepeat}
+        onClick={onCompleteReps}
+      >
+        {count}
+      </button>
+    ) : (
+      <div className={countClass}>{count}</div>
+    );
+  const controls = (
+    <div className="run-controls">
+      <button
+        type="button"
+        className="run-button"
+        aria-label="Pausa"
+        onClick={unlessGuarded(onPause)}
+      >
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <rect x="5.5" y="4" width="4.5" height="16" rx="1.2" />
+          <rect x="14" y="4" width="4.5" height="16" rx="1.2" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        className="run-button"
+        aria-label={SKIP_LABEL[kind]}
+        onClick={unlessGuarded(onSkip)}
+      >
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M5 5v14l10-6v6h3V5h-3v6z" />
+        </svg>
+      </button>
+    </div>
+  );
+
   return (
     // `tabIndex={-1}`: riceve il fuoco solo da `keepFocus`, non entra nell'ordine del Tab.
-    <main className={`run run-${kind}`} tabIndex={-1} onClick={handleTap}>
-      <Level value={levelValue(snapshot)} tone={kind === 'exercise' ? 'work' : 'rest'}>
-        <div className="run-screen">
-          <div className="run-meta">
-            <span>
-              Giro {currentRound} di {segment.roundsTotal}
-            </span>
-            <span>{formatDuration(workoutElapsedMs)}</span>
+    <main
+      className={`run run-${kind}${sagoma ? ' run-coach-set' : ''}`}
+      tabIndex={-1}
+      onClick={handleTap}
+    >
+      {coach?.mirror ? (
+        coach.mirror({ name: exercise.name, count: number, meta, controls, guideMs })
+      ) : (
+        <Level value={levelValue(snapshot)} tone={kind === 'exercise' ? 'work' : 'rest'}>
+          <div className="run-screen">
+            {meta}
+            {number}
+            <div className="run-namebox">
+              <div className={name.length > 14 ? 'run-name run-name-long' : 'run-name'}>{name}</div>
+              {sub !== null && <div className="run-sub">{sub}</div>}
+            </div>
+            <div className="run-stage">
+              {kind === 'rest' ? (
+                <div className="run-breath">
+                  <Orb elapsedMs={elapsedMs} reducedMotion={reducedMotion} />
+                </div>
+              ) : (
+                <div className="run-figure">
+                  <BodyFigure
+                    clip={clip}
+                    phase={guideMs / 1000 / cycleSeconds(exercise.secondsPerRep, clip)}
+                    reducedMotion={reducedMotion}
+                    title={exercise.name}
+                  />
+                </div>
+              )}
+            </div>
+            {controls}
           </div>
-          {kind === 'exercise' && reps !== null ? (
-            // Serie a ripetizioni: il numero è il comando per la tastiera. `key`: una serie
-            // nuova è un pulsante nuovo, così un tasto premuto non chiude anche quella.
-            <button
-              key={snapshot.state.index}
-              ref={keepFocus}
-              type="button"
-              className={countClass}
-              aria-label={`${reps} ${reps === 1 ? 'ripetizione' : 'ripetizioni'}, completa la serie`}
-              onKeyDown={ignoreRepeat}
-              onClick={onCompleteReps}
-            >
-              {count}
-            </button>
-          ) : (
-            <div className={countClass}>{count}</div>
-          )}
-          <div className="run-namebox">
-            <div className={name.length > 14 ? 'run-name run-name-long' : 'run-name'}>{name}</div>
-            {sub && <div className="run-sub">{sub}</div>}
-          </div>
-          <div className="run-stage">
-            {kind === 'rest' ? (
-              <div className="run-breath">
-                <Orb elapsedMs={elapsedMs} reducedMotion={reducedMotion} />
-              </div>
-            ) : (
-              <div className="run-figure">
-                <BodyFigure
-                  clip={clip}
-                  phase={elapsedMs / 1000 / cycleSeconds(exercise.secondsPerRep, clip)}
-                  reducedMotion={reducedMotion}
-                  title={exercise.name}
-                />
-              </div>
-            )}
-          </div>
-          <div className="run-controls">
-            <button
-              type="button"
-              className="run-button"
-              aria-label="Pausa"
-              onClick={unlessGuarded(onPause)}
-            >
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <rect x="5.5" y="4" width="4.5" height="16" rx="1.2" />
-                <rect x="14" y="4" width="4.5" height="16" rx="1.2" />
-              </svg>
-            </button>
-            <button
-              type="button"
-              className="run-button"
-              aria-label={SKIP_LABEL[kind]}
-              onClick={unlessGuarded(onSkip)}
-            >
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M5 5v14l10-6v6h3V5h-3v6z" />
-              </svg>
-            </button>
-          </div>
-        </div>
-      </Level>
+        </Level>
+      )}
+      {/* La sagoma è disegnata fuori da `Level`, che disegna tutto due volte. */}
+      {sagoma && <div className="coach-mini" ref={sagoma} aria-hidden="true" />}
+      {coach?.edge && <div className={`coach-edge coach-edge-${coach.edge}`} data-testid="edge" />}
       {/* Una sola, fuori da `Level`, che disegna tutto due volte. */}
       {tip && (
         <TipCard

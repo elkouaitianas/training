@@ -6,8 +6,8 @@ import {
   createVisibility,
   scale,
   shapes,
-} from '../../src/animation/coachFigure';
-import type { Frame, Size } from '../../src/domain/coach/pose';
+} from '../../../animation/coachFigure';
+import type { Frame, Size } from '../../../domain/coach/pose';
 
 const SVG = 'http://www.w3.org/2000/svg';
 
