@@ -4988,12 +4988,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-26T23:53:27.218Z",
+    "updatedAt": "2026-12-27T00:01:21.581Z",
     "issue": 79,
     "branch": "claude/t-932",
     "commit": null,
     "pr": null,
-    "checkpoint": "Prova tecnica superata: rilevamento senza rete dalla cache propria. Modulo, build ed E2E scritti; restano unita e mutazioni.",
+    "checkpoint": "Modulo, unita, mutazioni e copertura verdi. Restano E2E finali, report e consegna.",
     "reason": null,
     "review": null,
     "history": [
@@ -5019,6 +5019,14 @@
         "from": "IN_PROGRESS",
         "to": "IN_PROGRESS",
         "checkpoint": "Prova tecnica superata: rilevamento senza rete dalla cache propria. Modulo, build ed E2E scritti; restano unita e mutazioni."
+      },
+      {
+        "at": "2026-12-27T00:01:21.581Z",
+        "agent": "claude-dev-t932",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "checkpoint": "Modulo, unita, mutazioni e copertura verdi. Restano E2E finali, report e consegna."
       }
     ]
   }

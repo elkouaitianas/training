@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-26 23:58 UTC · **57/65 integrati** · 3 disponibili · 0 inattivi
+Aggiornamento del 2026-12-27 00:01 UTC · **57/65 integrati** · 3 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -144,7 +144,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-929 | claude-dev-t929 | claude-dev-t929 | — | — | 0 | — | — | — | 2026-12-26 23:58 |
 | T-930 | claude-dev-t930 | claude-dev-t930 | — | — | 0 | — | — | — | 2026-12-26 23:53 |
 | T-931 | claude-dev-t931 | claude-dev-t931 | — | — | 0 | — | — | — | 2026-12-26 23:49 |
-| T-932 | claude-dev-t932 | claude-dev-t932 | — | — | 0 | — | — | — | 2026-12-26 23:53 |
+| T-932 | claude-dev-t932 | claude-dev-t932 | — | — | 0 | — | — | — | 2026-12-27 00:01 |
 
 ## Passaggi di consegne
 
@@ -210,7 +210,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-929 | claude/t-929 | Codice scritto, 10 file veri ok. Simulazioni del via in corso, poi test e E2E. | — |
 | T-930 | claude/t-930 | Lavoro non committato nel worktree t-930&#58; riposo per livello, circuito-classico, prove aggiornate. 5 prove rosse (atteso invariato per livello). E2E, lint, typecheck, build non eseguiti. | — |
 | T-931 | claude/t-931 | — | — |
-| T-932 | claude/t-932 | Prova tecnica superata&#58; rilevamento senza rete dalla cache propria. Modulo, build ed E2E scritti; restano unita e mutazioni. | — |
+| T-932 | claude/t-932 | Modulo, unita, mutazioni e copertura verdi. Restano E2E finali, report e consegna. | — |
 
 ## Attività per agente
 
