@@ -5473,12 +5473,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-27T13:17:56.305Z",
+    "updatedAt": "2026-12-27T13:26:26.450Z",
     "issue": 85,
     "branch": "claude/t-935",
-    "commit": null,
+    "commit": "8b08a3a8a2d21b2eb25fb4af1f79f1f1c3f76341",
     "pr": null,
-    "checkpoint": null,
+    "checkpoint": "Prima versione di schermate e controllo. Restano E2E, screenshot, prove e mutazioni.",
     "reason": null,
     "review": null,
     "history": [
@@ -5496,6 +5496,15 @@
         "command": "start",
         "from": "CLAIMED",
         "to": "IN_PROGRESS"
+      },
+      {
+        "at": "2026-12-27T13:26:26.450Z",
+        "agent": "claude-dev-t935",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "commit": "8b08a3a8a2d21b2eb25fb4af1f79f1f1c3f76341",
+        "checkpoint": "Prima versione di schermate e controllo. Restano E2E, screenshot, prove e mutazioni."
       }
     ]
   }
