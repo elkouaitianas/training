@@ -20,12 +20,9 @@ export const personalWorkouts = (
   at: typeof workoutsAt = workoutsAt,
 ): Workout[] => at(choice.level).map((workout) => adaptWorkout(workout, choice, catalog));
 
-/** `workout` con giri e riposi di `timing`: quelli adattati ai minuti restano (D-076). */
+/** `workout` con i giri di `timing`: quelli adattati ai minuti restano (D-076, D-096). */
 export const withTiming = (workout: Workout, timing: Workout): Workout => ({
   ...workout,
-  blocks: workout.blocks.map((block, i) => {
-    const { rounds, restBetweenRoundsSec, restBetweenStepsSec } = timing.blocks[i]!;
-    return { ...block, rounds, restBetweenRoundsSec, restBetweenStepsSec };
-  }),
+  blocks: workout.blocks.map((block, i) => ({ ...block, rounds: timing.blocks[i]!.rounds })),
 });
 export { FUNNY_TIPS, tipFor, USEFUL_TIPS, type Tip, type TipArt } from './tips';

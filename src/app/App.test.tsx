@@ -950,3 +950,85 @@ describe('App', () => {
     });
   });
 });
+
+describe('D-096: riposi e livello nei dettagli, con "Circuito classico"', () => {
+  const REST = 'Riposo tra giri, secondi';
+  const restShown = () =>
+    screen.getByRole('group', { name: REST }).querySelector('output')!.textContent;
+  const roundsShown = () =>
+    screen.getByRole('group', { name: 'Giri' }).querySelector('output')!.textContent;
+  const duration = () => screen.getByTestId('duration').textContent;
+  const openDetails = async (level: 'principiante' | 'avanzato' = 'principiante') => {
+    await createSettingsRepo(openDatabase()).update({ level });
+    await show(<App history={history} feedback={feedback} />);
+    click('Tutti gli allenamenti');
+    click(/Circuito classico/);
+  };
+  const setLevel = (from: string, to: string) => {
+    click(`Livello: ${from}`);
+    click(new RegExp(`^${to}`));
+  };
+
+  it('P → A senza modifiche: riposo e durata del nuovo livello, e ritorno', async () => {
+    await openDetails();
+    expect([restShown(), duration()]).toEqual(['45', '12:35']);
+    setLevel('Principiante', 'Avanzato');
+    await waitFor(() => expect([restShown(), duration()]).toEqual(['30', '17:48']));
+    setLevel('Avanzato', 'Principiante');
+    await waitFor(() => expect([restShown(), duration()]).toEqual(['45', '12:35']));
+  });
+
+  it('A → P senza modifiche: riposo del nuovo livello', async () => {
+    await openDetails('avanzato');
+    expect(restShown()).toBe('30');
+    setLevel('Avanzato', 'Principiante');
+    await waitFor(() => expect([restShown(), duration()]).toEqual(['45', '12:35']));
+  });
+
+  it('dopo aver cambiato solo i giri: restano i giri, il riposo segue il livello', async () => {
+    await openDetails();
+    click('Giri: più');
+    setLevel('Principiante', 'Avanzato');
+    await waitFor(() => expect([roundsShown(), restShown()]).toEqual(['6', '30']));
+  });
+
+  it('dopo aver cambiato solo il riposo: resta', async () => {
+    await openDetails();
+    click(`${REST}: più`);
+    setLevel('Principiante', 'Avanzato');
+    await waitFor(() =>
+      expect(screen.getAllByText('20 volte', { exact: false })).not.toHaveLength(0),
+    );
+    expect(restShown()).toBe('50');
+  });
+
+  it('cambiato solo il riposo tra esercizi: resta, quello tra giri segue il livello', async () => {
+    const STEPS = 'Riposo tra esercizi, secondi';
+    await openDetails();
+    click(`${STEPS}: più`);
+    setLevel('Principiante', 'Avanzato');
+    await waitFor(() => expect(restShown()).toBe('30'));
+    expect(screen.getByRole('group', { name: STEPS }).querySelector('output')).toHaveTextContent(
+      '5',
+    );
+  });
+
+  it('riposo riportato al valore iniziale: segue di nuovo il livello', async () => {
+    await openDetails();
+    click(`${REST}: più`);
+    click(`${REST}: meno`);
+    setLevel('Principiante', 'Avanzato');
+    await waitFor(() => expect(restShown()).toBe('30'));
+  });
+
+  it('dalla proposta "Ho X minuti": restano i giri adattati, il riposo segue il livello', async () => {
+    await show(<App history={history} feedback={feedback} />);
+    click('5 minuti in meno');
+    click('5 minuti in meno');
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Circuito classico');
+    click('Vedi esercizi');
+    expect([roundsShown(), restShown()]).toEqual(['4', '45']);
+    setLevel('Principiante', 'Avanzato');
+    await waitFor(() => expect([roundsShown(), restShown()]).toEqual(['4', '30']));
+  });
+});

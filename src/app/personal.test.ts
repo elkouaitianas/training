@@ -35,7 +35,7 @@ describe('personalWorkouts', () => {
     }
   });
 
-  it('REQ-PRE-03: withTiming tiene giri e riposi ed esercizi del calcolo', () => {
+  it('REQ-PRE-03 / D-096: withTiming porta solo i giri; riposi ed esercizi del calcolo', () => {
     const [computed] = personalWorkouts({ level: 'intermedio', chosen: [] }, catalog);
     const [base] = personalWorkouts({ level: 'principiante', chosen: [] }, catalog);
     const timing = {
@@ -47,8 +47,6 @@ describe('personalWorkouts', () => {
         restBetweenStepsSec: 25,
       })),
     };
-    expect(withTiming(computed!, timing).blocks).toEqual([
-      { ...timing.blocks[0]!, steps: computed!.blocks[0]!.steps },
-    ]);
+    expect(withTiming(computed!, timing).blocks).toEqual([{ ...computed!.blocks[0]!, rounds: 9 }]);
   });
 });
