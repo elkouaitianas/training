@@ -4898,12 +4898,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-26T23:53:47.737Z",
+    "updatedAt": "2026-12-27T00:11:55.142Z",
     "issue": 77,
     "branch": "claude/t-930",
-    "commit": null,
+    "commit": "b3983652e822abe6d5b8cdbf35de18c29f3167de",
     "pr": null,
-    "checkpoint": "Lavoro non committato nel worktree t-930: riposo per livello, circuito-classico, prove aggiornate. 5 prove rosse (atteso invariato per livello). E2E, lint, typecheck, build non eseguiti.",
+    "checkpoint": "Implementato. Lint, typecheck, format, build, copertura verdi. E2E in corso.",
     "reason": null,
     "review": null,
     "history": [
@@ -4937,6 +4937,15 @@
         "command": "resume",
         "from": "BLOCKED",
         "to": "IN_PROGRESS"
+      },
+      {
+        "at": "2026-12-27T00:11:55.142Z",
+        "agent": "claude-dev-t930",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "commit": "b3983652e822abe6d5b8cdbf35de18c29f3167de",
+        "checkpoint": "Implementato. Lint, typecheck, format, build, copertura verdi. E2E in corso."
       }
     ]
   },
