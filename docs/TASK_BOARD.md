@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-27 15:02 UTC · **63/68 integrati** · 3 disponibili · 0 inattivi
+Aggiornamento del 2026-12-27 15:25 UTC · **63/68 integrati** · 3 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -81,7 +81,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M9 · T-932 | [#79](https://github.com/elkouaitianas/training/issues/79) | DONE | claude-dev-t932 | T-925 | DEV-CORE · Modello del Coach&#58; scaricamento e uso senza rete |
 | M9 · T-933 | [#81](https://github.com/elkouaitianas/training/issues/81) | DONE | claude-dev-t933 | T-801 | DEV-UI · Nuova versione&#58; Aggiorna nella Home |
 | M9 · T-934 | [#83](https://github.com/elkouaitianas/training/issues/83) | DONE | claude-dev-t934 | T-929, T-932 | DEV-CORE · Coach&#58; conteggio in un modulo unico |
-| M9 · T-935 | [#85](https://github.com/elkouaitianas/training/issues/85) | IN_REVIEW | claude-dev-t935 | T-931, T-932, T-934 | DEV-UI · Coach nell'app&#58; schermate e voce |
+| M9 · T-935 | [#85](https://github.com/elkouaitianas/training/issues/85) | IN_PROGRESS | claude-dev-t935 | T-931, T-932, T-934 | DEV-UI · Coach nell'app&#58; schermate e voce |
 
 ## Consegne
 
@@ -150,7 +150,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-932 | claude-dev-t932 | claude-dev-t932 | claude-rev-t932 | 1 | 0 | claude-dev-t932 | claude-pm | — | 2026-12-27 00:34 |
 | T-933 | claude-dev-t933 | claude-dev-t933 | claude-rev-t933 | 1 | 0 | claude-dev-t933 | claude-pm | — | 2026-12-27 12:46 |
 | T-934 | claude-dev-t934 | claude-dev-t934 | claude-rev-t934 | 1 | 0 | claude-dev-t934 | claude-pm | — | 2026-12-27 13:17 |
-| T-935 | claude-dev-t935 | claude-dev-t935 | — | — | 0 | — | — | — | 2026-12-27 15:02 |
+| T-935 | claude-dev-t935 | claude-dev-t935 | claude-rev-t935 | 1 | 1 | — | — | — | 2026-12-27 15:25 |
 
 ## Passaggi di consegne
 
@@ -219,7 +219,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-932 | claude/t-932 | Modulo, unita, mutazioni e copertura verdi. Restano E2E finali, report e consegna. | — |
 | T-933 | claude/t-933 | Suite E2E completa in corso. | — |
 | T-934 | claude/t-934 | Spostamento fatto, confronto prima/dopo a zero differenze; controlli completi in corso. | — |
-| T-935 | claude/t-935 | Mutazioni chiuse. In corso controlli finali, suite E2E completa e report. | — |
+| T-935 | claude/t-935 | Mutazioni chiuse. In corso controlli finali, suite E2E completa e report. | Voce&#58; presentazione tagliata dopo 3 s e rientro coperto; fotocamera persa mostrata come pronta. Elenco nel verbale |
 
 ## Attività per agente
 
@@ -282,6 +282,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | claude-rev-t932 | 0 | 0 | 1 | 0 | 0 |
 | claude-rev-t933 | 0 | 0 | 1 | 0 | 0 |
 | claude-rev-t934 | 0 | 0 | 1 | 0 | 0 |
+| claude-rev-t935 | 0 | 0 | 1 | 0 | 0 |
 | claude-review-104-b | 0 | 0 | 1 | 0 | 0 |
 | claude-review-202-a | 0 | 0 | 1 | 0 | 0 |
 | claude-review-401-b | 0 | 0 | 1 | 0 | 0 |

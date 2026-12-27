@@ -5466,21 +5466,21 @@
       "T-932",
       "T-934"
     ],
-    "status": "IN_REVIEW",
+    "status": "IN_PROGRESS",
     "owner": "claude-dev-t935",
     "developer": "claude-dev-t935",
-    "reviewer": null,
+    "reviewer": "claude-rev-t935",
     "completedBy": null,
     "integratedBy": null,
-    "rounds": 0,
-    "updatedAt": "2026-12-27T15:02:13.363Z",
+    "rounds": 1,
+    "updatedAt": "2026-12-27T15:25:30.543Z",
     "issue": 85,
     "branch": "claude/t-935",
     "commit": "e4db932887a17d426d12554730e42a3b62276aaf",
     "pr": null,
     "checkpoint": "Mutazioni chiuse. In corso controlli finali, suite E2E completa e report.",
-    "reason": null,
-    "review": null,
+    "reason": "Voce: presentazione tagliata dopo 3 s e rientro coperto; fotocamera persa mostrata come pronta. Elenco nel verbale",
+    "review": "docs/reviews/T-935-r1.md",
     "history": [
       {
         "at": "2026-12-27T13:17:48.340Z",
@@ -5549,7 +5549,18 @@
         "from": "IN_PROGRESS",
         "to": "IN_REVIEW",
         "commit": "e4db932887a17d426d12554730e42a3b62276aaf"
+      },
+      {
+        "at": "2026-12-27T15:25:30.543Z",
+        "agent": "claude-rev-t935",
+        "command": "reject",
+        "from": "IN_REVIEW",
+        "reason": "Voce: presentazione tagliata dopo 3 s e rientro coperto; fotocamera persa mostrata come pronta. Elenco nel verbale",
+        "to": "IN_PROGRESS",
+        "commit": "e4db932887a17d426d12554730e42a3b62276aaf",
+        "review": "docs/reviews/T-935-r1.md"
       }
-    ]
+    ],
+    "rejections": 1
   }
 ]
