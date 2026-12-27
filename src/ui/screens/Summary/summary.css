@@ -133,3 +133,42 @@
     margin: 14px 0 8px;
   }
 }
+
+/* Telefono in orizzontale con la domanda del Coach: "Fine" deve restare in vista. */
+@media (max-height: 420px) {
+  .summary:has(.summary-coach) .summary-title {
+    font-size: 1.5rem;
+  }
+
+  .summary:has(.summary-coach) .summary-row {
+    font-size: 1rem;
+  }
+
+  .summary:has(.summary-coach) .summary-row:first-child {
+    margin: 4px 0;
+  }
+
+  .summary:has(.summary-coach) .summary-row:first-child dd {
+    font-size: 16dvh;
+  }
+
+  .summary-coach {
+    margin-bottom: 8px;
+  }
+
+  .summary-coach h2 {
+    font-size: 1.1rem;
+  }
+
+  .summary-coach div {
+    margin-top: 4px;
+  }
+
+  .summary-coach button {
+    min-height: 48px;
+  }
+
+  .summary:has(.summary-coach) .summary-button {
+    min-height: 52px;
+  }
+}

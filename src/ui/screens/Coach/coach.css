@@ -169,6 +169,7 @@
   }
 
   .coach-head .run-count {
+    align-self: center;
     font-size: min(18vw, 20dvh);
   }
 

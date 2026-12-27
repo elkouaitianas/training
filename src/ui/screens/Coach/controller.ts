@@ -264,7 +264,8 @@ export function createCoachController(
     const size = { w: video.videoWidth, h: video.videoHeight };
     const step = set.coach!.push(sentAt, points, size, now);
     if (step.restart) client?.restart();
-    if (points) set.side = step.edge ?? set.side;
+    // Il lato resta per chi esce del tutto; si dimentica quando torna dentro.
+    if (points) set.side = step.edge ?? (step.out ? set.side : null);
     set.edge = step.edge;
     const wasWaiting = coachPhase(before.state) === 'waiting';
     const started = run;
