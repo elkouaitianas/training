@@ -773,7 +773,12 @@ describe('soglie di squat (T-927, secondo giro)', () => {
 
   it('LAB-129: avvicinati al telefono e mai fermi: il riferimento non vale più', () => {
     const near = [0, -1] as const;
-    const steps = [...walk(-1), ...there(near, times(8, rep(S.squat(1), S.STAND, 1, 0.1)))];
+    // Una ripetizione prima di avvicinarsi: poi il riferimento non si aggiorna più al volo.
+    const steps = [
+      ...rep(S.squat(1), S.STAND),
+      ...walk(-1),
+      ...there(near, times(8, rep(S.squat(1), S.STAND, 1, 0.1))),
+    ];
     expect(session('squat', WAIT, steps, { yaw: 90 }, 15).lost).toBe(true);
   });
 
@@ -1111,5 +1116,186 @@ describe('correzioni dai dati veri (T-928)', () => {
     );
     const frames = film(S.lunge(0), set(S.lunge(1), S.lunge(0)), { yaw: 90 }).map(hide);
     expect(run('affondi', frames).count).toBe(6);
+  });
+});
+
+describe('riferimento aggiornabile e ponte più sicuro (T-929)', () => {
+  /** Conta dal primo fotogramma, come dopo un via immediato. */
+  const counted = (id: AutoId, steps: S.Step[], scene: S.Scene = {}, floor = false) => {
+    const auto = createAuto(id);
+    S.play(steps[0]![0], steps, 15).forEach((p, i) =>
+      auto.push((i * 1000) / 15, S.view(p, scene, floor), S.SIZE, i > 15),
+    );
+    return auto.count;
+  };
+
+  it('LAB-173: squat, chi si sposta prima della prima ripetizione riparte da lì', () => {
+    for (const z of [0.6, -0.6]) {
+      const at = (p: S.Posture): S.Posture => ({ ...p, at: [0, z] });
+      const steps: S.Step[] = [
+        [S.STAND, 2],
+        [at(S.STAND), 0.8],
+        [at(S.STAND), 1.3],
+        ...times(3, rep(at(S.squat(1)), at(S.STAND))),
+      ];
+      expect([z, counted('squat', steps, { yaw: 90 })]).toEqual([z, 3]);
+    }
+  });
+
+  it('LAB-174: affondi, l’altezza in piedi si aggiorna fino alla prima ripetizione', () => {
+    /** Di lato, con il busto e il bacino in pixel da terra. */
+    const body = (hip: number, torso = 100): Point[] => {
+      const points: Point[] = Array.from({ length: 33 }, () => ({ x: 0.5, y: 0.5, v: 0.9 }));
+      const floor = 600;
+      for (const [i, y] of [
+        [11, floor - hip - torso],
+        [23, floor - hip],
+        [25, floor - hip / 2],
+        [27, floor],
+      ] as const) {
+        points[i] = points[i + 1] = { x: 0.5, y: y / S.SIZE.h, v: 0.9 };
+      }
+      return points;
+    };
+    const run = (stood: number) => {
+      const auto = createAuto('affondi');
+      let t = 0;
+      const hold = (hip: number, seconds: number, counting = true) => {
+        for (let i = 0; i < seconds * 15; i++) {
+          auto.push((t += 66), body(hip), S.SIZE, counting);
+        }
+      };
+      hold(180, 2, false);
+      hold(stood, 5);
+      // In fondo: 0,72 dell'altezza presa prima del via.
+      hold(128, 1);
+      hold(stood, 1);
+      return auto.count;
+    };
+    expect(run(180)).toBe(0);
+    expect(run(196)).toBe(1);
+  });
+
+  /** Ponte di lato: `back` è quanto le spalle stanno indietro rispetto ai piedi. */
+  const near = (up: number, back: number): S.Posture => {
+    const p = S.supine(up);
+    return { ...p, shoulder: [-back, p.shoulder[1]], hip: [-back / 2, p.hip[1]] };
+  };
+  /** `seconds` 0: subito in cima, senza i fotogrammi di mezzo. */
+  const bridge = (rest: S.Posture, top: S.Posture, seconds = 1.2): S.Step[] => [
+    [rest, 1.5],
+    ...times(3, rep(top, rest, seconds, 0.8)),
+  ];
+  const LYING = near(0, 0.58);
+
+  it('LAB-175: la salita con le spalle molto più vicine ai piedi non vale', () => {
+    const to = (back: number) => counted('ponte', bridge(LYING, near(1, back), 0), {}, true);
+    expect(to(0.58)).toBe(3);
+    // 0,9 del riposo vale, 0,66 no.
+    expect(to(0.52)).toBe(3);
+    expect(to(0.38)).toBe(0);
+    // La soglia è 0,8: a 0,84 vale, a 0,75 no.
+    expect(to(0.49)).toBe(3);
+    expect(to(0.435)).toBe(0);
+  });
+
+  it('LAB-176: il riferimento è l’ultimo riposo, non il primo', () => {
+    // Ci si sposta e si riposa più raccolti: da lì il ponte vale.
+    const closer = near(0, 0.4);
+    const steps: S.Step[] = [
+      [LYING, 1.5],
+      [closer, 2],
+      [closer, 1],
+      ...times(3, rep(near(1, 0.4), closer)),
+    ];
+    expect(counted('ponte', steps, {}, true)).toBe(3);
+  });
+
+  /** Tratti uno dopo l'altro, a 15 analisi al secondo: `null` = non c'è nessuno. */
+  const parts = (...list: [S.Step[] | number, boolean, S.Scene?][]) => {
+    const auto = createAuto('ponte');
+    let t = 0;
+    for (const [steps, counting, scene] of list) {
+      const frames =
+        typeof steps === 'number'
+          ? Array<null>(steps * 15).fill(null)
+          : S.play(steps[0]![0], steps, 15).map((p) => S.view(p, scene, true));
+      for (const frame of frames) auto.push((t += 66), frame, S.SIZE, counting);
+    }
+    return auto.count;
+  };
+  const DOWN = S.supine(0);
+  const bridges = (n: number, rest = DOWN, top = S.supine(1)) => times(n, rep(top, rest, 1, 0.3));
+  const CLOSE = { distance: 1.8 };
+  const FAR = { distance: 2.4 };
+  const lie = (seconds: number, p = DOWN): S.Step[] => [[p, seconds]];
+
+  it('LAB-184: telefono più lontano prima del via, vale la posa del via', () => {
+    // Senza buco né un secondo da fermi: conta solo che al via si riparte.
+    expect(
+      parts(
+        [lie(3), false, CLOSE],
+        [lie(0.3), false, FAR],
+        [[...lie(0.3), ...times(6, rep(S.supine(1), DOWN, 0.6, 0.1))], true, FAR],
+      ),
+    ).toBe(6);
+  });
+
+  it('LAB-185: piedi avvicinati di 21 cm a bacino alto, si continua a contare', () => {
+    const closer = (p: S.Posture): S.Posture => {
+      const foot: S.P = [-0.21 / 1.72, p.feet[0][1]];
+      return { ...p, feet: [foot, foot] };
+    };
+    const up = S.supine(1);
+    const steps: S.Step[] = [
+      ...lie(2),
+      ...bridges(3),
+      [up, 1],
+      [closer(up), 0.6],
+      [closer(DOWN), 1],
+      [closer(DOWN), 1],
+      ...bridges(7, closer(DOWN), closer(up)),
+    ];
+    expect(parts([steps, true])).toBe(10);
+  });
+
+  it('LAB-186: telefono spostato in serie, da sdraiati e fermi si riparte', () => {
+    const before: [S.Step[], boolean, S.Scene] = [[...lie(2), ...bridges(3)], true, CLOSE];
+    // Spostato senza uscire dall'immagine: basta un secondo da fermi.
+    expect(parts(before, [[...lie(2), ...bridges(3)], true, FAR])).toBe(6);
+    // Dopo più di un secondo senza nessuno il riposo di prima non vale, anche senza fermarsi.
+    expect(parts(before, [3, true], [[...lie(0.3), ...bridges(3)], true, FAR])).toBe(6);
+  });
+
+  it('LAB-189: ponte in diagonale, il lato lontano che va e viene non fa scartare le salite', () => {
+    // Prima il piede lontano, poi la spalla (contano in media: serve uno scarto doppio).
+    for (const [far, near, other, gap] of [
+      [27, 28, 12, 0.06],
+      [11, 12, 28, 0.12],
+    ] as const) {
+      const auto = createAuto('ponte');
+      const steps = [...lie(2), ...bridges(6)];
+      S.play(steps[0]![0], steps, 15).forEach((p, i) => {
+        const frame = S.view(p, FAR, true);
+        // Di tre quarti il lato lontano ha un'altra x; qui si vede solo mentre si sale.
+        const seen = frame[near]!;
+        const inward = Math.sign(frame[other]!.x - seen.x) * gap;
+        frame[far] = { ...seen, x: seen.x + inward, v: p.hip[1] > 0.08 ? 0.6 : 0.4 };
+        auto.push(i * 66, frame, S.SIZE, true);
+      });
+      expect([far, auto.count]).toEqual([far, 6]);
+    }
+  });
+
+  it('LAB-190: sdraiati 20 cm più in là, la prima ripetizione conta', () => {
+    const there = (p: S.Posture): S.Posture => ({ ...p, at: [0.2, 0] });
+    const then: S.Step[] = [
+      ...lie(2, there(DOWN)),
+      ...bridges(10, there(DOWN), there(S.supine(1))),
+    ];
+    // Prima del via, senza uscire: al via il riposo dei piedi riparte.
+    expect(parts([lie(2), false, FAR], [then, true, FAR])).toBe(10);
+    // In serie, dopo essere usciti.
+    expect(parts([lie(2), true, FAR], [3, true], [then, true, FAR])).toBe(10);
   });
 });

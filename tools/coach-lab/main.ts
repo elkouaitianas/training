@@ -19,6 +19,7 @@ import {
   toText,
   totals,
   viewLabel,
+  waitedText,
   type Series,
 } from './results';
 import { runSession, type Config, type Outcome, type Points } from './session';
@@ -27,9 +28,8 @@ const root = document.getElementById('app')!;
 
 /** La pagina misura la persona a piedi uniti: il passo si fa solo dopo, durante il conto. */
 const LUNGE_HINT =
-  'Affondi, sul posto o alternati, a passo normale. Prima stai a piedi uniti. Sul posto fai il ' +
-  'passo durante il conto alla rovescia, così al “Via” sei in posizione. Alternati: resta a ' +
-  'piedi uniti.';
+  'Affondi, sul posto o alternati, a passo normale. Prima stai a piedi uniti, fermo. Sul posto ' +
+  'fai il passo dopo il “Via”. Alternati: parti dai piedi uniti.';
 const choice = {
   exercise: 'squat' as Exercise['id'],
   view: 'auto' as View,
@@ -369,6 +369,7 @@ function finished(exercise: Exercise, config: Config, outcome: Outcome, points: 
           ? `Contati ${outcome.counted} s.`
           : `Contate ${outcome.counted}${beforeText(outcome.before)}.`,
       ),
+      ...(outcome.waited === undefined ? [] : [h('p', {}, waitedText(outcome.waited))]),
       h('p', {}, plank ? 'Quanti secondi hai tenuto davvero?' : 'Quante ne hai fatte davvero?'),
       h('div', { className: 'stepper' }, step(-1, '−', 'Meno'), real, step(1, '+', 'Più')),
       error,

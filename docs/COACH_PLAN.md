@@ -39,7 +39,7 @@ Le durate mostrate prima della partenza diventano indicative ("circa").
 | C7 | Prova finale sul telefono, poi online | Validazione |
 
 ## Rischi aperti
-- Calore e batteria: la serie più lunga misurata dura meno di 2 minuti.
+- Calore e batteria: prova di 15 minuti superata sull'S25 (27-12-2026). Da ripetere con le schermate dell'app.
 - Un'altra persona nell'inquadratura può essere scambiata per l'utente.
 - Affondi: anche i mezzi sono contati. Va detto nell'app o risolto prima.
 - Flessioni sulle ginocchia (livello principiante): mai provate. Restano a tempo finché non sono provate.

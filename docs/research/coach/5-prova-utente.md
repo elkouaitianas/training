@@ -109,3 +109,21 @@ L'utente ha usato anche una finestra in incognito: i totali della pagina sono pa
 
 Non contate nel totale: 7 flessioni di fronte fatte prima di T-926 con la vista sbagliata (0 contate) e 2 fatte per provare l'avviso.
 La serie 2 della seconda prova era proprio la prova dell'avviso: comparso, serie partita comunque.
+
+## Prova lunga (27-12-2026, S25, pagina T-928)
+Squat, vista automatica, telefono in verticale, senza cavo. 930 s, GPU sempre attiva.
+
+| Criterio proposto | Soglia | Risultato |
+|---|---|---|
+| Peggior minuto | almeno 12 analisi/s | 16,7 (media 17,8) |
+| Passaggi alla CPU, riavvii | nessuno, al massimo 1 | 0 e 0 |
+| Ultimi 10 squat | entro ±1 | 10 |
+| Batteria | al massimo 8% | 3% (dal 53% al 50%) |
+| Calore | nessun avviso | telefono non caldo |
+
+- Contati 120, dichiarati dall'utente 120. Metodo di prima: 117. Vista riconosciuta: di fronte o di spalle.
+- Nessun conteggio nei quasi 4 minuti senza squat (dal minuto 9:41 al 13:28). Nessun rallentamento tra inizio e fine: 53 e 52 ms tra due analisi.
+- La rilettura del file dà 120 con il codice attuale e con quello di T-929, negli stessi minuti.
+- Limiti: una persona, un telefono, una prova. La pagina non disegna l'app: la prova va ripetuta nel primo passo.
+
+**Esito: superata.**
