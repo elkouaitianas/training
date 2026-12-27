@@ -5466,17 +5466,17 @@
       "T-932",
       "T-934"
     ],
-    "status": "IN_PROGRESS",
+    "status": "IN_REVIEW",
     "owner": "claude-dev-t935",
     "developer": "claude-dev-t935",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-27T14:27:45.642Z",
+    "updatedAt": "2026-12-27T15:02:13.363Z",
     "issue": 85,
     "branch": "claude/t-935",
-    "commit": "c3dec07232cc23e78b0917bff94ad3b0fdaa1cc5",
+    "commit": "e4db932887a17d426d12554730e42a3b62276aaf",
     "pr": null,
     "checkpoint": "Mutazioni chiuse. In corso controlli finali, suite E2E completa e report.",
     "reason": null,
@@ -5541,6 +5541,14 @@
         "to": "IN_PROGRESS",
         "commit": "c3dec07232cc23e78b0917bff94ad3b0fdaa1cc5",
         "checkpoint": "Mutazioni chiuse. In corso controlli finali, suite E2E completa e report."
+      },
+      {
+        "at": "2026-12-27T15:02:13.363Z",
+        "agent": "claude-dev-t935",
+        "command": "review",
+        "from": "IN_PROGRESS",
+        "to": "IN_REVIEW",
+        "commit": "e4db932887a17d426d12554730e42a3b62276aaf"
       }
     ]
   }
