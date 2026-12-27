@@ -5281,12 +5281,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-27T11:44:21.608Z",
+    "updatedAt": "2026-12-27T11:53:12.805Z",
     "issue": 81,
     "branch": "claude/t-933",
     "commit": null,
     "pr": null,
-    "checkpoint": "Modulo, riga nella Home e prove unitarie pronte. Restano E2E, mutazioni e screenshot.",
+    "checkpoint": "E2E con due build verdi, screenshot controllati. Restano mutazioni, suite completa, report.",
     "reason": null,
     "review": null,
     "history": [
@@ -5312,6 +5312,14 @@
         "from": "IN_PROGRESS",
         "to": "IN_PROGRESS",
         "checkpoint": "Modulo, riga nella Home e prove unitarie pronte. Restano E2E, mutazioni e screenshot."
+      },
+      {
+        "at": "2026-12-27T11:53:12.805Z",
+        "agent": "claude-dev-t933",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "checkpoint": "E2E con due build verdi, screenshot controllati. Restano mutazioni, suite completa, report."
       }
     ]
   }
