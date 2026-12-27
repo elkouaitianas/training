@@ -545,7 +545,7 @@ test('T-935: fotocamera persa, anche in pausa; rilevamento muto', async ({ page 
   await button(page, 'Salta esercizio').click();
   await button(page, 'Riprendi').click();
   await button(page, 'Salta esercizio').click();
-  await expect(sub(page)).toHaveText('Coach spento');
+  await expect(sub(page)).toHaveText('La fotocamera si è chiusa. Coach spento');
   expect(await camera(page)).toEqual(['ended']);
 });
 
@@ -558,7 +558,7 @@ test('T-935: errore del rilevamento: la serie va a tempo', async ({ page }) => {
   await begin(page);
   await inSet(page);
   await fake(page, { broken: true });
-  await expect(sub(page)).toHaveText('A tempo: non ti conto');
+  await expect(sub(page)).toHaveText('Il rilevamento si è fermato. A tempo: non ti conto');
   expect(await camera(page)).toEqual(['ended']);
 });
 
