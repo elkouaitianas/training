@@ -236,3 +236,100 @@ button:disabled {
   color: #0d1b4c;
   font-size: 1.25rem;
 }
+
+/* Via quando sei pronto (T-929): durante la serie niente video, numero grande e sagoma, con i
+   colori del tema. */
+.stage.doing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.5rem 0 6rem;
+  background: var(--l-bg);
+  color: var(--l-ink);
+}
+
+.stage.doing .view {
+  visibility: hidden;
+}
+
+.stage.doing p {
+  position: static;
+  flex: none;
+  text-shadow: none;
+}
+
+.stage.doing .state.lost,
+.stage.doing .warning {
+  color: var(--l-hot);
+}
+
+.stage.doing .big {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-height: 0;
+  translate: none;
+}
+
+.stage.doing button {
+  border-color: var(--l-ink);
+  background: var(--l-act);
+  color: var(--l-on);
+}
+
+.figure {
+  display: none;
+  flex: none;
+  border: 2px solid var(--l-far);
+  border-radius: 8px;
+  fill: var(--l-ink);
+}
+
+.stage.doing .figure {
+  display: block;
+}
+
+/* In orizzontale numero e sagoma stanno fianco a fianco: in colonna si coprirebbero. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .stage.doing {
+    display: grid;
+    grid-template:
+      'state state' auto
+      'notice notice' auto
+      'warning warning' auto
+      'big figure' minmax(0, 1fr)
+      'message message' auto
+      / 1fr 1fr;
+    justify-items: center;
+    align-items: center;
+    padding-bottom: 5.5rem;
+  }
+
+  .stage.doing .state {
+    grid-area: state;
+  }
+
+  .stage.doing .notice {
+    grid-area: notice;
+    margin: 0;
+  }
+
+  .stage.doing .warning {
+    grid-area: warning;
+    margin: 0;
+  }
+
+  .stage.doing .big {
+    grid-area: big;
+    margin: 0;
+  }
+
+  .stage.doing .message {
+    grid-area: message;
+    margin: 0;
+  }
+
+  .stage.doing .figure {
+    grid-area: figure;
+  }
+}

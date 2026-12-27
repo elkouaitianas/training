@@ -373,7 +373,21 @@ test('T-925: con un service worker vecchio la prova si apre dopo aver chiuso l�
  */
 const fakePose = (page: Page) =>
   page.addInitScript(() => {
-    const fake = { low: false, standing: false, delegate: 'GPU', said: [] as string[] };
+    const fake = {
+      low: false,
+      standing: false,
+      lying: false,
+      gone: false,
+      /** Un fotogramma ogni quattro con le ginocchia coperte: l'inquadratura non regge. */
+      flicker: false,
+      /** Ponte visto dalla testa: il corpo è corto rispetto al ginocchio. */
+      frontal: false,
+      /** Spostamento di lato, in larghezze d'immagine. */
+      dx: 0,
+      frames: 0,
+      delegate: 'GPU',
+      said: [] as string[],
+    };
     Object.assign(window, { fake });
     const speak = speechSynthesis.speak.bind(speechSynthesis);
     speechSynthesis.speak = (u) => (fake.said.push(u.text), speak(u));
@@ -389,14 +403,58 @@ const fakePose = (page: Page) =>
       );
       return all;
     };
+    /** Sdraiato sulla schiena, di lato, con le ginocchia piegate. */
+    const lying = () => {
+      const all = Array.from({ length: 33 }, () => ({ x: 0.15, y: 0.8, v: 0.9 }));
+      const rows: [number, number, number][] = [
+        [11, 0.25, 0.8],
+        [13, 0.33, 0.8],
+        [15, 0.42, 0.8],
+        [23, 0.5, 0.8],
+        [25, 0.65, 0.68],
+        [27, 0.75, 0.8],
+      ];
+      for (const [i, x, y] of rows) all[i] = all[i + 1] = { x, y, v: 0.9 };
+      // Una figura costruita con `sim.ts`, a 36° dalla testa: inquadratura buona, vista no.
+      if (fake.frontal) {
+        const head: [number, number, number, number][] = [
+          [0, 0.346, 0.649, 0.9],
+          [11, 0.405, 0.649, 0.4],
+          [12, 0.319, 0.647, 0.9],
+          [13, 0.443, 0.613, 0.4],
+          [14, 0.333, 0.601, 0.9],
+          [15, 0.472, 0.67, 0.4],
+          [16, 0.357, 0.674, 0.9],
+          [23, 0.439, 0.645, 0.9],
+          [24, 0.39, 0.639, 0.9],
+          [25, 0.489, 0.474, 0.4],
+          [26, 0.421, 0.458, 0.9],
+          [27, 0.542, 0.659, 0.4],
+          [28, 0.452, 0.663, 0.9],
+        ];
+        all.fill({ x: 0.5, y: 0.5, v: 0 });
+        for (const [i, x, y, v] of head) all[i] = { x, y, v };
+      }
+      return all;
+    };
     const points = () => {
-      if (fake.standing) return standing();
+      if (fake.gone) return null;
+      if (fake.lying) return lying();
+      if (fake.standing) {
+        const covered = fake.flicker && fake.frames % 4 === 0;
+        return standing().map((p, i) => ({
+          ...p,
+          x: p.x + fake.dx,
+          v: covered && (i === 25 || i === 26) ? 0.1 : p.v,
+        }));
+      }
       const shoulder = fake.low ? 0.65 : 0.35;
       const all = Array.from({ length: 33 }, () => ({ x: 0.5, y: shoulder, v: 0.9 }));
       [-1, 1].forEach((side, i) => {
         const x = 0.5 + side * 0.08;
         all[11 + i] = { x, y: shoulder, v: 0.9 };
-        all[13 + i] = { x: x + side * 0.05, y: (shoulder + 0.8) / 2, v: 0.9 };
+        // Braccia quasi tese, come chi è pronto a fare una flessione.
+        all[13 + i] = { x: x + side * 0.02, y: (shoulder + 0.8) / 2, v: 0.9 };
         all[15 + i] = { x, y: 0.8, v: 0.9 };
         all[23 + i] = { x: 0.5 + side * 0.05, y: shoulder + 0.18, v: 0.9 };
         // Di fronte le gambe non si vedono.
@@ -409,6 +467,7 @@ const fakePose = (page: Page) =>
       onerror: null = null;
       postMessage(message: { type: string; bitmap?: ImageBitmap }) {
         message.bitmap?.close();
+        if (message.type === 'frame') fake.frames++;
         const data =
           message.type === 'init'
             ? { type: 'ready', delegate: fake.delegate }
@@ -423,6 +482,12 @@ const fakePose = (page: Page) =>
 interface Fake {
   low: boolean;
   standing: boolean;
+  lying: boolean;
+  gone: boolean;
+  flicker: boolean;
+  frontal: boolean;
+  dx: number;
+  frames: number;
   delegate: string;
   said: string[];
 }
@@ -631,6 +696,8 @@ test('T-927: chi si sposta durante il conto sente di fermarsi, mai uno 0 muto', 
   await fakePose(page);
   await open(page);
   await fake(page, { standing: true });
+  // Il conto alla rovescia resta nei movimenti liberi (T-929).
+  await button(page, 'Movimenti liberi').click();
   await button(page, 'Avvia fotocamera').click();
   await expect(page.locator('.big')).toHaveText('4', { timeout: 15_000 });
   await fake(page, { low: true });
@@ -651,9 +718,10 @@ test('T-927: affondi, il passo si chiede durante il conto, dopo i piedi uniti', 
   await fakePose(page);
   await open(page);
   await button(page, 'Affondi').click();
-  await expect(page.getByText('Prima stai a piedi uniti.')).toBeVisible();
+  await expect(page.getByText('Prima stai a piedi uniti, fermo.')).toBeVisible();
   await expectFits(page);
   await fake(page, { standing: true });
+  await button(page, 'Movimenti liberi').click();
   await button(page, 'Avvia fotocamera').click();
   await expect(page.locator('.message')).toHaveText(
     'Sul posto: fai il passo adesso. Alternati: resta a piedi uniti.',
@@ -703,5 +771,220 @@ test('T-927: flessioni in automatica, la vista si riconosce prima del via', asyn
   await expect(page.getByRole('heading')).toHaveText(
     'Flessioni, automatica (riconosciuta: di fronte)',
   );
-  expect(await said(page)).toContain('Vista riconosciuta: di fronte.');
+  expect(await said(page)).toContain('Via. Vista riconosciuta: di fronte.');
+});
+
+const figure = (page: Page) => page.locator('svg.figure');
+const mirror = (page: Page) => page.locator('.view');
+
+test('T-929: si parte quando si è pronti, con la sagoma al posto del video', async ({ page }) => {
+  test.slow();
+  await fakePose(page);
+  await open(page);
+  // Accovacciato: lo schermo dice che cosa manca e non si parte.
+  await fake(page, { standing: true, low: true });
+  await button(page, 'Avvia fotocamera').click();
+  const message = page.locator('.message');
+  await expect(message).toHaveText('Stai in piedi, con le gambe distese.', { timeout: 15_000 });
+  await expect(figure(page)).toHaveCount(0);
+  await expect(mirror(page)).toBeVisible();
+  const rate = async () => {
+    const frames = () => page.evaluate(() => (window as unknown as { fake: Fake }).fake.frames);
+    const from = await frames();
+    await page.waitForTimeout(2000);
+    return ((await frames()) - from) / 2;
+  };
+  const before = await rate();
+
+  await fake(page, { low: false });
+  // Un secondo da fermi e si parte: niente conto alla rovescia.
+  await expect(button(page, 'Termina')).toBeVisible({ timeout: 2500 });
+  await expect(message).toHaveText('Via!');
+  expect(await said(page)).toContain('Via');
+  expect(await said(page)).not.toContain('3');
+  await expect(mirror(page)).toBeHidden();
+  await expect(figure(page)).toBeVisible();
+  const box = (await figure(page).boundingBox())!;
+  // Il bordo è compreso.
+  expect([Math.round(box.width), Math.round(box.height)]).toEqual([82, 146]);
+  await expect(figure(page).locator('path')).toHaveCount(10);
+  // La sagoma non toglie analisi.
+  const during = await rate();
+  test.info().annotations.push({ type: 'analisi/s', description: `${before} -> ${during}` });
+  expect(during).toBeGreaterThan(0.8 * before);
+  await fakeRep(page);
+  await expect(page.locator('.big')).toHaveText('1');
+  await expectFits(page);
+
+  // Fuori di lato e poi senza nessuno: torna lo specchio, il conteggio resta.
+  for (const [out, back] of [
+    [{ dx: 0.48 }, { dx: 0 }],
+    [{ gone: true }, { gone: false }],
+  ]) {
+    await fake(page, out!);
+    await expect(message).toHaveText('Torna nell’inquadratura');
+    await expect(mirror(page)).toBeVisible();
+    await expect(figure(page)).toBeHidden();
+    await expectFits(page);
+    await fake(page, back!);
+    await expect(figure(page)).toBeVisible();
+    await expect(mirror(page)).toBeHidden();
+    await expect(message).toHaveText('Via!');
+    await expect(page.locator('.big')).toHaveText('1');
+  }
+
+  await button(page, 'Termina').click();
+  await expect(figure(page)).toHaveCount(0);
+  await expect(page.getByText(/^Via dopo \d+ s\.$/)).toBeVisible();
+});
+
+test('T-929: oltre 40 s lo dice una volta, aspetta ancora e lo scrive nei risultati', async ({
+  page,
+  context,
+}) => {
+  test.slow();
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.clock.install();
+  await fakePose(page);
+  await open(page);
+  await button(page, 'Ponte glutei').click();
+  await fake(page, { standing: true });
+  await button(page, 'Avvia fotocamera').click();
+  await expect(page.locator('.state')).toHaveText('Ti vedo', { timeout: 15_000 });
+  const text = 'Dopo 40 s l’app passerebbe a tempo. Qui aspetto ancora.';
+  await expect(page.locator('.notice')).toBeEmpty();
+  await page.clock.fastForward(41_000);
+  await expect(page.locator('.notice')).toHaveText(text);
+  await page.clock.fastForward(30_000);
+  await expect(button(page, 'Annulla')).toBeVisible();
+  expect((await said(page)).filter((s) => s === text)).toHaveLength(1);
+  await expectFits(page);
+
+  // A terra: riquadro largo.
+  await fake(page, { lying: true });
+  await expect(button(page, 'Termina')).toBeVisible({ timeout: 10_000 });
+  // L'avviso dell'attesa sparisce al via.
+  await expect(page.locator('.notice')).toBeEmpty();
+  const box = (await figure(page).boundingBox())!;
+  expect([Math.round(box.width), Math.round(box.height)]).toEqual([146, 112]);
+  await button(page, 'Termina').click();
+  const waited = await page.getByText(/^Via dopo \d+ s\.$/).textContent();
+  expect(Number(waited!.match(/\d+/)![0])).toBeGreaterThanOrEqual(71);
+  await button(page, 'Più').click();
+  await button(page, 'Salva').click();
+  await button(page, 'Copia risultati').click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(waited!);
+});
+
+test('T-929: affondi, al via si chiede il passo sul posto', async ({ page }) => {
+  await fakePose(page);
+  await open(page);
+  await button(page, 'Affondi').click();
+  await fake(page, { standing: true });
+  await button(page, 'Avvia fotocamera').click();
+  await expect(page.locator('.message')).toHaveText('Via! Sul posto: fai il passo adesso.', {
+    timeout: 15_000,
+  });
+  expect(await said(page)).toContain('Via');
+});
+
+test('T-929: il via vuole l’inquadratura buona per tutto il secondo', async ({ page }) => {
+  await fakePose(page);
+  await open(page);
+  await fake(page, { standing: true, flicker: true });
+  await button(page, 'Avvia fotocamera').click();
+  await expect(page.locator('.state')).toHaveText('Ti vedo', { timeout: 15_000 });
+  await page.waitForTimeout(3000);
+  await expect(button(page, 'Annulla')).toBeVisible();
+  await fake(page, { flicker: false });
+  await expect(button(page, 'Termina')).toBeVisible({ timeout: 10_000 });
+});
+
+test('T-929: il ponte visto dalla testa non parte e chiede di mettersi di fianco', async ({
+  page,
+}) => {
+  await fakePose(page);
+  await open(page);
+  await button(page, 'Ponte glutei').click();
+  await fake(page, { lying: true, frontal: true });
+  await button(page, 'Avvia fotocamera').click();
+  const side = 'Mettiti di fianco al telefono.';
+  await expect(page.locator('.warning')).toHaveText(side, { timeout: 15_000 });
+  await page.waitForTimeout(2500);
+  await expect(button(page, 'Annulla')).toBeVisible();
+  // La frase si legge una volta sola.
+  await expect(page.getByText(side)).toHaveCount(1);
+  await fake(page, { frontal: false });
+  await expect(button(page, 'Termina')).toBeVisible({ timeout: 10_000 });
+});
+
+test('T-929: fuori da più di 1,5 s si dice anche a voce, una volta per uscita', async ({
+  page,
+}) => {
+  await fakePose(page);
+  await open(page);
+  await fake(page, { standing: true });
+  await button(page, 'Avvia fotocamera').click();
+  await expect(button(page, 'Termina')).toBeVisible({ timeout: 15_000 });
+  const back = 'Torna nell’inquadratura';
+  const times = async () => (await said(page)).filter((s) => s === back).length;
+  // Un'uscita breve: si scrive, non si dice.
+  await fake(page, { gone: true });
+  await expect(page.locator('.message')).toHaveText(back);
+  await fake(page, { gone: false });
+  await expect(figure(page)).toBeVisible();
+  expect(await times()).toBe(0);
+  for (const exits of [1, 2]) {
+    await fake(page, { gone: true });
+    await expect.poll(times).toBe(exits);
+    await page.waitForTimeout(1000);
+    expect(await times()).toBe(exits);
+    await fake(page, { gone: false });
+    await expect(figure(page)).toBeVisible();
+  }
+});
+
+test('T-929: in orizzontale numero, stato e sagoma non si coprono', async ({ page }) => {
+  await fakePose(page);
+  await open(page);
+  await fake(page, { standing: true });
+  await button(page, 'Avvia fotocamera').click();
+  await expect(figure(page)).toBeVisible({ timeout: 15_000 });
+  for (const size of [
+    { width: 640, height: 360 },
+    { width: 800, height: 360 },
+    { width: 915, height: 412 },
+  ]) {
+    await page.setViewportSize(size);
+    const boxes = [];
+    for (const part of ['.state', '.big', 'svg.figure', '.message', '.stage button']) {
+      // Il riquadro del numero può stringersi sotto le cifre: si misurano quelle.
+      boxes.push({
+        part,
+        ...(await page.locator(part).evaluate((element) => {
+          const range = document.createRange();
+          range.selectNodeContents(element);
+          const own = element.getBoundingClientRect();
+          const text = element.matches('.big') ? range.getBoundingClientRect() : own;
+          const height = parseFloat(getComputedStyle(element).fontSize);
+          const middle = (text.top + text.bottom) / 2;
+          return element.matches('.big')
+            ? { x: text.x, y: middle - height / 2, width: text.width, height }
+            : { x: own.x, y: own.y, width: own.width, height: own.height };
+        })),
+      });
+    }
+    for (const [i, a] of boxes.entries()) {
+      expect(a.y, a.part).toBeGreaterThanOrEqual(0);
+      expect(a.y + a.height, a.part).toBeLessThanOrEqual(size.height);
+      for (const b of boxes.slice(i + 1)) {
+        const apart =
+          a.x + a.width <= b.x ||
+          b.x + b.width <= a.x ||
+          a.y + a.height <= b.y + 0.5 ||
+          b.y + b.height <= a.y + 0.5;
+        expect(apart, `${size.width}: ${a.part} e ${b.part}`).toBe(true);
+      }
+    }
+  }
 });

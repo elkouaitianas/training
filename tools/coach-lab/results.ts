@@ -17,6 +17,8 @@ export interface Series extends Stats {
   before?: number;
   /** Vista automatica: come era girata la persona. */
   seen?: 'fronte' | 'diagonale' | 'lato';
+  /** Via quando sei pronto: secondi tra la fotocamera accesa e il via. */
+  waited?: number;
   /** Prova "Movimenti liberi": nessuna ripetizione vera. */
   free?: true;
   /** Assente nelle serie salvate prima di T-926. */
@@ -143,6 +145,9 @@ export function freeTotals(list: readonly Series[]): string[] {
   });
 }
 
+export const waitedText = (waited: number | undefined): string =>
+  waited === undefined ? '' : `Via dopo ${waited} s.`;
+
 export function describe(s: Series): string {
   const unit = s.exercise === 'plank' ? ' s' : '';
   const result = s.free
@@ -152,7 +157,8 @@ export function describe(s: Series): string {
     `${nameOf(s.exercise)}, ${viewLabel(s)}: ${result}. ${s.model} ${s.delegate}, ` +
     `${s.source === 'video' ? 'video, fuori dal totale' : s.source}. Visibile ${s.visiblePct}%. ` +
     `Analisi/s ${s.fps} (peggior minuto ${s.fpsWorst}). Riavvii ${s.restarts}. ` +
-    `Durata ${s.durationS} s.`
+    `Durata ${s.durationS} s.` +
+    (s.waited === undefined ? '' : ` ${waitedText(s.waited)}`)
   );
 }
 

@@ -25,6 +25,8 @@ import {
   type Stats,
 } from './count';
 import { h } from './dom';
+import { createExit } from './figure';
+import { createFigureView } from './figureView';
 import { createRecording, type Row } from './points';
 import {
   framing,
@@ -40,6 +42,7 @@ import {
   type View,
 } from './pose';
 import type { FromWorker, ToWorker } from './protocol';
+import { createReady } from './ready';
 import PoseWorker from './worker.ts?worker&inline';
 
 export interface Config {
@@ -67,6 +70,8 @@ export interface Outcome extends Stats {
   /** Solo in vista automatica: il metodo "Di lato" e come era girata la persona. */
   before?: number;
   seen?: 'fronte' | 'diagonale' | 'lato';
+  /** Via quando sei pronto: secondi tra la fotocamera accesa e il via. */
+  waited?: number;
 }
 
 /** I punti di una serie, da salvare in un file solo se l'utente lo chiede. */
@@ -102,6 +107,12 @@ const SIDE_ONLY = 'Mettiti di fianco al telefono.';
 /** Squat e affondi: senza il riferimento in piedi non si conta, e va detto. */
 const STAND_STILL = 'Fermati in piedi un momento: così conto.';
 const WAIT_STILL = 'Resta fermo in piedi.';
+/** Oltre questa attesa l'app vera passerebbe a tempo. */
+const PATIENCE_MS = 40_000;
+export const PATIENCE_TEXT = 'Dopo 40 s l’app passerebbe a tempo. Qui aspetto ancora.';
+const BACK_IN = 'Torna nell’inquadratura';
+/** Fuori da così tanto: si dice anche a voce. */
+const SAY_OUT_MS = 1500;
 /** Affondi: il passo si fa durante il conto, dopo che la pagina ha visto i piedi uniti. */
 const LUNGE_STEP = 'Sul posto: fai il passo adesso. Alternati: resta a piedi uniti.';
 /** A voce più corta: il "3" la interromperebbe. */
@@ -139,6 +150,12 @@ export function runSession(
     automatic && (exercise.id === 'squat' || exercise.id === 'affondi' || exercise.id === 'ponte')
       ? createAuto(exercise.id)
       : null;
+  // Con la fotocamera e in automatica: sagoma durante la serie, e via quando si è pronti (non nei
+  // movimenti liberi, che partono come prima).
+  const guided = !file && (!!auto || pushups);
+  const posture =
+    guided && !config.free ? createReady(auto ? (exercise.id as 'squat') : 'flessioni') : null;
+  const floor = pushups || exercise.id === 'ponte';
 
   const video = h('video', { muted: true, playsInline: true });
   const canvas = h('canvas', {});
@@ -149,9 +166,18 @@ export function runSession(
   const warning = h('p', { className: 'warning', role: 'alert' });
   const notice = h('p', { className: 'notice' });
   const end = h('button', { className: 'primary', onclick: () => finish() }, 'Annulla');
-  root.replaceChildren(
-    h('section', { className: 'stage' }, view, state, big, warning, message, notice, end),
+  const stage = h(
+    'section',
+    { className: 'stage' },
+    view,
+    state,
+    big,
+    warning,
+    message,
+    notice,
+    end,
   );
+  root.replaceChildren(stage);
 
   let alive = true;
   let stream: MediaStream | null = null;
@@ -191,6 +217,15 @@ export function runSession(
   /** Vista riconosciuta su un video: basta che duri 1 s. */
   const videoView = createGate(1000);
   const hold = createHold(config.thresholds.hi);
+  let cameraAt = 0;
+  let waited: number | undefined;
+  let patient = true;
+  let figure: ReturnType<typeof createFigureView> | null = null;
+  const exit = createExit();
+  const away = createExit(SAY_OUT_MS);
+  let called = false;
+  let out = false;
+  let serieText = '';
 
   const wakeLock = createWakeLock();
   void wakeLock.acquire();
@@ -246,6 +281,7 @@ export function runSession(
       },
       ...(automatic && { before: counter.count }),
       ...(automatic && view && { seen: view }),
+      ...(waited !== undefined && { waited }),
       thresholds: calibration?.thresholds ?? null,
       ...stats(start, performance.now(), times, seenFrames),
     };
@@ -275,7 +311,47 @@ export function runSession(
     if (config.free) {
       message.textContent = 'Movimenti liberi: finisce da sola dopo 60 s.';
     }
+    serieText = message.textContent!;
     end.textContent = 'Termina';
+  }
+
+  /** Il via di chi è pronto: subito, senza conto alla rovescia. */
+  function go(now: number, points: NonNullable<Frame>): void {
+    if (pushups) choose(candidate!);
+    waited = Math.round((now - cameraAt) / 1000);
+    begin(now);
+    // L'avviso dell'attesa non ha più senso.
+    if (notice.textContent === PATIENCE_TEXT) notice.textContent = '';
+    message.textContent = serieText =
+      exercise.id === 'affondi' ? 'Via! Sul posto: fai il passo adesso.' : 'Via!';
+    voice.speak(pushups ? `Via. ${notice.textContent}` : 'Via');
+    showFigure(points);
+  }
+
+  /** Niente video, numero grande e sagoma: la persona non deve guardarsi. */
+  function showFigure(points: NonNullable<Frame>): void {
+    figure = createFigureView(points, size, floor);
+    message.before(figure.element);
+    stage.classList.add('doing');
+  }
+
+  /** Fuori dall'inquadratura torna lo specchio grande; al rientro la sagoma. */
+  function follow(now: number, points: Frame): void {
+    if (!figure) {
+      // Partiti senza persona (movimenti liberi): la sagoma arriva con il primo che si vede.
+      if (points) showFigure(points);
+      return;
+    }
+    figure.push(now, points);
+    // Sdraiati lo schermo non si legge: oltre 1,5 s fuori si dice, una volta per uscita.
+    const long = away(frameTime, points);
+    if (long && !called) voice.speak(BACK_IN);
+    called = long;
+    const gone = exit(frameTime, points);
+    if (gone === out) return;
+    out = gone;
+    stage.classList.toggle('doing', !out);
+    message.textContent = out ? BACK_IN : serieText;
   }
 
   function draw(points: Frame): void {
@@ -334,12 +410,14 @@ export function runSession(
   function onPose(points: Frame): void {
     size = { w: video.videoWidth, h: video.videoHeight };
     const now = performance.now();
-    draw(points);
+    if (!stage.classList.contains('doing')) draw(points);
     const before = count();
     // In automatica il riferimento si prende anche prima del via, senza contare.
     const own = auto?.push(frameTime, points, size, phase === 'serie');
     const side = measure(points, exercise, size);
     const front = pushups ? measure(points, config.front.exercise, size) : null;
+    // Ponte visto troppo dalla testa o dai piedi: il conteggio sbaglierebbe.
+    const tooFrontal = !!auto && exercise.id === 'ponte' && own!.skip === 'vista';
 
     // In automatica squat, affondi e ponte: una vista insolita non è uno scheletro incastrato.
     const stuck = own ? own.skip === 'scheletro' : !!points && !isPlausible(points, active(), size);
@@ -348,8 +426,18 @@ export function runSession(
       post({ type: 'restart' });
       notice.textContent = `Rilevamento riavviato (${restarts}).`;
     }
-    const { advice, ok } =
+    let { advice, ok } =
       phase === 'inquadra' ? ready(now, points, size) : { advice: '', ok: false };
+    if (posture && phase === 'inquadra') {
+      // Prima l'inquadratura, poi la posa, poi il riferimento e la fermezza.
+      const inView = pushups ? ok : autoFraming(points, exercise, size) === FRAMING_OK;
+      const framed = inView && !tooFrontal;
+      if (inView && tooFrontal) advice = SIDE_ONLY;
+      // L'inquadratura deve reggere per tutto il secondo di fermo: senza, si ricomincia.
+      const pose = posture(frameTime, framed ? points : null, size);
+      if (framed && pose.missing) advice = pose.missing;
+      ok = ok && pose.ok && (!auto || auto.fresh(frameTime));
+    }
     const text = phase === 'inquadra' ? steady(now, advice) : '';
     const reading = own ?? (isFront() ? front! : side);
     // Prima di partire "Non ti vedo" vale solo se non c'è nessuno: lo stato segue il messaggio.
@@ -372,11 +460,14 @@ export function runSession(
       warning.textContent = next;
     }
     if (phase === 'inquadra') {
-      message.textContent = text;
+      // La stessa frase non si scrive due volte.
+      message.textContent = text === warning.textContent ? '' : text;
       // L'avviso si dice al posto del consiglio; non blocca la partenza.
       const spoken = announce(now, warning.textContent || text);
       if (spoken) voice.speak(spoken);
-      if (gate(now, ok)) {
+      if (posture) {
+        if (ok) go(now, points!);
+      } else if (gate(now, ok)) {
         phase = 'conto';
         countdownEnd = now + 5000;
         message.classList.remove('advice');
@@ -388,7 +479,6 @@ export function runSession(
         if (auto) {
           if (exercise.id === 'squat') message.textContent = 'Resta in piedi.';
           if (exercise.id === 'affondi') message.textContent = LUNGE_STEP;
-          seen = facing(points!, size);
         }
       }
     } else if (phase === 'serie') {
@@ -400,6 +490,7 @@ export function runSession(
         candidate = clear;
       }
       if (file && auto && !seen && auto.ready) seen = facing(points!, size);
+      if (guided) follow(now, points);
       times.push(now);
       if (reading.visible) seenFrames++;
       // Nel plank conta solo il corpo appoggiato.
@@ -424,6 +515,8 @@ export function runSession(
       }
       const value = count();
       if (value <= before) return;
+      // La vista mostrata nei risultati è quella della prima ripetizione.
+      if (auto && !seen && points) seen = facing(points, size);
       big.textContent = String(value);
       // Il plank si annuncia ogni 5 secondi: ogni secondo coprirebbe la voce.
       if (!plank || value % 5 === 0) voice.speak(String(value));
@@ -437,6 +530,12 @@ export function runSession(
     if (!alive) return;
     raf = requestAnimationFrame(loop);
     const now = performance.now();
+    figure?.draw(now);
+    if (posture && patient && phase === 'inquadra' && cameraAt && now - cameraAt >= PATIENCE_MS) {
+      patient = false;
+      notice.textContent = PATIENCE_TEXT;
+      voice.speak(PATIENCE_TEXT);
+    }
     if (phase === 'conto') {
       const left = Math.ceil((countdownEnd - now) / 1000);
       // Chi si è spostato durante il conto: il via aspetta un riferimento di adesso.
@@ -532,6 +631,7 @@ export function runSession(
         // Uscito mentre il telefono chiedeva il permesso.
         if (!alive) return camera.getTracks().forEach((track) => track.stop());
         stream = camera;
+        cameraAt = performance.now();
         video.srcObject = camera;
         await video.play();
         startWorker();
