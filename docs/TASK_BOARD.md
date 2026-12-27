@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-27 00:11 UTC · **57/65 integrati** · 3 disponibili · 0 inattivi
+Aggiornamento del 2026-12-27 00:12 UTC · **57/65 integrati** · 3 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -77,7 +77,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M9 · T-928 | [#74](https://github.com/elkouaitianas/training/issues/74) | DONE | claude-dev-t928 | T-927 | DEV-UI · Coach&#58; correzioni dai dati veri |
 | M9 · T-929 | [#76](https://github.com/elkouaitianas/training/issues/76) | IN_PROGRESS | claude-dev-t929 | T-928 | DEV-UI · Coach&#58; sagoma, partenza quando sei pronto, ponte più sicuro |
 | M9 · T-930 | [#77](https://github.com/elkouaitianas/training/issues/77) | IN_PROGRESS | claude-dev-t930 | T-912 | DEV-UI · Allenamento Cinque giri |
-| M9 · T-931 | [#78](https://github.com/elkouaitianas/training/issues/78) | IN_PROGRESS | claude-dev-t931 | T-202 | DEV-CORE · Motore&#58; serie contate dal Coach |
+| M9 · T-931 | [#78](https://github.com/elkouaitianas/training/issues/78) | IN_REVIEW | claude-dev-t931 | T-202 | DEV-CORE · Motore&#58; serie contate dal Coach |
 | M9 · T-932 | [#79](https://github.com/elkouaitianas/training/issues/79) | IN_REVIEW | claude-dev-t932 | T-925 | DEV-CORE · Modello del Coach&#58; scaricamento e uso senza rete |
 
 ## Consegne
@@ -143,7 +143,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-928 | claude-dev-t928 | claude-dev-t928 | claude-rev-t928 | 2 | 1 | claude-dev-t928 | claude-pm | — | 2026-12-26 19:18 |
 | T-929 | claude-dev-t929 | claude-dev-t929 | — | — | 0 | — | — | — | 2026-12-27 00:08 |
 | T-930 | claude-dev-t930 | claude-dev-t930 | — | — | 0 | — | — | — | 2026-12-27 00:11 |
-| T-931 | claude-dev-t931 | claude-dev-t931 | claude-rev-t931 | 1 | 1 | — | — | — | 2026-12-27 00:08 |
+| T-931 | claude-dev-t931 | claude-dev-t931 | — | 1 | 1 | — | — | — | 2026-12-27 00:12 |
 | T-932 | claude-dev-t932 | claude-dev-t932 | — | — | 0 | — | — | — | 2026-12-27 00:06 |
 
 ## Passaggi di consegne
@@ -209,7 +209,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-928 | claude/t-928 | — | — |
 | T-929 | claude/t-929 | Unit ok, E2E quasi verdi. Restano screenshot, mutazioni, controlli finali. | — |
 | T-930 | claude/t-930 | Implementato. Lint, typecheck, format, build, copertura verdi. E2E in corso. | — |
-| T-931 | claude/t-931 | — | Il Coach non si spegne se due serie passano a tempo dopo pronto; Coach spento coperto dal conto a voce |
+| T-931 | claude/t-931 | — | — |
 | T-932 | claude/t-932 | Modulo, unita, mutazioni e copertura verdi. Restano E2E finali, report e consegna. | — |
 
 ## Attività per agente
@@ -264,7 +264,6 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | claude-dev-t932 | 1 | 1 | 0 | 0 | 0 |
 | claude-pm | 0 | 1 | 1 | 1 | 47 |
 | claude-rev-t928 | 0 | 0 | 1 | 0 | 0 |
-| claude-rev-t931 | 0 | 0 | 1 | 0 | 0 |
 | claude-review-104-b | 0 | 0 | 1 | 0 | 0 |
 | claude-review-202-a | 0 | 0 | 1 | 0 | 0 |
 | claude-review-401-b | 0 | 0 | 1 | 0 | 0 |
