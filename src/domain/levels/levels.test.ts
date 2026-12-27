@@ -393,3 +393,36 @@ describe('REQ-LEV-01, REQ-LEV-02: proprietà', () => {
     );
   });
 });
+
+describe('REQ-LEV-01: esercizi che restano quelli scritti (D-095)', () => {
+  const kept = (...blocks: Step[][]): Workout => ({ ...workout(...blocks), keepsExercises: true });
+
+  it.each(['P', 'I', 'A'] as const)('REQ-LEV-01: al livello %s il passo non cambia', (level) => {
+    const w = deepFreeze(kept([reps('x0', 7), time('x1', 33), reps('x2', 9)]));
+    expect(adaptWorkout(w, choice(level), only('PIA'))).toEqual(w);
+  });
+
+  it('REQ-LEV-02: la scelta a mano vale, solo nella sua scala', () => {
+    const c = toCatalog([...scale('x', 'PIA'), ...scale('y', 'PIA')]);
+    const w = kept([reps('x0'), reps('y1')], [reps('x1')]);
+    const got = adaptWorkout(w, choice('A', 'x2'), c);
+    expect([ids(got), ids(got, 1)]).toEqual([['x2', 'y1'], ['x2']]);
+    expect(got.keepsExercises).toBe(true);
+  });
+
+  it('REQ-LEV-02: con due scelte nella stessa scala vale l’ultima', () => {
+    const got = adaptWorkout(kept([reps('x0')]), choice('P', 'x2', 'x1'), only('PIA'));
+    expect(ids(got)).toEqual(['x1']);
+  });
+
+  // La scelta è già in un altro passo, prima o dopo: il passo resta com'era, non ne prende un altro.
+  it.each([
+    [['x0', 'x1'], 'x1'],
+    [['x1', 'x0'], 'x1'],
+    [['x0', 'x2'], 'x1'],
+  ])('REQ-LEV-02: %j con scelta %s non crea doppioni', (before, pick) => {
+    const got = adaptWorkout(kept(before.map((id) => reps(id))), choice('A', pick), only('PIA'));
+    const expected = before.includes(pick) ? before : [pick, before[1]!];
+    expect(ids(got)).toEqual(expected);
+  });
+});

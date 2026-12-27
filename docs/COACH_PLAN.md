@@ -1,6 +1,6 @@
 # Piano del Coach nell'app (26-12-2026)
 
-Stato: **PROPOSTA**. Nessuno sviluppo prima dell'approvazione dell'utente. Decisioni già prese: D-084…D-091. Bozza: `prototypes/coach-flow/`.
+Stato: comportamenti approvati (D-095, requisiti REQ-COA-01…06). In sviluppo: T-929, T-931, T-932. Decisioni: D-084…D-095. Bozza: `prototypes/coach-flow/`.
 
 ## Prima versione
 - Interruttore "Coach" in Prima della partenza, spento all'inizio. Senza Coach l'app non cambia.
@@ -14,7 +14,7 @@ Stato: **PROPOSTA**. Nessuno sviluppo prima dell'approvazione dell'utente. Decis
 4. **Uscita dall'inquadratura:** bordo acceso subito; dopo 1,5 s voce e specchio. Il conto resta fermo.
 5. **Fine:** ripetizioni fatte, o un tocco. Dopo 8 s senza ripetizioni la voce dice quante ne mancano. Dopo 20 s la serie si chiude come incompleta.
 
-## Requisiti da cambiare (con approvazione)
+## Requisiti cambiati (approvati con D-095)
 | Requisito | Modifica, solo con Coach acceso |
 |---|---|
 | REQ-RUN-01, 08 | Un elemento in più: la sagoma |
@@ -39,7 +39,7 @@ Le durate mostrate prima della partenza diventano indicative ("circa").
 | C7 | Prova finale sul telefono, poi online | Validazione |
 
 ## Rischi aperti
-- Calore e batteria: la serie più lunga misurata dura meno di 2 minuti.
+- Calore e batteria: prova di 15 minuti superata sull'S25 (27-12-2026). Da ripetere con le schermate dell'app.
 - Un'altra persona nell'inquadratura può essere scambiata per l'utente.
 - Affondi: anche i mezzi sono contati. Va detto nell'app o risolto prima.
 - Flessioni sulle ginocchia (livello principiante): mai provate. Restano a tempo finché non sono provate.
@@ -53,7 +53,18 @@ Approvati con D-092: punto 1 (40 s), punto 6 e la nuova pagina di prova (T-929).
 3. **Ultima ripetizione:** se ne manca una e la persona è ferma da 5 s, la serie si chiude come completa. Alla fine l'app chiede se il conto era giusto.
 4. **Ponte:** controllo in più per sdraiarsi e alzarsi. Entra dopo altre due serie da 10-15 in giorni diversi (ogni serie entro ±1, al massimo un errore in tutto) e 60 s di movimenti liberi con "Ponte" senza falsi.
 5. **Sagoma:** riquadro largo a terra, braccia incerte nascoste, spenta a fine serie.
-6. **Primo passo ridotto:** solo "Gambe e glutei", con squat e affondi contati. Poi si allarga in base al livello usato davvero.
+6. **Primo passo ridotto:** "Gambe e glutei" e "Circuito classico" (D-093, D-094), con squat, affondi e flessioni contati. Livello intermedio per primo, poi si allarga.
 7. **C1 in due parti:** prova di 15 minuti subito, con la pagina attuale; poi sagoma e posizione pronta nella pagina di prova.
 8. **Motore:** stato per le serie contate dentro il motore. Un orologio finto nel runner falserebbe lo storico.
 9. **Modello:** circa 21 MB su disco. Non entra nel precache dell'app (limite di 2 MiB per file): cache propria alla prima accensione, con avanzamento e controllo.
+
+## Da fare con le schermate (dalla revisione di T-931)
+- Fotocamera guasta o persa: usare "rinuncia", non solo "persa". Altrimenti il Coach può restare acceso.
+- Correggere `src/runner/runner.ts:147`: errore nascosto se l'ultima serie è passata a tempo. Aggiungere la prova di pausa e ripresa subito dopo la frase (`runner.ts:178`).
+- Segnale al "pronto"; riepilogo che distingue le serie incomplete; tempo proprio per la figura a serie aperta.
+- Ascoltare sul telefono "A tempo: non ti conto": il margine prima del numero è circa 0,5 s.
+
+Dalla revisione di T-932:
+- Dopo una messa online, un'app vecchia ancora aperta può leggere file nuovi e dare "danneggiato" fino al riavvio: dirlo con parole semplici o mettere la versione negli indirizzi.
+- Manca una prova: la cache vecchia si cancella solo dopo il segno "pronto" (`store.ts:123`).
+- `model()` è copiata da `tools/coach-lab`: unirla quando il conteggio passa nel modulo comune (C2).

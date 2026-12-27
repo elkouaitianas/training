@@ -65,11 +65,12 @@ export function stepParam(
 }
 
 type Timing = Pick<Block, BlockField>;
+const TIMING: readonly BlockField[] = ['rounds', 'restBetweenRoundsSec', 'restBetweenStepsSec'];
 
 /** Le modifiche fatte a mano, separate dal workout calcolato. */
 export interface Edits {
-  /** Giri e riposi, per indice di blocco. */
-  timing: Readonly<Record<number, Timing>>;
+  /** Giri e riposi cambiati, per indice di blocco: un campo mai toccato manca (D-096). */
+  timing: Readonly<Record<number, Partial<Timing>>>;
   /** Passi con la quantità cambiata, per "blocco-passo-esercizio" (D-077). */
   amounts: Readonly<Record<string, Step>>;
 }
@@ -96,11 +97,17 @@ export function applyEdits(workout: Workout, { timing, amounts }: Edits): Workou
 
 /** Le modifiche dopo il passaggio da `shown` a `next`. `computed` è il workout senza modifiche. */
 export function recordEdits(edits: Edits, computed: Workout, shown: Workout, next: Workout): Edits {
-  const timing: Record<number, Timing> = { ...edits.timing };
+  const timing: Record<number, Partial<Timing>> = { ...edits.timing };
   const amounts: Record<string, Step> = { ...edits.amounts };
   next.blocks.forEach((block, i) => {
-    const { rounds, restBetweenRoundsSec, restBetweenStepsSec } = block;
-    timing[i] = { rounds, restBetweenRoundsSec, restBetweenStepsSec };
+    const changed = { ...timing[i] };
+    for (const field of TIMING) {
+      if (block[field] === shown.blocks[i]![field]) continue;
+      // Tornato al valore calcolato: non è più una modifica.
+      if (block[field] === computed.blocks[i]![field]) delete changed[field];
+      else changed[field] = block[field];
+    }
+    timing[i] = changed;
     block.steps.forEach((step, j) => {
       if (targetOf(step) === targetOf(shown.blocks[i]!.steps[j]!)) return;
       const key = amountKey(i, j, step);

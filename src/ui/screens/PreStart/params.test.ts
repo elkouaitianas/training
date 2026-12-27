@@ -210,11 +210,56 @@ describe('applyEdits / recordEdits', () => {
   it('REQ-PRE-03: giri e riposi si tengono a parte', () => {
     const edits = recordEdits(NO_EDITS, computed, computed, edit({ block: 0, field: 'rounds' }));
     expect(edits.amounts).toEqual({});
-    expect(edits.timing[0]).toEqual({
-      rounds: 3,
-      restBetweenStepsSec: 0,
-      restBetweenRoundsSec: 30,
-    });
+    expect(edits.timing[0]).toEqual({ rounds: 3 });
     expect(applyEdits(computed, edits).blocks[0]!.rounds).toBe(3);
+  });
+
+  /** Lo stesso allenamento a un altro livello: cambiano i riposi (D-096). */
+  const other: Workout = {
+    ...computed,
+    blocks: [{ ...computed.blocks[0]!, restBetweenRoundsSec: 45, restBetweenStepsSec: 10 }],
+  };
+  const fields = ['rounds', 'restBetweenRoundsSec', 'restBetweenStepsSec'] as const;
+
+  it.each(fields)('D-096: cambiando solo %s si registra solo quel campo', (field) => {
+    const next = edit({ block: 0, field });
+    const edits = recordEdits(NO_EDITS, computed, computed, next);
+    expect(edits.timing[0]).toEqual({ [field]: next.blocks[0]![field] });
+    expect(applyEdits(other, edits).blocks[0]).toEqual({
+      ...other.blocks[0]!,
+      [field]: next.blocks[0]![field],
+    });
+  });
+
+  it.each(fields)('D-096: %s riportato al valore calcolato segue di nuovo il livello', (field) => {
+    const up = edit({ block: 0, field });
+    const edits = recordEdits(NO_EDITS, computed, computed, up);
+    const back = recordEdits(edits, computed, up, computed);
+    expect(back.timing[0]).toEqual({});
+    expect(applyEdits(other, back)).toEqual(other);
+  });
+
+  it('D-096: un valore cambiato a mano resta anche se il nuovo livello ha lo stesso', () => {
+    const first = edit({ block: 0, field: 'restBetweenRoundsSec' });
+    const edits = recordEdits(NO_EDITS, computed, computed, first);
+    // Nel nuovo livello il riposo calcolato è già quello scelto; poi cambiano i giri.
+    const level: Workout = { ...first };
+    const rounds = stepParam(level, CATALOG.exercises, { block: 0, field: 'rounds' }, 1);
+    expect(recordEdits(edits, level, level, rounds).timing[0]).toEqual({
+      rounds: 3,
+      restBetweenRoundsSec: 35,
+    });
+  });
+
+  it('D-096: una seconda modifica tiene la prima', () => {
+    const first = edit({ block: 0, field: 'restBetweenRoundsSec' });
+    const second = stepParam(first, CATALOG.exercises, { block: 0, field: 'rounds' }, 1);
+    const edits = recordEdits(
+      recordEdits(NO_EDITS, computed, computed, first),
+      computed,
+      first,
+      second,
+    );
+    expect(edits.timing[0]).toEqual({ rounds: 3, restBetweenRoundsSec: 35 });
   });
 });

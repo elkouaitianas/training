@@ -2,15 +2,15 @@
 import { expect, test, type Page } from '@playwright/test';
 
 /**
- * "Ho X minuti" sui 12 workout veri. Per ogni caso: nome, durata, giri adattati per blocco
+ * "Ho X minuti" sui 13 workout veri. Per ogni caso: nome, durata, giri adattati per blocco
  * (diversi o uguali agli originali, calcolati da `suggest`, D-026).
  */
 const CASES = [
-  ['Qualsiasi categoria', 10, 'Corpo intero rapido', '10:40', [4]],
+  ['Qualsiasi categoria', 10, 'Circuito classico', '09:57', [4]],
   ['Qualsiasi categoria', 20, 'Gambe e glutei', '19:46', [7]],
   ['Qualsiasi categoria', 30, 'Corpo intero rapido', '29:55', [11]],
-  ['Full Body', 10, 'Corpo intero rapido', '10:40', [4]],
-  ['Full Body', 20, 'Corpo intero rapido', '18:55', [7]],
+  ['Full Body', 10, 'Circuito classico', '09:57', [4]],
+  ['Full Body', 20, 'Circuito classico', '20:29', [8]],
   ['Full Body', 30, 'Corpo intero rapido', '29:55', [11]],
   ['Parte alta', 10, 'Braccia e spalle', '09:00', [3]],
   ['Parte alta', 20, 'Braccia e spalle', '18:30', [6]],

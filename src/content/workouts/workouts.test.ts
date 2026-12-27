@@ -12,17 +12,20 @@ import { CATALOG } from '..';
 import { EXERCISES } from '../exercises';
 import { WORKOUTS, workoutsAt } from '.';
 
-// Copia di docs/T-912-PROPOSTA.md, scritta a mano: non deriva dai dati.
+// Copia di docs/T-912-PROPOSTA.md e di docs/tasks/T-930.md, scritta a mano: non deriva dai dati.
 // Passo: "principiante | intermedio | avanzato"; senza "|" vale per i tre livelli.
 // Quantità: "esercizio 12" = ripetizioni, "esercizio 30s" = tempo.
+type Filter = '10-15' | '20-30' | null;
+
 interface Row {
   id: string;
   name: string;
   description: string;
   category: Category;
-  filter: '10-15' | '20-30';
+  /** `null`: la durata non cade in nessuna fascia del filtro (REQ-HOME-03). */
+  filter: Filter | readonly [Filter, Filter, Filter];
   rounds: number;
-  rest: number;
+  rest: number | readonly [number, number, number];
   stepRest: number;
   durations: [string, string, string];
   steps: string[];
@@ -254,16 +257,47 @@ const PLAN: Row[] = [
       'posizione-del-bambino 60s',
     ],
   },
+  {
+    id: 'circuito-classico',
+    name: 'Circuito classico',
+    description: 'Squat, flessioni, schiena e addome.',
+    category: 'full-body',
+    filter: ['10-15', '10-15', null],
+    rounds: 5,
+    rest: [45, 45, 30],
+    stepRest: 0,
+    durations: ['12:35', '14:37.5', '17:47.5'],
+    steps: [
+      'squat 12 | squat 15 | squat 20',
+      'flessioni-sulle-ginocchia 8 | flessioni 10 | flessioni 15',
+      'superman 8 | superman 10 | superman 15',
+      'crunch 12 | crunch 15 | bicicletta 20',
+    ],
+  },
 ];
 
-/** Sostituzioni singole possibili (proposta: 195). */
-const TRIED = 195;
+/** Sostituzioni singole possibili: 195 della proposta e 22 di "Circuito classico". */
+const TRIED = 217;
 /** W11 e W12 durano uguale ai tre livelli. */
 const FAR = LEVELS.flatMap((level) => [
   `${level} mobilita 11: 8:55`,
   `${level} mobilita 20: 22:05`,
 ]);
 const FILTERS_SEC = { '10-15': [600, 900], '20-30': [1200, 1800] } as const;
+/** La durata sta nella fascia della scheda; senza fascia, fuori da tutte. */
+function expectBand(sec: number, filter: Filter, label?: string): void {
+  if (filter === null) {
+    for (const [min, max] of Object.values(FILTERS_SEC)) {
+      expect(sec < min || sec > max, label).toBe(true);
+    }
+    return;
+  }
+  const [min, max] = FILTERS_SEC[filter];
+  expect(sec, label).toBeGreaterThanOrEqual(min);
+  expect(sec, label).toBeLessThanOrEqual(max);
+}
+const perLevel = <T>(value: T | readonly [T, T, T], i: number): T =>
+  Array.isArray(value) ? (value[i] as T) : (value as T);
 const CATEGORIES: Category[] = [
   'full-body',
   'parte-alta',
@@ -282,7 +316,7 @@ const mmss = (sec: number): string =>
   `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
 const stepsOf = (w: Workout): Step[] => w.blocks.flatMap((b) => b.steps);
 
-/** Le 36 versioni, ognuna con la sua riga della tabella. */
+/** Le 39 versioni, ognuna con la sua riga della tabella. */
 const VERSIONS = LEVELS.flatMap((level, i) =>
   PLAN.map((row, n) => ({
     name: `${row.id} ${level}`,
@@ -301,12 +335,12 @@ describe('Catalogo dei workout', () => {
     expect(CATALOG.workouts).toBe(WORKOUTS);
   });
 
-  it('REQ-HOME-02: 12 workout con id stabili, almeno 2 per categoria, a ogni livello', () => {
-    expect(PLAN).toHaveLength(12);
+  it('REQ-HOME-02: 13 workout con id stabili, almeno 2 per categoria, a ogni livello', () => {
+    expect(PLAN).toHaveLength(13);
     for (const level of LEVELS) {
       const list = workoutsAt(level);
       expect(list.map((w) => w.id)).toEqual(PLAN.map((p) => p.id));
-      expect(new Set(list.map((w) => w.id)).size).toBe(12);
+      expect(new Set(list.map((w) => w.id)).size).toBe(13);
       for (const c of CATEGORIES) {
         expect(list.filter((w) => w.categories.includes(c)).length, c).toBeGreaterThanOrEqual(2);
       }
@@ -334,18 +368,30 @@ describe('Catalogo dei workout', () => {
         b.restBetweenStepsSec,
         b.steps.map(stepText),
       ]),
-    ).toEqual([[row.rounds, row.rest, row.stepRest, column(row.steps, v.i)]]);
+    ).toEqual([[row.rounds, perLevel(row.rest, v.i), row.stepRest, column(row.steps, v.i)]]);
   });
 
   it.each(VERSIONS)('REQ-HOME-03 / REQ-WK-05: $name ha la durata prevista', ({ w, row, i }) => {
     const sec = seconds(w);
     expect(mmss(sec)).toBe(row.durations[i]);
-    const [min, max] = FILTERS_SEC[row.filter];
-    expect(sec).toBeGreaterThanOrEqual(min);
-    expect(sec).toBeLessThanOrEqual(max);
+    expectBand(sec, perLevel(row.filter, i));
   });
 
-  it('REQ-EX-04: le 36 versioni usano tutti i 47 esercizi', () => {
+  it('REQ-HOME-03: senza fascia è solo "Circuito classico" avanzato, che dura 17:47', () => {
+    const out = VERSIONS.filter(({ w }) =>
+      Object.values(FILTERS_SEC).every(([min, max]) => seconds(w) < min || seconds(w) > max),
+    );
+    expect(out.map((v) => v.name)).toEqual(['circuito-classico avanzato']);
+    expect(Math.floor(seconds(out[0]!.w))).toBe(17 * 60 + 47);
+  });
+
+  it('REQ-LEV-01: solo "Circuito classico" tiene i suoi esercizi (D-095)', () => {
+    expect(VERSIONS.filter(({ w }) => w.keepsExercises).map((v) => v.name)).toEqual(
+      LEVELS.map((level) => `circuito-classico ${level}`),
+    );
+  });
+
+  it('REQ-EX-04: le 39 versioni usano tutti i 47 esercizi', () => {
     const used = new Set(VERSIONS.flatMap(({ w }) => stepsOf(w).map((s) => s.exerciseId)));
     expect(EXERCISES).toHaveLength(47);
     expect([...used].sort()).toEqual(EXERCISES.map((e) => e.id).sort());
@@ -381,7 +427,7 @@ describe('Catalogo dei workout', () => {
 
   it('REQ-LEV-02: ogni singola sostituzione dà un workout valido e nella fascia', () => {
     let tried = 0;
-    for (const { w, row, level, name } of VERSIONS) {
+    for (const { w, row, level, i, name } of VERSIONS) {
       stepsOf(w).forEach((step, k) => {
         const scale = scaleOf(step.exerciseId, CATALOG.exercises);
         for (const variant of scale.filter((id) => id !== step.exerciseId)) {
@@ -407,9 +453,7 @@ describe('Catalogo dei workout', () => {
               );
             }
           }
-          const [min, max] = FILTERS_SEC[row.filter];
-          expect(seconds(changed), label).toBeGreaterThanOrEqual(min);
-          expect(seconds(changed), label).toBeLessThanOrEqual(max);
+          expectBand(seconds(changed), perLevel(row.filter, i), label);
         }
       });
     }
@@ -417,7 +461,7 @@ describe('Catalogo dei workout', () => {
   });
 });
 
-describe('"Ho X minuti" sulle 36 versioni (REQ-SUG-01)', () => {
+describe('"Ho X minuti" sulle 39 versioni (REQ-SUG-01)', () => {
   const MINUTES = Array.from({ length: 21 }, (_, i) => 10 + i);
   // `undefined` = "Qualsiasi categoria".
   const CASES = LEVELS.flatMap((level) =>
@@ -473,8 +517,8 @@ describe('Conto iniziale di 10 secondi (D-072)', () => {
 
   // Durate reali: a parità di giri, 7 s in più rispetto al conto di 3 s.
   it.each([
-    [10, 'corpo-intero-rapido', [4], 640_000],
-    [15, 'core-breve', [5], 885_000],
+    [10, 'circuito-classico', [4], 597_000],
+    [15, 'circuito-classico', [6], 913_000],
     [20, 'gambe-base', [7], 1_186_000],
     [25, 'cardio-base', [9], 1_505_000],
     [30, 'corpo-intero-rapido', [11], 1_795_000],
