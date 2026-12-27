@@ -5291,14 +5291,14 @@
     "deps": [
       "T-801"
     ],
-    "status": "APPROVED",
+    "status": "DONE",
     "owner": "claude-dev-t933",
     "developer": "claude-dev-t933",
     "reviewer": "claude-rev-t933",
     "completedBy": "claude-dev-t933",
-    "integratedBy": null,
+    "integratedBy": "claude-pm",
     "rounds": 1,
-    "updatedAt": "2026-12-27T12:46:25.394Z",
+    "updatedAt": "2026-12-27T12:46:42.236Z",
     "issue": 81,
     "branch": "claude/t-933",
     "commit": "70e9be25413aa8e53fa526f70028b03399444614",
@@ -5370,6 +5370,14 @@
         "to": "APPROVED",
         "commit": "70e9be25413aa8e53fa526f70028b03399444614",
         "review": "docs/reviews/T-933-r1.md"
+      },
+      {
+        "at": "2026-12-27T12:46:42.236Z",
+        "agent": "claude-pm",
+        "command": "done",
+        "from": "APPROVED",
+        "to": "DONE",
+        "commit": "70e9be25413aa8e53fa526f70028b03399444614"
       }
     ]
   },
