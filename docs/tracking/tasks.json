@@ -4833,12 +4833,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 2,
-    "updatedAt": "2026-12-27T01:12:58.933Z",
+    "updatedAt": "2026-12-27T11:46:27.217Z",
     "issue": 76,
     "branch": "claude/t-929",
     "commit": "6509927f219b50a89c8af2d6614645744e4b470d",
     "pr": null,
-    "checkpoint": "Round 2: correzioni e prove fatte. Controlli, screenshot, report.",
+    "checkpoint": "Round 3: correzioni e prove fatte; report, merge e controlli.",
     "reason": "Ponte a 150 gradi: la guardia salta da una caviglia all'altra e conta meno di prima di T-929",
     "review": "docs/reviews/T-929-r2.md",
     "history": [
@@ -4941,6 +4941,15 @@
         "to": "IN_PROGRESS",
         "commit": "6509927f219b50a89c8af2d6614645744e4b470d",
         "review": "docs/reviews/T-929-r2.md"
+      },
+      {
+        "at": "2026-12-27T11:46:27.217Z",
+        "agent": "claude-dev-t929",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "commit": "6509927f219b50a89c8af2d6614645744e4b470d",
+        "checkpoint": "Round 3: correzioni e prove fatte; report, merge e controlli."
       }
     ],
     "rejections": 2
