@@ -5397,12 +5397,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-27T12:30:00.300Z",
+    "updatedAt": "2026-12-27T12:54:30.119Z",
     "issue": 83,
     "branch": "claude/t-934",
     "commit": null,
     "pr": null,
-    "checkpoint": null,
+    "checkpoint": "Spostamento fatto, confronto prima/dopo a zero differenze; controlli completi in corso.",
     "reason": null,
     "review": null,
     "history": [
@@ -5420,6 +5420,14 @@
         "command": "start",
         "from": "CLAIMED",
         "to": "IN_PROGRESS"
+      },
+      {
+        "at": "2026-12-27T12:54:30.119Z",
+        "agent": "claude-dev-t934",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "checkpoint": "Spostamento fatto, confronto prima/dopo a zero differenze; controlli completi in corso."
       }
     ]
   }
