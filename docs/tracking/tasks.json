@@ -4833,12 +4833,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-26T23:58:41.384Z",
+    "updatedAt": "2026-12-27T00:08:33.953Z",
     "issue": 76,
     "branch": "claude/t-929",
     "commit": null,
     "pr": null,
-    "checkpoint": "Codice scritto, 10 file veri ok. Simulazioni del via in corso, poi test e E2E.",
+    "checkpoint": "Unit ok, E2E quasi verdi. Restano screenshot, mutazioni, controlli finali.",
     "reason": null,
     "review": null,
     "history": [
@@ -4872,6 +4872,14 @@
         "from": "IN_PROGRESS",
         "to": "IN_PROGRESS",
         "checkpoint": "Codice scritto, 10 file veri ok. Simulazioni del via in corso, poi test e E2E."
+      },
+      {
+        "at": "2026-12-27T00:08:33.953Z",
+        "agent": "claude-dev-t929",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "checkpoint": "Unit ok, E2E quasi verdi. Restano screenshot, mutazioni, controlli finali."
       }
     ]
   },
