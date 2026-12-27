@@ -297,6 +297,25 @@ test('REQ-COA-06: accensione, poi senza rete; una sola fotocamera, nessun altro 
   expect(urls.filter((u) => !u.startsWith(origin) && !/^(blob|data):/.test(u))).toEqual([]);
 });
 
+test('REQ-COA-06: il rilevamento vero parte dai file scaricati e analizza i fotogrammi', async ({
+  page,
+}) => {
+  test.slow();
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto('./?coach=1');
+  await details(page);
+  await shorten(page);
+  await switchOn(page);
+  await begin(page);
+  // L'immagine finta non ha persone: la risposta arriva dal modello vero.
+  await expect(message(page)).toHaveText('Non ti vedo', { timeout: 60_000 });
+  // Oltre l'attesa del guasto la serie è ancora contata: le analisi arrivano.
+  await page.waitForTimeout(7000);
+  await expect(page.locator('.coach-mirror')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 test('T-935: permesso negato e rete assente, poi si parte senza Coach', async ({
   page,
   context,

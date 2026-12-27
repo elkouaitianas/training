@@ -1,0 +1,492 @@
+// Il Coach di un allenamento (T-935): runner vero, conteggio vero, fotocamera e rilevamento finti.
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { CATALOG } from '../../../content';
+import { compile } from '../../../domain/compiler';
+import type { Frame } from '../../../domain/coach';
+import * as S from '../../../domain/coach/sim';
+import type { Step, Workout } from '../../../domain/model';
+import { createFeedback, DEFAULT_FEEDBACK_SETTINGS, type Cue } from '../../../feedback';
+import { CoachError, type CoachStore } from '../../../platform/coach';
+import type { PoseClientEvents } from '../../../platform/coach/client';
+import { createRunner, type RunnerDeps } from '../../../runner';
+import { createCoachController, REMIND_MS, STALL_MS, type ControllerDeps } from './controller';
+import { COUNTED_IDS } from './ids';
+import { missing } from './text';
+
+const FRAME_MS = 50;
+
+/** In piedi, di profilo, con tutto il corpo nell'immagine; `down` = in fondo. */
+const body = (posture: S.Posture, floor = false) =>
+  S.view(posture, { yaw: 90, distance: floor ? 2 : 2.8 }, floor);
+const UP = body(S.STAND);
+const DOWN = body(S.squat(1));
+const shifted = (frame: typeof UP, dx: number) => frame.map((p) => ({ ...p, x: p.x + dx }));
+
+const track = () => {
+  const listeners: (() => void)[] = [];
+  return {
+    stop: vi.fn(),
+    addEventListener: (_: string, cb: () => void) => listeners.push(cb),
+    end: () => listeners.forEach((cb) => cb()),
+  };
+};
+
+interface Options {
+  cached?: boolean;
+  download?: CoachStore['download'];
+  camera?: () => Promise<MediaStream>;
+  ready?: Promise<void>;
+}
+
+function setup(options: Options = {}) {
+  const time = { now: 1000 };
+  const tracks = [track()];
+  const stream = { getTracks: () => tracks } as unknown as MediaStream;
+  const client = { events: null as PoseClientEvents | null, restart: vi.fn(), close: vi.fn() };
+  let sent = 0;
+  let videoTime = 0;
+  let coachFrame: (() => void) | null = null;
+  const store = {
+    total: 100,
+    state: vi.fn(async () => (options.cached ? 'ready' : 'absent')),
+    download: vi.fn(
+      options.download ?? (async (onProgress) => onProgress?.(50, 100)),
+    ) as CoachStore['download'],
+    read: vi.fn(async () => ({ loader: new Blob(), wasm: new Blob(), model: new Blob() })),
+    cancel: vi.fn(async () => {}),
+    remove: vi.fn(async () => {}),
+  } satisfies CoachStore;
+  const deps: Partial<ControllerDeps> = {
+    store,
+    camera: vi.fn(options.camera ?? (async () => stream)),
+    client: ((_files: unknown, events: PoseClientEvents) => {
+      client.events = events;
+      return {
+        ready: options.ready ?? Promise.resolve(),
+        busy: false,
+        send: () => void sent++,
+        restart: client.restart,
+        close: client.close,
+      };
+    }) as unknown as ControllerDeps['client'],
+    now: () => time.now,
+    requestFrame: (cb) => ((coachFrame = cb), 1),
+    cancelFrame: vi.fn(() => (coachFrame = null)),
+  };
+  vi.spyOn(HTMLMediaElement.prototype, 'currentTime', 'get').mockImplementation(() => videoTime);
+  const controller = createCoachController(deps);
+
+  const said: string[] = [];
+  const cues: Cue[] = [];
+  const feedback = createFeedback({
+    catalog: CATALOG.exercises,
+    getSettings: () => DEFAULT_FEEDBACK_SETTINGS,
+    sound: { play: (sound) => cues.push({ sound }), unlock: () => Promise.resolve() },
+    haptics: { vibrate: (vibrate) => cues.push({ vibrate }) },
+    voice: { speak: (text) => said.push(text), cancel: () => undefined },
+  });
+  let runnerFrame: (() => void) | null = null;
+  const runnerDeps: RunnerDeps = {
+    clock: { now: () => time.now },
+    feedback,
+    wakeLock: { acquire: async () => {}, release: async () => {}, active: false },
+    fullscreen: { enter: async () => {}, exit: async () => {} },
+    onVisibilityChange: () => () => {},
+    requestFrame: (cb) => ((runnerFrame = cb), 1),
+    cancelFrame: () => (runnerFrame = null),
+  };
+  /** Un fotogramma: passa il tempo, il video avanza e arriva la risposta del rilevamento. */
+  function step(points?: Frame, ms = FRAME_MS) {
+    time.now += ms;
+    videoTime += ms / 1000;
+    runnerFrame?.();
+    coachFrame?.();
+    if (points !== undefined) client.events!.pose(points);
+  }
+  const hold = (points: Frame, seconds: number) => {
+    for (let i = 0; i < (seconds * 1000) / FRAME_MS; i++) step(points);
+  };
+  /** Una ripetizione di squat: giù, fermo, su. */
+  const rep = (up = UP, down = DOWN) => {
+    for (const p of S.play(S.STAND, [[S.STAND, 0.4]], 20)) step(body(p));
+    hold(down, 0.6);
+    hold(up, 0.8);
+  };
+
+  function workout(steps: Step[]): Workout {
+    return {
+      id: 'gambe-base',
+      name: 'W',
+      description: 'd',
+      categories: ['full-body'],
+      level: 'intermedio',
+      equipment: 'nessuna',
+      countdownSec: 3,
+      transitionSec: 5,
+      blocks: [{ rounds: 1, steps, restBetweenStepsSec: 0, restBetweenRoundsSec: 0 }],
+    };
+  }
+  async function run(...steps: Step[]) {
+    const progress: unknown[] = [];
+    await controller.prepare((p) => progress.push(p));
+    const video = document.querySelector('video')!;
+    Object.defineProperties(video, {
+      readyState: { value: 4 },
+      videoWidth: { value: S.SIZE.w },
+      videoHeight: { value: S.SIZE.h },
+    });
+    const runner = createRunner(compile(workout(steps), CATALOG.exercises), runnerDeps, COUNTED_IDS);
+    const unbind = controller.bind(runner, feedback, (id) => CATALOG.exercises[id]!);
+    const slot = document.createElement('div');
+    controller.setSlot(slot);
+    runner.start();
+    runner.skip();
+    step(undefined, 700);
+    if (runner.getSnapshot().segment!.kind === 'countdown') runner.skip();
+    return { runner, progress, slot, unbind, video };
+  }
+  return {
+    controller,
+    deps,
+    store,
+    client,
+    tracks,
+    said,
+    cues,
+    time,
+    step,
+    hold,
+    rep,
+    run,
+    sent: () => sent,
+  };
+}
+
+const reps = (exerciseId: string, n: number): Step => ({ kind: 'reps', exerciseId, reps: n });
+const SQUAT = [reps('squat', 3), reps('crunch', 5)];
+
+beforeEach(() => {
+  vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+});
+afterEach(() => {
+  vi.restoreAllMocks();
+  document.body.innerHTML = '';
+});
+
+describe('accensione (REQ-COA-06, T-935)', () => {
+  it('apre la fotocamera una volta, scarica e avvia; il video è nella pagina, nascosto', async () => {
+    const h = setup();
+    const progress: unknown[] = [];
+    await h.controller.prepare((p) => progress.push(p));
+    expect(progress).toEqual([
+      { stage: 'camera' },
+      { stage: 'download', received: 50, total: 100 },
+      { stage: 'load' },
+    ]);
+    expect(h.deps.camera).toHaveBeenCalledTimes(1);
+    const video = document.querySelector('video')!;
+    expect(video).toMatchObject({ muted: true, playsInline: true, className: 'coach-source' });
+    expect(video.getAttribute('aria-hidden')).toBe('true');
+    expect(h.controller.stream()!.getTracks()).toBe(h.controller.stream()!.getTracks());
+    h.controller.dispose();
+    h.controller.dispose();
+    expect(h.tracks[0]!.stop).toHaveBeenCalledTimes(1);
+    expect(h.store.cancel).toHaveBeenCalledTimes(1);
+    expect(h.client.close).toHaveBeenCalledTimes(1);
+    expect(h.controller.stream()).toBeNull();
+    expect(document.querySelector('video')).toBeNull();
+  });
+
+  it('con i file già pronti non parla di scaricamento', async () => {
+    const h = setup({ cached: true });
+    const progress: unknown[] = [];
+    await h.controller.prepare((p) => progress.push(p));
+    expect(progress).toEqual([{ stage: 'camera' }, { stage: 'load' }]);
+    h.controller.dispose();
+  });
+
+  it.each([
+    ['NotAllowedError', 'denied'],
+    ['NotFoundError', 'missing'],
+    ['NotReadableError', 'busy'],
+    ['TypeError', 'camera'],
+  ])('fotocamera %s: %s, e non si scarica niente', async (name, kind) => {
+    const h = setup({ camera: () => Promise.reject(new DOMException('', name)) });
+    await expect(h.controller.prepare(() => {})).rejects.toMatchObject({ kind });
+    expect(h.store.download).not.toHaveBeenCalled();
+  });
+
+  it.each(['network', 'quota', 'damaged'] as const)(
+    'scaricamento fallito (%s): motivo e fotocamera spenta',
+    async (kind) => {
+      const h = setup({ download: () => Promise.reject(new CoachError(kind)) });
+      await expect(h.controller.prepare(() => {})).rejects.toMatchObject({ kind });
+      expect(h.tracks[0]!.stop).toHaveBeenCalled();
+      expect(document.querySelector('video')).toBeNull();
+    },
+  );
+
+  it('il rilevamento non parte: motivo e fotocamera spenta', async () => {
+    const ready = Promise.reject(new Error('no'));
+    ready.catch(() => {});
+    const h = setup({ ready });
+    await expect(h.controller.prepare(() => {})).rejects.toMatchObject({ kind: 'detector' });
+    expect(h.tracks[0]!.stop).toHaveBeenCalled();
+  });
+
+  it('spento mentre si apre la fotocamera: la fotocamera si chiude', async () => {
+    let open!: (stream: MediaStream) => void;
+    const h = setup({ camera: () => new Promise((resolve) => (open = resolve)) });
+    const done = h.controller.prepare(() => {});
+    h.controller.dispose();
+    const late = [track()];
+    open({ getTracks: () => late } as unknown as MediaStream);
+    await expect(done).rejects.toMatchObject({ kind: 'camera' });
+    expect(late[0]!.stop).toHaveBeenCalled();
+    expect(h.store.download).not.toHaveBeenCalled();
+  });
+
+  it('fotocamera persa durante la preparazione: non è pronto', async () => {
+    const h = setup();
+    h.store.read.mockImplementationOnce(async () => {
+      h.tracks[0]!.end();
+      return { loader: new Blob(), wasm: new Blob(), model: new Blob() };
+    });
+    await expect(h.controller.prepare(() => {})).rejects.toMatchObject({ kind: 'camera' });
+  });
+});
+
+describe('posizione e serie (REQ-COA-01, REQ-COA-02, REQ-COA-03)', () => {
+  it('si presenta con nome, volte e posizione; dice che cosa manca; poi "Via"', async () => {
+    const h = setup();
+    const { runner, slot } = await h.run(...SQUAT);
+    expect(h.said.at(-1)).toBe('Scuòt, 3 volte. Mettiti in piedi davanti al telefono.');
+    expect(h.controller.getView()).toMatchObject({
+      mirror: { message: 'Mettiti in piedi davanti al telefono.' },
+      sagoma: false,
+      edge: null,
+      hint: null,
+    });
+    // Nessuno davanti: scritto subito dopo 0,7 s, detto dopo la presentazione.
+    h.hold(null, 4);
+    expect(h.controller.getView().mirror).toEqual({ message: 'Non ti vedo' });
+    expect(h.said.at(-1)).toBe('Non ti vedo');
+    expect(h.cues).not.toContainEqual({ sound: 'go' });
+    h.cues.length = 0;
+    h.hold(UP, 2);
+    expect(runner.getSnapshot().state.coach?.phase).toBe('set');
+    expect(h.cues).toEqual([{ sound: 'go' }, { vibrate: 'long' }]);
+    expect(h.said).toContain('Via');
+    expect(h.controller.getView()).toMatchObject({ mirror: null, sagoma: true, hint: 'Via!' });
+    expect(slot.querySelector('svg.figure')).not.toBeNull();
+    // La sagoma si disegna tra un'analisi e l'altra.
+    expect(slot.querySelector('svg.figure path')).not.toBeNull();
+  });
+
+  it('da fermi nella posa scrive "Resta fermo."', async () => {
+    const h = setup();
+    await h.run(...SQUAT);
+    h.hold(UP, 0.85);
+    expect(h.controller.getView().mirror).toEqual({ message: 'Resta fermo.' });
+  });
+
+  it('ogni ripetizione si sente; l’ultima chiude la serie e il resto va a tempo', async () => {
+    const h = setup();
+    const { runner, slot } = await h.run(...SQUAT);
+    h.hold(UP, 2);
+    h.said.length = 0;
+    h.rep();
+    expect(runner.getSnapshot().state.coach?.reps).toBe(1);
+    h.rep();
+    expect(h.said).toEqual(['due', 'ultima']);
+    expect(h.controller.getView()).toMatchObject({ counted: true, lunges: false, hint: '' });
+    h.rep();
+    expect(runner.getSnapshot().segment).toMatchObject({ exerciseId: 'crunch' });
+    expect(slot.querySelector('svg')).toBeNull();
+    expect(h.said.at(-1)).toBe('Crànch. A tempo: non ti conto');
+    runner.skip();
+    expect(h.controller.getView()).toMatchObject({
+      mirror: null,
+      sagoma: false,
+      hint: 'A tempo: non ti conto',
+      guideFromMs: null,
+      counted: true,
+    });
+    runner.skip();
+    expect(runner.getSnapshot().state.status).toBe('finished');
+    expect(h.tracks[0]!.stop).toHaveBeenCalled();
+    expect(h.controller.getView()).toMatchObject({ counted: true, hint: null, mirror: null });
+  });
+
+  it('senza ripetizioni per 8 s dice quante ne mancano, una volta sola', async () => {
+    const h = setup();
+    await h.run(...SQUAT);
+    h.hold(UP, 2);
+    h.said.length = 0;
+    h.hold(UP, REMIND_MS / 1000 - 1.5);
+    expect(h.said).toEqual([]);
+    h.hold(UP, 3);
+    expect(h.said).toEqual(['Ne mancano 3.']);
+    h.hold(UP, 2);
+    expect(h.said).toEqual(['Ne mancano 3.']);
+    h.rep();
+    h.said.length = 0;
+    // Dopo una ripetizione il conto degli 8 s riparte.
+    // La nuova pausa di 8 s dà un nuovo promemoria.
+    h.hold(UP, 7.5);
+    expect(h.said).toEqual(['Ne mancano 2.']);
+    expect([missing(1), missing(2)]).toEqual(['Ne manca una.', 'Ne mancano 2.']);
+  });
+
+  it('la figura guida ha un tempo suo, che riparte al via', async () => {
+    const h = setup();
+    const { runner } = await h.run(...SQUAT);
+    const before = h.controller.getView().guideFromMs!;
+    h.hold(null, 3);
+    expect(h.controller.getView().guideFromMs).toBe(before);
+    h.hold(UP, 2);
+    expect(h.controller.getView().guideFromMs).toBeGreaterThan(before);
+    expect(h.controller.getView().guideFromMs).toBeLessThanOrEqual(
+      runner.getSnapshot().workoutElapsedMs,
+    );
+  });
+
+  it('affondi: "Fai il passo" al via, e il riepilogo lo sa', async () => {
+    const h = setup();
+    await h.run(reps('affondi-sul-posto', 2), reps('crunch', 5));
+    expect(h.said.at(-1)).toContain('a piedi uniti');
+    h.hold(UP, 2);
+    expect(h.said).toContain('Via! Fai il passo.');
+    expect(h.controller.getView().hint).toBe('Via! Fai il passo.');
+    for (let i = 0; i < 1; i++) {
+      h.hold(UP, 0.5);
+      h.hold(body(S.lunge(1)), 0.8);
+      h.hold(UP, 1);
+    }
+    expect(h.controller.getView()).toMatchObject({ counted: true, lunges: true });
+  });
+});
+
+describe('uscita dall’inquadratura (REQ-COA-02)', () => {
+  it.each([
+    // Nell'immagine a sinistra = sullo schermo, specchiato, a destra.
+    [-0.49, 'right', 'Spostati a sinistra.'],
+    [0.49, 'left', 'Spostati a destra.'],
+  ] as const)('spostato di %s: bordo subito, specchio dopo 1,5 s', async (dx, edge, message) => {
+    const h = setup();
+    const { runner } = await h.run(...SQUAT);
+    h.hold(UP, 2);
+    const out = shifted(UP, dx);
+    h.said.length = 0;
+    h.hold(out, 0.4);
+    expect(h.controller.getView()).toMatchObject({ edge, mirror: null, sagoma: true });
+    h.hold(out, 1.5);
+    expect(h.controller.getView()).toMatchObject({ mirror: { message }, sagoma: false });
+    expect(h.said).toEqual([`Non ti vedo tutto. ${message}`]);
+    expect(runner.getSnapshot().state.coach).toMatchObject({ lost: true, reps: 0 });
+    // Sparito del tutto: resta il lato da cui è uscito.
+    h.hold(null, 0.5);
+    expect(h.controller.getView().mirror).toEqual({ message });
+    h.hold(UP, 2);
+    expect(h.controller.getView()).toMatchObject({ edge: null, mirror: null, sagoma: true });
+    expect(h.said.at(-1)).toBe('Ti vedo. Riprendi.');
+  });
+
+  it('in pausa niente fotogrammi; alla ripresa chi manca risulta perso', async () => {
+    const h = setup();
+    const { runner } = await h.run(...SQUAT);
+    h.hold(UP, 2);
+    runner.pause();
+    const sent = h.sent();
+    h.hold(null, 8);
+    expect(h.sent()).toBe(sent);
+    expect(runner.getSnapshot().state.coach).toMatchObject({ phase: 'set', lost: false });
+    runner.resume();
+    h.hold(null, 2);
+    expect(runner.getSnapshot().state.coach).toMatchObject({ phase: 'set', lost: true });
+    expect(h.controller.getView().mirror).toEqual({ message: 'Torna nell’inquadratura.' });
+  });
+
+  it('"Ricomincia": un coach nuovo, di nuovo la posizione', async () => {
+    const h = setup();
+    const { runner, slot } = await h.run(...SQUAT);
+    h.hold(UP, 2);
+    h.rep();
+    runner.restartSegment();
+    expect(slot.querySelector('svg')).toBeNull();
+    expect(h.controller.getView().mirror).not.toBeNull();
+    h.hold(UP, 2);
+    expect(runner.getSnapshot().state.coach).toMatchObject({ phase: 'set', reps: 0 });
+  });
+});
+
+describe('guasti (REQ-COA-05, T-935)', () => {
+  it('nessuna analisi per 5 s: la serie va a tempo, la successiva si conta ancora', async () => {
+    const h = setup();
+    const { runner } = await h.run(reps('squat', 3), reps('squat', 3));
+    h.step(UP, 1000);
+    h.step(undefined, STALL_MS - 100);
+    expect(runner.getSnapshot().state.coach?.phase).toBe('waiting');
+    h.step(undefined, 200);
+    expect(runner.getSnapshot().state.coach?.phase).toBeNull();
+    expect(h.said.at(-1)).toBe('A tempo: non ti conto');
+    expect(h.controller.getView().hint).toBe('A tempo: non ti conto');
+    expect(h.tracks[0]!.stop).not.toHaveBeenCalled();
+    runner.skip();
+    h.step(null, 700);
+    if (runner.getSnapshot().segment!.kind !== 'exercise') runner.skip();
+    h.hold(null, 1);
+    expect(runner.getSnapshot().segment).toMatchObject({ kind: 'exercise' });
+    expect(runner.getSnapshot().state.coach?.phase).toBe('waiting');
+  });
+
+  it('la pausa non conta come attesa di un’analisi', async () => {
+    const h = setup();
+    const { runner } = await h.run(...SQUAT);
+    runner.pause();
+    h.step(undefined, 60_000);
+    runner.resume();
+    h.step(undefined, 1000);
+    expect(runner.getSnapshot().state.coach?.phase).toBe('waiting');
+  });
+
+  it.each([
+    ['la traccia della fotocamera finisce', (h: ReturnType<typeof setup>) => h.tracks[0]!.end()],
+    ['il worker dà errore', (h: ReturnType<typeof setup>) => h.client.events!.error()],
+  ])('%s, anche in pausa: due passaggi a tempo e Coach spento', async (_, break_) => {
+    const h = setup();
+    const { runner } = await h.run(reps('squat', 3), reps('squat', 3), reps('squat', 3));
+    runner.pause();
+    break_(h);
+    expect(h.tracks[0]!.stop).toHaveBeenCalled();
+    h.step();
+    expect(runner.getSnapshot().state.coach?.phase).toBe('waiting');
+    runner.resume();
+    h.step();
+    expect(runner.getSnapshot().state.coach?.phase).toBeNull();
+    runner.skip();
+    h.step(undefined, 5000);
+    h.step();
+    expect(h.said.at(-1)).toBe('Coach spento');
+    expect(h.controller.getView().hint).toBe('Coach spento');
+    runner.skip();
+    h.step(undefined, 5000);
+    h.step();
+    expect(h.controller.getView().hint).toBeNull();
+  });
+
+  it('sciolto il legame, il runner non muove più il Coach', async () => {
+    const h = setup();
+    const { runner, unbind } = await h.run(...SQUAT);
+    const listener = vi.fn();
+    const stop = h.controller.subscribe(listener);
+    runner.skip();
+    expect(listener).toHaveBeenCalled();
+    stop();
+    listener.mockClear();
+    unbind();
+    expect(h.deps.cancelFrame).toHaveBeenCalled();
+    runner.restartSegment();
+    expect(listener).not.toHaveBeenCalled();
+  });
+});

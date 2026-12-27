@@ -328,7 +328,6 @@ export function createCoachController(
     try {
       // Con i file già pronti non si parla di scaricamento.
       const cached = (await deps.store.state()) === 'ready';
-      if (cached) onProgress({ stage: 'load' });
       await deps.store.download((received, total) => {
         if (!cached) onProgress({ stage: 'download', received, total });
       });
