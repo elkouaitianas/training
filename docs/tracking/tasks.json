@@ -5466,14 +5466,14 @@
       "T-932",
       "T-934"
     ],
-    "status": "APPROVED",
+    "status": "DONE",
     "owner": "claude-dev-t935",
     "developer": "claude-dev-t935",
     "reviewer": "claude-rev-t935",
     "completedBy": "claude-dev-t935",
-    "integratedBy": null,
+    "integratedBy": "claude-pm",
     "rounds": 2,
-    "updatedAt": "2026-12-27T17:19:22.047Z",
+    "updatedAt": "2026-12-27T17:19:51.621Z",
     "issue": 85,
     "branch": "claude/t-935",
     "commit": "04b67fe2feefe7c0669f7fd059d8e46ac81ba762",
@@ -5594,6 +5594,14 @@
         "to": "APPROVED",
         "commit": "04b67fe2feefe7c0669f7fd059d8e46ac81ba762",
         "review": "docs/reviews/T-935-r2.md"
+      },
+      {
+        "at": "2026-12-27T17:19:51.621Z",
+        "agent": "claude-pm",
+        "command": "done",
+        "from": "APPROVED",
+        "to": "DONE",
+        "commit": "04b67fe2feefe7c0669f7fd059d8e46ac81ba762"
       }
     ],
     "rejections": 1
