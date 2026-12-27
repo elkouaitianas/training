@@ -5473,12 +5473,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-27T14:01:57.038Z",
+    "updatedAt": "2026-12-27T14:04:08.177Z",
     "issue": 85,
     "branch": "claude/t-935",
-    "commit": "3c506980d29f50d17a11caafdf93ef875f3bb0c9",
+    "commit": "479d3c6dfb2872350c3d0aa3cbbcbbc309991cb4",
     "pr": null,
-    "checkpoint": "E2E del Coach scritti e verdi su due progetti. Restano prove unitarie, mutazioni, suite completa, report.",
+    "checkpoint": "Prove del controllo scritte. Restano prove di interfaccia, mutazioni, suite completa, report.",
     "reason": null,
     "review": null,
     "history": [
@@ -5514,6 +5514,15 @@
         "to": "IN_PROGRESS",
         "commit": "3c506980d29f50d17a11caafdf93ef875f3bb0c9",
         "checkpoint": "E2E del Coach scritti e verdi su due progetti. Restano prove unitarie, mutazioni, suite completa, report."
+      },
+      {
+        "at": "2026-12-27T14:04:08.177Z",
+        "agent": "claude-dev-t935",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "commit": "479d3c6dfb2872350c3d0aa3cbbcbbc309991cb4",
+        "checkpoint": "Prove del controllo scritte. Restano prove di interfaccia, mutazioni, suite completa, report."
       }
     ]
   }
