@@ -137,3 +137,33 @@ describe('feedback.cue e conto della serie contata (REQ-COA-03)', () => {
     expect(off.voice.speak).not.toHaveBeenCalled();
   });
 });
+
+describe('feedback.cue avvisa a fine frase (revisione T-935, 1)', () => {
+  const make = (voiceOn: boolean) => {
+    const voice = { speak: vi.fn(), cancel: vi.fn() };
+    const feedback = createFeedback({
+      catalog,
+      getSettings: () => ({ ...all, voice: voiceOn }),
+      sound: { play: vi.fn(), unlock: () => Promise.resolve() },
+      haptics: { vibrate: vi.fn() },
+      voice,
+    });
+    return { feedback, voice };
+  };
+
+  it('passa l’avviso alla voce', () => {
+    const { feedback, voice } = make(true);
+    const done = vi.fn();
+    feedback.cue!({ speak: 'a' }, done);
+    expect(voice.speak).toHaveBeenCalledWith('a', done);
+    expect(done).not.toHaveBeenCalled();
+  });
+
+  it('senza niente da dire avvisa subito', () => {
+    const done = vi.fn();
+    make(false).feedback.cue!({ speak: 'a' }, done);
+    make(false).feedback.cue!({ speak: 'a', sound: 'go' }, done);
+    make(true).feedback.cue!({ sound: 'go' }, done);
+    expect(done).toHaveBeenCalledTimes(3);
+  });
+});

@@ -144,7 +144,7 @@ export function PreStartFlow({
       // `flushSync`: la sessione nasce e chiama `start` dentro il tocco su "Inizia",
       // prima che il gestore finisca (REQ-PRE-04, architettura §9).
       onStart={() => {
-        const ready = offered ? coachSwitch.ready() : undefined;
+        const ready = offered ? coachSwitch.take() : undefined;
         flushSync(() => setRunning({ workout: edited, ...(ready && { coach: ready }) }));
         onStart?.();
       }}

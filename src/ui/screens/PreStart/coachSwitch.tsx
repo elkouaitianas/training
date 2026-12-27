@@ -17,6 +17,7 @@ const PROBLEMS: Record<Problem, string> = {
   quota: 'Non c’è abbastanza spazio sul dispositivo. Libera spazio e riprova.',
   damaged: 'I file del Coach non tornano. Chiudi l’app, riaprila e riprova.',
   detector: 'Il rilevamento non parte. Chiudi l’app, riaprila e riprova.',
+  lost: 'La fotocamera si è chiusa. Riprova.',
   app: 'Il Coach non si carica: forse l’app è cambiata. Chiudila, riaprila e riprova.',
 };
 
@@ -32,6 +33,9 @@ export function useCoachSwitch(loadCoach: typeof load = load) {
   /** Cresce a ogni accensione e spegnimento: una preparazione superata non conta più. */
   const attempt = useRef(0);
 
+  /** Il Coach è passato all'allenamento: i guasti li dice lui. */
+  const handedOver = useRef(false);
+
   const release = useCallback(() => {
     attempt.current++;
     session.current?.dispose();
@@ -44,6 +48,22 @@ export function useCoachSwitch(loadCoach: typeof load = load) {
     setStatus('off');
     setProblem(null);
   }, [release]);
+
+  // Perso dopo "pronto": lo si dice e si può riprovare.
+  useEffect(() => {
+    const ready = session.current;
+    if (status !== 'ready' || !ready) return;
+    const check = () => {
+      const { failure } = ready.getView() ?? {};
+      if (!failure || handedOver.current) return;
+      release();
+      setStatus('off');
+      setProblem(failure);
+    };
+    const unsubscribe = ready.subscribe(check);
+    check();
+    return unsubscribe;
+  }, [status, release]);
 
   const turnOn = useCallback(async () => {
     release();
@@ -73,11 +93,18 @@ export function useCoachSwitch(loadCoach: typeof load = load) {
     turnOn,
     turnOff,
     /** Il Coach pronto da passare all'allenamento. */
-    ready: (): CoachSession | undefined => session.current ?? undefined,
+    /** Da qui il Coach è dell'allenamento. */
+    take: (): CoachSession | undefined => {
+      handedOver.current = !!session.current;
+      return session.current ?? undefined;
+    },
   };
 }
 
 export type CoachSwitchState = ReturnType<typeof useCoachSwitch>;
+
+/** In orizzontale l'errore nasce sotto il bordo: va portato in vista. */
+const reveal = (element: HTMLElement | null) => element?.scrollIntoView?.({ block: 'nearest' });
 
 export function CoachSwitch({ status, progress, problem, turnOn, turnOff }: CoachSwitchState) {
   const on = status !== 'off';
@@ -131,7 +158,7 @@ export function CoachSwitch({ status, progress, problem, turnOn, turnOff }: Coac
         </div>
       )}
       {problem && (
-        <div className="pre-coach-wait">
+        <div className="pre-coach-wait" ref={reveal}>
           <p role="alert">{PROBLEMS[problem]} Puoi iniziare senza Coach.</p>
           <button type="button" className="pre-coach-action" onClick={() => void turnOn()}>
             Riprova

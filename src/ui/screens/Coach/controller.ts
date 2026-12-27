@@ -10,7 +10,7 @@ import {
   type Frame,
   type Side,
 } from '../../../domain/coach';
-import { coachPhase, repsLeft } from '../../../domain/engine';
+import { coachPhase, coachSpent, repsLeft } from '../../../domain/engine';
 import type { Exercise } from '../../../domain/model/types';
 import { TIMED_PHRASE, type Feedback } from '../../../feedback';
 import { CoachError, coachStore, type CoachStore } from '../../../platform/coach';
@@ -20,12 +20,21 @@ import type { Runner, RunnerSnapshot } from '../../../runner';
 import { createFigureView } from './figureView';
 import { coachIdOf } from './ids';
 import * as text from './text';
-import type { CoachFailure, CoachSession, CoachView, Preparing, ScreenSide } from './types';
+import type {
+  CoachFailure,
+  CoachFault,
+  CoachSession,
+  CoachView,
+  Preparing,
+  ScreenSide,
+} from './types';
 
 /** Nessuna analisi per così tanto: il rilevamento è guasto e la serie va a tempo. */
 export const STALL_MS = 5000;
 /** Senza ripetizioni per così tanto si dice quante ne mancano. */
 export const REMIND_MS = 8000;
+/** Se la fine di una frase non arriva, dopo così tanto si va avanti lo stesso. */
+export const SPEECH_LIMIT_MS = 12_000;
 
 export class CoachFailed extends Error {
   constructor(
@@ -62,6 +71,7 @@ const HIDDEN: CoachView = {
   guideFromMs: null,
   counted: false,
   lunges: false,
+  failure: null,
 };
 
 /** Il lato dell'immagine e quello dello schermo, specchiato, sono opposti. */
@@ -79,6 +89,10 @@ function newSet() {
     introduced: false,
     message: '',
     warned: '',
+    /** L'avviso già detto. */
+    warnSaid: '',
+    /** Fino a quando una frase da non interrompere può ancora essere in corso; 0: nessuna. */
+    holdUntil: 0,
     out: false,
     side: null as Side | null,
     edge: null as Side | null,
@@ -100,7 +114,7 @@ export function createCoachController(
   let video: HTMLVideoElement | null = null;
   let client: PoseClient | null = null;
   /** Fotocamera persa o rilevamento guasto: non si riprende. */
-  let broken = false;
+  let failure: CoachFault | null = null;
 
   let runner: Runner | null = null;
   let feedback: Feedback | null = null;
@@ -136,12 +150,27 @@ export function createCoachController(
     }
   }
 
-  function fault(): void {
-    broken = true;
+  function fault(kind: CoachFault): void {
+    // Spento da noi, o già guasto: non c'è altro da dire.
+    if (disposed || failure || !stream) return;
+    failure = kind;
     off();
+    // A serie contata il motivo si dice insieme al passaggio a tempo.
+    if (runner && !expecting && runner.getSnapshot().state.status !== 'finished') {
+      say(text.FAULT[kind]);
+    }
+    publish({ ...view, failure });
   }
 
-  const say = (speak: string) => feedback!.cue?.({ speak });
+  const say = (speak: string, done?: () => void) => feedback!.cue?.({ speak }, done);
+
+  /** Una frase che le successive non devono tagliare. */
+  function sayWhole(speak: string): void {
+    const owner = set;
+    owner.holdUntil = deps.now() + SPEECH_LIMIT_MS;
+    say(speak, () => (owner.holdUntil = 0));
+  }
+  const held = (now: number) => now < set.holdUntil;
 
   /** L'esercizio della serie in corso e il suo id nel conteggio. */
   function current({ segment }: RunnerSnapshot) {
@@ -152,14 +181,15 @@ export function createCoachController(
   function render(snapshot: RunnerSnapshot): void {
     const { state, segment } = snapshot;
     const phase = coachPhase(state);
-    const next: CoachView = { ...HIDDEN, ...report };
-    const spent = (state.coach?.fallbacks.length ?? 0) >= 2;
+    const next: CoachView = { ...HIDDEN, ...report, failure };
+    const spent = coachSpent(state);
     if (state.status === 'finished' || !segment || segment.kind !== 'exercise') {
       return publish(next);
     }
     if (!phase) {
       // A tempo, con il Coach acceso: va detto. Spento: solo dove si è spento.
-      next.hint = !spent ? TIMED_PHRASE : set.off ? text.OFF : null;
+      const why = failure ? `${text.FAULT[failure]} ` : '';
+      next.hint = !spent ? why + TIMED_PHRASE : set.off ? why + text.OFF : null;
       return publish(next);
     }
     next.guideFromMs = set.guideFrom;
@@ -184,13 +214,13 @@ export function createCoachController(
       run = snapshot.segmentRun!;
       set.figure?.element.remove();
       // "Coach spento" resta scritto sulla serie dove è successo.
-      const justOff = (state.coach?.fallbacks.length ?? 0) >= 2 && !set.off;
+      const justOff = coachSpent(state) && !set.off;
       const previous = set;
       set = newSet();
       set.off = justOff && previous.coach !== null;
       set.guideFrom = workoutElapsedMs;
     }
-    const spent = (state.coach?.fallbacks.length ?? 0) >= 2;
+    const spent = coachSpent(state);
     if (state.status === 'finished' || spent) off();
     const wanted = state.status === 'running' && phase !== null && !spent;
     // Dopo una pausa o in una serie nuova l'attesa di un'analisi riparte.
@@ -198,13 +228,13 @@ export function createCoachController(
     expecting = wanted;
     if (wanted && !set.coach) set.coach = createCoach(current(snapshot).coachId);
     if (wanted) void video?.play()?.catch(() => {});
-    if (wanted && phase === 'waiting' && !set.introduced && !broken) {
+    if (wanted && phase === 'waiting' && !set.introduced && !failure) {
       set.introduced = true;
       const { coachId, exercise } = current(snapshot);
       const reps = repsLeft(state)!;
       const intro = `${exercise.spokenName}, ${text.times(reps)}. ${text.PLACE[coachId]}`;
       set.message = text.PLACE[coachId];
-      say(set.announce(deps.now(), intro)!);
+      sayWhole(set.announce(deps.now(), intro)!);
     }
     render(snapshot);
   }
@@ -213,6 +243,8 @@ export function createCoachController(
   function waiting(now: number, step: CoachStep): void {
     const advice = step.advice === FRAMING_OK ? text.STILL : step.advice;
     set.message = set.steady(now, advice);
+    // Scritta subito, detta quando la presentazione è finita.
+    if (held(now)) return;
     const spoken = set.announce(now, set.message);
     if (spoken) say(spoken);
   }
@@ -225,6 +257,8 @@ export function createCoachController(
     if (points) show(points);
   }
 
+  const videoSize = () => ({ w: video!.videoWidth, h: video!.videoHeight });
+
   function show(points: NonNullable<Frame>): void {
     const size = { w: video!.videoWidth, h: video!.videoHeight };
     const floor = current(runner!.getSnapshot()).coachId === 'flessioni';
@@ -235,19 +269,24 @@ export function createCoachController(
   /** La serie aperta: fuori dall'inquadratura, avvisi e promemoria. */
   function counting(now: number, points: Frame, step: CoachStep): void {
     const { state, workoutElapsedMs } = runner!.getSnapshot();
-    if (set.figure) set.figure.push(now, points);
+    if (set.figure) set.figure.push(now, points, videoSize());
     else if (points) show(points);
     if (step.out !== set.out) {
       set.out = step.out;
-      say(
-        step.out
-          ? [text.OUT_SAID, set.side && text.MOVE[set.side]].join(' ').trim()
-          : text.SEEN_AGAIN,
-      );
+      if (step.out) {
+        set.holdUntil = 0;
+        say([text.OUT_SAID, set.side && text.MOVE[set.side]].join(' ').trim());
+      } else {
+        // Gli 8 s ripartono dal rientro: il tempo fuori non conta.
+        set.since = workoutElapsedMs;
+        say(text.SEEN_AGAIN);
+      }
     }
-    const warned = set.warning(now, step.warning || ' ').trim();
-    if (warned && warned !== set.warned) say(warned);
-    set.warned = warned;
+    // Fuori dall'inquadratura l'avviso contraddirebbe lo schermo.
+    if (set.out) set.warning = createSteady(1000);
+    set.warned = set.out ? '' : set.warning(now, step.warning || ' ').trim();
+    if (!set.warned) set.warnSaid = '';
+    else if (set.warned !== set.warnSaid && !held(now)) say((set.warnSaid = set.warned));
     const { reps } = state.coach!;
     if (reps !== set.reps) [set.reps, set.since] = [reps, workoutElapsedMs];
     if (!set.out && set.reminded !== reps && workoutElapsedMs - set.since >= REMIND_MS) {
@@ -265,7 +304,7 @@ export function createCoachController(
     const step = set.coach!.push(sentAt, points, size, now);
     if (step.restart) client?.restart();
     // Il lato resta per chi esce del tutto; si dimentica quando torna dentro.
-    if (points) set.side = step.edge ?? (step.out ? set.side : null);
+    if (points) set.side = step.edge;
     set.edge = step.edge;
     const wasWaiting = coachPhase(before.state) === 'waiting';
     if (step.input) runner![step.input]();
@@ -287,9 +326,14 @@ export function createCoachController(
     frame = deps.requestFrame(loop);
     if (!expecting) return;
     const now = deps.now();
-    if (broken || now - analysedAt >= STALL_MS) {
+    if (failure || now - analysedAt >= STALL_MS) {
       // In pausa il motore lo ignora: qui si arriva solo in esecuzione, quindi si ripete.
       runner!.coachGiveUp();
+      // Dopo la frase del motore, che altrimenti la taglierebbe.
+      if (failure) {
+        const spent = coachSpent(runner!.getSnapshot().state);
+        say(`${text.FAULT[failure]} ${spent ? text.OFF : TIMED_PHRASE}`);
+      }
       return;
     }
     set.figure?.draw(now);
@@ -312,7 +356,7 @@ export function createCoachController(
       throw new CoachFailed(kind === 'other' ? 'camera' : kind, { cause: error });
     }
     check();
-    for (const track of stream.getTracks()) track.addEventListener('ended', fault);
+    for (const track of stream.getTracks()) track.addEventListener('ended', () => fault('lost'));
     video = document.createElement('video');
     video.muted = true;
     video.playsInline = true;
@@ -324,13 +368,15 @@ export function createCoachController(
     try {
       // Con i file già pronti non si parla di scaricamento.
       const cached = (await deps.store.state()) === 'ready';
+      // Annullato nel frattempo: non si inizia a scaricare.
+      check();
       await deps.store.download((received, total) => {
         if (!cached) onProgress({ stage: 'download', received, total });
       });
       const files = await deps.store.read();
       check();
       onProgress({ stage: 'load' });
-      client = deps.client(files!, { pose: onPose, error: fault });
+      client = deps.client(files!, { pose: onPose, error: () => fault('detector') });
       await client.ready;
     } catch (error) {
       if (error instanceof CoachFailed) throw error;
@@ -340,7 +386,7 @@ export function createCoachController(
       throw new CoachFailed('detector', { cause: error });
     }
     check();
-    if (broken) throw new CoachFailed('camera');
+    if (failure) throw new CoachFailed(failure);
   }
 
   return {

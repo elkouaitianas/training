@@ -45,6 +45,7 @@ const HIDDEN: CoachView = {
   guideFromMs: null,
   counted: false,
   lunges: false,
+  failure: null,
 };
 
 function fakeCoach() {
@@ -282,6 +283,57 @@ describe('accensione (REQ-COA-06)', () => {
     expect(fake.session.dispose).not.toHaveBeenCalled();
     unmount();
     expect(fake.session.dispose).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('revisione T-935, round 1', () => {
+  it('3: perso dopo "pronto": niente più "Coach pronto", il motivo e "Riprova"', async () => {
+    const { fake } = await mount();
+    await flip();
+    await fake.ready();
+    await fake.show({ failure: 'lost' });
+    expect(status()).toBe('');
+    expect(toggle()).toHaveAttribute('aria-checked', 'false');
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'La fotocamera si è chiusa. Riprova. Puoi iniziare senza Coach.',
+    );
+    expect(fake.session.dispose).toHaveBeenCalled();
+    fake.session.getView = () => HIDDEN;
+    await press('Riprova');
+    await fake.ready();
+    expect(status()).toContain('Coach pronto.');
+  });
+
+  it('3: perso tra la fine della preparazione e l’ascolto', async () => {
+    const { fake } = await mount();
+    await flip();
+    await fake.show({ failure: 'detector' });
+    await fake.ready();
+    expect(screen.getByRole('alert')).toHaveTextContent('Il rilevamento non parte.');
+  });
+
+  it('3: in allenamento la schermata di partenza non lo spegne', async () => {
+    const { fake } = await mount();
+    await flip();
+    await fake.ready();
+    await press('Inizia');
+    await fake.show({ failure: 'lost' });
+    expect(fake.session.dispose).not.toHaveBeenCalled();
+  });
+
+  it('5: l’errore è portato in vista', async () => {
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    try {
+      const { fake } = await mount();
+      await flip();
+      expect(scroll).not.toHaveBeenCalled();
+      await fake.fail({ kind: 'denied' });
+      expect(scroll).toHaveBeenCalledTimes(1);
+      expect(scroll).toHaveBeenCalledWith({ block: 'nearest' });
+    } finally {
+      delete (Element.prototype as Partial<Element>).scrollIntoView;
+    }
   });
 });
 

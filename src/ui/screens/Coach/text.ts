@@ -26,3 +26,7 @@ export const MOVE = {
 export const OUT_SAID = 'Non ti vedo tutto.';
 export const SEEN_AGAIN = 'Ti vedo. Riprendi.';
 export const OFF = 'Coach spento';
+export const FAULT = {
+  lost: 'La fotocamera si è chiusa.',
+  detector: 'Il rilevamento si è fermato.',
+};

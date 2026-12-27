@@ -9,7 +9,13 @@ import { createFeedback, DEFAULT_FEEDBACK_SETTINGS, type Cue } from '../../../fe
 import { CoachError, type CoachStore } from '../../../platform/coach';
 import type { PoseClientEvents } from '../../../platform/coach/client';
 import { createRunner, type RunnerDeps } from '../../../runner';
-import { createCoachController, REMIND_MS, STALL_MS, type ControllerDeps } from './controller';
+import {
+  createCoachController,
+  REMIND_MS,
+  SPEECH_LIMIT_MS,
+  STALL_MS,
+  type ControllerDeps,
+} from './controller';
 import { COUNTED_IDS } from './ids';
 import { missing } from './text';
 
@@ -84,13 +90,27 @@ function setup(options: Options = {}) {
   const controller = createCoachController(deps);
 
   const said: string[] = [];
+  /** La voce finta: la frase in corso finisce dopo `lasts`; una nuova la sostituisce. */
+  const voice = { lasts: 2000, end: 0, done: undefined as (() => void) | undefined };
+  function finish() {
+    const { done } = voice;
+    voice.done = undefined;
+    done?.();
+  }
   const cues: Cue[] = [];
   const feedback = createFeedback({
     catalog: CATALOG.exercises,
     getSettings: () => DEFAULT_FEEDBACK_SETTINGS,
     sound: { play: (sound) => cues.push({ sound }), unlock: () => Promise.resolve() },
     haptics: { vibrate: (vibrate) => cues.push({ vibrate }) },
-    voice: { speak: (text) => said.push(text), cancel: () => undefined },
+    voice: {
+      speak: (text, done) => {
+        finish();
+        said.push(text);
+        [voice.done, voice.end] = [done, time.now + voice.lasts];
+      },
+      cancel: () => undefined,
+    },
   });
   let runnerFrame: (() => void) | null = null;
   const runnerDeps: RunnerDeps = {
@@ -106,6 +126,7 @@ function setup(options: Options = {}) {
   function step(points?: Frame, ms = FRAME_MS) {
     time.now += ms;
     videoTime += ms / 1000;
+    if (time.now >= voice.end) finish();
     runnerFrame?.();
     coachFrame?.();
     if (points !== undefined) client.events!.pose(points);
@@ -138,9 +159,9 @@ function setup(options: Options = {}) {
     await controller.prepare((p) => progress.push(p));
     const video = document.querySelector('video')!;
     Object.defineProperties(video, {
-      readyState: { value: 4 },
-      videoWidth: { value: S.SIZE.w },
-      videoHeight: { value: S.SIZE.h },
+      readyState: { value: 4, configurable: true },
+      videoWidth: { value: S.SIZE.w, configurable: true },
+      videoHeight: { value: S.SIZE.h, configurable: true },
     });
     const runner = createRunner(
       compile(workout(steps), CATALOG.exercises),
@@ -163,6 +184,7 @@ function setup(options: Options = {}) {
     client,
     tracks,
     said,
+    voice,
     cues,
     time,
     step,
@@ -263,7 +285,7 @@ describe('accensione (REQ-COA-06, T-935)', () => {
       h.tracks[0]!.end();
       return { loader: new Blob(), wasm: new Blob(), model: new Blob() };
     });
-    await expect(h.controller.prepare(() => {})).rejects.toMatchObject({ kind: 'camera' });
+    await expect(h.controller.prepare(() => {})).rejects.toMatchObject({ kind: 'lost' });
   });
 });
 
@@ -462,9 +484,17 @@ describe('guasti (REQ-COA-05, T-935)', () => {
   });
 
   it.each([
-    ['la traccia della fotocamera finisce', (h: ReturnType<typeof setup>) => h.tracks[0]!.end()],
-    ['il worker dà errore', (h: ReturnType<typeof setup>) => h.client.events!.error()],
-  ])('%s, anche in pausa: due passaggi a tempo e Coach spento', async (_, break_) => {
+    [
+      'la traccia della fotocamera finisce',
+      (h: ReturnType<typeof setup>) => h.tracks[0]!.end(),
+      'La fotocamera si è chiusa.',
+    ],
+    [
+      'il worker dà errore',
+      (h: ReturnType<typeof setup>) => h.client.events!.error(),
+      'Il rilevamento si è fermato.',
+    ],
+  ])('%s, anche in pausa: due passaggi a tempo e Coach spento', async (_, break_, reason) => {
     const h = setup();
     const { runner } = await h.run(reps('squat', 3), reps('squat', 3), reps('squat', 3));
     runner.pause();
@@ -478,8 +508,8 @@ describe('guasti (REQ-COA-05, T-935)', () => {
     runner.skip();
     h.step(undefined, 5000);
     h.step();
-    expect(h.said.at(-1)).toBe('Coach spento');
-    expect(h.controller.getView().hint).toBe('Coach spento');
+    expect(h.said.at(-1)).toBe(`${reason} Coach spento`);
+    expect(h.controller.getView().hint).toBe(`${reason} Coach spento`);
     runner.skip();
     h.step(undefined, 5000);
     h.step();
@@ -528,7 +558,7 @@ describe('limiti e casi meno comuni (T-935)', () => {
     h.step(undefined, 6000);
     h.step();
     expect(intro(h.said)).toHaveLength(1);
-    expect(h.said.at(-1)).toBe('Coach spento');
+    expect(h.said.at(-1)).toBe('Il rilevamento si è fermato. Coach spento');
   });
 
   it('due serie a tempo per mancanza di analisi spengono la fotocamera', async () => {
@@ -642,5 +672,168 @@ describe('limiti e casi meno comuni (T-935)', () => {
     });
     await expect(h.controller.prepare(() => {})).rejects.toMatchObject({ kind: 'camera' });
     expect(h.client.events).toBeNull();
+  });
+});
+
+describe('revisione T-935, round 1', () => {
+  const INTRO = 'Scuòt, 3 volte. Mettiti in piedi davanti al telefono.';
+
+  it('1: le indicazioni aspettano la fine vera della presentazione', async () => {
+    const h = setup();
+    h.voice.lasts = 7000;
+    await h.run(...SQUAT);
+    h.hold(null, 5.5);
+    // Scritta subito, non ancora detta.
+    expect(h.controller.getView().mirror).toEqual({ message: 'Non ti vedo' });
+    expect(h.said.at(-1)).toBe(INTRO);
+    h.hold(null, 2);
+    expect(h.said.at(-1)).toBe('Non ti vedo');
+  });
+
+  it('1: se la fine non arriva, si va avanti dopo il limite di sicurezza', async () => {
+    const h = setup();
+    h.voice.lasts = Infinity;
+    await h.run(...SQUAT);
+    h.hold(null, SPEECH_LIMIT_MS / 1000 - 2);
+    expect(h.said.at(-1)).toBe(INTRO);
+    h.hold(null, 2.5);
+    expect(h.said.at(-1)).toBe('Non ti vedo');
+    expect(SPEECH_LIMIT_MS).toBe(12_000);
+  });
+
+  it('1: il via è immediato anche durante la presentazione', async () => {
+    const h = setup();
+    h.voice.lasts = Infinity;
+    await h.run(...SQUAT);
+    h.hold(UP, 2);
+    expect(h.said.slice(-2)).toEqual([INTRO, 'Via']);
+  });
+
+  it('2: "Ti vedo. Riprendi." non è tagliata e gli 8 s ripartono dal rientro', async () => {
+    const h = setup();
+    await h.run(...SQUAT);
+    h.hold(UP, 2);
+    h.rep();
+    h.hold(null, 7);
+    h.hold(UP, 0.5);
+    expect(h.said.at(-1)).toBe('Ti vedo. Riprendi.');
+    h.hold(UP, 7);
+    expect(h.said.at(-1)).toBe('Ti vedo. Riprendi.');
+    h.hold(UP, 2);
+    expect(h.said.at(-1)).toBe('Ne mancano 2.');
+  });
+
+  it.each([
+    ['lost', (h: ReturnType<typeof setup>) => h.tracks[0]!.end()],
+    ['detector', (h: ReturnType<typeof setup>) => h.client.events!.error()],
+  ])('3: guasto dopo "pronto" (%s): la vista lo dice', async (kind, break_) => {
+    const h = setup();
+    await h.controller.prepare(() => {});
+    const listener = vi.fn();
+    h.controller.subscribe(listener);
+    break_(h);
+    expect(h.controller.getView().failure).toBe(kind);
+    expect(listener).toHaveBeenCalledTimes(1);
+    // Uno solo, e niente dopo lo spegnimento.
+    h.tracks[0]!.end();
+    h.client.events!.error();
+    expect(listener).toHaveBeenCalledTimes(1);
+  });
+
+  it('3: spento da noi non è un guasto', async () => {
+    const h = setup();
+    await h.controller.prepare(() => {});
+    h.controller.dispose();
+    h.tracks[0]!.end();
+    expect(h.controller.getView().failure).toBeNull();
+  });
+
+  it('3: in allenamento dice il motivo, subito e al passaggio a tempo', async () => {
+    const h = setup();
+    const { runner } = await h.run(reps('crunch', 5), reps('squat', 3));
+    h.tracks[0]!.end();
+    expect(h.said.at(-1)).toBe('La fotocamera si è chiusa.');
+    runner.skip();
+    h.step(undefined, 700);
+    if (runner.getSnapshot().segment!.kind !== 'exercise') runner.skip();
+    h.step();
+    expect(h.said.at(-1)).toBe('La fotocamera si è chiusa. A tempo: non ti conto');
+    expect(h.controller.getView().hint).toBe('La fotocamera si è chiusa. A tempo: non ti conto');
+  });
+
+  it('3: a serie contata aperta il motivo arriva insieme al passaggio a tempo', async () => {
+    const h = setup();
+    await h.run(...SQUAT);
+    h.said.length = 0;
+    h.tracks[0]!.end();
+    h.step();
+    expect(h.said).toEqual([
+      'A tempo: non ti conto',
+      'La fotocamera si è chiusa. A tempo: non ti conto',
+    ]);
+  });
+
+  it('4a: annullato mentre controlla i file: non inizia a scaricare', async () => {
+    const h = setup();
+    h.store.state.mockImplementationOnce(async () => {
+      h.controller.dispose();
+      return 'absent';
+    });
+    await expect(h.controller.prepare(() => {})).rejects.toMatchObject({ kind: 'camera' });
+    expect(h.store.download).not.toHaveBeenCalled();
+  });
+
+  it('6: fuori dall’inquadratura non dice "Fermati in piedi"', async () => {
+    const h = setup();
+    await h.run(...SQUAT);
+    h.hold(UP, 2);
+    h.hold(null, 15);
+    expect(h.said).not.toContain(STAND_STILL);
+  });
+
+  it('8: la sagoma segue l’immagine che cambia forma', async () => {
+    const h = setup();
+    const { slot, video } = await h.run(...SQUAT);
+    h.hold(UP, 2);
+    const figure = () => slot.querySelector('svg.figure')!;
+    expect(figure()).toHaveClass('wide');
+    expect(figure().getAttribute('viewBox')).toBe(`0 0 ${S.SIZE.w} ${S.SIZE.h}`);
+    Object.defineProperty(video, 'videoWidth', { value: 720, configurable: true });
+    Object.defineProperty(video, 'videoHeight', { value: 1280, configurable: true });
+    h.step(UP);
+    expect(figure()).not.toHaveClass('wide');
+    expect(figure().getAttribute('viewBox')).toBe('0 0 720 1280');
+  });
+
+  it('9: alla ripresa il video riparte', async () => {
+    const h = setup();
+    const { runner } = await h.run(...SQUAT);
+    runner.pause();
+    vi.mocked(HTMLMediaElement.prototype.play).mockClear();
+    h.step();
+    expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
+    runner.resume();
+    expect(HTMLMediaElement.prototype.play).toHaveBeenCalled();
+  });
+
+  it('9: la figura guida di una serie nuova riparte da lì', async () => {
+    const h = setup();
+    const { runner } = await h.run(reps('squat', 3), reps('squat', 3));
+    h.hold(null, 3);
+    runner.skip();
+    h.step(undefined, 700);
+    if (runner.getSnapshot().segment!.kind !== 'exercise') runner.skip();
+    h.step();
+    const elapsed = runner.getSnapshot().workoutElapsedMs;
+    expect(elapsed - h.controller.getView().guideFromMs!).toBeLessThanOrEqual(100);
+  });
+
+  it('9: senza immagine pronta non manda fotogrammi', async () => {
+    const h = setup();
+    const { video } = await h.run(...SQUAT);
+    Object.defineProperty(video, 'readyState', { value: 1, configurable: true });
+    const before = h.sent();
+    h.step();
+    expect(h.sent()).toBe(before);
   });
 });

@@ -6,10 +6,13 @@ import type { Runner } from '../../../runner';
 
 /** Perché il Coach non si è acceso. */
 export type CoachFailure =
-  'denied' | 'missing' | 'busy' | 'camera' | 'network' | 'quota' | 'damaged' | 'detector';
+  'denied' | 'missing' | 'busy' | 'camera' | 'network' | 'quota' | 'damaged' | 'detector' | 'lost';
 
 export type Preparing =
   { stage: 'camera' | 'load' } | { stage: 'download'; received: number; total: number };
+
+/** Ciò che si può perdere dopo l'accensione. */
+export type CoachFault = Extract<CoachFailure, 'lost' | 'detector'>;
 
 /** Lato dello schermo (l'immagine è specchiata). */
 export type ScreenSide = 'left' | 'right';
@@ -27,6 +30,8 @@ export interface CoachView {
   /** Per il riepilogo: almeno una ripetizione contata, e almeno un affondo. */
   counted: boolean;
   lunges: boolean;
+  /** Fotocamera persa o rilevamento guasto: il Coach non riprende. */
+  failure: CoachFault | null;
 }
 
 export interface MirrorProps {

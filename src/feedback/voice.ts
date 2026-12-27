@@ -1,5 +1,6 @@
 export interface Voice {
-  speak(text: string): void;
+  /** `done`: la frase è finita, o non sarà detta (errore, sostituita, voce assente). */
+  speak(text: string, done?: () => void): void;
   cancel(): void;
   /**
    * Vero se c'è una voce italiana, o se l'elenco delle voci è vuoto e una frase è partita
@@ -42,6 +43,8 @@ export function createVoice(
   let started = false;
   /** L'ultima frase è fallita. */
   let broken = false;
+  /** La frase in corso: Chrome può perdere gli eventi di una frase senza riferimenti. */
+  let current: SpeechSynthesisUtterance | undefined;
   synth?.addEventListener?.('voiceschanged', () => {
     cached = italianVoice();
     if (cached) broken = false;
@@ -52,11 +55,11 @@ export function createVoice(
       cached ??= italianVoice();
       return !!synth && !!Utterance && !broken && (!!cached || (started && noVoiceList()));
     },
-    speak(text) {
-      if (!synth || !Utterance) return;
+    speak(text, done) {
+      if (!synth || !Utterance) return done?.();
       try {
         synth.cancel();
-        const u = new Utterance(text);
+        const u = (current = new Utterance(text));
         u.lang = 'it-IT';
         u.rate = 1;
         u.pitch = 1;
@@ -66,13 +69,16 @@ export function createVoice(
           started = true;
           broken = false;
         };
+        u.onend = () => done?.();
         u.onerror = ({ error }) => {
+          done?.();
           // Una frase sostituita o annullata non è un guasto.
           if (error !== 'interrupted' && error !== 'canceled') broken = true;
         };
-        synth.speak(u);
+        synth.speak(current);
       } catch {
         broken = true;
+        done?.();
         // Voce non disponibile: nessun errore.
       }
     },

@@ -118,6 +118,13 @@
   pointer-events: none;
 }
 
+/* Immagine orizzontale: riquadro largo, o la persona resta minuscola. */
+.coach-mini:has(.wide) {
+  width: min(146px, 44dvh);
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+
 .coach-mini:has(.floor) {
   aspect-ratio: 146 / 112;
 }
@@ -137,7 +144,8 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 18px;
+  /* Meno dei 16 px di margine: non copre testo né pulsanti. */
+  width: 10px;
   background: #ffd23f;
   pointer-events: none;
 }

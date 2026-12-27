@@ -620,3 +620,90 @@ test('T-935: schermate del Coach a 360x640 e in orizzontale, chiaro e scuro', as
   await page.evaluate(() => document.querySelector('main')!.scrollTo(0, 0));
   await expect(button(page, 'Fine')).toBeInViewport({ ratio: 1 });
 });
+
+test('revisione T-935: errore in vista in orizzontale, bordo, sagoma larga, annulla e riaccendi', async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== 'Desktop Chrome', 'dimensioni impostate dal test');
+  test.setTimeout(150_000);
+  await page.addInitScript(() => void (Element.prototype.requestFullscreen = async () => {}));
+  await page.setViewportSize({ width: 863, height: 360 });
+  await start(page);
+  await details(page);
+  await shorten(page);
+
+  // 5: il messaggio e "Riprova" si vedono senza scorrere a mano.
+  await fake(page, { denied: true });
+  await coachSwitch(page).click();
+  // 0,99: il riquadro cade a frazioni di pixel.
+  await expect(page.getByRole('alert')).toBeInViewport({ ratio: 0.99 });
+  await expect(button(page, 'Riprova')).toBeInViewport({ ratio: 0.99 });
+  await shot(page, '16-errore-orizzontale');
+  await fake(page, { denied: false });
+
+  // 4: annullato e riacceso subito, il Coach parte lo stesso.
+  await button(page, 'Riprova').click();
+  await button(page, 'Annulla').click();
+  await switchOn(page);
+
+  // 3: fotocamera persa da pronto: niente "Coach pronto", e si riprova.
+  await page.evaluate(() =>
+    (window as unknown as Win).fake.streams
+      .at(-1)!
+      .getTracks()[0]!
+      .dispatchEvent(new Event('ended')),
+  );
+  await expect(page.getByRole('alert')).toContainText('La fotocamera si è chiusa.');
+  await expect(page.getByText('Coach pronto.')).toHaveCount(0);
+  await button(page, 'Riprova').click();
+  await expect(page.getByText('Coach pronto.')).toBeVisible({ timeout: 60_000 });
+
+  await begin(page);
+  await inSet(page);
+  // 7: il bordo acceso non copre testo, numero o pulsanti.
+  for (const [width, height] of [
+    [360, 640],
+    [412, 915],
+    [863, 360],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    for (const dx of [0.47, -0.47]) {
+      await fake(page, { dx });
+      await expect(page.getByTestId('edge')).toBeVisible();
+      await expect(page.locator('.coach-mirror')).toBeVisible();
+      const covered = await page.evaluate(() => {
+        const edge = document.querySelector('.coach-edge')!.getBoundingClientRect();
+        const main = document.querySelector('main')!;
+        return [...main.querySelectorAll('button, .run-meta span, .run-count, .coach-title *')]
+          .map((el) => {
+            const range = document.createRange();
+            range.selectNodeContents(el);
+            const r = (el.tagName === 'BUTTON' ? el : range).getBoundingClientRect();
+            const hit = r.left < edge.right && r.right > edge.left;
+            return hit ? `${el.className} ${el.textContent}` : '';
+          })
+          .filter(Boolean);
+      });
+      expect(covered, `${width}x${height} ${dx}`).toEqual([]);
+      await fake(page, { dx: 0 });
+      await inSet(page);
+    }
+  }
+
+  // 8: con l'immagine orizzontale il riquadro è largo e la persona lo riempie.
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.evaluate(() => {
+    const video = document.querySelector<HTMLVideoElement>('video.coach-source')!;
+    Object.defineProperty(video, 'videoWidth', { value: 640, configurable: true });
+    Object.defineProperty(video, 'videoHeight', { value: 360, configurable: true });
+  });
+  await expect(page.locator('.coach-mini svg')).toHaveClass(/wide/);
+  const box = (await page.locator('.coach-mini').boundingBox())!;
+  expect(box.width).toBeGreaterThan(box.height * 1.6);
+  const person = (await page.locator('.coach-mini svg').evaluate((svg) => {
+    const paths = [...svg.querySelectorAll('path')].map((p) => p.getBoundingClientRect());
+    return Math.max(...paths.map((r) => r.bottom)) - Math.min(...paths.map((r) => r.top));
+  })) as number;
+  expect(person / box.height).toBeGreaterThan(0.5);
+  await shot(page, '17-immagine-orizzontale');
+});

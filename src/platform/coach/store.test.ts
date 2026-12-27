@@ -427,3 +427,64 @@ describe('createCoachStore: ordine delle scritture (T-935)', () => {
     expect(order).toEqual(['put', 'put', 'put', 'put', 'delete coach-vecchia']);
   });
 });
+
+describe('createCoachStore: annulla e riaccendi (revisione T-935, 4b)', () => {
+  it('chi riaccende mentre quello annullato sta finendo ne avvia uno nuovo', async () => {
+    const { store } = setup();
+    const first = store.download();
+    const cancelled = expect(first).rejects.toEqual(kind('cancelled'));
+    const stopping = store.cancel();
+    await expect(store.download()).resolves.toBeUndefined();
+    await cancelled;
+    await stopping;
+    expect(await store.state()).toBe('ready');
+  });
+
+  it('il nuovo parte solo quando il vecchio ha finito, e si può annullare', async () => {
+    const { store, requested } = setup();
+    const first = store.download();
+    const one = expect(first).rejects.toEqual(kind('cancelled'));
+    void store.cancel();
+    const second = store.download();
+    const two = expect(second).rejects.toEqual(kind('cancelled'));
+    await store.cancel();
+    await one;
+    await two;
+    expect(requested).toEqual([]);
+    expect(await store.state()).toBe('absent');
+  });
+});
+
+describe('createCoachStore: il nuovo scaricamento aspetta (revisione T-935, 4b)', () => {
+  it('finché quello annullato sta scrivendo non chiede niente', async () => {
+    const fake = fakeCaches();
+    let release!: () => void;
+    let writing = false;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    const open = fake.caches.open.bind(fake.caches);
+    fake.caches.open = async (name) => {
+      const cache = await open(name);
+      const put = cache.put.bind(cache);
+      cache.put = async (url, response) => {
+        if (!writing) {
+          writing = true;
+          await gate;
+        }
+        await put(url as string, response);
+      };
+      return cache;
+    };
+    const { store, requested } = setup({}, fake);
+    const first = store.download();
+    const cancelled = expect(first).rejects.toEqual(kind('cancelled'));
+    await vi.waitFor(() => expect(writing).toBe(true));
+    void store.cancel();
+    const second = store.download();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(requested).toEqual(['loader']);
+    release();
+    await cancelled;
+    await second;
+    expect(await store.state()).toBe('ready');
+  });
+});

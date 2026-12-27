@@ -5,6 +5,7 @@ import {
   coachPhase,
   coachReady as engineCoachReady,
   coachRep as engineCoachRep,
+  coachSpent,
   coachStill as engineCoachStill,
   completeReps as engineCompleteReps,
   createEngine,
@@ -145,7 +146,7 @@ export function createRunner(
     if (!coach) return null;
     if (coachPhase(state) === 'waiting') return { waiting: true };
     const last = [...events].reverse().find((e) => e.type === 'SEGMENT_STARTED');
-    if (!last || coach.fallbacks.length >= 2) return null;
+    if (!last || coachSpent(state)) return null;
     const { kind, exerciseId, target } = last.segment;
     if (kind !== 'countdown' && kind !== 'transition') return null;
     const tracked = 'reps' in target! && coach.counted.includes(exerciseId!);

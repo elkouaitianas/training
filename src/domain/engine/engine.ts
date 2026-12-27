@@ -1,5 +1,11 @@
 import type { Segment } from '../compiler';
-import type { CoachState, EngineEvent, EngineState, Result } from './types';
+import {
+  MAX_FALLBACKS,
+  type CoachState,
+  type EngineEvent,
+  type EngineState,
+  type Result,
+} from './types';
 
 const clamp = (value: number, min: number, max: number): number =>
   Math.min(Math.max(value, min), max);
@@ -10,8 +16,6 @@ const WAIT_MS = 40_000;
 const IDLE_MS = 20_000;
 /** Tempo minimo dall'ultima ripetizione perché "persona ferma" chiuda la serie. */
 const STILL_MS = 5_000;
-/** Serie di fila a tempo che spengono il Coach. */
-const MAX_FALLBACKS = 2;
 
 /** Tempo nel segmento al quale succede qualcosa: fine, o per il Coach scadenza. */
 function limitMs(s: EngineState, segment: Segment): number {
