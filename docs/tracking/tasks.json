@@ -4940,21 +4940,21 @@
     "deps": [
       "T-202"
     ],
-    "status": "IN_REVIEW",
+    "status": "IN_PROGRESS",
     "owner": "claude-dev-t931",
     "developer": "claude-dev-t931",
-    "reviewer": null,
+    "reviewer": "claude-rev-t931",
     "completedBy": null,
     "integratedBy": null,
-    "rounds": 0,
-    "updatedAt": "2026-12-27T00:01:38.143Z",
+    "rounds": 1,
+    "updatedAt": "2026-12-27T00:08:21.111Z",
     "issue": 78,
     "branch": "claude/t-931",
     "commit": "e508e24cda1384324dd08bbb1949e8609223b4bc",
     "pr": null,
     "checkpoint": null,
-    "reason": null,
-    "review": null,
+    "reason": "Il Coach non si spegne se due serie passano a tempo dopo pronto; Coach spento coperto dal conto a voce",
+    "review": "docs/reviews/T-931-r1.md",
     "history": [
       {
         "at": "2026-12-26T23:48:41.872Z",
@@ -4978,8 +4978,19 @@
         "from": "IN_PROGRESS",
         "to": "IN_REVIEW",
         "commit": "e508e24cda1384324dd08bbb1949e8609223b4bc"
+      },
+      {
+        "at": "2026-12-27T00:08:21.111Z",
+        "agent": "claude-rev-t931",
+        "command": "reject",
+        "from": "IN_REVIEW",
+        "reason": "Il Coach non si spegne se due serie passano a tempo dopo pronto; Coach spento coperto dal conto a voce",
+        "to": "IN_PROGRESS",
+        "commit": "e508e24cda1384324dd08bbb1949e8609223b4bc",
+        "review": "docs/reviews/T-931-r1.md"
       }
-    ]
+    ],
+    "rejections": 1
   },
   {
     "id": "T-932",
