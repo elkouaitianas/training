@@ -260,7 +260,7 @@ export function createCoachController(
   const videoSize = () => ({ w: video!.videoWidth, h: video!.videoHeight });
 
   function show(points: NonNullable<Frame>): void {
-    const size = { w: video!.videoWidth, h: video!.videoHeight };
+    const size = videoSize();
     const floor = current(runner!.getSnapshot()).coachId === 'flessioni';
     set.figure = createFigureView(points, size, floor);
     slot?.append(set.figure.element);
@@ -300,7 +300,7 @@ export function createCoachController(
     if (!expecting || !video) return;
     const now = deps.now();
     const before = runner!.getSnapshot();
-    const size = { w: video.videoWidth, h: video.videoHeight };
+    const size = videoSize();
     const step = set.coach!.push(sentAt, points, size, now);
     if (step.restart) client?.restart();
     // Il lato resta per chi esce del tutto; si dimentica quando torna dentro.

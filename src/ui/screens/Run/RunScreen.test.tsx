@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BodyFigure, breathAt, cycleSeconds } from '../../../animation';
@@ -576,5 +577,45 @@ describe('T-935: la figura guida ha un tempo suo', () => {
     cleanup();
     expect(own).toBe(figureAt(ex.id, 0.7 / cycleSeconds(ex.secondsPerRep, ex.animation)));
     expect(own).not.toBe(bySegment);
+  });
+});
+
+describe('REQ-COA-01 / D-098 tocco con il Coach', () => {
+  const at = (phase: 'waiting' | 'set') => ({
+    ...fixtures.reps,
+    state: { ...fixtures.reps.state, coach: { phase } as never },
+  });
+  const coach = {
+    hint: null,
+    edge: null,
+    guideFromMs: null,
+    slot: null,
+    // Lo specchio con le stesse parti che riceve quello vero.
+    mirror: ({ count, controls }: { count: ReactNode; controls: ReactNode }) => (
+      <div data-testid="mirror">
+        {count}
+        {controls}
+      </div>
+    ),
+  };
+
+  it('in attesa della posizione non completa; Pausa e Salta restano', () => {
+    const { props } = show({ snapshot: at('waiting'), coach });
+    fireEvent.click(screen.getByTestId('mirror'));
+    // Il numero non è un comando: né tastiera né lettori di schermo.
+    expect(finish()).toBeNull();
+    fireEvent.click(document.querySelector('.run-count')!);
+    expect(props.onCompleteReps).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Pausa' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Salta esercizio' }));
+    expect(props.onPause).toHaveBeenCalledTimes(1);
+    expect(props.onSkip).toHaveBeenCalledTimes(1);
+  });
+
+  it('a serie aperta, anche con lo specchio, il tocco e il numero completano', () => {
+    const { props } = show({ snapshot: at('set'), coach });
+    fireEvent.click(screen.getByTestId('mirror'));
+    fireEvent.click(finish()!);
+    expect(props.onCompleteReps).toHaveBeenCalledTimes(2);
   });
 });

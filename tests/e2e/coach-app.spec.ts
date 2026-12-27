@@ -707,3 +707,56 @@ test('revisione T-935: errore in vista in orizzontale, bordo, sagoma larga, annu
   expect(person / box.height).toBeGreaterThan(0.5);
   await shot(page, '17-immagine-orizzontale');
 });
+
+test('D-098: in attesa il tocco non fa nulla; a serie aperta chiude, anche fuori inquadratura', async ({
+  page,
+}) => {
+  test.slow();
+  await page.addInitScript(() => {
+    navigator.vibrate = () => {
+      document.documentElement.dataset['buzz'] =
+        `${Number(document.documentElement.dataset['buzz'] ?? 0) + 1}`;
+      return true;
+    };
+  });
+  const buzzes = () => page.evaluate(() => Number(document.documentElement.dataset['buzz'] ?? 0));
+  const finish = button(page, /completa la serie/);
+  await start(page);
+  await details(page);
+  await shorten(page, { Squat: 3 });
+  await switchOn(page);
+  await fake(page, { gone: true });
+  await begin(page);
+  await expect(message(page)).toHaveText('Non ti vedo');
+  // La presentazione e l'avviso sono detti: da qui niente di nuovo.
+  await expect.poll(() => said(page)).toContain('Non ti vedo');
+  const before = [(await said(page)).length, await buzzes()];
+  await expect(finish).toHaveCount(0);
+  await message(page).click();
+  await count(page).click();
+  await page.locator('.coach-view').click();
+  await page.waitForTimeout(1000);
+  await expect(message(page)).toHaveText('Non ti vedo');
+  await expect(count(page)).toHaveText('3');
+  expect([(await said(page)).length, await buzzes()]).toEqual(before);
+  await button(page, 'Pausa').click();
+  await button(page, 'Riprendi').click();
+  await expect(message(page)).toBeVisible();
+
+  // Serie aperta, poi fuori dall'inquadratura: lo specchio torna e il tocco chiude la serie.
+  await fake(page, { gone: false });
+  await inSet(page);
+  await expect(finish).toBeVisible();
+  await fake(page, { gone: true });
+  await expect(message(page)).toContainText('Torna nell’inquadratura', { timeout: 15_000 });
+  await message(page).click();
+  await expect(message(page)).toBeHidden();
+  await expect(finish).toHaveCount(0);
+
+  // La serie contata dopo aspetta di nuovo, e "Salta" la passa.
+  await expect(message(page)).toBeVisible({ timeout: 30_000 });
+  await message(page).click();
+  await expect(message(page)).toBeVisible();
+  await button(page, 'Salta esercizio').click();
+  await expect(message(page)).toBeHidden();
+});
