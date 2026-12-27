@@ -3,8 +3,15 @@ import '../../src/ui/theme/tokens.css';
 import '../../src/ui/theme/level.css';
 import './style.css';
 import { h } from './dom';
-import { pointsText } from './points';
-import { EXERCISES, exerciseFor, format, type Exercise, type Thresholds, type View } from './pose';
+import { pointsText } from '../../src/domain/coach/points';
+import {
+  EXERCISES,
+  exerciseFor,
+  format,
+  type Exercise,
+  type Thresholds,
+  type View,
+} from '../../src/domain/coach/pose';
 import {
   beforeText,
   clearSeries,
@@ -203,7 +210,7 @@ function start(file: File | null, calibration: boolean): void {
     view: view(),
     // In automatica il confronto usa il metodo "Di lato" con le sue soglie.
     thresholds: thresholdsFor(exercise, view() === 'auto' ? 'lato' : view()),
-    front: { exercise: front, thresholds: thresholdsFor(front, 'fronte') },
+    front: thresholdsFor(front, 'fronte'),
     free: !calibration && isFree(),
     model: choice.model,
     delegate: choice.delegate,

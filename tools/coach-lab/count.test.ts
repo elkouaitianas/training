@@ -12,7 +12,7 @@ import {
   createSteady,
   createWatchdog,
   stats,
-} from './count';
+} from '../../src/domain/coach/count';
 import {
   angle,
   EXERCISES,
@@ -23,7 +23,7 @@ import {
   plausible,
   type Exercise,
   type Point,
-} from './pose';
+} from '../../src/domain/coach/pose';
 
 const SIZE = { w: 400, h: 400 };
 

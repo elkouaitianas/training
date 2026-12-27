@@ -1,6 +1,6 @@
-// Sagoma dai punti veri (T-929): che cosa disegnare, quanto riquadro e quando si esce. Senza DOM.
-import { capsulePath } from '../../src/animation/capsule';
-import type { Frame, Point, Size } from './pose';
+// Sagoma dai punti veri (T-929): che cosa disegnare e quanto riquadro. Senza DOM.
+import { capsulePath } from './capsule';
+import type { Frame, Point, Size } from '../domain/coach/pose';
 
 /** Riquadro in pixel dello schermo: in piedi verticale, a terra largo. */
 export const BOX = { standing: { w: 82, h: 146 }, floor: { w: 146, h: 112 } };
@@ -139,20 +139,4 @@ export function band(frame: NonNullable<Frame>, size: Size, floor: boolean) {
   // Se la fascia sta nell'immagine non ne esce; altrimenti l'immagine sta in mezzo.
   const y = h < size.h ? Math.min(size.h - h, Math.max(0, center - h / 2)) : (size.h - h) / 2;
   return { x: 0, y, w: size.w, h };
-}
-
-/** Quanto deve durare l'uscita. */
-const OUT_MS = 200;
-const EDGE = 0.02;
-
-/** Vero se spalle o bacino sono oltre i lati, o non c'è nessuno, per 200 ms. */
-export function createExit(ms = OUT_MS) {
-  let since: number | null = null;
-  return (t: number, frame: Frame): boolean => {
-    const out =
-      !frame || [11, 12, 23, 24].some((i) => frame[i]!.x < EDGE || frame[i]!.x > 1 - EDGE);
-    if (!out) since = null;
-    else since ??= t;
-    return since !== null && t - since >= ms;
-  };
 }
