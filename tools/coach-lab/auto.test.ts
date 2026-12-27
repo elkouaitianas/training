@@ -1194,6 +1194,9 @@ describe('riferimento aggiornabile e ponte più sicuro (T-929)', () => {
     // 0,9 del riposo vale, 0,66 no.
     expect(to(0.52)).toBe(3);
     expect(to(0.38)).toBe(0);
+    // La soglia è 0,8: a 0,84 vale, a 0,75 no.
+    expect(to(0.49)).toBe(3);
+    expect(to(0.435)).toBe(0);
   });
 
   it('LAB-176: il riferimento è l’ultimo riposo, non il primo', () => {
@@ -1206,5 +1209,61 @@ describe('riferimento aggiornabile e ponte più sicuro (T-929)', () => {
       ...times(3, rep(near(1, 0.4), closer)),
     ];
     expect(counted('ponte', steps, {}, true)).toBe(3);
+  });
+
+  /** Tratti uno dopo l'altro, a 15 analisi al secondo: `null` = non c'è nessuno. */
+  const parts = (...list: [S.Step[] | number, boolean, S.Scene?][]) => {
+    const auto = createAuto('ponte');
+    let t = 0;
+    for (const [steps, counting, scene] of list) {
+      const frames =
+        typeof steps === 'number'
+          ? Array<null>(steps * 15).fill(null)
+          : S.play(steps[0]![0], steps, 15).map((p) => S.view(p, scene, true));
+      for (const frame of frames) auto.push((t += 66), frame, S.SIZE, counting);
+    }
+    return auto.count;
+  };
+  const DOWN = S.supine(0);
+  const bridges = (n: number, rest = DOWN, top = S.supine(1)) => times(n, rep(top, rest, 1, 0.3));
+  const CLOSE = { distance: 1.8 };
+  const FAR = { distance: 2.4 };
+  const lie = (seconds: number, p = DOWN): S.Step[] => [[p, seconds]];
+
+  it('LAB-184: telefono più lontano prima del via, vale la posa del via', () => {
+    // Senza buco né un secondo da fermi: conta solo che al via si riparte.
+    expect(
+      parts(
+        [lie(3), false, CLOSE],
+        [lie(0.3), false, FAR],
+        [[...lie(0.3), ...times(6, rep(S.supine(1), DOWN, 0.6, 0.1))], true, FAR],
+      ),
+    ).toBe(6);
+  });
+
+  it('LAB-185: piedi avvicinati di 21 cm a bacino alto, si continua a contare', () => {
+    const closer = (p: S.Posture): S.Posture => {
+      const foot: S.P = [-0.21 / 1.72, p.feet[0][1]];
+      return { ...p, feet: [foot, foot] };
+    };
+    const up = S.supine(1);
+    const steps: S.Step[] = [
+      ...lie(2),
+      ...bridges(3),
+      [up, 1],
+      [closer(up), 0.6],
+      [closer(DOWN), 1],
+      [closer(DOWN), 1],
+      ...bridges(7, closer(DOWN), closer(up)),
+    ];
+    expect(parts([steps, true])).toBe(10);
+  });
+
+  it('LAB-186: telefono spostato in serie, da sdraiati e fermi si riparte', () => {
+    const before: [S.Step[], boolean, S.Scene] = [[...lie(2), ...bridges(3)], true, CLOSE];
+    // Spostato senza uscire dall'immagine: basta un secondo da fermi.
+    expect(parts(before, [[...lie(2), ...bridges(3)], true, FAR])).toBe(6);
+    // Dopo più di un secondo senza nessuno il riposo di prima non vale, anche senza fermarsi.
+    expect(parts(before, [3, true], [[...lie(0.3), ...bridges(3)], true, FAR])).toBe(6);
   });
 });
