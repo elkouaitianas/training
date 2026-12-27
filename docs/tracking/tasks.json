@@ -5455,5 +5455,32 @@
         "commit": "df9c44ef5a2e1dce9f72cffb19bdfdd7ebc36826"
       }
     ]
+  },
+  {
+    "id": "T-935",
+    "title": "Coach nell'app: schermate e voce",
+    "role": "DEV-UI",
+    "milestone": "M9",
+    "deps": [
+      "T-931",
+      "T-932",
+      "T-934"
+    ],
+    "status": "TODO",
+    "owner": null,
+    "developer": null,
+    "reviewer": null,
+    "completedBy": null,
+    "integratedBy": null,
+    "rounds": 0,
+    "updatedAt": null,
+    "issue": null,
+    "branch": null,
+    "commit": null,
+    "pr": null,
+    "checkpoint": null,
+    "reason": null,
+    "review": null,
+    "history": []
   }
 ]
