@@ -5390,17 +5390,17 @@
       "T-929",
       "T-932"
     ],
-    "status": "IN_PROGRESS",
+    "status": "IN_REVIEW",
     "owner": "claude-dev-t934",
     "developer": "claude-dev-t934",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-27T12:54:30.119Z",
+    "updatedAt": "2026-12-27T13:04:19.807Z",
     "issue": 83,
     "branch": "claude/t-934",
-    "commit": null,
+    "commit": "df9c44ef5a2e1dce9f72cffb19bdfdd7ebc36826",
     "pr": null,
     "checkpoint": "Spostamento fatto, confronto prima/dopo a zero differenze; controlli completi in corso.",
     "reason": null,
@@ -5428,6 +5428,14 @@
         "from": "IN_PROGRESS",
         "to": "IN_PROGRESS",
         "checkpoint": "Spostamento fatto, confronto prima/dopo a zero differenze; controlli completi in corso."
+      },
+      {
+        "at": "2026-12-27T13:04:19.807Z",
+        "agent": "claude-dev-t934",
+        "command": "review",
+        "from": "IN_PROGRESS",
+        "to": "IN_REVIEW",
+        "commit": "df9c44ef5a2e1dce9f72cffb19bdfdd7ebc36826"
       }
     ]
   }
