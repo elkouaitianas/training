@@ -219,7 +219,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-932 | claude/t-932 | Modulo, unita, mutazioni e copertura verdi. Restano E2E finali, report e consegna. | — |
 | T-933 | claude/t-933 | Suite E2E completa in corso. | — |
 | T-934 | claude/t-934 | Spostamento fatto, confronto prima/dopo a zero differenze; controlli completi in corso. | — |
-| T-935 | claude/t-935 | Mutazioni chiuse. In corso controlli finali, suite E2E completa e report. | Voce&#58; presentazione tagliata dopo 3 s e rientro coperto; fotocamera persa mostrata come pronta. Elenco nel verbale |
+| T-935 | claude/t-935 | Round 1 FAIL&#58; inizio correzioni dei difetti 1-9. | Voce&#58; presentazione tagliata dopo 3 s e rientro coperto; fotocamera persa mostrata come pronta. Elenco nel verbale |
 
 ## Attività per agente
 

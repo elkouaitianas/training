@@ -5473,12 +5473,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 1,
-    "updatedAt": "2026-12-27T15:25:30.543Z",
+    "updatedAt": "2026-12-27T15:25:58.856Z",
     "issue": 85,
     "branch": "claude/t-935",
-    "commit": "e4db932887a17d426d12554730e42a3b62276aaf",
+    "commit": "b8434b3603942dc2bc1eb8bd5ae8d1d76fa52b9a",
     "pr": null,
-    "checkpoint": "Mutazioni chiuse. In corso controlli finali, suite E2E completa e report.",
+    "checkpoint": "Round 1 FAIL: inizio correzioni dei difetti 1-9.",
     "reason": "Voce: presentazione tagliata dopo 3 s e rientro coperto; fotocamera persa mostrata come pronta. Elenco nel verbale",
     "review": "docs/reviews/T-935-r1.md",
     "history": [
@@ -5559,6 +5559,15 @@
         "to": "IN_PROGRESS",
         "commit": "e4db932887a17d426d12554730e42a3b62276aaf",
         "review": "docs/reviews/T-935-r1.md"
+      },
+      {
+        "at": "2026-12-27T15:25:58.856Z",
+        "agent": "claude-dev-t935",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "commit": "b8434b3603942dc2bc1eb8bd5ae8d1d76fa52b9a",
+        "checkpoint": "Round 1 FAIL: inizio correzioni dei difetti 1-9."
       }
     ],
     "rejections": 1
