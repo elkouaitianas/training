@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-27 14:04 UTC · **63/68 integrati** · 3 disponibili · 0 inattivi
+Aggiornamento del 2026-12-27 14:07 UTC · **63/68 integrati** · 3 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -150,7 +150,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-932 | claude-dev-t932 | claude-dev-t932 | claude-rev-t932 | 1 | 0 | claude-dev-t932 | claude-pm | — | 2026-12-27 00:34 |
 | T-933 | claude-dev-t933 | claude-dev-t933 | claude-rev-t933 | 1 | 0 | claude-dev-t933 | claude-pm | — | 2026-12-27 12:46 |
 | T-934 | claude-dev-t934 | claude-dev-t934 | claude-rev-t934 | 1 | 0 | claude-dev-t934 | claude-pm | — | 2026-12-27 13:17 |
-| T-935 | claude-dev-t935 | claude-dev-t935 | — | — | 0 | — | — | — | 2026-12-27 14:04 |
+| T-935 | claude-dev-t935 | claude-dev-t935 | — | — | 0 | — | — | — | 2026-12-27 14:07 |
 
 ## Passaggi di consegne
 
@@ -219,7 +219,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-932 | claude/t-932 | Modulo, unita, mutazioni e copertura verdi. Restano E2E finali, report e consegna. | — |
 | T-933 | claude/t-933 | Suite E2E completa in corso. | — |
 | T-934 | claude/t-934 | Spostamento fatto, confronto prima/dopo a zero differenze; controlli completi in corso. | — |
-| T-935 | claude/t-935 | Prove del controllo scritte. Restano prove di interfaccia, mutazioni, suite completa, report. | — |
+| T-935 | claude/t-935 | Unit e integrazione verdi (2739). In corso mutazioni, poi suite completa e report. | — |
 
 ## Attività per agente
 

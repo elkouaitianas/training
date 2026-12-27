@@ -5473,12 +5473,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-27T14:04:08.177Z",
+    "updatedAt": "2026-12-27T14:07:55.559Z",
     "issue": 85,
     "branch": "claude/t-935",
-    "commit": "479d3c6dfb2872350c3d0aa3cbbcbbc309991cb4",
+    "commit": "3f259f1da218b2047fef83adccc2ab92b71f7d2c",
     "pr": null,
-    "checkpoint": "Prove del controllo scritte. Restano prove di interfaccia, mutazioni, suite completa, report.",
+    "checkpoint": "Unit e integrazione verdi (2739). In corso mutazioni, poi suite completa e report.",
     "reason": null,
     "review": null,
     "history": [
@@ -5523,6 +5523,15 @@
         "to": "IN_PROGRESS",
         "commit": "479d3c6dfb2872350c3d0aa3cbbcbbc309991cb4",
         "checkpoint": "Prove del controllo scritte. Restano prove di interfaccia, mutazioni, suite completa, report."
+      },
+      {
+        "at": "2026-12-27T14:07:55.559Z",
+        "agent": "claude-dev-t935",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "commit": "3f259f1da218b2047fef83adccc2ab92b71f7d2c",
+        "checkpoint": "Unit e integrazione verdi (2739). In corso mutazioni, poi suite completa e report."
       }
     ]
   }
