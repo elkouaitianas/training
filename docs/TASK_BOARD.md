@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-27 00:50 UTC · **59/65 integrati** · 3 disponibili · 0 inattivi
+Aggiornamento del 2026-12-27 00:56 UTC · **59/65 integrati** · 3 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -141,7 +141,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-926 | claude-dev-t926 | claude-dev-t926 | claude-review-926-b | 2 | 1 | claude-dev-t926 | claude-pm | — | 2026-12-23 21:18 |
 | T-927 | claude-dev-t927 | claude-dev-t927 | claude-review-927-c | 3 | 2 | claude-dev-t927 | claude-pm | — | 2026-12-25 13:47 |
 | T-928 | claude-dev-t928 | claude-dev-t928 | claude-rev-t928 | 2 | 1 | claude-dev-t928 | claude-pm | — | 2026-12-26 19:18 |
-| T-929 | claude-dev-t929 | claude-dev-t929 | claude-rev-t929 | 1 | 1 | — | — | — | 2026-12-27 00:37 |
+| T-929 | claude-dev-t929 | claude-dev-t929 | claude-rev-t929 | 1 | 1 | — | — | — | 2026-12-27 00:56 |
 | T-930 | claude-dev-t930 | claude-dev-t930 | — | — | 0 | — | — | — | 2026-12-27 00:50 |
 | T-931 | claude-dev-t931 | claude-dev-t931 | claude-rev-t931 | 2 | 1 | claude-dev-t931 | claude-pm | — | 2026-12-27 00:15 |
 | T-932 | claude-dev-t932 | claude-dev-t932 | claude-rev-t932 | 1 | 0 | claude-dev-t932 | claude-pm | — | 2026-12-27 00:34 |
@@ -207,7 +207,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-926 | claude/t-926 | Correzioni B1 e B2 della revisione r1 in corso. | — |
 | T-927 | claude/t-927 | R3&#58; punti 3-5 fatti, mutanti uccisi; ora controlli finali e report. | — |
 | T-928 | claude/t-928 | — | — |
-| T-929 | claude/t-929 | Screenshot visti. Report, E2E completo, commit. | Ponte&#58; dopo un riposo piu corto del 20% (telefono allontanato, piedi avvicinati) il conteggio resta fermo senza avviso |
+| T-929 | claude/t-929 | Round 2&#58; correzioni e prove fatte. Controlli, screenshot, report. | Ponte&#58; dopo un riposo piu corto del 20% (telefono allontanato, piedi avvicinati) il conteggio resta fermo senza avviso |
 | T-930 | claude/t-930 | E2E Home corretti. Seconda passata completa in corso. | — |
 | T-931 | claude/t-931 | — | — |
 | T-932 | claude/t-932 | Modulo, unita, mutazioni e copertura verdi. Restano E2E finali, report e consegna. | — |
