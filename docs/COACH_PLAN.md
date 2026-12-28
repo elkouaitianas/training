@@ -1,6 +1,6 @@
 # Piano del Coach nell'app (26-12-2026)
 
-Stato: comportamenti approvati (D-095, requisiti REQ-COA-01…06). C1-C4 fatti (T-929, T-931, T-932, T-934). In sviluppo: T-935 (C5), visibile solo con `?coach=1` fino alla prova finale (C7). Decisioni: D-084…D-095. Bozza: `prototypes/coach-flow/`.
+Stato: comportamenti approvati (D-095, requisiti REQ-COA-01…06). C1-C5 fatti (T-929, T-931, T-932, T-934, T-935, T-936) e online, visibili solo con `?coach=1`. Prima prova sul telefono riuscita (28-12-2026). Mancano C6 (impostazioni, backup), il ponte e la prova finale C7. Decisioni: D-084…D-098. Bozza: `prototypes/coach-flow/`.
 
 ## Prima versione
 - Interruttore "Coach" in Prima della partenza, spento all'inizio. Senza Coach l'app non cambia.

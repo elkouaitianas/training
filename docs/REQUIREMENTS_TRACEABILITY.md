@@ -89,3 +89,15 @@ Requisiti futuri (LATER-01…07): nessun task in questa versione.
 |---|---|---|---|---|
 | REQ-LEV-01 | T-908, T-909, T-912, T-913 | U, E | `levels.test.ts`, `settingsRepo.test.ts`, `personal.spec.ts`, `workouts.test.ts` | APPROVATO (T-908, T-909, T-912, T-913) |
 | REQ-LEV-02 | T-908, T-909, T-913, T-919 | U, C, E | `levels.test.ts`, `params.test.ts`, `workouts.test.ts`, `settingsRepo.test.ts`, `personal.spec.ts` | APPROVATO (T-908, T-909, T-913, T-919) |
+
+## Coach (D-095, D-098)
+Visibile solo con `?coach=1`. Il controllo M (prova finale, C7) è in corso: prima prova sul telefono riuscita il 28-12-2026.
+
+| ID | Task | Verifica | Test | Stato |
+|---|---|---|---|---|
+| REQ-COA-01 | T-931, T-935, T-936 | U, E | `engine/coach.test.ts`, `controller.test.ts`, `RunScreen.test.tsx`, `coach-app.spec.ts` | APPROVATO (T-931, T-935, T-936) |
+| REQ-COA-02 | T-931, T-934, T-935 | U, E | `coach.test.ts`, `controller.test.ts`, `coach-app.spec.ts` | APPROVATO (T-931, T-934, T-935) |
+| REQ-COA-03 | T-935 | U, E | `feedback/coach.test.ts`, `controller.test.ts`, `coach-app.spec.ts` | APPROVATO (T-935) |
+| REQ-COA-04 | T-929, T-935 | E, M | `coach-app.spec.ts` | IN SVILUPPO (T-935 APPROVATO; M in C7) |
+| REQ-COA-05 | T-931, T-935 | U | `engine/coach.test.ts`, `controller.test.ts` | APPROVATO (T-931, T-935) |
+| REQ-COA-06 | T-932, T-935 | E | `coach.spec.ts`, `coach-app.spec.ts`, `camera.test.ts` | APPROVATO (T-932, T-935) |
