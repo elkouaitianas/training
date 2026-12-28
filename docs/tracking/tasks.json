@@ -5680,5 +5680,31 @@
         "commit": "7d8b56db55b1c9abf2c146884e26705d3916bcbf"
       }
     ]
+  },
+  {
+    "id": "T-937",
+    "title": "Durata uguale ovunque e riga Nuova versione",
+    "role": "DEV-UI",
+    "milestone": "M9",
+    "deps": [
+      "T-933",
+      "T-935"
+    ],
+    "status": "TODO",
+    "owner": null,
+    "developer": null,
+    "reviewer": null,
+    "completedBy": null,
+    "integratedBy": null,
+    "rounds": 0,
+    "updatedAt": null,
+    "issue": null,
+    "branch": null,
+    "commit": null,
+    "pr": null,
+    "checkpoint": null,
+    "reason": null,
+    "review": null,
+    "history": []
   }
 ]
