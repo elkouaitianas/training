@@ -5690,17 +5690,17 @@
       "T-933",
       "T-935"
     ],
-    "status": "IN_PROGRESS",
+    "status": "IN_REVIEW",
     "owner": "codex-dev-937-a",
     "developer": "codex-dev-937-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2026-12-28T22:32:54.774Z",
+    "updatedAt": "2026-12-28T22:35:43.545Z",
     "issue": 88,
     "branch": "codex/t-937",
-    "commit": null,
+    "commit": "2d82c0c88cdfdb86b8b002e750b019017849b774",
     "pr": null,
     "checkpoint": "Ambiente offline durante E2E desktop. Recupero in corso. Test aggiornamento superati sui due profili Pixel.",
     "reason": null,
@@ -5752,6 +5752,14 @@
         "from": "IN_PROGRESS",
         "to": "IN_PROGRESS",
         "checkpoint": "Ambiente offline durante E2E desktop. Recupero in corso. Test aggiornamento superati sui due profili Pixel."
+      },
+      {
+        "at": "2026-12-28T22:35:43.545Z",
+        "agent": "codex-dev-937-a",
+        "command": "review",
+        "from": "IN_PROGRESS",
+        "to": "IN_REVIEW",
+        "commit": "2d82c0c88cdfdb86b8b002e750b019017849b774"
       }
     ]
   },

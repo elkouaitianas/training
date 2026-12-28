@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2026-12-28 22:32 UTC · **65/71 integrati** · 3 disponibili · 0 inattivi
+Aggiornamento del 2026-12-28 22:35 UTC · **65/71 integrati** · 3 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -83,7 +83,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M9 · T-934 | [#83](https://github.com/elkouaitianas/training/issues/83) | DONE | claude-dev-t934 | T-929, T-932 | DEV-CORE · Coach&#58; conteggio in un modulo unico |
 | M9 · T-935 | [#85](https://github.com/elkouaitianas/training/issues/85) | DONE | claude-dev-t935 | T-931, T-932, T-934 | DEV-UI · Coach nell'app&#58; schermate e voce |
 | M9 · T-936 | [#86](https://github.com/elkouaitianas/training/issues/86) | DONE | claude-dev-t936 | T-935 | DEV-UI · Coach&#58; tocco in attesa e prova della velocità |
-| M9 · T-937 | [#88](https://github.com/elkouaitianas/training/issues/88) | IN_PROGRESS | codex-dev-937-a | T-933, T-935 | DEV-UI · Durata uguale ovunque e riga Nuova versione |
+| M9 · T-937 | [#88](https://github.com/elkouaitianas/training/issues/88) | IN_REVIEW | codex-dev-937-a | T-933, T-935 | DEV-UI · Durata uguale ovunque e riga Nuova versione |
 | M9 · T-938 | [#89](https://github.com/elkouaitianas/training/issues/89) | APPROVED | codex-dev-938-a | T-503 | DEV-UI · Bozza delle statistiche (solo prototipo) |
 
 ## Consegne
@@ -155,7 +155,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-934 | claude-dev-t934 | claude-dev-t934 | claude-rev-t934 | 1 | 0 | claude-dev-t934 | claude-pm | — | 2026-12-27 13:17 |
 | T-935 | claude-dev-t935 | claude-dev-t935 | claude-rev-t935 | 2 | 1 | claude-dev-t935 | claude-pm | — | 2026-12-27 17:19 |
 | T-936 | claude-dev-t936 | claude-dev-t936 | claude-rev-t936 | 1 | 0 | claude-dev-t936 | claude-pm | — | 2026-12-27 17:58 |
-| T-937 | codex-dev-937-a | codex-dev-937-a | — | — | 0 | — | — | — | 2026-12-28 22:32 |
+| T-937 | codex-dev-937-a | codex-dev-937-a | — | — | 0 | — | — | — | 2026-12-28 22:35 |
 | T-938 | codex-dev-938-a | codex-dev-938-a | codex-review-938-b | 1 | 0 | codex-dev-938-a | — | — | 2026-12-28 22:01 |
 
 ## Passaggi di consegne
