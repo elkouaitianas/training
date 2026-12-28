@@ -5690,22 +5690,38 @@
       "T-933",
       "T-935"
     ],
-    "status": "TODO",
-    "owner": null,
-    "developer": null,
+    "status": "IN_PROGRESS",
+    "owner": "codex-dev-937-a",
+    "developer": "codex-dev-937-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": null,
+    "updatedAt": "2026-12-28T21:48:17.558Z",
     "issue": null,
-    "branch": null,
+    "branch": "codex/t-937",
     "commit": null,
     "pr": null,
     "checkpoint": null,
     "reason": null,
     "review": null,
-    "history": []
+    "history": [
+      {
+        "at": "2026-12-28T21:48:17.557Z",
+        "agent": "codex-dev-937-a",
+        "command": "claim",
+        "from": "TODO",
+        "to": "CLAIMED",
+        "branch": "codex/t-937"
+      },
+      {
+        "at": "2026-12-28T21:48:17.558Z",
+        "agent": "codex-dev-937-a",
+        "command": "start",
+        "from": "CLAIMED",
+        "to": "IN_PROGRESS"
+      }
+    ]
   },
   {
     "id": "T-938",
@@ -5715,21 +5731,37 @@
     "deps": [
       "T-503"
     ],
-    "status": "TODO",
-    "owner": null,
-    "developer": null,
+    "status": "IN_PROGRESS",
+    "owner": "codex-dev-938-a",
+    "developer": "codex-dev-938-a",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": null,
+    "updatedAt": "2026-12-28T21:48:17.560Z",
     "issue": null,
-    "branch": null,
+    "branch": "codex/t-938",
     "commit": null,
     "pr": null,
     "checkpoint": null,
     "reason": null,
     "review": null,
-    "history": []
+    "history": [
+      {
+        "at": "2026-12-28T21:48:17.559Z",
+        "agent": "codex-dev-938-a",
+        "command": "claim",
+        "from": "TODO",
+        "to": "CLAIMED",
+        "branch": "codex/t-938"
+      },
+      {
+        "at": "2026-12-28T21:48:17.560Z",
+        "agent": "codex-dev-938-a",
+        "command": "start",
+        "from": "CLAIMED",
+        "to": "IN_PROGRESS"
+      }
+    ]
   }
 ]
