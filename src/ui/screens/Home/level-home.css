@@ -101,15 +101,14 @@
   flex: none;
 }
 
-/*
- * "Nuova versione" (T-933) sta a destra di "Ho", dove la riga è vuota: non sposta niente.
- * Sopra il numero, se si toccano.
- */
+/* La riga sta accanto a "Ho" e resta fuori dal flusso della Home. */
 .home-update {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 10px;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 650;
 }
 
 .home-ask .home-update {
@@ -117,12 +116,12 @@
   z-index: 1;
   top: 0;
   right: 0;
-  font-size: 16px;
-  font-weight: 650;
 }
 
 .home-update span {
-  text-align: right;
+  align-self: flex-start;
+  margin-top: 3px;
+  white-space: nowrap;
 }
 
 .home-update button {
@@ -289,9 +288,8 @@
     padding-top: 46px;
   }
 
-  /* Sulla riga di "Ho", sotto i pulsanti in alto. */
   .home-ask .home-update {
-    top: 44px;
+    top: 46px;
   }
 
   .home-ask,
@@ -339,7 +337,7 @@
   }
 
   .home-ask .home-update {
-    top: 46px;
+    top: 48px;
   }
 
   .home-minutes {
@@ -380,10 +378,26 @@
   }
 }
 
-/* Colonna stretta (es. 320x568, 568x260): "Nuova versione" va su due righe e non tocca "Ho". */
-@media (max-width: 359px), (orientation: landscape) and (max-height: 520px) {
+/* Nelle colonne strette, metti il testo sopra il pulsante a destra della cifra. */
+@media (max-width: 319px), (orientation: landscape) and (max-height: 520px) {
+  .home-ask .home-update {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+  }
+
   .home-update span {
-    max-width: 4.5em;
+    align-self: auto;
+    max-width: 5em;
+    margin-top: 0;
+    font-size: 15px;
+    text-align: right;
+    white-space: normal;
+  }
+
+  .home-update button {
+    padding-inline: 3px;
+    font-size: 16px;
   }
 }
 

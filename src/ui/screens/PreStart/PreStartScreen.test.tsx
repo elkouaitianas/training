@@ -116,6 +116,20 @@ describe('PreStartScreen', () => {
     expect(screen.queryByText(/Blocco/)).not.toBeInTheDocument();
   });
 
+  it('REQ-PRE-01 / T-937: mostra solo i secondi compiuti, con minuti senza zero iniziale', () => {
+    // 3 s di conto alla rovescia + 2,4 s per ripetizione × 4 = 12,6 s.
+    const block = workout.blocks[0]!;
+    mount({
+      source: {
+        ...workout,
+        blocks: [
+          { ...block, rounds: 1, steps: [{ kind: 'reps', exerciseId: 'flessioni', reps: 4 }] },
+        ],
+      },
+    });
+    expect(duration()).toBe('0:12');
+  });
+
   it('REQ-PRE-01: ogni riga mostra il livello del suo esercizio e "1 volta"', () => {
     const hard: Exercise = { ...detailed.squat!, id: 'difficile', level: 'avanzato' };
     detailed.difficile = hard;
@@ -258,13 +272,13 @@ describe('PreStartScreen', () => {
     expect(moving.container.querySelectorAll('.pre-thumb svg')[1]!.innerHTML).toBe(thumb);
   });
 
-  it('REQ-PRE-03: ripetizioni e secondi aggiornano subito durata e riga', () => {
+  it('REQ-PRE-03 / T-937: ripetizioni e secondi aggiornano subito durata e riga', () => {
     const { onChange } = mount();
     const before = structuredClone(workout);
     press(/Flessioni/);
     press('Volte: più');
     // Una ripetizione in più: 2,4 s per 4 giri = 9,6 s.
-    expect(duration()).toBe('6:19');
+    expect(duration()).toBe('6:18');
     expect(button(/Flessioni/)).toHaveTextContent('11 volte, principiante');
     press('Volte: meno');
     expect(duration()).toBe('6:09');

@@ -134,6 +134,8 @@ const SIZES = [
   [320, 568],
   [640, 360],
   [568, 260],
+  [480, 320],
+  [240, 427], // 360 × 640 con zoom al 150%: viewport CSS arrotondato.
 ] as const;
 
 /** Dove sta "Inizia" a ogni misura di schermo. */
@@ -170,6 +172,43 @@ async function expectClear(page: Page) {
       return { out, covered, hit: hit === el };
     });
     expect(problems, `${width}×${height}`).toEqual({ out: false, covered: [], hit: true });
+
+    const textBoxes = await notice(page).evaluate((row) => {
+      const rects = (el: Element) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        return [...range.getClientRects()];
+      };
+      const ask = row.closest('.home-ask')!;
+      const otherTexts = [...ask.querySelectorAll('.home-say, .home-minutes')].flatMap((el) => {
+        // Il rettangolo del font può essere più alto della riga, anche per il solo spazio bianco.
+        const line = el.getBoundingClientRect();
+        return rects(el).map((text) => ({
+          left: text.left,
+          right: text.right,
+          top: Math.max(text.top, line.top),
+          bottom: Math.min(text.bottom, line.bottom),
+        }));
+      });
+      return rects(row.querySelector('span')!).map((label) => ({
+        offscreen:
+          label.left < 0 || label.top < 0 || label.right > innerWidth || label.bottom > innerHeight,
+        overlaps: otherTexts.some(
+          (r) =>
+            r.left < label.right &&
+            r.right > label.left &&
+            r.top < label.bottom &&
+            r.bottom > label.top,
+        ),
+      }));
+    });
+    expect(textBoxes.length).toBeGreaterThan(0);
+    for (const line of textBoxes) {
+      expect(line, `testo "Nuova versione" a ${width}×${height}`).toEqual({
+        offscreen: false,
+        overlaps: false,
+      });
+    }
   }
   await page.setViewportSize({ width: 412, height: 839 });
 }

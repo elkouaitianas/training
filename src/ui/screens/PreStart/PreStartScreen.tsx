@@ -5,7 +5,7 @@ import { choose, easier, harder } from '../../../domain/levels';
 import type { Exercise, Workout } from '../../../domain/model/types';
 import { LevelButton, LevelOptions, Sheet, TopBar, useSheet } from '../../components';
 import { catalogOf, timelineOf } from '../Workout/session';
-import { pad } from '../Workout/summary';
+import { formatDuration } from '../Workout/summary';
 import { paramValue, stepParam, targetOf, type BlockField, type Param } from './params';
 import type { Personal } from './PreStartFlow';
 import '../../theme/level.css';
@@ -93,12 +93,6 @@ function Variants({
       })}
     </div>
   );
-}
-
-/** 605000 ms -> "10:05". */
-function clock(ms: number): string {
-  const s = Math.round(ms / 1000);
-  return `${Math.floor(s / 60)}:${pad(s % 60)}`;
 }
 
 /** Anteprima in movimento con la zona che lavora (REQ-PRE-02). Ferma con il movimento ridotto. */
@@ -228,7 +222,7 @@ export function PreStartScreen({
             <p className="pre-sum">
               <b data-testid="duration" aria-live="polite" aria-atomic="true">
                 {coach?.on && <small>circa </small>}
-                {clock(plannedDurationMs(timeline))}
+                {formatDuration(plannedDurationMs(timeline), 1)}
               </b>
               <span>
                 {rounds} {rounds === '1' ? 'giro' : 'giri'} da {exercises}{' '}
