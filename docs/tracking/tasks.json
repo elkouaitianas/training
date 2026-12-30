@@ -5690,21 +5690,21 @@
       "T-933",
       "T-935"
     ],
-    "status": "IN_REVIEW",
+    "status": "IN_PROGRESS",
     "owner": "codex-dev-937-a",
     "developer": "codex-dev-937-a",
-    "reviewer": null,
+    "reviewer": "codex-review-937-d",
     "completedBy": null,
     "integratedBy": null,
-    "rounds": 0,
-    "updatedAt": "2026-12-28T22:35:43.545Z",
+    "rounds": 1,
+    "updatedAt": "2026-12-30T16:38:27.247Z",
     "issue": 88,
     "branch": "codex/t-937",
     "commit": "2d82c0c88cdfdb86b8b002e750b019017849b774",
     "pr": null,
     "checkpoint": "Ambiente offline durante E2E desktop. Recupero in corso. Test aggiornamento superati sui due profili Pixel.",
-    "reason": null,
-    "review": null,
+    "reason": "A 360×320 la cifra copre versione e Aggiorna. Estendere update.spec.ts e completare le suite.",
+    "review": "https://github.com/elkouaitianas/training/blob/f6a819246951664af7b83df2dded80fabf6650e3/docs/reviews/T-937-r1.md",
     "history": [
       {
         "at": "2026-12-28T21:48:17.557Z",
@@ -5760,8 +5760,19 @@
         "from": "IN_PROGRESS",
         "to": "IN_REVIEW",
         "commit": "2d82c0c88cdfdb86b8b002e750b019017849b774"
+      },
+      {
+        "at": "2026-12-30T16:38:27.247Z",
+        "agent": "codex-review-937-d",
+        "command": "reject",
+        "from": "IN_REVIEW",
+        "reason": "A 360×320 la cifra copre versione e Aggiorna. Estendere update.spec.ts e completare le suite.",
+        "to": "IN_PROGRESS",
+        "commit": "2d82c0c88cdfdb86b8b002e750b019017849b774",
+        "review": "https://github.com/elkouaitianas/training/blob/f6a819246951664af7b83df2dded80fabf6650e3/docs/reviews/T-937-r1.md"
       }
-    ]
+    ],
+    "rejections": 1
   },
   {
     "id": "T-938",
