@@ -5793,14 +5793,14 @@
     "deps": [
       "T-503"
     ],
-    "status": "APPROVED",
+    "status": "DONE",
     "owner": "codex-dev-938-a",
     "developer": "codex-dev-938-a",
     "reviewer": "codex-review-938-b",
     "completedBy": "codex-dev-938-a",
-    "integratedBy": null,
+    "integratedBy": "claude-pm",
     "rounds": 1,
-    "updatedAt": "2026-12-28T22:01:06.430Z",
+    "updatedAt": "2026-12-30T19:56:48.461Z",
     "issue": 89,
     "branch": "codex/t-938",
     "commit": "f510b6f5623875c0fc0e043b8bc88ab1c88a069c",
@@ -5840,6 +5840,14 @@
         "to": "APPROVED",
         "commit": "f510b6f5623875c0fc0e043b8bc88ab1c88a069c",
         "review": "https://github.com/elkouaitianas/training/blob/4061bcbcbe6236f16290990b6bccc12769005c56/docs/reviews/T-938-r1.md"
+      },
+      {
+        "at": "2026-12-30T19:56:48.461Z",
+        "agent": "claude-pm",
+        "command": "done",
+        "from": "APPROVED",
+        "to": "DONE",
+        "commit": "f510b6f5623875c0fc0e043b8bc88ab1c88a069c"
       }
     ]
   }
