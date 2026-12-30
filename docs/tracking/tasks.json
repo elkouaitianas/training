@@ -5697,12 +5697,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 1,
-    "updatedAt": "2026-12-30T20:58:57.148Z",
+    "updatedAt": "2026-12-30T21:09:00.697Z",
     "issue": 88,
     "branch": "codex/t-937",
-    "commit": "2d82c0c88cdfdb86b8b002e750b019017849b774",
+    "commit": "70991177f20b15977a2cf69e98ade4dd2f154901",
     "pr": null,
-    "checkpoint": "Ambiente offline durante E2E desktop. Recupero in corso. Test aggiornamento superati sui due profili Pixel.",
+    "checkpoint": "R2: corretta sovrapposizione, verificati 22 viewport. In corso i controlli completi.",
     "reason": null,
     "review": "https://github.com/elkouaitianas/training/blob/f6a819246951664af7b83df2dded80fabf6650e3/docs/reviews/T-937-r1.md",
     "history": [
@@ -5789,6 +5789,15 @@
         "from": "CLAIMED",
         "to": "IN_PROGRESS",
         "commit": "2d82c0c88cdfdb86b8b002e750b019017849b774"
+      },
+      {
+        "at": "2026-12-30T21:09:00.697Z",
+        "agent": "codex-dev-937-d",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "commit": "70991177f20b15977a2cf69e98ade4dd2f154901",
+        "checkpoint": "R2: corretta sovrapposizione, verificati 22 viewport. In corso i controlli completi."
       }
     ],
     "rejections": 1
