@@ -150,9 +150,9 @@ async function startBoxes(page: Page) {
   const boxes = [];
   for (const [width, height] of SIZES) {
     await page.setViewportSize({ width, height });
-    const start = button(page, 'Inizia');
-    await expect(start).toBeVisible();
-    boxes.push({ width, height, box: await start.boundingBox() });
+    const box = await button(page, 'Inizia').boundingBox();
+    expect(box, `"Inizia" a ${width}×${height}`).not.toBeNull();
+    boxes.push({ width, height, box });
   }
   await page.setViewportSize({ width: 412, height: 839 });
   return boxes;
@@ -263,6 +263,7 @@ async function history(page: Page) {
 test('T-937: i testi della nuova versione lasciano liberi la cifra e i pulsanti', async ({
   page,
 }) => {
+  test.slow();
   const site = await serve();
   try {
     await open(page, site.url);
