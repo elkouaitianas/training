@@ -5690,20 +5690,20 @@
       "T-933",
       "T-935"
     ],
-    "status": "IN_PROGRESS",
-    "owner": "codex-dev-937-a",
-    "developer": "codex-dev-937-a",
+    "status": "CLAIMED",
+    "owner": "codex-dev-937-d",
+    "developer": "codex-dev-937-d",
     "reviewer": "codex-review-937-d",
     "completedBy": null,
     "integratedBy": null,
     "rounds": 1,
-    "updatedAt": "2026-12-30T16:38:27.247Z",
+    "updatedAt": "2026-12-30T19:56:09.512Z",
     "issue": 88,
     "branch": "codex/t-937",
     "commit": "2d82c0c88cdfdb86b8b002e750b019017849b774",
     "pr": null,
     "checkpoint": "Ambiente offline durante E2E desktop. Recupero in corso. Test aggiornamento superati sui due profili Pixel.",
-    "reason": "A 360×320 la cifra copre versione e Aggiorna. Estendere update.spec.ts e completare le suite.",
+    "reason": null,
     "review": "https://github.com/elkouaitianas/training/blob/f6a819246951664af7b83df2dded80fabf6650e3/docs/reviews/T-937-r1.md",
     "history": [
       {
@@ -5770,6 +5770,17 @@
         "to": "IN_PROGRESS",
         "commit": "2d82c0c88cdfdb86b8b002e750b019017849b774",
         "review": "https://github.com/elkouaitianas/training/blob/f6a819246951664af7b83df2dded80fabf6650e3/docs/reviews/T-937-r1.md"
+      },
+      {
+        "at": "2026-12-30T19:56:09.512Z",
+        "agent": "claude-pm",
+        "command": "reassign",
+        "from": "IN_PROGRESS",
+        "approval": "Richiesta esplicita dell'utente al PM, 30-12-2026",
+        "reason": "Titolare codex-dev-937-a inattivo (STALE) dopo il FAIL della revisione r1",
+        "assignee": "codex-dev-937-d",
+        "to": "CLAIMED",
+        "commit": "2d82c0c88cdfdb86b8b002e750b019017849b774"
       }
     ],
     "rejections": 1
