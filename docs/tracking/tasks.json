@@ -5690,20 +5690,20 @@
       "T-933",
       "T-935"
     ],
-    "status": "IN_PROGRESS",
+    "status": "PAUSED",
     "owner": "claude-dev-t937",
     "developer": "claude-dev-t937",
     "reviewer": "claude-rev-t937",
     "completedBy": null,
     "integratedBy": null,
     "rounds": 2,
-    "updatedAt": "2026-12-31T20:22:47.860Z",
+    "updatedAt": "2026-12-31T20:32:30.529Z",
     "issue": 88,
     "branch": "claude/t-937",
     "commit": "0cd5d79188f6112f4be0804970984fda859d5eac",
     "pr": null,
-    "checkpoint": "R2: ultimi casi E2E Desktop. Preparazione riesecuzione degli errori con un browser.",
-    "reason": "Aggiorna copre la parola categoria e ne riceve i tocchi (640x260, 568x260, 240x427); con testo grande copre la cifra",
+    "checkpoint": "Durata e annuncio pronti; resta la posizione della riga",
+    "reason": "Secondo FAIL (D-050): in attesa della scelta dell'utente sulla riga Nuova versione",
     "review": "docs/reviews/T-937-r2.md",
     "history": [
       {
@@ -5899,6 +5899,16 @@
         "to": "IN_PROGRESS",
         "commit": "0cd5d79188f6112f4be0804970984fda859d5eac",
         "review": "docs/reviews/T-937-r2.md"
+      },
+      {
+        "at": "2026-12-31T20:32:30.529Z",
+        "agent": "claude-dev-t937",
+        "command": "pause",
+        "from": "IN_PROGRESS",
+        "reason": "Secondo FAIL (D-050): in attesa della scelta dell'utente sulla riga Nuova versione",
+        "to": "PAUSED",
+        "commit": "0cd5d79188f6112f4be0804970984fda859d5eac",
+        "checkpoint": "Durata e annuncio pronti; resta la posizione della riga"
       }
     ],
     "rejections": 2
