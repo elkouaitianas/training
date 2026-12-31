@@ -5690,14 +5690,14 @@
       "T-933",
       "T-935"
     ],
-    "status": "CLAIMED",
+    "status": "IN_PROGRESS",
     "owner": "claude-dev-t937",
     "developer": "claude-dev-t937",
     "reviewer": "codex-review-937-d",
     "completedBy": null,
     "integratedBy": null,
     "rounds": 1,
-    "updatedAt": "2026-12-31T19:56:43.542Z",
+    "updatedAt": "2026-12-31T19:56:46.956Z",
     "issue": 88,
     "branch": "claude/t-937",
     "commit": "9d84a0524eca359585f8582ac4b7bc06d0beb3d3",
@@ -5872,6 +5872,14 @@
         "assignee": "claude-dev-t937",
         "to": "CLAIMED",
         "branch": "claude/t-937",
+        "commit": "9d84a0524eca359585f8582ac4b7bc06d0beb3d3"
+      },
+      {
+        "at": "2026-12-31T19:56:46.956Z",
+        "agent": "claude-dev-t937",
+        "command": "start",
+        "from": "CLAIMED",
+        "to": "IN_PROGRESS",
         "commit": "9d84a0524eca359585f8582ac4b7bc06d0beb3d3"
       }
     ],
