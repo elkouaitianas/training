@@ -5690,21 +5690,21 @@
       "T-933",
       "T-935"
     ],
-    "status": "IN_PROGRESS",
+    "status": "IN_REVIEW",
     "owner": "claude-dev-t937",
     "developer": "claude-dev-t937",
-    "reviewer": "codex-review-937-d",
+    "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 1,
-    "updatedAt": "2026-12-31T19:56:46.956Z",
+    "updatedAt": "2026-12-31T20:12:00.866Z",
     "issue": 88,
     "branch": "claude/t-937",
-    "commit": "9d84a0524eca359585f8582ac4b7bc06d0beb3d3",
+    "commit": "0cd5d79188f6112f4be0804970984fda859d5eac",
     "pr": null,
     "checkpoint": "R2: ultimi casi E2E Desktop. Preparazione riesecuzione degli errori con un browser.",
     "reason": null,
-    "review": "https://github.com/elkouaitianas/training/blob/f6a819246951664af7b83df2dded80fabf6650e3/docs/reviews/T-937-r1.md",
+    "review": null,
     "history": [
       {
         "at": "2026-12-28T21:48:17.557Z",
@@ -5881,6 +5881,14 @@
         "from": "CLAIMED",
         "to": "IN_PROGRESS",
         "commit": "9d84a0524eca359585f8582ac4b7bc06d0beb3d3"
+      },
+      {
+        "at": "2026-12-31T20:12:00.866Z",
+        "agent": "claude-dev-t937",
+        "command": "review",
+        "from": "IN_PROGRESS",
+        "to": "IN_REVIEW",
+        "commit": "0cd5d79188f6112f4be0804970984fda859d5eac"
       }
     ],
     "rejections": 1
