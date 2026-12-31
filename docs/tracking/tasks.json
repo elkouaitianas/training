@@ -5690,21 +5690,21 @@
       "T-933",
       "T-935"
     ],
-    "status": "IN_REVIEW",
+    "status": "IN_PROGRESS",
     "owner": "claude-dev-t937",
     "developer": "claude-dev-t937",
-    "reviewer": null,
+    "reviewer": "claude-rev-t937",
     "completedBy": null,
     "integratedBy": null,
-    "rounds": 1,
-    "updatedAt": "2026-12-31T20:12:00.866Z",
+    "rounds": 2,
+    "updatedAt": "2026-12-31T20:22:47.860Z",
     "issue": 88,
     "branch": "claude/t-937",
     "commit": "0cd5d79188f6112f4be0804970984fda859d5eac",
     "pr": null,
     "checkpoint": "R2: ultimi casi E2E Desktop. Preparazione riesecuzione degli errori con un browser.",
-    "reason": null,
-    "review": null,
+    "reason": "Aggiorna copre la parola categoria e ne riceve i tocchi (640x260, 568x260, 240x427); con testo grande copre la cifra",
+    "review": "docs/reviews/T-937-r2.md",
     "history": [
       {
         "at": "2026-12-28T21:48:17.557Z",
@@ -5889,9 +5889,19 @@
         "from": "IN_PROGRESS",
         "to": "IN_REVIEW",
         "commit": "0cd5d79188f6112f4be0804970984fda859d5eac"
+      },
+      {
+        "at": "2026-12-31T20:22:47.860Z",
+        "agent": "claude-rev-t937",
+        "command": "reject",
+        "from": "IN_REVIEW",
+        "reason": "Aggiorna copre la parola categoria e ne riceve i tocchi (640x260, 568x260, 240x427); con testo grande copre la cifra",
+        "to": "IN_PROGRESS",
+        "commit": "0cd5d79188f6112f4be0804970984fda859d5eac",
+        "review": "docs/reviews/T-937-r2.md"
       }
     ],
-    "rejections": 1
+    "rejections": 2
   },
   {
     "id": "T-938",
