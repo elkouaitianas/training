@@ -127,3 +127,12 @@ Squat, vista automatica, telefono in verticale, senza cavo. 930 s, GPU sempre at
 - Limiti: una persona, un telefono, una prova. La pagina non disegna l'app: la prova va ripetuta nel primo passo.
 
 **Esito: superata.**
+
+## Prima prova del Coach nell'app (28-12-2026)
+Versione di prova (T-935, T-936), telefono dell'utente, navigazione in incognito. Risposte dell'utente, senza file dei punti:
+- Conto giusto.
+- La voce finisce le frasi. I numeri arrivano al momento giusto: da tenere sotto controllo.
+- Il tempo per mettersi in posizione tra squat e flessioni basta.
+- "Nuova versione: Aggiorna" non provato: in incognito non c'è una versione precedente.
+
+Non riferiti: allenamento e giri fatti, uscita dall'inquadratura, affondi. Mancano la prova nell'app installata e un allenamento completo.

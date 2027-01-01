@@ -39,7 +39,7 @@ export const pad = (n: number): string => String(n).padStart(2, '0');
  * 272900 ms -> "04:32". Solo secondi già compiuti, dopo l'arrotondamento al millisecondo:
  * 309999,9999 ms dà "05:10". La usano riepilogo e storico (REQ-RUN-15).
  */
-export function formatDuration(ms: number): string {
+export function formatDuration(ms: number, minuteDigits = 2): string {
   const s = Math.floor(Math.round(ms) / 1000);
-  return `${pad(Math.floor(s / 60))}:${pad(s % 60)}`;
+  return `${String(Math.floor(s / 60)).padStart(minuteDigits, '0')}:${pad(s % 60)}`;
 }
