@@ -3,6 +3,172 @@
   padding: 16px 0;
 }
 
+/* Il riquadro usa i colori di `.l-full`. */
+.history-week {
+  margin-top: 4px;
+  padding: 16px 18px;
+  border-radius: 20px;
+}
+
+.history h2 {
+  font-size: 18px;
+  font-weight: 750;
+}
+
+.history-numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 32px;
+}
+
+.history-numbers b {
+  display: inline-block;
+  margin-right: 4px;
+  font-size: 52px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--l-hot);
+  font-variant-numeric: tabular-nums;
+}
+
+.history-quiet {
+  margin-top: 4px;
+  font-size: 20px;
+  font-weight: 650;
+}
+
+.history-calendar {
+  /* Il pieno del giorno e il testo sopra, nei due temi. */
+  --history-mark: light-dark(#1d3fbf, #a4b9ff);
+  --history-on: light-dark(#ffffff, #0d1b4c);
+  margin-top: 10px;
+}
+
+.history-month {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.history-month button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+}
+
+.history-month button[aria-disabled='true'] {
+  opacity: 0.25;
+  cursor: default;
+}
+
+.history-month svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.history-days {
+  /* 4 px per parte nel margine della pagina: a 360 px ogni giorno è largo 48 px. */
+  margin: 0 -4px;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  text-align: center;
+}
+
+.history-letter {
+  padding-bottom: 2px;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.history-day {
+  position: relative;
+  z-index: 0;
+  display: grid;
+  place-items: center;
+  height: 48px;
+  font-variant-numeric: tabular-nums;
+}
+
+.history-day::before,
+.history-day::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: -1;
+  box-sizing: border-box;
+  border-radius: 50%;
+  translate: -50% -50%;
+}
+
+button.history-day {
+  border-radius: 50%;
+  font-weight: 800;
+}
+
+.history-day[data-mark]::before {
+  content: '';
+  width: 38px;
+  height: 38px;
+}
+
+.history-day[data-mark='full'] {
+  color: var(--history-on);
+}
+
+.history-day[data-mark='full']::before {
+  background: var(--history-mark);
+}
+
+.history-day[data-mark='ring']::before {
+  border: 3px solid var(--history-mark);
+}
+
+/* Oggi: un cerchio sottile; se il giorno ha già un segno, il numero sottolineato. */
+.history-day[aria-current]:not([data-mark])::before {
+  content: '';
+  width: 36px;
+  height: 36px;
+  border: 2px solid var(--l-ink);
+}
+
+.history-day[aria-current][data-mark] {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.history-day[aria-pressed='true']::after {
+  content: '';
+  width: 46px;
+  height: 46px;
+  border: 3px solid var(--l-ink);
+}
+
+.history-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 12px;
+  min-height: 48px;
+  margin-top: 10px;
+}
+
+.history-head button {
+  min-height: 48px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 .history-list li {
   display: flex;
   align-items: center;
@@ -17,7 +183,8 @@
   overflow-wrap: anywhere;
 }
 
-.history-what h2 {
+.history-what h3 {
+  margin: 0;
   font-size: 20px;
   line-height: 1.2;
 }
