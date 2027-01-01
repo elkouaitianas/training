@@ -87,7 +87,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M9 · T-936 | [#86](https://github.com/elkouaitianas/training/issues/86) | DONE | claude-dev-t936 | T-935 | DEV-UI · Coach&#58; tocco in attesa e prova della velocità |
 | M9 · T-937 | [#88](https://github.com/elkouaitianas/training/issues/88) | DONE | claude-dev-t937 | T-933, T-935 | DEV-UI · Durata uguale ovunque e riga Nuova versione |
 | M9 · T-938 | [#89](https://github.com/elkouaitianas/training/issues/89) | DONE | codex-dev-938-a | T-503 | DEV-UI · Bozza delle statistiche (solo prototipo) |
-| M9 · T-939 | — | CLAIMED | claude-dev-t939 | — | DEV-UI · Proposta che varia e bordo del blu |
+| M9 · T-939 | — | IN_PROGRESS | claude-dev-t939 | — | DEV-UI · Proposta che varia e bordo del blu |
 | M9 · T-940 | — | TODO | — | — | DEV-UI · Finale che premia e avvii brevi |
 | M9 · T-941 | — | TODO | — | T-940 | DEV-UI · Storico con settimana e calendario |
 | M9 · T-942 | — | TODO | — | — | DEV-UI · Vedi esercizi&#58; elenco subito visibile |
