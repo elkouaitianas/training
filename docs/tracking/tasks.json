@@ -6018,14 +6018,14 @@
     "role": "DEV-UI",
     "milestone": "M9",
     "deps": [],
-    "status": "APPROVED",
+    "status": "DONE",
     "owner": "claude-dev-t939",
     "developer": "claude-dev-t939",
     "reviewer": "claude-rev-t939",
     "completedBy": "claude-dev-t939",
-    "integratedBy": null,
+    "integratedBy": "claude-pm",
     "rounds": 1,
-    "updatedAt": "2027-01-01T18:40:25.929Z",
+    "updatedAt": "2027-01-01T18:41:10.360Z",
     "issue": 91,
     "branch": "claude/t-939",
     "commit": "0b2252512714d331f7253ea6e1e9989a42f2ce63",
@@ -6105,6 +6105,14 @@
         "to": "APPROVED",
         "commit": "0b2252512714d331f7253ea6e1e9989a42f2ce63",
         "review": "docs/reviews/T-939-r1.md"
+      },
+      {
+        "at": "2027-01-01T18:41:10.360Z",
+        "agent": "claude-pm",
+        "command": "done",
+        "from": "APPROVED",
+        "to": "DONE",
+        "commit": "0b2252512714d331f7253ea6e1e9989a42f2ce63"
       }
     ]
   },
