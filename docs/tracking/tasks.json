@@ -5690,14 +5690,14 @@
       "T-933",
       "T-935"
     ],
-    "status": "APPROVED",
+    "status": "DONE",
     "owner": "claude-dev-t937",
     "developer": "claude-dev-t937",
     "reviewer": "claude-rev-t937",
     "completedBy": "claude-dev-t937",
-    "integratedBy": null,
+    "integratedBy": "claude-pm",
     "rounds": 3,
-    "updatedAt": "2027-01-01T13:20:18.765Z",
+    "updatedAt": "2027-01-01T13:20:32.889Z",
     "issue": 88,
     "branch": "claude/t-937",
     "commit": "123e8c0f3a821c466fc844acbb4d26aac797f0b3",
@@ -5934,6 +5934,14 @@
         "to": "APPROVED",
         "commit": "123e8c0f3a821c466fc844acbb4d26aac797f0b3",
         "review": "docs/reviews/T-937-r3.md"
+      },
+      {
+        "at": "2027-01-01T13:20:32.889Z",
+        "agent": "claude-pm",
+        "command": "done",
+        "from": "APPROVED",
+        "to": "DONE",
+        "commit": "123e8c0f3a821c466fc844acbb4d26aac797f0b3"
       }
     ],
     "rejections": 2
