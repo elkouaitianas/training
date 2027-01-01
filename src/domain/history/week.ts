@@ -16,7 +16,7 @@ export interface Week {
 }
 
 /** 0 = lunedì, 6 = domenica. */
-const weekday = (date: Date): number => (date.getDay() + 6) % 7;
+export const weekday = (date: Date): number => (date.getDay() + 6) % 7;
 
 /**
  * La settimana che contiene `now`. I confini sono mezzanotti locali calcolate sul calendario:
