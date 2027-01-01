@@ -13,7 +13,7 @@ test('REQ-HIST-01: un allenamento terminato è nello storico, anche dopo il rica
   await page.locator('.all-row', { hasText: 'Corpo intero rapido' }).click();
   await page.getByRole('button', { name: 'Inizia' }).click();
   await expect(page.locator('main.run')).toBeVisible();
-  await page.clock.runFor(8000);
+  await page.clock.runFor(61_000);
   await page.evaluate(() => history.back());
   await page.getByRole('button', { name: 'Termina allenamento' }).click();
   await page.getByRole('button', { name: 'Sì, termina' }).click();
@@ -23,7 +23,7 @@ test('REQ-HIST-01: un allenamento terminato è nello storico, anche dopo il rica
   const entry = page.getByRole('listitem');
   await expect(entry).toHaveCount(1);
   await expect(entry).toContainText('Corpo intero rapido');
-  await expect(entry).toContainText(/00:0[89]/);
+  await expect(entry).toContainText(/01:0[01]/);
   await expect(entry).toContainText('Oggi');
   await expect(entry).toContainText('Interrotto');
   const text = await entry.textContent();
@@ -42,15 +42,37 @@ test('REQ-HIST-01: ricaricata a metà allenamento, la voce ha la durata reale ed
   await page.locator('.all-row', { hasText: 'Corpo intero rapido' }).click();
   await page.getByRole('button', { name: 'Inizia' }).click();
   await expect(page.locator('main.run')).toBeVisible();
-  await page.clock.runFor(23_000);
+  await page.clock.runFor(83_000);
   await page.reload();
 
   await page.getByRole('button', { name: 'Storico' }).click();
   const entry = page.getByRole('listitem');
   await expect(entry).toHaveCount(1);
   await expect(entry).toContainText('Interrotto');
-  // 23 s di allenamento, scarto massimo 5 s.
-  await expect(entry.locator('.history-time')).toHaveText(/^00:(1[89]|2[0-3])$/);
+  // 83 s di allenamento, scarto massimo 5 s.
+  await expect(entry.locator('.history-time')).toHaveText(/^01:(1[89]|2[0-3])$/);
+});
+
+test('REQ-HIST-01: un avvio più breve di un minuto, senza esercizi, non lascia traccia', async ({
+  page,
+}) => {
+  await page.clock.install({ time: new Date('2026-03-01T09:00:00Z') });
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Inizia' }).click();
+  await expect(page.locator('main.run')).toBeVisible();
+  await page.clock.runFor(15_000);
+  await page.evaluate(() => history.back());
+  await page.getByRole('button', { name: 'Termina allenamento' }).click();
+  await page.getByRole('button', { name: 'Sì, termina' }).click();
+  await expect(page.locator('.summary-state')).toHaveText('Interrotto');
+  await expect(page.locator('.summary-week')).toBeHidden();
+  await page.getByRole('button', { name: 'Fine' }).click();
+  // Anche chiudendo a metà un secondo avvio.
+  await page.getByRole('button', { name: 'Inizia' }).click();
+  await page.clock.runFor(15_000);
+  await page.reload();
+  await page.getByRole('button', { name: 'Storico' }).click();
+  await expect(page.getByText(/Nessun allenamento nello storico/)).toBeVisible();
 });
 
 test('REQ-HIST-01 / REQ-UI-02 / REQ-NFR-05: 200 voci lunghe, senza tagli, Indietro resta', async ({

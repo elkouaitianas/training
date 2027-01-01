@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
 import type { Tip } from '../../../content';
+import { weekOf, type Week } from '../../../domain/history';
 import type { Exercise, Workout } from '../../../domain/model/types';
 import type { Feedback } from '../../../feedback';
 import { defaultRunnerDeps, useWorkoutRunner } from '../../../runner';
@@ -41,6 +42,8 @@ const noSubscribe = () => ignore;
 
 /** Tempo attivo massimo tra due salvataggi nello storico. */
 const SAVE_EVERY_MS = 5000;
+/** Un avvio più breve, senza esercizi completati, non lascia traccia (REQ-HIST-01). */
+const ENTRY_AFTER_MS = 60_000;
 
 /** Un allenamento: esecuzione, pausa, riepilogo e voce nello storico. */
 export function WorkoutSession({
@@ -73,12 +76,15 @@ export function WorkoutSession({
     () => (status === 'finished' ? summarize(timeline, snapshot) : null),
     [status, timeline, snapshot],
   );
-  /** Id della voce di storico di questa sessione. */
+  /** Id della voce di storico di questa sessione; null finché non nasce. */
   const entry = useRef<Promise<number> | null>(null);
+  /** Ora della partenza: la data della voce, anche se nasce dopo. */
+  const startedAt = useRef<number | null>(null);
   /** Scritture in coda, una alla volta: l'ultima richiesta è l'ultima scritta. */
   const writes = useRef<Promise<unknown>>(Promise.resolve());
-  /** Cambia quando serve salvare. All'avvio coincide con la voce appena creata. */
+  /** Cambia quando serve salvare. */
   const savedMark = useRef('running 0 0');
+  const [week, setWeek] = useState<Week | null>(null);
 
   useEffect(() => {
     // `start` non fa nulla se il runner è già partito.
@@ -98,42 +104,66 @@ export function WorkoutSession({
     };
   }, [backRef, status, actions]);
 
-  // Gli errori dello storico non fermano l'allenamento (REQ-HIST-01).
   useEffect(() => {
-    if (status === 'idle' || entry.current) return;
-    entry.current = Promise.resolve().then(() =>
-      history.add({
-        workoutId: workout.id,
-        workoutName: workout.name,
-        startedAt: Date.now(),
-        durationMs: 0,
-        completed: false,
-        roundsCompleted: 0,
-        exercisesCompleted: 0,
-      }),
-    );
-    entry.current.catch(ignore);
+    if (status === 'idle' || startedAt.current !== null) return;
+    startedAt.current = Date.now();
     onStarted?.();
-  }, [status, history, workout, onStarted]);
+  }, [status, onStarted]);
 
-  // Salva a ogni cambio di passo, a ogni pausa, ogni 5 s di tempo attivo e alla fine (REQ-HIST-01).
-  // La pagina può chiudersi in ogni momento: la voce resta "Interrotto" con la durata raggiunta.
+  // La voce nasce dopo 1 minuto, al primo esercizio completato o alla fine completa; poi si
+  // salva a ogni cambio di passo, a ogni pausa, ogni 5 s di tempo attivo e alla fine
+  // (REQ-HIST-01). La pagina può chiudersi in ogni momento: la voce resta "Interrotto" con la
+  // durata raggiunta. Gli errori dello storico non fermano l'allenamento.
   useEffect(() => {
-    const added = entry.current;
-    if (!added) return;
+    if (status === 'idle') return;
     const mark = `${status} ${index} ${Math.floor(snapshot.workoutElapsedMs / SAVE_EVERY_MS)}`;
     if (mark === savedMark.current) return;
     savedMark.current = mark;
     const result = summarize(timeline, snapshot);
-    writes.current = writes.current
-      .then(async () => history.finish(await added, result))
+    const added = entry.current;
+    if (added) {
+      writes.current = writes.current
+        .then(async () => history.finish(await added, result))
+        .catch(ignore);
+      return;
+    }
+    const { completed, exercisesCompleted, durationMs } = result;
+    if (!completed && exercisesCompleted === 0 && durationMs < ENTRY_AFTER_MS) return;
+    const created = {
+      workoutId: workout.id,
+      workoutName: workout.name,
+      startedAt: startedAt.current!,
+      ...result,
+    };
+    entry.current = Promise.resolve().then(() => history.add(created));
+    entry.current.catch(ignore);
+  }, [status, index, snapshot, timeline, history, workout]);
+
+  // La settimana si legge dopo l'ultima scrittura: comprende questo allenamento (REQ-RUN-15).
+  // Senza voce, o se lo storico non si legge, non si mostra.
+  const finished = status === 'finished';
+  useEffect(() => {
+    if (!finished || !entry.current) return;
+    let current = true;
+    Promise.all([entry.current, writes.current])
+      .then(async ([id]) => {
+        const all = await history.list();
+        const mine = all.find((e) => e.id === id);
+        // La settimana è quella della partenza, anche se finisce dopo la mezzanotte di domenica.
+        if (current && mine) setWeek(weekOf(all, mine.startedAt));
+      })
       .catch(ignore);
-  }, [status, index, snapshot, timeline, history]);
+    return () => {
+      current = false;
+    };
+  }, [finished, history]);
 
   if (summary) {
     return (
       <SummaryScreen
+        name={workout.name}
         summary={summary}
+        week={week}
         onExit={onExit}
         coach={
           view

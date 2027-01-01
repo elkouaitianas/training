@@ -133,12 +133,15 @@ async function screens(page: Page, level: LevelId, levelName: string) {
       ...(index === 0 ? ['nome lungo'] : []),
     ]);
 
+    // Oltre il minuto, la voce è nello storico (REQ-HIST-01).
+    await page.clock.runFor(61_000);
     await tap(page, 'Pausa');
     await checkScreen(page, `pausa ${size}`);
     await tap(page, 'Termina allenamento');
     await checkScreen(page, `conferma ${size}`);
     await tap(page, 'Sì, termina');
-    await expect(page.locator('h1')).toHaveText('Allenamento interrotto');
+    await expect(page.locator('.summary-state')).toHaveText('Interrotto');
+    await expect(page.locator('.summary-week')).toBeVisible();
     await checkScreen(page, `riepilogo ${size}`);
     await tap(page, 'Fine');
     if (index < workouts.length - 1) await tap(page, 'Tutti gli allenamenti');
