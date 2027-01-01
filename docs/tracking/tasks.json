@@ -6011,5 +6011,28 @@
         "commit": "f510b6f5623875c0fc0e043b8bc88ab1c88a069c"
       }
     ]
+  },
+  {
+    "id": "T-939",
+    "title": "Proposta che varia e bordo del blu",
+    "role": "DEV-UI",
+    "milestone": "M9",
+    "deps": [],
+    "status": "TODO",
+    "owner": null,
+    "developer": null,
+    "reviewer": null,
+    "completedBy": null,
+    "integratedBy": null,
+    "rounds": 0,
+    "updatedAt": null,
+    "issue": null,
+    "branch": null,
+    "commit": null,
+    "pr": null,
+    "checkpoint": null,
+    "reason": null,
+    "review": null,
+    "history": []
   }
 ]

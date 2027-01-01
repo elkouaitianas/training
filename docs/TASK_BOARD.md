@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2027-01-01 13:20 UTC · **67/71 integrati** · 3 disponibili · 0 inattivi
+Aggiornamento del 2027-01-01 17:10 UTC · **67/72 integrati** · 4 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -9,6 +9,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 - **T-704** · Tu · Ascolto dei nomi parlati sul telefono
 - **T-803** · Tu + Opus · Checklist manuale su Android
 - **T-914** · Tu · Ascolto dei nomi nuovi sul telefono
+- **T-939** · DEV-UI · Proposta che varia e bordo del blu
 
 ## Piano
 
@@ -85,6 +86,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M9 · T-936 | [#86](https://github.com/elkouaitianas/training/issues/86) | DONE | claude-dev-t936 | T-935 | DEV-UI · Coach&#58; tocco in attesa e prova della velocità |
 | M9 · T-937 | [#88](https://github.com/elkouaitianas/training/issues/88) | DONE | claude-dev-t937 | T-933, T-935 | DEV-UI · Durata uguale ovunque e riga Nuova versione |
 | M9 · T-938 | [#89](https://github.com/elkouaitianas/training/issues/89) | DONE | codex-dev-938-a | T-503 | DEV-UI · Bozza delle statistiche (solo prototipo) |
+| M9 · T-939 | — | TODO | — | — | DEV-UI · Proposta che varia e bordo del blu |
 
 ## Consegne
 
