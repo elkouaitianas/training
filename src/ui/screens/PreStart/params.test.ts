@@ -13,6 +13,7 @@ import {
   paramValue,
   recordEdits,
   setParam,
+  timingSummary,
   stepParam,
   type Param,
 } from './params';
@@ -261,5 +262,44 @@ describe('applyEdits / recordEdits', () => {
       second,
     );
     expect(edits.timing[0]).toEqual({ rounds: 3, restBetweenRoundsSec: 35 });
+  });
+});
+
+describe('timingSummary: riassunto di giri e riposo (REQ-PRE-01, D-101)', () => {
+  const two = [
+    { kind: 'reps' as const, exerciseId: 'flessioni', reps: 1 },
+    { kind: 'reps' as const, exerciseId: 'squat', reps: 1 },
+  ];
+  const of = (...blocks: [number, number, number, number?][]) =>
+    timingSummary({
+      blocks: blocks.map(([rounds, between, step, count = 2]) => ({
+        rounds,
+        restBetweenRoundsSec: between,
+        restBetweenStepsSec: step,
+        steps: two.slice(0, count),
+      })),
+    } as unknown as Workout);
+
+  it.each([
+    [of([5, 45, 0]), '5 giri, riposo 45 s'],
+    [of([5, 45, 10]), '5 giri, riposi 45 e 10 s'],
+    [of([5, 30, 30]), '5 giri, riposo 30 s'],
+    [of([5, 0, 10]), '5 giri, riposo 10 s'],
+    [of([5, 0, 0]), '5 giri, senza riposo'],
+    // Il riposo che non capita non si conta.
+    [of([1, 45, 0]), '1 giro, senza riposo'],
+    [of([1, 45, 10]), '1 giro, riposo 10 s'],
+    [of([2, 45, 10, 1]), '2 giri, riposo 45 s'],
+    // Più blocchi.
+    [of([4, 30, 0], [3, 30, 0]), '4 + 3 giri, riposo 30 s'],
+    [of([1, 0, 0], [1, 0, 0]), '1 + 1 giri, senza riposo'],
+    // Il riposo di un blocco da un giro capita se dopo c'è un altro blocco (REQ-RUN-07).
+    [of([1, 30, 0], [1, 30, 0]), '1 + 1 giri, riposo 30 s'],
+    [of([1, 30, 0], [3, 20, 0]), '1 + 3 giri, riposi 30 e 20 s'],
+    [of([4, 30, 0], [3, 20, 0]), '4 + 3 giri, riposi 30 e 20 s'],
+    [of([4, 30, 0], [3, 0, 0]), '4 + 3 giri, riposi diversi'],
+    [of([4, 30, 10], [3, 20, 0]), '4 + 3 giri, riposi diversi'],
+  ])('%s = %s', (got, want) => {
+    expect(got).toBe(want);
   });
 });

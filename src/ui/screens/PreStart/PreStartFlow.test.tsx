@@ -95,6 +95,7 @@ describe('PreStartFlow', () => {
   it('REQ-PRE-03 / REQ-PRE-04: parte la copia modificata, l’originale resta', async () => {
     const before = structuredClone(workout);
     const { feedback } = await mount();
+    await press(/giro\b|giri,/);
     await press('Giri: più');
     await press('Inizia');
     const events = vi.mocked(feedback.handle).mock.calls.flatMap(([list]) => list);
