@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2027-01-01 18:12 UTC · **67/76 integrati** · 3 disponibili · 0 inattivi
+Aggiornamento del 2027-01-01 18:14 UTC · **67/76 integrati** · 3 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -164,7 +164,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-938 | codex-dev-938-a | codex-dev-938-a | codex-review-938-b | 1 | 0 | codex-dev-938-a | claude-pm | — | 2026-12-30 19:56 |
 | T-939 | claude-dev-t939 | claude-dev-t939 | — | — | 0 | — | — | — | 2027-01-01 18:12 |
 | T-940 | claude-dev-t940 | claude-dev-t940 | — | — | 0 | — | — | — | 2027-01-01 18:05 |
-| T-942 | claude-dev-t942 | claude-dev-t942 | — | — | 0 | — | — | — | 2027-01-01 17:54 |
+| T-942 | claude-dev-t942 | claude-dev-t942 | — | — | 0 | — | — | — | 2027-01-01 18:14 |
 
 ## Passaggi di consegne
 
@@ -239,7 +239,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-938 | codex/t-938 | — | — |
 | T-939 | claude/t-939 | lint, typecheck, build, 2816 unita verdi; ultimo giro E2E | — |
 | T-940 | claude/t-940 | — | — |
-| T-942 | claude/t-942 | Unita e prestart E2E verdi; in corso E2E collegati e report. | — |
+| T-942 | claude/t-942 | E2E collegati&#58; ultimo giro, poi commit e revisione. | — |
 
 ## Attività per agente
 
