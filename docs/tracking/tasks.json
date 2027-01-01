@@ -6082,5 +6082,28 @@
     "reason": null,
     "review": null,
     "history": []
+  },
+  {
+    "id": "T-942",
+    "title": "Vedi esercizi: elenco subito visibile",
+    "role": "DEV-UI",
+    "milestone": "M9",
+    "deps": [],
+    "status": "TODO",
+    "owner": null,
+    "developer": null,
+    "reviewer": null,
+    "completedBy": null,
+    "integratedBy": null,
+    "rounds": 0,
+    "updatedAt": null,
+    "issue": null,
+    "branch": null,
+    "commit": null,
+    "pr": null,
+    "checkpoint": null,
+    "reason": null,
+    "review": null,
+    "history": []
   }
 ]
