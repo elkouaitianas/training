@@ -14,7 +14,7 @@ Solo l'Opus PM aggiorna questo file, dopo ogni review approvata.
 | REQ-HOME-02 | T-502, T-703 | U, E | `workouts.test.ts`, `home.spec.ts` | APPROVATO (T-502, T-503, T-703) · v1.3 APPROVATO (T-904, `docs/reviews/T-904-r1.md`) |
 | REQ-HOME-03 | T-502, T-703 | C, E | `ListScreen.test.tsx` | APPROVATO (T-502, T-503, T-703) · v1.3 APPROVATO (T-904, `docs/reviews/T-904-r1.md`) |
 | REQ-HOME-04 | T-502 | C, E | `HomeScreen.test.tsx`, `ListScreen.test.tsx`, `PreStartScreen.test.tsx`, `home.spec.ts` | APPROVATO (T-502) · v1.3 APPROVATO (T-904, `docs/reviews/T-904-r1.md`) · dettagli in T-918 |
-| REQ-HOME-05 | T-505 | E | `suggest.spec.ts` | APPROVATO (T-502, T-505) · v1.3 APPROVATO (T-904, `docs/reviews/T-904-r1.md`) |
+| REQ-HOME-05 | T-505, T-939 | E | `suggest.spec.ts` | APPROVATO (T-502, T-505) · v1.3 APPROVATO (T-904, `docs/reviews/T-904-r1.md`) (D-101: T-939) |
 | REQ-HOME-06 | T-502 | C | `HomeScreen.test.tsx` | APPROVATO (T-502) · v1.3 APPROVATO (T-904, `docs/reviews/T-904-r1.md`) |
 | REQ-WK-01 | T-101 | U | `validate.test.ts` | APPROVATO |
 | REQ-WK-02 | T-101 | U | `validate.test.ts` | APPROVATO |
@@ -28,25 +28,25 @@ Solo l'Opus PM aggiorna questo file, dopo ogni review approvata.
 | REQ-EX-03 | T-702 | U | `exercises.test.ts` | APPROVATO (T-702) |
 | REQ-EX-04 | T-701, T-702, T-703, T-910, T-911, T-912 | U | `exercises.test.ts`, `workouts.test.ts` | APPROVATO (T-701, T-702, T-703) · v1.3 APPROVATO (T-910, T-911, T-912) |
 | REQ-EX-05 | T-101, T-702, T-704 | U, M | `exercises.test.ts` | IN SVILUPPO (T-101, T-702 APPROVATI; M in T-704) |
-| REQ-PRE-01 | T-503 | C, E | `PreStartScreen.test.tsx` | APPROVATO (T-503) · v1.3 APPROVATO (T-905, T-913) |
+| REQ-PRE-01 | T-503, T-942 | C, E | `PreStartScreen.test.tsx` | APPROVATO (T-503) · v1.3 APPROVATO (T-905, T-913) (D-101: T-942) |
 | REQ-PRE-02 | T-503 | C, E | `PreStartScreen.test.tsx`, `prestart.spec.ts` | APPROVATO (T-503) · v1.3 APPROVATO (T-905, T-913) |
-| REQ-PRE-03 | T-503 | C, E | `prestart.spec.ts` | APPROVATO (T-503) · v1.3 VERIFICATO (T-905) |
+| REQ-PRE-03 | T-503, T-942 | C, E | `prestart.spec.ts` | APPROVATO (T-503) · v1.3 VERIFICATO (T-905) (D-101: T-942) |
 | REQ-PRE-04 | T-503 | E | `prestart.spec.ts` | APPROVATO (T-503) · T-915 PASS (`docs/reviews/T-915-r1.md`) |
 | REQ-RUN-01 | T-402 | C, V | `RunScreen.test.tsx` | APPROVATO (T-402) · v1.3 APPROVATO (T-903, `docs/reviews/T-903-r2.md`) |
 | REQ-RUN-02 | T-401, T-402 | U, V | `level.test.ts`, `run.visual.spec.ts` | APPROVATO (T-401, T-402) · v1.3 APPROVATO (T-903, `docs/reviews/T-903-r2.md`) |
 | REQ-RUN-03 | T-103, T-404, T-920 | U, E | `engine.test.ts`, `runner.test.ts`, `run.spec.ts` | APPROVATO (T-103, T-404, T-405) · T-917 · T-920 PASS (`docs/reviews/T-920-r1.md`) |
 | REQ-RUN-04 | T-103, T-404 | U, E | `engine.test.ts`, `runner.test.ts`, `run.spec.ts` | APPROVATO (T-103, T-404, T-405) |
-| REQ-RUN-05 | T-103, T-402 | U, C | `engine.test.ts`, `RunScreen.test.tsx` | APPROVATO (T-103, T-402) · v1.3 APPROVATO (T-903, `docs/reviews/T-903-r2.md`) |
+| REQ-RUN-05 | T-103, T-402, T-943 | U, C | `engine.test.ts`, `RunScreen.test.tsx` | APPROVATO (T-103, T-402) · v1.3 APPROVATO (T-903, `docs/reviews/T-903-r2.md`) (D-101: T-943) |
 | REQ-RUN-06 | T-103, T-402 | U, C | `engine.test.ts`, `RunScreen.test.tsx` | APPROVATO (T-103, T-402) · v1.3 APPROVATO (T-903, `docs/reviews/T-903-r2.md`) |
 | REQ-RUN-07 | T-102, T-202, T-402 | U, C, V | `compile.test.ts`, `breath.test.ts`, `RunScreen.test.tsx` | APPROVATO (T-102, T-202, T-402) · v1.3 APPROVATO (T-903, `docs/reviews/T-903-r2.md`) |
 | REQ-RUN-08 | T-402 | C, V | `RunScreen.test.tsx` | APPROVATO (T-402) |
-| REQ-RUN-09 | T-103, T-403 | U, E | `engine.test.ts`, `PauseScreen.test.tsx`, `WorkoutSession.test.tsx`, `pause.spec.ts` | APPROVATO (T-103, T-403, T-405, T-503) |
+| REQ-RUN-09 | T-103, T-403, T-943 | U, E | `engine.test.ts`, `PauseScreen.test.tsx`, `WorkoutSession.test.tsx`, `pause.spec.ts` | APPROVATO (T-103, T-403, T-405, T-503) (D-101: T-943) |
 | REQ-RUN-10 | T-103, T-104, T-404 | U | `engine.prop.test.ts`, `drift.test.ts`, `runner.test.ts` | APPROVATO (T-103, T-104, T-404) |
 | REQ-RUN-11 | T-302 | U, M | `wakeLock.test.ts` | IN REVISIONE (T-302 APPROVATO; M da fare) |
 | REQ-RUN-12 | T-302, T-802, T-915 | U, E, M | `fullscreen.test.ts`, `fullscreen.spec.ts` | APPROVATO (T-302, T-915, T-802); M da fare (T-803) |
 | REQ-RUN-13 | T-402, T-802 | E, V | `run.visual.spec.ts`, `viewport.spec.ts` | APPROVATO (T-402, T-802) |
 | REQ-RUN-14 | T-302, T-404 | U, E | `visibility.test.ts`, `runner.test.ts`, `pause.spec.ts` | APPROVATO (T-302, T-404, T-405) |
-| REQ-RUN-15 | T-403, T-922 | C, E | `SummaryScreen.test.tsx`, `summary.test.ts`, `run.spec.ts` | APPROVATO (T-403, T-405) · v1.3 APPROVATO (T-903, `docs/reviews/T-903-r2.md`) · T-922 PASS (`docs/reviews/T-922-r1.md`) |
+| REQ-RUN-15 | T-403, T-922, T-940 | C, E | `SummaryScreen.test.tsx`, `summary.test.ts`, `run.spec.ts` | APPROVATO (T-403, T-405) · v1.3 APPROVATO (T-903, `docs/reviews/T-903-r2.md`) · T-922 PASS (`docs/reviews/T-922-r1.md`) (D-101: T-940) |
 | REQ-RUN-16 | T-402 | C, V | `RunScreen.test.tsx` | APPROVATO (T-402) · v1.3 APPROVATO (T-903, `docs/reviews/T-903-r2.md`) |
 | REQ-RUN-17 | T-402 | C, V | `RunScreen.test.tsx` | APPROVATO (T-402) · v1.3 APPROVATO (T-903, `docs/reviews/T-903-r2.md`) |
 | REQ-RUN-18 | T-402 | C, V | `RunScreen.test.tsx` | APPROVATO (T-402) · v1.3 APPROVATO (T-903, `docs/reviews/T-903-r2.md`) |
@@ -67,8 +67,9 @@ Solo l'Opus PM aggiorna questo file, dopo ogni review approvata.
 | REQ-AUD-04 | T-301, T-504 | U, E | `cues.test.ts`, `settings.spec.ts` | APPROVATO (T-301, T-504) |
 | REQ-AUD-05 | T-301 | U, M | `sounds.test.ts` | IN REVISIONE (T-301 APPROVATO; M da fare) |
 | REQ-AUD-06 | T-921, T-923 | U, E, M | `rhythm.test.ts`, `voice.test.ts`, `runner.test.ts`, `backup.test.ts`, `Settings.test.tsx`, `settings.spec.ts`, `rhythm.spec.ts` | T-921 PASS (`docs/reviews/T-921-r3.md`); M da fare · T-923 PASS (`docs/reviews/T-923-r1.md`) |
-| REQ-SUG-01 | T-105, T-505 | U, E | `suggest.test.ts`, `suggest.spec.ts` | APPROVATO (T-105, T-502, T-505; D-064) |
-| REQ-HIST-01 | T-403, T-506, T-601, T-922 | U, E | `historyRepo.test.ts`, `HistoryScreen.test.tsx`, `history.spec.ts` | APPROVATO (T-601, T-403, T-405, T-506) · v1.3 VERIFICATO (T-906) · T-922 PASS (`docs/reviews/T-922-r1.md`) |
+| REQ-SUG-01 | T-105, T-505, T-939 | U, E | `suggest.test.ts`, `suggest.spec.ts` | APPROVATO (T-105, T-502, T-505; D-064) (D-101: T-939) |
+| REQ-HIST-01 | T-403, T-506, T-601, T-922, T-940 | U, E | `historyRepo.test.ts`, `HistoryScreen.test.tsx`, `history.spec.ts` | APPROVATO (T-601, T-403, T-405, T-506) · v1.3 VERIFICATO (T-906) · T-922 PASS (`docs/reviews/T-922-r1.md`) (D-101: T-940) |
+| REQ-HIST-02 | T-940, T-941 | U, C, E | `HistoryScreen.test.tsx`, `src/domain/history/*.test.ts`, `history.spec.ts` | APPROVATO (T-940, T-941; D-101) |
 | REQ-DATA-01 | T-601, T-801 | U, E | `db.test.ts`, `offline.spec.ts` | APPROVATO (T-601, T-801) |
 | REQ-DATA-02 | T-602, T-909 | U, E | `backup.test.ts` | APPROVATO (T-602, T-504, T-909) |
 | REQ-NFR-01 | T-801 | E, M | `offline.spec.ts` | IN SVILUPPO (T-801 APPROVATO; M in T-803) |
