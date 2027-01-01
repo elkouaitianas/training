@@ -6339,12 +6339,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2027-01-01T18:33:20.139Z",
+    "updatedAt": "2027-01-01T18:37:23.071Z",
     "issue": 95,
     "branch": "claude/t-943",
     "commit": null,
     "pr": null,
-    "checkpoint": null,
+    "checkpoint": "Codice e prove unitarie pronti. Restano E2E, screenshot e mutazioni.",
     "reason": null,
     "review": null,
     "history": [
@@ -6362,6 +6362,14 @@
         "command": "start",
         "from": "CLAIMED",
         "to": "IN_PROGRESS"
+      },
+      {
+        "at": "2027-01-01T18:37:23.071Z",
+        "agent": "claude-dev-t943",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "checkpoint": "Codice e prove unitarie pronti. Restano E2E, screenshot e mutazioni."
       }
     ]
   }
