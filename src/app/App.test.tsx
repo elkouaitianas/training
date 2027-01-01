@@ -78,6 +78,8 @@ async function show(element?: ReactElement) {
   return view;
 }
 const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
+/** Apre le righe di giri e riposo (D-101). */
+const openTiming = () => fireEvent.click(document.querySelector('.pre-rounds')!);
 const title = () => screen.getByRole('heading', { level: 1 }).textContent;
 /** `history.back` è asincrono: aspetta l'evento. */
 const androidBack = () =>
@@ -520,19 +522,25 @@ describe('App', () => {
   it('REQ-LEV-01 / REQ-PRE-01: nei dettagli il livello cambia; Indietro chiude il pannello', async () => {
     await real();
     click('Vedi esercizi');
+    openTiming();
     click('Giri: più');
-    const rounds = document.querySelector('.pre-sum span')!.textContent;
+    // Solo i giri: il riposo segue il livello.
+    const summary = () => document.querySelector('.pre-rounds')!.textContent!.split(',')[0];
+    const rounds = summary();
     click('Livello: Principiante');
     expect(window.history.state).toMatchObject({ screen: 'prestart', sheet: true });
     await androidBack();
     expect(document.querySelector('dialog')!.open).toBe(false);
     expect(window.history.state).not.toHaveProperty('sheet');
     expect(document.querySelector('main.prestart')).not.toBeNull();
-    expect(document.querySelector('.pre-list')).not.toHaveTextContent('avanzato');
+    expect(document.querySelector('.pre-list')).not.toHaveTextContent('Squat del gambero');
     await pickLevel('Avanzato');
-    expect(document.querySelector('.pre-list')).toHaveTextContent('avanzato');
+    // La riga dice il livello solo dove è diverso da quello scelto (D-101).
+    expect(document.querySelector('.pre-list')).toHaveTextContent('Squat del gambero 8 volte');
+    expect(document.querySelector('.pre-list')).toHaveTextContent('intermedio');
+    expect(document.querySelector('.pre-list')).not.toHaveTextContent('avanzato');
     expect((await stored()).level).toBe('avanzato');
-    expect(document.querySelector('.pre-sum span')!.textContent).toBe(rounds);
+    expect(summary()).toBe(rounds);
   });
 
   it('REQ-SUG-01 / REQ-PRE-01: i giri adattati ai minuti restano al cambio di livello', async () => {
@@ -541,7 +549,7 @@ describe('App', () => {
     click('5 minuti in più');
     const name = document.querySelector('.l-empty .home-proposal h2')!.textContent!;
     click('Vedi esercizi');
-    const summary = () => document.querySelector('.pre-sum span')!.textContent;
+    const summary = () => document.querySelector('.pre-rounds')!.textContent!.split(',')[0];
     const rounds = summary();
     await pickLevel('Avanzato');
     expect(summary()).toBe(rounds);
@@ -964,6 +972,7 @@ describe('D-096: riposi e livello nei dettagli, con "Circuito classico"', () => 
     await show(<App history={history} feedback={feedback} />);
     click('Tutti gli allenamenti');
     click(/Circuito classico/);
+    openTiming();
   };
   const setLevel = (from: string, to: string) => {
     click(`Livello: ${from}`);
@@ -1028,6 +1037,7 @@ describe('D-096: riposi e livello nei dettagli, con "Circuito classico"', () => 
     click('5 minuti in meno');
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Circuito classico');
     click('Vedi esercizi');
+    openTiming();
     expect([roundsShown(), restShown()]).toEqual(['4', '45']);
     setLevel('Principiante', 'Avanzato');
     await waitFor(() => expect([roundsShown(), restShown()]).toEqual(['4', '30']));

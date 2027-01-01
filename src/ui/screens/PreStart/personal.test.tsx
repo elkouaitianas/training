@@ -82,11 +82,14 @@ function show(base = workoutOf(SQUAT, PLANK, BRUCO), initial: string[] = []) {
     );
   }
   render(<Host />);
+  openTiming();
   return { saved, onClose };
 }
 
 const button = (name: string | RegExp) => screen.getByRole('button', { name });
 const press = (name: string | RegExp) => fireEvent.click(button(name));
+/** Apre le righe di giri e riposo (D-101). */
+const openTiming = () => fireEvent.click(document.querySelector('.pre-rounds')!);
 const rows = () => [...document.querySelectorAll('.pre-head')].map((el) => el.textContent);
 const openRow = (i: number) => fireEvent.click(document.querySelectorAll('.pre-head')[i]!);
 const notice = () => document.querySelector('.pre-notice[role="status"]')!.textContent;
@@ -131,7 +134,7 @@ describe('Dettagli: livello (REQ-LEV-01)', () => {
     expect(notice()).toBe('Quantità riportate ai valori del livello Intermedio.');
     expect(rows()[2]).toContain('6 volte');
     // Giri e riposi restano.
-    expect(document.querySelector('.pre-sum')).toHaveTextContent('3 giri');
+    expect(document.querySelector('.pre-rounds')).toHaveTextContent('3 giri');
     expect(screen.getByRole('group', { name: 'Riposo tra giri, secondi' })).toHaveTextContent('35');
     // La modifica successiva toglie l'avviso.
     press('Giri: più');
@@ -175,10 +178,10 @@ describe('Dettagli: livello (REQ-LEV-01)', () => {
     fireEvent.click(button('Inizia'), { detail: 1 });
     expect(document.querySelector('main.run')).toBeNull();
     press('Giri: più'); // detail 0: tastiera.
-    expect(document.querySelector('.pre-sum')).toHaveTextContent('3 giri');
+    expect(document.querySelector('.pre-rounds')).toHaveTextContent('3 giri');
     now = 1500;
     fireEvent.click(button('Giri: più'), { detail: 1 });
-    expect(document.querySelector('.pre-sum')).toHaveTextContent('4 giri');
+    expect(document.querySelector('.pre-rounds')).toHaveTextContent('4 giri');
   });
 });
 

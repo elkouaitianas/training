@@ -156,6 +156,7 @@ async function details(page: Page, workout = 'Gambe e glutei') {
 
 /** Un giro solo, e poche volte negli esercizi indicati. */
 async function shorten(page: Page, amounts: Record<string, number> = {}) {
+  await page.locator('.pre-rounds').click();
   const press = async (label: string) => {
     const less = button(page, `${label}: meno`);
     while ((await less.getAttribute('aria-disabled')) !== 'true') await less.click();

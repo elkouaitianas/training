@@ -64,7 +64,7 @@ for (const [category, minutes, name, duration, rounds] of CASES) {
     await page.getByRole('button', { name: 'Vedi esercizi' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
     await expect(page.getByTestId('duration')).toHaveText(duration.replace(/^0/, ''));
-    await expect(page.locator('.pre-sum span')).toContainText(`${rounds.join(' + ')} giri da`);
+    await expect(page.locator('.pre-rounds')).toContainText(`${rounds.join(' + ')} giri,`);
     await page.getByRole('button', { name: 'Indietro' }).click();
 
     // Inizia dalla Home parte subito con la proposta adattata.
@@ -93,7 +93,7 @@ test('REQ-SUG-01 / D-064: Mobilità e 20 minuti, proposta più vicina con la dur
   await page.getByRole('button', { name: 'Vedi esercizi' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mobilità e allungamento');
   await expect(page.getByTestId('duration')).toHaveText('22:05');
-  await expect(page.locator('.pre-sum span')).toContainText('3 giri da');
+  await expect(page.locator('.pre-rounds')).toContainText('3 giri,');
 
   await start(page).click();
   await page.clock.runFor(11_000);

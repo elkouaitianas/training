@@ -38,6 +38,8 @@ async function open(page: Page, workout: string) {
   await tap(page, 'Tutti gli allenamenti');
   await page.locator('.all-row', { hasText: workout }).click();
   await settle(page);
+  // Le righe di giri e riposo stanno nel pannello (D-101).
+  await page.locator('.pre-rounds').click();
   await expect(duration(page)).toBeVisible();
 }
 
