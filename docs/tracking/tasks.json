@@ -6290,21 +6290,21 @@
     "role": "DEV-UI",
     "milestone": "M9",
     "deps": [],
-    "status": "IN_PROGRESS",
+    "status": "IN_REVIEW",
     "owner": "claude-dev-t942",
     "developer": "claude-dev-t942",
-    "reviewer": "claude-rev-t942",
+    "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 1,
-    "updatedAt": "2027-01-01T18:43:24.347Z",
+    "updatedAt": "2027-01-01T18:48:29.947Z",
     "issue": 93,
     "branch": "claude/t-942",
-    "commit": "8c0d610eadff9f687265d9777432af672ed2b126",
+    "commit": "06587b38da9a599263a06006c1718eb52991e832",
     "pr": null,
     "checkpoint": "E2E collegati: ultimo giro, poi commit e revisione.",
-    "reason": "timingSummary ignora il riposo tra blocchi: 'senza riposo' con 30 s veri (punto 2 del task)",
-    "review": "docs/reviews/T-942-r1.md",
+    "reason": null,
+    "review": null,
     "history": [
       {
         "at": "2027-01-01T17:11:06.064Z",
@@ -6362,6 +6362,14 @@
         "to": "IN_PROGRESS",
         "commit": "8c0d610eadff9f687265d9777432af672ed2b126",
         "review": "docs/reviews/T-942-r1.md"
+      },
+      {
+        "at": "2027-01-01T18:48:29.947Z",
+        "agent": "claude-dev-t942",
+        "command": "review",
+        "from": "IN_PROGRESS",
+        "to": "IN_REVIEW",
+        "commit": "06587b38da9a599263a06006c1718eb52991e832"
       }
     ],
     "rejections": 1
