@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2027-01-01 17:48 UTC · **67/76 integrati** · 3 disponibili · 0 inattivi
+Aggiornamento del 2027-01-01 17:54 UTC · **67/76 integrati** · 3 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -163,7 +163,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-937 | codex-dev-937-a → codex-dev-937-d → claude-dev-t937 | claude-dev-t937 | claude-rev-t937 | 3 | 2 | claude-dev-t937 | claude-pm | — | 2027-01-01 13:20 |
 | T-938 | codex-dev-938-a | codex-dev-938-a | codex-review-938-b | 1 | 0 | codex-dev-938-a | claude-pm | — | 2026-12-30 19:56 |
 | T-939 | claude-dev-t939 | claude-dev-t939 | — | — | 0 | — | — | — | 2027-01-01 17:45 |
-| T-940 | claude-dev-t940 | claude-dev-t940 | — | — | 0 | — | — | — | 2027-01-01 17:48 |
+| T-940 | claude-dev-t940 | claude-dev-t940 | — | — | 0 | — | — | — | 2027-01-01 17:54 |
 | T-942 | claude-dev-t942 | claude-dev-t942 | — | — | 0 | — | — | — | 2027-01-01 17:18 |
 
 ## Passaggi di consegne
