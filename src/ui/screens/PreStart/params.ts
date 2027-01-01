@@ -121,11 +121,15 @@ export function recordEdits(edits: Edits, computed: Workout, shown: Workout, nex
 
 /**
  * Riassunto di giri e riposo per il pulsante che apre le righe (REQ-PRE-01). Conta solo i riposi
- * che avvengono davvero: tra giri se i giri sono più di uno, tra esercizi se sono più di uno.
+ * che avvengono davvero: tra giri se i giri sono più di uno o se segue un altro blocco, tra
+ * esercizi se sono più di uno.
  */
 export function timingSummary({ blocks }: Workout): string {
   const rounds = blocks.map((block) => block.rounds).join(' + ');
-  const between = blocks.filter((b) => b.rounds > 1).map((b) => b.restBetweenRoundsSec);
+  // Come in `compile`: dopo ogni blocco che non è l'ultimo c'è il suo riposo tra giri.
+  const between = blocks
+    .filter((b, i) => b.rounds > 1 || i < blocks.length - 1)
+    .map((b) => b.restBetweenRoundsSec);
   const steps = blocks.filter((b) => b.steps.length > 1).map((b) => b.restBetweenStepsSec);
   const rests = [...new Set([...between, ...steps].filter((sec) => sec > 0))];
   let rest = 'senza riposo';

@@ -293,6 +293,9 @@ describe('timingSummary: riassunto di giri e riposo (REQ-PRE-01, D-101)', () => 
     // Più blocchi.
     [of([4, 30, 0], [3, 30, 0]), '4 + 3 giri, riposo 30 s'],
     [of([1, 0, 0], [1, 0, 0]), '1 + 1 giri, senza riposo'],
+    // Il riposo di un blocco da un giro capita se dopo c'è un altro blocco (REQ-RUN-07).
+    [of([1, 30, 0], [1, 30, 0]), '1 + 1 giri, riposo 30 s'],
+    [of([1, 30, 0], [3, 20, 0]), '1 + 3 giri, riposi 30 e 20 s'],
     [of([4, 30, 0], [3, 20, 0]), '4 + 3 giri, riposi 30 e 20 s'],
     [of([4, 30, 0], [3, 0, 0]), '4 + 3 giri, riposi diversi'],
     [of([4, 30, 10], [3, 20, 0]), '4 + 3 giri, riposi diversi'],

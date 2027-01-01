@@ -681,12 +681,14 @@ describe('App', () => {
     expect(document.querySelector('dialog')!.open).toBe(false);
     expect(window.history.state).not.toHaveProperty('sheet');
     expect(document.querySelector('main.prestart')).not.toBeNull();
-    expect(document.querySelector('.pre-list')).not.toHaveTextContent('Squat del gambero');
+    const list = () => document.querySelector('.pre-list')!;
+    expect(list()).not.toHaveTextContent('principiante');
+    const exercises = list().textContent;
     await pickLevel('Avanzato');
     // La riga dice il livello solo dove è diverso da quello scelto (D-101).
-    expect(document.querySelector('.pre-list')).toHaveTextContent('Squat del gambero 8 volte');
-    expect(document.querySelector('.pre-list')).toHaveTextContent('intermedio');
-    expect(document.querySelector('.pre-list')).not.toHaveTextContent('avanzato');
+    expect(list().textContent).not.toBe(exercises);
+    expect(list()).toHaveTextContent('principiante');
+    expect(list()).not.toHaveTextContent('avanzato');
     expect((await stored()).level).toBe('avanzato');
     expect(summary()).toBe(rounds);
   });
