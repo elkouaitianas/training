@@ -32,7 +32,7 @@ async function chooseCategory(page: Page, name: string) {
 test("REQ-HOME-01: all'apertura c'è la proposta, senza schermate intermedie", async ({ page }) => {
   await page.goto('./');
   await expect(minutes(page)).toHaveText('20');
-  await expect(proposal(page)).toHaveText('Gambe e glutei');
+  await expect(proposal(page)).toHaveText('Cardio a intervalli');
   await expect(button(page, 'Inizia')).toBeEnabled();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   // Il livello iniziale, in alto a sinistra (REQ-LEV-01).
@@ -93,7 +93,7 @@ test('REQ-HOME-06: il tasto Indietro del telefono torna alla home da ogni scherm
     ['Storico', 'Storico'],
     ['Impostazioni', 'Impostazioni'],
     ['Tutti gli allenamenti', 'Tutti gli allenamenti'],
-    ['Vedi esercizi', 'Gambe e glutei'],
+    ['Vedi esercizi', 'Cardio a intervalli'],
   ] as const) {
     await button(page, name).click();
     await expect(title(page)).toHaveText(heading);
@@ -151,7 +151,7 @@ test('REQ-RUN-09 / REQ-PRE-04: Inizia dalla Home, Indietro, pausa, fine, Home, A
   await expect.poll(() => entry(page)).toBe('home');
   // "Avanti" non riapre l'allenamento: mostra i dettagli.
   await page.goForward();
-  await expect(title(page)).toHaveText('Gambe e glutei');
+  await expect(title(page)).toHaveText('Cardio a intervalli');
   await expect.poll(() => entry(page)).toBe('prestart');
   await page.goBack();
   await expect(minutes(page)).toHaveText('20');
@@ -296,11 +296,11 @@ for (const [moment, script] of [
 test('REQ-HOME-05: − e + da tastiera, fino ai limiti, con il colore', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('./');
-  await expect.poll(() => fill(page)).toBeCloseTo(0.655, 3);
+  await expect.poll(() => fill(page)).toBeCloseTo(0.67, 3);
   await button(page, '5 minuti in meno').focus();
   for (let i = 0; i < 3; i++) await page.keyboard.press('Enter');
   await expect(minutes(page)).toHaveText('10');
-  await expect.poll(() => fill(page)).toBeCloseTo(0.42, 3);
+  await expect.poll(() => fill(page)).toBeCloseTo(0.45, 3);
   // Al limite il pulsante è disattivato ma tiene il fuoco.
   await expect(button(page, '5 minuti in meno')).toBeDisabled();
   await expect(button(page, '5 minuti in meno')).toBeFocused();
@@ -310,6 +310,45 @@ test('REQ-HOME-05: − e + da tastiera, fino ai limiti, con il colore', async ({
   await expect.poll(() => fill(page)).toBeCloseTo(0.89, 3);
   await expect(button(page, '5 minuti in più')).toBeDisabled();
 });
+
+for (const [width, height] of [
+  [412, 915],
+  [360, 780],
+  [390, 844],
+  [360, 640],
+] as const) {
+  test(`REQ-HOME-05: a 20 minuti il colore non taglia la frase, ${width}x${height}`, async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== 'Desktop Chrome', 'dimensioni impostate dal test');
+    await page.setViewportSize({ width, height });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('./');
+    await page.evaluate(() => document.fonts.ready);
+    await expect.poll(() => fill(page)).toBeCloseTo(0.67, 3);
+    // Altezza dell'inchiostro di "minuti per …", su una o più righe.
+    const { top, bottom } = await page
+      .locator('.l-empty .home-say')
+      .nth(1)
+      .evaluate((say) => {
+        const style = getComputedStyle(say);
+        const pen = document.createElement('canvas').getContext('2d')!;
+        pen.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+        const ink = pen.measureText('minuti per allenarmi');
+        const box = say.getBoundingClientRect();
+        const line = parseFloat(style.lineHeight);
+        const lead = (line - ink.fontBoundingBoxAscent - ink.fontBoundingBoxDescent) / 2;
+        const first = box.top + lead + ink.fontBoundingBoxAscent;
+        const last = first + (Math.round(box.height / line) - 1) * line;
+        return {
+          top: first - ink.actualBoundingBoxAscent,
+          bottom: last + ink.actualBoundingBoxDescent,
+        };
+      });
+    const edge = height * (1 - 0.67);
+    expect(edge < top - 2 || edge > bottom + 2, `bordo ${edge}, frase ${top}–${bottom}`).toBe(true);
+  });
+}
 
 test('REQ-NFR-05: con "riduci animazioni" figura ferma e colore senza scivolamento', async ({
   page,
@@ -359,7 +398,7 @@ test.describe('gesti con il dito', () => {
       await expect(minutes(page)).toHaveText('25');
       await expect(proposal(page)).toBeVisible();
       await expect(page.locator('main.level-home')).toBeVisible();
-      await expect.poll(() => fill(page)).toBeCloseTo(0.89 - 0.47 / 4, 3);
+      await expect.poll(() => fill(page)).toBeCloseTo(0.89 - 0.44 / 4, 3);
       await swipe(page, name, -height * 0.6);
       await expect(minutes(page)).toHaveText('10');
       expect(await entry(page)).toBe('home');
@@ -456,7 +495,7 @@ function contrasts(page: Page) {
 const LONGEST = [
   ['Parte alta', 'Braccia e spalle', 20],
   ['Mobilità', 'Mobilità e allungamento', 20],
-  ['Parte bassa', 'Gambe e glutei', 20],
+  ['Parte bassa', 'Gambe forti e stabili', 20],
   // A 20 minuti Full Body propone "Circuito classico", più corto.
   ['Full Body', 'Corpo intero rapido', 25],
 ] as const;

@@ -55,7 +55,12 @@ const WORKOUTS = [workout('a', 'core'), workout('b', 'cardio', 'squat')];
 
 function show(
   workouts: Workout[] = WORKOUTS,
-  { minutes = 20, category = HOME_CHOICES.category, categoryOpen = false } = {},
+  {
+    minutes = 20,
+    category = HOME_CHOICES.category,
+    categoryOpen = false,
+    lastDone = new Map() as ReadonlyMap<string, number>,
+  } = {},
 ) {
   const spies = {
     onChoose: vi.fn(),
@@ -68,13 +73,14 @@ function show(
     onHistory: vi.fn(),
     onSettings: vi.fn(),
   };
-  function Home({ open }: { open: boolean }) {
+  function Home({ open, done }: { open: boolean; done: ReadonlyMap<string, number> }) {
     const [choices, setChoices] = useState({ minutes, category });
     return (
       <HomeScreen
         {...spies}
         workouts={workouts}
         catalog={catalog}
+        lastDone={done}
         choices={choices}
         level="principiante"
         sheetOpen={open}
@@ -85,11 +91,13 @@ function show(
       />
     );
   }
-  const view = render(<Home open={categoryOpen} />);
+  const view = render(<Home open={categoryOpen} done={lastDone} />);
   return {
     ...spies,
     unmount: view.unmount,
-    setOpen: (open: boolean) => view.rerender(<Home open={open} />),
+    setOpen: (open: boolean) => view.rerender(<Home open={open} done={lastDone} />),
+    setDone: (done: ReadonlyMap<string, number>) =>
+      view.rerender(<Home open={categoryOpen} done={done} />),
   };
 }
 
@@ -109,9 +117,9 @@ const fill = () => {
 const status = () => screen.getByRole('status').textContent;
 
 describe('levelOf / minutesAt', () => {
-  it('REQ-HOME-05: 42% a 10 minuti, 89% a 30, lineare', () => {
-    expect(levelOf(10)).toBeCloseTo(0.42, 10);
-    expect(levelOf(20)).toBeCloseTo(0.655, 10);
+  it('REQ-HOME-05: 45% a 10 minuti, 89% a 30, lineare (D-101)', () => {
+    expect(levelOf(10)).toBeCloseTo(0.45, 10);
+    expect(levelOf(20)).toBeCloseTo(0.67, 10);
     expect(levelOf(30)).toBeCloseTo(0.89, 10);
   });
 
@@ -129,6 +137,27 @@ describe('levelOf / minutesAt', () => {
 });
 
 describe('HomeScreen', () => {
+  it('REQ-SUG-01: propone il meno recente; "Inizia" e "Vedi esercizi" usano la proposta mostrata', () => {
+    // 10 minuti: tutti e due entro i 2 minuti.
+    const { onStart, onDetails, setDone } = show(WORKOUTS, {
+      minutes: 10,
+      lastDone: new Map([['a', 1]]),
+    });
+    const name = () => screen.getByRole('heading', { level: 2 }).textContent;
+    expect(name()).toBe('Nome b');
+    press('Inizia');
+    press('Vedi esercizi');
+    expect(onStart.mock.calls[0]![0].id).toBe('b');
+    expect(onDetails.mock.calls[0]![0].id).toBe('b');
+    setDone(
+      new Map([
+        ['a', 1],
+        ['b', 2],
+      ]),
+    );
+    expect(name()).toBe('Nome a');
+  });
+
   it('REQ-HOME-01 / REQ-HOME-05 / REQ-SUG-01: 20 minuti, proposta, colore', () => {
     const { onStart, onDetails } = show();
     expect(both('.home-minutes')).toEqual(['20', '20']);
@@ -160,7 +189,7 @@ describe('HomeScreen', () => {
     expect(button(less)).toHaveAttribute('aria-disabled', 'false');
     press(less);
     expect(both('.home-minutes')).toEqual(['10', '10']);
-    expect(fill()).toBeCloseTo(0.42, 6);
+    expect(fill()).toBeCloseTo(0.45, 6);
     expect(button(less)).toHaveAttribute('aria-disabled', 'true');
     press(less);
     expect(onChoose.mock.calls).toEqual([[{ minutes: 10 }]]);
@@ -385,7 +414,7 @@ describe('HomeScreen: trascinamento', () => {
     expect(fill()).toBeCloseTo(0.3, 6);
     expect(both('.home-minutes')).toEqual(['10', '10']);
     up();
-    expect(fill()).toBeCloseTo(0.42, 6);
+    expect(fill()).toBeCloseTo(0.45, 6);
   });
 
   it('REQ-HOME-05: trascinamento e pulsanti danno lo stesso stato', () => {

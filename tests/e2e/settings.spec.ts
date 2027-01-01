@@ -80,11 +80,14 @@ test('REQ-SET-01 / REQ-UI-01 / REQ-AUD-04: le scelte restano dopo il ricaricamen
 });
 
 test('REQ-DATA-02: esporta e reimporta, dati identici', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-03-01T09:00:00Z') });
   await page.goto('./');
-  // Una voce di storico vera: avvia un allenamento e torna alla home con un ricaricamento.
+  // Una voce di storico vera: un minuto di allenamento, poi un ricaricamento.
   await page.getByRole('button', { name: 'Tutti gli allenamenti' }).click();
   await page.locator('.all-row').first().click();
   await button(page, 'Inizia').click();
+  await expect(page.locator('main.run')).toBeVisible();
+  await page.clock.runFor(61_000);
   await expect.poll(async () => ((await stored(page))[1] as unknown[]).length).toBe(1);
   await page.goto('./');
   await page.reload();

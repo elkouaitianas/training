@@ -2,7 +2,7 @@ import * as fc from 'fast-check';
 import { compile, plannedDurationMs } from '../compiler';
 import { LIMITS } from '../model';
 import type { Catalog, Category, Exercise, Workout } from '../model';
-import { suggest } from './suggest';
+import { lastDoneOf, suggest, withDone } from './suggest';
 
 const ex = (id: string, secondsPerRep: number): Exercise => ({
   id,
@@ -378,12 +378,18 @@ describe('REQ-SUG-01: spareggi', () => {
     expect(suggest(6, [b, a], catalog)?.base).toBe(b);
   });
 
-  it('REQ-SUG-01: a parità di scarto, il workout con i giri più vicini batte quello che lo precede', () => {
+  it("REQ-SUG-01: tra workout diversi entro i 2 minuti, a parità di scarto decide l'ordine, non i giri", () => {
     const lontano = wk([12], { ...o, id: 'lontano' });
     const vicino = wk([6], { ...o, id: 'vicino' });
-    const s = suggest(6, [lontano, vicino], catalog);
-    expect(s?.base).toBe(vicino);
-    expect(s?.workout.blocks[0]?.rounds).toBe(6);
+    expect(suggest(6, [lontano, vicino], catalog)?.base).toBe(lontano);
+    expect(suggest(6, [vicino, lontano], catalog)?.base).toBe(vicino);
+  });
+
+  it('REQ-SUG-01: fuori dai 2 minuti, a parità di scarto vincono i giri più vicini', () => {
+    // Tutti e due arrivano a 20 giri (1170 s) e non a 60 minuti: differenze 12 e 10.
+    const otto = wk([8], { ...o, id: 'otto' });
+    const dieci = wk([10], { ...o, id: 'dieci' });
+    expect(suggest(60, [otto, dieci], catalog)?.base).toBe(dieci);
   });
 
   it('REQ-SUG-01: il pareggio tra workout diversi con stessa durata non scambia id né copia', () => {
@@ -446,5 +452,163 @@ describe('REQ-SUG-01: proprietà', () => {
       ),
       { numRuns: 100 },
     );
+  });
+});
+
+describe('REQ-SUG-01: al massimo 6 giri per blocco (D-101)', () => {
+  const rounds = (s: ReturnType<typeof suggest>) => s?.workout.blocks.map((b) => b.rounds);
+
+  it('REQ-SUG-01: pochi giri battono un altro workout più vicino ai minuti', () => {
+    // 10 minuti. "tanti": 10 giri, 573 s. "pochi": 96N - 27, 6 giri = 549 s.
+    const tanti = wk([4], { id: 'tanti' });
+    const pochi = wk([4], { id: 'pochi', stepSec: 66 });
+    const s = suggest(10, [tanti, pochi], catalog);
+    expect(s?.base).toBe(pochi);
+    expect(rounds(s)).toEqual([6]);
+  });
+
+  it('REQ-SUG-01: nello stesso workout 6 giri entro i 2 minuti battono 7 più vicini', () => {
+    // 7 minuti: 7 giri = 393 s, 6 giri = 333 s.
+    const s = suggest(7, [wk([4])], catalog);
+    expect(rounds(s)).toEqual([6]);
+    expect(s?.plannedMs).toBe(333_000);
+  });
+
+  it('REQ-SUG-01: chi ha più di 6 giri in origine tiene i suoi, non di più', () => {
+    // 9 minuti: 9 giri = 513 s, 8 giri = 453 s.
+    expect(rounds(suggest(9, [wk([8])], catalog))).toEqual([8]);
+    // 8 minuti: gli 8 giri originali valgono quanto 6 e battono un workout che ne richiede 8.
+    const originale = wk([8], { id: 'originale' });
+    const allungato = wk([4], { id: 'allungato', countdownSec: 30 });
+    expect(suggest(8, [allungato, originale], catalog)?.base).toBe(originale);
+  });
+
+  it('REQ-SUG-01: il limite è per blocco, non per la somma dei blocchi', () => {
+    // [6,6]: 12 giri in tutto, ma 6 per blocco: 12·30 + 10·30 + 3 + 5 s di passaggio.
+    const due = wk([6, 6], { id: 'due' });
+    const uno = wk([4], { id: 'uno' });
+    const minutes = Math.round(dur(due) / MIN);
+    expect(suggest(minutes, [uno, due], catalog)?.base).toBe(due);
+  });
+
+  it('REQ-SUG-01: conta ogni blocco, non solo l’ultimo', () => {
+    // 9 minuti: [7,2] (513 s) è più vicino di [6,2] (453 s), ma il primo blocco supera 6 giri.
+    expect(rounds(suggest(9, [wk([4, 1])], catalog))).toEqual([6, 2]);
+  });
+
+  it('REQ-SUG-01: 2 minuti esatti di scarto sono ancora dentro', () => {
+    // 10 minuti: "pochi" 5 giri = 480 s (scarto 120 s), "tanti" 10 giri = 573 s.
+    const pochi = wk([1], { id: 'pochi', stepSec: 72, countdownSec: 0 });
+    expect(suggest(10, [wk([4], { id: 'tanti' }), pochi], catalog)?.base).toBe(pochi);
+  });
+
+  it('REQ-SUG-01: senza alternativa entro i 2 minuti restano i tanti giri', () => {
+    const s = suggest(10, [wk([4])], catalog);
+    expect(rounds(s)).toEqual([10]);
+    expect(s?.withinTolerance).toBe(true);
+  });
+
+  it('REQ-SUG-01: entro i 2 minuti con tanti giri batte fuori tolleranza con pochi', () => {
+    // 10 minuti: "corto" arriva al massimo a 5 giri (fattore 5): 273 s.
+    const corto = wk([1], { id: 'corto' });
+    expect(suggest(10, [corto, wk([4], { id: 'tanti' })], catalog)?.base.id).toBe('tanti');
+  });
+
+  it('REQ-SUG-01: fuori tolleranza vince il più vicino, anche con più di 6 giri', () => {
+    // 30 minuti: "vicino" 20 giri = 1173 s; "pochi" al massimo 5 giri.
+    const pochi = wk([1], { id: 'pochi' });
+    const vicino = wk([10], { id: 'vicino' });
+    const s = suggest(30, [pochi, vicino], catalog);
+    expect(s?.base).toBe(vicino);
+    expect(rounds(s)).toEqual([20]);
+  });
+});
+
+describe('REQ-SUG-01: storico (D-101)', () => {
+  // 5 minuti, countdown 3: a = 273 s (5 giri). b = 96·3 - 27 = 261 s. Più vicino: a.
+  const a = wk([4], { id: 'a' });
+  const b = wk([3], { id: 'b', stepSec: 66 });
+  const c = wk([4], { id: 'c' });
+  const pick = (done: [string, number][], list = [a, b, c], minutes = 5) =>
+    suggest(minutes, list, catalog, undefined, new Map(done))?.base.id;
+
+  it('REQ-SUG-01: con lo storico vuoto vince il più vicino', () => {
+    expect(pick([], [b, a])).toBe('a');
+    expect(suggest(5, [b, a], catalog)?.base.id).toBe('a');
+  });
+
+  it('REQ-SUG-01: vince il mai fatto, anche se più lontano', () => {
+    expect(pick([['a', 100]], [a, b])).toBe('b');
+    expect(pick([['b', 100]], [b, a])).toBe('a');
+    // Anche la data più vecchia possibile conta come fatto.
+    expect(pick([['a', 0]], [a, b])).toBe('b');
+  });
+
+  it('REQ-SUG-01: tra i fatti vince quello fatto meno di recente', () => {
+    const done: [string, number][] = [
+      ['a', 300],
+      ['b', 100],
+      ['c', 200],
+    ];
+    expect(pick(done)).toBe('b');
+    expect(pick([...done, ['b', 400]])).toBe('c');
+  });
+
+  it("REQ-SUG-01: tra i mai fatti e a parità di data vince il più vicino, poi l'ordine", () => {
+    expect(pick([], [b, a, c])).toBe('a');
+    expect(pick([], [c, a])).toBe('c');
+    const same: [string, number][] = [
+      ['a', 100],
+      ['b', 100],
+      ['c', 100],
+    ];
+    expect(pick(same, [b, c, a])).toBe('c');
+    expect(pick(same, [b, a, c])).toBe('a');
+  });
+
+  it('REQ-SUG-01: lo storico vale anche quando restano solo i tanti giri', () => {
+    const uno = wk([4], { id: 'uno' });
+    const due = wk([4], { id: 'due' });
+    expect(pick([['uno', 1]], [uno, due], 10)).toBe('due');
+  });
+
+  it('REQ-SUG-01: pochi giri fatti ieri battono tanti giri mai fatti', () => {
+    const pochi = wk([4], { id: 'pochi', stepSec: 66 });
+    expect(pick([['pochi', 1]], [wk([4], { id: 'tanti' }), pochi], 10)).toBe('pochi');
+  });
+
+  it('REQ-SUG-01: fuori tolleranza lo storico non conta', () => {
+    const vicino = wk([10], { id: 'vicino' });
+    const lontano = wk([1], { id: 'lontano' });
+    expect(pick([['vicino', 1]], [lontano, vicino], 30)).toBe('vicino');
+    // Un mai fatto fuori tolleranza non batte un fatto entro i 2 minuti.
+    expect(pick([['a', 1]], [lontano, a], 10)).toBe('a');
+  });
+
+  it('REQ-SUG-01: lo storico non cambia i giri del workout scelto e non viene modificato', () => {
+    const done = new Map([['a', 5]]);
+    const s = suggest(5, [a], catalog, undefined, done);
+    expect(s).toEqual(suggest(5, [a], catalog));
+    expect([...done]).toEqual([['a', 5]]);
+  });
+
+  it('REQ-SUG-01: di ogni workout vale la data più recente, anche se interrotto', () => {
+    const entries = [
+      { workoutId: 'a', startedAt: 50, completed: false },
+      { workoutId: 'b', startedAt: 10, completed: true },
+      { workoutId: 'a', startedAt: 20, completed: true },
+      { workoutId: 'b', startedAt: 30, completed: false },
+    ];
+    expect([...lastDoneOf(entries)].sort()).toEqual([
+      ['a', 50],
+      ['b', 30],
+    ]);
+    expect(lastDoneOf([]).size).toBe(0);
+    const before = new Map([['a', 5]]);
+    expect([...withDone(before, { workoutId: 'b', startedAt: 7 })]).toEqual([
+      ['a', 5],
+      ['b', 7],
+    ]);
+    expect([...before]).toEqual([['a', 5]]);
   });
 });

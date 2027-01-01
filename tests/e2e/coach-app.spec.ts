@@ -494,7 +494,7 @@ test('REQ-COA-02/03: flessioni, uscita e rientro, pausa in ogni fase, Ricomincia
   await button(page, 'Pausa').click();
   await button(page, 'Termina allenamento').click();
   await button(page, 'Sì, termina').click();
-  await expect(page.getByRole('heading', { name: 'Allenamento interrotto' })).toBeVisible();
+  await expect(page.locator('.summary-state')).toHaveText('Interrotto');
   expect(await camera(page)).toEqual(['ended']);
   expect(await read(page, 'asked')).toBe(1);
 });

@@ -1,56 +1,123 @@
-/* Riepilogo di "Il livello": blu pieno, durata in grande. Colori solo dai token `--l-*`. */
+/* Riepilogo di "Il livello": blu pieno, figura che esulta, durata in giallo. Colori dai token `--l-*`. */
 .summary {
   position: fixed;
   inset: 0;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  padding: 8dvh max(16px, calc(50% - 18rem)) 16px;
-  overflow-y: auto;
-  line-height: 1.35;
+  gap: 8px;
+  padding: 12px max(16px, calc(50% - 18rem)) 16px;
+  line-height: 1.3;
   text-align: center;
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Scorre solo il contenuto: "Fine" resta sempre in vista. */
+.summary-scroll {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.summary-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-block: auto;
+}
+
+.summary-content p,
 .summary-title {
   margin: 0;
-  font-size: max(2.5rem, 5.5dvh);
+}
+
+.summary-title {
+  font-size: clamp(1.6rem, 4.4dvh, 3rem);
   font-weight: 750;
-  line-height: 1.08;
+  line-height: 1.12;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.summary-state {
+  margin-top: 2px;
+  font-size: clamp(1rem, 2.2dvh, 1.5rem);
+}
+
+.summary-figure {
+  flex-shrink: 0;
+  width: 100%;
+  height: clamp(130px, 27dvh, 440px);
+  margin-top: 1.5dvh;
+  overflow: visible;
+}
+
+.summary-time {
+  margin-top: 1dvh;
+  font-size: min(29vw, 13dvh);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--l-hot);
+}
+
+.summary-counts,
+.summary-incomplete {
+  font-size: clamp(1.1rem, 2.4dvh, 1.6rem);
+}
+
+.summary-week {
+  width: 100%;
+  margin-top: 3dvh;
+}
+
+.summary-week[data-empty] {
+  visibility: hidden;
+}
+
+.summary-ordinal {
+  font-size: clamp(1.25rem, 2.8dvh, 1.9rem);
+  font-weight: 750;
   text-wrap: balance;
 }
 
-.summary-list {
-  margin: 0 0 auto;
-  padding-bottom: 12px;
+.summary-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  width: min(100%, max(19rem, 40dvh));
+  margin: 10px auto 0;
+  padding: 0;
+  list-style: none;
 }
 
-.summary-row {
-  display: flex;
-  justify-content: center;
-  align-items: baseline;
-  gap: 10px;
-  font-size: max(1.25rem, 2.6dvh);
-}
-
-.summary-row dd {
-  margin: 0;
+.summary-days li {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  font-size: 0.9rem;
   font-weight: 750;
+  background: color-mix(in srgb, var(--l-ink) 14%, var(--l-bg));
 }
 
-/* Durata: numero grande sopra la sua etichetta. */
-.summary-row:first-child {
-  flex-direction: column-reverse;
-  align-items: center;
-  gap: 4px;
-  margin: 26px 0 18px;
+.summary-days li[data-done] {
+  color: var(--l-on);
+  background: var(--l-hot);
 }
 
-.summary-row:first-child dd {
-  font-size: min(30vw, 22dvh);
-  font-weight: 800;
-  line-height: 0.9;
-  letter-spacing: -0.04em;
+/* Solo per il lettore di schermo. */
+.summary .sr-only {
+  font-size: 1px;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .summary-button {
@@ -77,12 +144,13 @@
 }
 
 .summary-coach {
-  margin-bottom: 16px;
+  width: 100%;
+  margin-top: 2dvh;
 }
 
 .summary-coach h2 {
   margin: 0;
-  font-size: 1.4rem;
+  font-size: 1.3rem;
   font-weight: 750;
 }
 
@@ -94,7 +162,7 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
-  margin-top: 10px;
+  margin-top: 8px;
 }
 
 .summary-coach button {
@@ -119,56 +187,160 @@
   outline-offset: 3px;
 }
 
-@media (max-height: 520px) {
-  .summary {
-    padding-top: 12px;
-    padding-bottom: 12px;
+/*
+ * Arrivo: le braccia salgono e la figura fa un saltello. 1,4 s, poi ferma. Con "riduci
+ * animazioni" è ferma da subito.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .summary-cheer .summary-body-figure {
+    animation: summary-hop 1.4s ease-out backwards;
   }
 
-  .summary-title {
-    font-size: 2.1rem;
+  .summary-cheer .summary-arm {
+    animation: summary-arm 1s cubic-bezier(0.34, 1.45, 0.64, 1) 0.15s backwards;
+    --turn: 110deg;
   }
 
-  .summary-row:first-child {
-    margin: 14px 0 8px;
+  .summary-cheer .summary-arm-left {
+    --turn: -110deg;
+  }
+
+  .summary-cheer .summary-forearm {
+    animation: summary-forearm 1s ease-out 0.15s backwards;
   }
 }
 
-/* Telefono in orizzontale con la domanda del Coach: "Fine" deve restare in vista. */
-@media (max-height: 420px) {
-  .summary:has(.summary-coach) .summary-title {
-    font-size: 1.5rem;
+@keyframes summary-arm {
+  from {
+    transform: rotate(var(--turn));
+  }
+}
+
+@keyframes summary-forearm {
+  from {
+    transform: rotate(calc(var(--turn) * 0.25));
+  }
+}
+
+@keyframes summary-hop {
+  0%,
+  100%,
+  45% {
+    transform: none;
   }
 
-  .summary:has(.summary-coach) .summary-row {
-    font-size: 1rem;
+  65% {
+    transform: translateY(-8px);
   }
 
-  .summary:has(.summary-coach) .summary-row:first-child {
-    margin: 4px 0;
+  85% {
+    transform: none;
+  }
+}
+
+/* Orizzontale: figura a sinistra, dati a destra. */
+@media (orientation: landscape) {
+  .summary {
+    padding-inline: max(16px, calc(50% - 34rem));
   }
 
-  .summary:has(.summary-coach) .summary-row:first-child dd {
-    font-size: 16dvh;
+  .summary-content {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    column-gap: 24px;
+    align-items: center;
+    justify-items: center;
+    width: 100%;
   }
 
-  .summary-coach {
-    margin-bottom: 8px;
+  .summary-content > * {
+    grid-column: 2;
+  }
+
+  .summary-content > .summary-figure {
+    grid-column: 1;
+    grid-row: 1 / span 6;
+    height: clamp(120px, 55dvh, 520px);
+    margin: 0;
+  }
+
+  .summary-content:has(.summary-coach) > .summary-figure {
+    grid-row: 1 / span 4;
+    height: clamp(90px, 34dvh, 420px);
+  }
+
+  .summary-content > .summary-coach {
+    grid-column: 1;
+    grid-row: 5 / span 3;
+    margin: 0;
+  }
+
+  .summary-time {
+    font-size: min(16vw, 17dvh);
+  }
+}
+
+/* Telefono in orizzontale: tutto più stretto, e con il Coach "Fine" e la domanda in vista. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .summary {
+    gap: 4px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  .summary-title {
+    font-size: 1.4rem;
+  }
+
+  .summary-week {
+    margin-top: 6px;
+  }
+
+  .summary-days {
+    width: min(100%, 17rem);
+    margin-top: 4px;
   }
 
   .summary-coach h2 {
-    font-size: 1.1rem;
+    font-size: 1.05rem;
+  }
+
+  .summary-coach p {
+    font-size: 0.85rem;
   }
 
   .summary-coach div {
     margin-top: 4px;
   }
 
-  .summary-coach button {
+  .summary-coach button,
+  .summary-button {
     min-height: 48px;
   }
+}
 
-  .summary:has(.summary-coach) .summary-button {
-    min-height: 52px;
+/* Telefono in verticale con la domanda del Coach: figura e numero più piccoli, senza scorrere. */
+@media (orientation: portrait) and (max-height: 760px) {
+  .summary-content:has(.summary-coach) > .summary-figure {
+    height: 14dvh;
+    min-height: 80px;
+    margin-top: 4px;
+  }
+
+  .summary-content:has(.summary-coach) > .summary-time {
+    font-size: 9dvh;
+  }
+
+  .summary-content:has(.summary-coach) > .summary-coach {
+    margin-top: 6px;
+  }
+
+  .summary-content:has(.summary-coach) > .summary-week {
+    margin-top: 8px;
+  }
+
+  .summary-content:has(.summary-coach) .summary-days {
+    width: min(100%, 17rem);
+    margin-top: 4px;
   }
 }

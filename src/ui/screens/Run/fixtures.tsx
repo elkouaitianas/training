@@ -177,6 +177,13 @@ const summaries = {
   },
 } as const;
 
+/** Terzo allenamento della settimana: lunedì, mercoledì e venerdì. */
+const SUMMARY_WEEK = {
+  count: 3,
+  durationMs: 2_100_000,
+  days: [true, false, true, false, true, false, false],
+};
+
 /** Database separato: le prove non toccano lo storico vero dell'app pubblicata. */
 export const SESSION_DB_NAME = 'home-workout-prova';
 
@@ -340,7 +347,26 @@ export function FixturePage({ name }: { name: string }) {
     );
   }
   if (name === 'summary' || name === 'summary-ended') {
-    return <SummaryScreen summary={summaries[name]} onExit={nothing} />;
+    return (
+      <SummaryScreen
+        name="Circuito classico"
+        summary={summaries[name]}
+        week={SUMMARY_WEEK}
+        onExit={nothing}
+      />
+    );
+  }
+  // Il caso più alto: serie incomplete, domanda con la nota sugli affondi.
+  if (name === 'summary-coach') {
+    return (
+      <SummaryScreen
+        name="Circuito classico"
+        summary={summaries.summary}
+        week={SUMMARY_WEEK}
+        coach={{ incomplete: 2, counted: true, lunges: true }}
+        onExit={nothing}
+      />
+    );
   }
   if (!Object.hasOwn(fixtures, name)) return <p>Pagina di prova sconosciuta</p>;
   return <RunPage name={name as keyof typeof fixtures} />;

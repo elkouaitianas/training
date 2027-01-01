@@ -12,6 +12,12 @@ const readHistory = (page: Page) =>
         const open = indexedDB.open('home-workout-prova');
         open.onerror = () => reject(open.error);
         open.onsuccess = () => {
+          // Finché l'app non ha scritto, il database può non esistere ancora.
+          if (!open.result.objectStoreNames.contains('history')) {
+            open.result.close();
+            resolve([]);
+            return;
+          }
           const all = open.result.transaction('history').objectStore('history').getAll();
           all.onerror = () => reject(all.error);
           all.onsuccess = () => {
@@ -91,20 +97,25 @@ test('REQ-RUN-03, REQ-RUN-04, REQ-RUN-05, REQ-RUN-06, REQ-RUN-07, REQ-RUN-15, RE
   await at(3100);
   await expectScreen(page, '10', 'Flessioni');
   await expect(meta).toHaveText('Giro 1 di 200:03');
-  expect(await readHistory(page)).toMatchObject([
-    {
-      workoutId: 'prova-sessione',
-      workoutName: 'Prova sessione',
-      startedAt: Date.parse(STARTED_AT),
-      completed: false,
-    },
-  ]);
+  // Prima di un minuto e senza esercizi completati non si scrive nulla (REQ-HIST-01).
+  expect(await readHistory(page)).toEqual([]);
   await at(10_000);
   await expectScreen(page, '8', 'Flessioni');
   await ui(page, '.run-count').click();
   await expectScreen(page, '5', 'Squat', 'Preparati');
   // Transizione: colore, figura animata del prossimo esercizio, durata 5 s (REQ-RUN-05).
   await expectTransitionLook(page, 'Squat');
+  // Il primo esercizio completato crea la voce, con l'ora della partenza.
+  await expect
+    .poll(() => readHistory(page))
+    .toMatchObject([
+      {
+        workoutId: 'prova-sessione',
+        workoutName: 'Prova sessione',
+        startedAt: Date.parse(STARTED_AT),
+        completed: false,
+      },
+    ]);
   const firstPose = await figurePose(page);
   await at(11_300);
   await expectScreen(page, '4', 'Squat', 'Preparati');
@@ -149,7 +160,7 @@ test('REQ-RUN-03, REQ-RUN-04, REQ-RUN-05, REQ-RUN-06, REQ-RUN-07, REQ-RUN-15, RE
   await expectScreen(page, '1', 'Squat');
   await at(89_100);
 
-  await expect(page.locator('h1')).toHaveText('Allenamento completato');
+  await expect(page.locator('.summary-state')).toHaveText('Completato');
   await expect.poll(async () => (await readHistory(page))[0]?.completed).toBe(true);
   const history = await readHistory(page);
   expect(history).toHaveLength(1);
@@ -165,11 +176,10 @@ test('REQ-RUN-03, REQ-RUN-04, REQ-RUN-05, REQ-RUN-06, REQ-RUN-07, REQ-RUN-15, RE
   const seconds = Math.floor(Math.round(entry.durationMs as number) / 1000);
   const mm = String(Math.floor(seconds / 60)).padStart(2, '0');
   const ss = String(seconds % 60).padStart(2, '0');
-  await expect(page.locator('.summary-row')).toHaveText([
-    `Durata${mm}:${ss}`,
-    `Esercizi completati${String(entry.exercisesCompleted)}`,
-    `Giri completati${String(entry.roundsCompleted)}`,
-  ]);
+  await expect(page.locator('.summary-time')).toHaveText(`Durata ${mm}:${ss}`);
+  await expect(page.locator('.summary-counts')).toHaveText(
+    `${String(entry.roundsCompleted)} giri, ${String(entry.exercisesCompleted)} esercizi`,
+  );
 
   // "Fine" torna alla partenza; la voce resta dopo il ricaricamento (REQ-HIST-01).
   await page.getByRole('button', { name: 'Fine' }).click();
@@ -375,11 +385,11 @@ async function workoutWith(page: Page, complete: () => Promise<void>) {
     await expectScreen(page, '5', 'Squat', 'Preparati');
   }
   await at(89_100);
-  await expect(page.locator('h1')).toHaveText('Allenamento completato');
+  await expect(page.locator('.summary-state')).toHaveText('Completato');
   await expect.poll(async () => (await readHistory(page))[0]?.completed).toBe(true);
   const [entry] = await readHistory(page);
   return {
-    rows: await page.locator('.summary-row').allTextContents(),
+    rows: await page.locator('.summary-time, .summary-counts').allTextContents(),
     entry: { ...entry, id: undefined },
   };
 }

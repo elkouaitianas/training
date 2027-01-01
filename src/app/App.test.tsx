@@ -11,6 +11,7 @@ import {
   DEFAULT_SETTINGS,
   exportBackup,
   openDatabase,
+  type HistoryEntry,
   type HistoryRepo,
 } from '../storage';
 import type { AppUpdate, UpdateState } from '../platform';
@@ -214,6 +215,140 @@ describe('App', () => {
     await act(async () => {});
   };
 
+  describe('REQ-SUG-01: la proposta e lo storico', () => {
+    const second: Workout = { ...workout, id: 'altro', name: 'Altro core' };
+    const both = () => [workout, second];
+    const entry = (workoutId: string, startedAt = 1) => ({
+      id: 1,
+      workoutId,
+      workoutName: workoutId,
+      startedAt,
+      durationMs: 60_000,
+      completed: false,
+      roundsCompleted: 0,
+      exercisesCompleted: 0,
+    });
+    const app = () => (
+      <App levelWorkouts={both} catalog={catalog} history={history} feedback={feedback} />
+    );
+    const proposed = () => screen.queryByRole('heading', { level: 2 })?.textContent;
+    const busy = () => document.querySelector('[aria-busy]') !== null;
+    const advance = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
+    /** Lo storico risponde solo quando lo decide il test. */
+    function hold() {
+      let answer!: (ids: string[]) => void;
+      history.list = vi.fn(
+        () =>
+          new Promise<HistoryEntry[]>((resolve) => {
+            answer = (ids) => resolve(ids.map((id) => entry(id)));
+          }),
+      );
+      return (ids: string[]) => act(async () => answer(ids));
+    }
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('REQ-SUG-01: finché lo storico non è letto non c’è nessuna proposta', async () => {
+      const answer = hold();
+      render(app());
+      await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+      expect(busy()).toBe(true);
+      expect(proposed()).toBeUndefined();
+      await answer(['core']);
+      expect(busy()).toBe(false);
+      expect(proposed()).toBe('Altro core');
+      click('Vedi esercizi');
+      expect(title()).toBe('Altro core');
+    });
+
+    it('REQ-SUG-01: storico illeggibile: vale vuoto, senza attendere i 2 secondi', async () => {
+      history.list = vi.fn(() => Promise.reject(new Error('no')));
+      // `ready` aspetta al massimo 1 secondo.
+      await show(app());
+      expect(proposed()).toBe('Core breve');
+    });
+
+    it('REQ-SUG-01: storico troppo lento: dopo 2 secondi vale vuoto e non cambia più', async () => {
+      const answer = hold();
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      render(app());
+      await advance(1999);
+      expect(busy()).toBe(true);
+      await advance(1);
+      expect(proposed()).toBe('Core breve');
+      vi.useRealTimers();
+      await answer(['core']);
+      expect(proposed()).toBe('Core breve');
+      openList();
+      await androidBack();
+      expect(proposed()).toBe('Core breve');
+    });
+
+    it('REQ-SUG-01: dopo un allenamento, anche interrotto, la Home ne propone subito un altro', async () => {
+      const clock = vi.spyOn(performance, 'now').mockReturnValue(1000);
+      await show(app());
+      expect(proposed()).toBe('Core breve');
+      click('Inizia');
+      await act(async () => {});
+      // Un minuto: da qui l'allenamento entra nello storico (REQ-HIST-01).
+      clock.mockReturnValue(61_000);
+      await backInSession();
+      click('Termina allenamento');
+      click('Sì, termina');
+      await act(async () => {});
+      clock.mockRestore();
+      expect(history.add).toHaveBeenCalledTimes(1);
+      const reads = vi.mocked(history.list).mock.calls.length;
+      await act(async () => {
+        click('Fine');
+        await vi.waitFor(() =>
+          expect((window.history.state as { screen: string }).screen).toBe('home'),
+        );
+      });
+      expect(busy()).toBe(false);
+      expect(proposed()).toBe('Altro core');
+      // La Home non rilegge lo storico: la voce nuova basta.
+      expect(history.list).toHaveBeenCalledTimes(reads);
+      expect(history.finish).toHaveBeenCalled();
+    });
+
+    it('REQ-SUG-01: la proposta resta la stessa tornando nella Home', async () => {
+      history.list = vi.fn(() => Promise.resolve([entry('core')]));
+      await show(app());
+      for (const screenName of ['Storico', 'Tutti gli allenamenti', 'Vedi esercizi']) {
+        click(screenName);
+        await act(async () => {});
+        await androidBack();
+        expect(proposed()).toBe('Altro core');
+      }
+    });
+
+    it.each([
+      ['letto', 'Core breve'],
+      ['illeggibile', 'Core breve'],
+    ])('REQ-SUG-01: dopo un’importazione lo storico si rilegge (%s)', async (how, expected) => {
+      const backup = await exportBackup(openDatabase(), 0);
+      let calls = 0;
+      history.list = vi.fn(() => {
+        if (!calls++) return Promise.resolve([entry('core')]);
+        return how === 'letto'
+          ? Promise.resolve([entry('altro')])
+          : Promise.reject(new Error('no'));
+      });
+      await show(app());
+      expect(proposed()).toBe('Altro core');
+      click('Impostazioni');
+      fireEvent.change(screen.getByLabelText('File di backup'), {
+        target: { files: [new File([backup], 'b.json')] },
+      });
+      await act(async () => click('Sì, importa'));
+      await screen.findByText('Backup importato.');
+      await androidBack();
+      expect(proposed()).toBe(expected);
+    });
+  });
+
   it('REQ-RUN-09: Indietro mette in pausa e non chiude la sessione', async () => {
     const push = vi.spyOn(window.history, 'pushState');
     await start();
@@ -234,7 +369,8 @@ describe('App', () => {
     expect(running()).toBe(true);
     await backInSession();
     expect(heading()).toBe('In pausa');
-    expect(history.add).toHaveBeenCalledTimes(1);
+    // Un avvio di pochi secondi non scrive nulla (REQ-HIST-01).
+    expect(history.add).not.toHaveBeenCalled();
     push.mockRestore();
   });
 
@@ -246,7 +382,7 @@ describe('App', () => {
       click('Termina allenamento');
       click('Sì, termina');
       await act(async () => {});
-      expect(heading()).toBe('Allenamento interrotto');
+      expect(document.querySelector('.summary-state')).toHaveTextContent('Interrotto');
       await act(async () => {
         if (exit === 'Fine') click('Fine');
         else window.history.back();
@@ -295,7 +431,18 @@ describe('App', () => {
     expect(document.querySelectorAll('.all-row')).toHaveLength(13);
     click(/Corpo intero rapido/);
     expect(title()).toBe('Corpo intero rapido');
+    // Oltre un minuto di tempo attivo: la voce nasce nello storico vero.
+    let now = 1000;
+    let frame: FrameRequestCallback | null = null;
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+      frame = cb;
+      return 1;
+    });
     click('Inizia');
+    await act(async () => {});
+    now += 61_000;
+    await act(async () => frame!(now));
     await act(async () => {
       await vi.waitFor(async () =>
         expect(await createHistoryRepo(openDatabase()).list()).toMatchObject([
@@ -468,10 +615,11 @@ describe('App', () => {
       await settled();
     };
     await load('no');
-    expect(screen.getByRole('alert')).toHaveTextContent('Il file non è un JSON valido.');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Il file non è un JSON valido.');
     expect(await settingsRepo().get()).toMatchObject({ theme: 'dark', sound: true });
     await load(json);
-    expect(theme()).toBe('light');
+    // L'importazione legge e scrive più volte: il tempo dipende dal computer.
+    await waitFor(() => expect(theme()).toBe('light'));
     expect(screen.getByRole('switch', { name: 'Suoni' })).toHaveAttribute('aria-checked', 'false');
     anchor.mockRestore();
   });

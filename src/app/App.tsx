@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom';
 import { CATALOG, personalWorkouts, tipFor, withTiming, workoutsAt } from '../content';
 import { choose } from '../domain/levels';
 import type { Catalog } from '../domain/model';
+import { lastDoneOf, withDone } from '../domain/suggest';
 import { createFeedback, DEFAULT_FEEDBACK_SETTINGS, type Feedback } from '../feedback';
 import { onVisibilityChange, type AppUpdate, type UpdateState } from '../platform';
 import {
@@ -27,6 +28,7 @@ import { useNavigation } from './navigation';
 
 /** Oltre questa attesa della lettura, la Home parte con i valori iniziali. */
 const READ_TIMEOUT_MS = 2000;
+const NO_HISTORY: ReadonlyMap<string, number> = new Map();
 
 /** Senza service worker (sviluppo e prove) non c'è mai una versione nuova. */
 const noUpdates = () => () => {};
@@ -55,6 +57,29 @@ export function App({
   const [db] = useState(() => openDatabase());
   const [historyRepo] = useState(() => history ?? createHistoryRepo(db));
   const [settingsRepo] = useState(() => createSettingsRepo(db));
+  // Le ultime date per la proposta (REQ-SUG-01). `null` finché lo storico non è letto: la Home
+  // non mostra una proposta per poi cambiarla. Illeggibile o troppo lento: vale vuoto.
+  const [lastDone, setLastDone] = useState<ReadonlyMap<string, number> | null>(null);
+  // Le voci nuove aggiornano le date subito: al ritorno nella Home non si rilegge nulla.
+  const [sessionHistory] = useState<HistoryRepo>(() => ({
+    list: () => historyRepo.list(),
+    finish: (id, result) => historyRepo.finish(id, result),
+    add: async (entry) => {
+      const id = await historyRepo.add(entry);
+      setLastDone((now) => withDone(now ?? NO_HISTORY, entry));
+      return id;
+    },
+  }));
+  useEffect(() => {
+    // Vale la prima risposta: poi le date cambiano solo con una voce nuova o un'importazione.
+    const use = (read: ReadonlyMap<string, number>) => setLastDone((now) => now ?? read);
+    const timer = setTimeout(() => use(NO_HISTORY), READ_TIMEOUT_MS);
+    void historyRepo.list().then(
+      (entries) => use(lastDoneOf(entries)),
+      () => use(NO_HISTORY),
+    );
+    return () => clearTimeout(timer);
+  }, [historyRepo]);
   // `null` finché le impostazioni salvate non sono lette, per al massimo `READ_TIMEOUT_MS`.
   const [settings, setSettings] = useState<Settings | null>(null);
   // Vero: le impostazioni mostrate vengono dal salvato. Prima non si mostra la cartolina: chi ha
@@ -153,6 +178,7 @@ export function App({
     const result = await importBackup(db, json);
     if (result.ok) {
       saved.current.touched = saved.current.shown = true;
+      setLastDone(await historyRepo.list().then(lastDoneOf, () => NO_HISTORY));
       setSettings(await settingsRepo.get());
       setLoaded(true);
     }
@@ -168,8 +194,8 @@ export function App({
   const [filters, setFilters] = useState(LIST_FILTERS);
   const listScroll = useRef(0);
 
-  // Finché il livello salvato non è letto non si propone nulla: solo lo sfondo.
-  if (!settings) return <main className="level-home l-empty" aria-busy="true" />;
+  // Finché il livello salvato e lo storico non sono letti non si propone nulla: solo lo sfondo.
+  if (!settings || !lastDone) return <main className="level-home l-empty" aria-busy="true" />;
 
   switch (route.screen) {
     case 'home':
@@ -177,6 +203,7 @@ export function App({
         <HomeScreen
           workouts={workouts}
           catalog={catalog}
+          lastDone={lastDone}
           choices={choices}
           onChoose={(change) => setChoices((now) => ({ ...now, ...change }))}
           level={settings.level}
@@ -227,7 +254,7 @@ export function App({
             onOpenSheet: openSheet,
             onCloseSheet: closeSheet,
           }}
-          history={historyRepo}
+          history={sessionHistory}
           feedback={signals}
           coach={coachAllowed}
           tip={loaded && settings.tips ? tipFor(settings.tipStarts, settings) : null}
