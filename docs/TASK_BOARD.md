@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2027-01-01 17:11 UTC · **67/76 integrati** · 4 disponibili · 0 inattivi
+Aggiornamento del 2027-01-01 17:11 UTC · **67/76 integrati** · 3 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -9,7 +9,6 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 - **T-704** · Tu · Ascolto dei nomi parlati sul telefono
 - **T-803** · Tu + Opus · Checklist manuale su Android
 - **T-914** · Tu · Ascolto dei nomi nuovi sul telefono
-- **T-942** · DEV-UI · Vedi esercizi&#58; elenco subito visibile
 
 ## Piano
 
@@ -89,7 +88,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M9 · T-939 | — | IN_PROGRESS | claude-dev-t939 | — | DEV-UI · Proposta che varia e bordo del blu |
 | M9 · T-940 | — | IN_PROGRESS | claude-dev-t940 | — | DEV-UI · Finale che premia e avvii brevi |
 | M9 · T-941 | — | TODO | — | T-940 | DEV-UI · Storico con settimana e calendario |
-| M9 · T-942 | — | TODO | — | — | DEV-UI · Vedi esercizi&#58; elenco subito visibile |
+| M9 · T-942 | — | CLAIMED | claude-dev-t942 | — | DEV-UI · Vedi esercizi&#58; elenco subito visibile |
 | M9 · T-943 | — | TODO | — | T-940 | DEV-UI · Preparati con quantita e conto dopo Riprendi |
 
 ## Consegne
@@ -165,6 +164,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-938 | codex-dev-938-a | codex-dev-938-a | codex-review-938-b | 1 | 0 | codex-dev-938-a | claude-pm | — | 2026-12-30 19:56 |
 | T-939 | claude-dev-t939 | claude-dev-t939 | — | — | 0 | — | — | — | 2027-01-01 17:10 |
 | T-940 | claude-dev-t940 | claude-dev-t940 | — | — | 0 | — | — | — | 2027-01-01 17:11 |
+| T-942 | claude-dev-t942 | claude-dev-t942 | — | — | 0 | — | — | — | 2027-01-01 17:11 |
 
 ## Passaggi di consegne
 
@@ -239,6 +239,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-938 | codex/t-938 | — | — |
 | T-939 | claude/t-939 | — | — |
 | T-940 | claude/t-940 | — | — |
+| T-942 | claude/t-942 | — | — |
 
 ## Attività per agente
 
@@ -297,6 +298,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | claude-dev-t937 | 0 | 1 | 0 | 1 | 0 |
 | claude-dev-t939 | 1 | 1 | 0 | 0 | 0 |
 | claude-dev-t940 | 1 | 1 | 0 | 0 | 0 |
+| claude-dev-t942 | 1 | 1 | 0 | 0 | 0 |
 | claude-pm | 0 | 1 | 1 | 1 | 57 |
 | claude-rev-t928 | 0 | 0 | 1 | 0 | 0 |
 | claude-rev-t929 | 0 | 0 | 1 | 0 | 0 |
