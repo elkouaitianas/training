@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2027-01-01 17:10 UTC · **67/75 integrati** · 6 disponibili · 0 inattivi
+Aggiornamento del 2027-01-01 17:10 UTC · **67/76 integrati** · 6 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -92,6 +92,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M9 · T-940 | — | TODO | — | — | DEV-UI · Finale che premia e avvii brevi |
 | M9 · T-941 | — | TODO | — | T-940 | DEV-UI · Storico con settimana e calendario |
 | M9 · T-942 | — | TODO | — | — | DEV-UI · Vedi esercizi&#58; elenco subito visibile |
+| M9 · T-943 | — | TODO | — | T-940 | DEV-UI · Preparati con quantita e conto dopo Riprendi |
 
 ## Consegne
 
