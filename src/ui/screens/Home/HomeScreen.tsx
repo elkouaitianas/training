@@ -31,6 +31,8 @@ export interface HomeScreenProps {
   /** Già validati. */
   workouts: readonly Workout[];
   catalog: Catalog;
+  /** Ultima data di ogni workout nello storico (REQ-SUG-01). */
+  lastDone?: ReadonlyMap<string, number>;
   choices: HomeChoices;
   onChoose: (change: Partial<HomeChoices>) => void;
   /** Il livello salvato (REQ-LEV-01). `workouts` è già adattato. */
@@ -54,8 +56,8 @@ export interface HomeScreenProps {
 const MIN = 10;
 const MAX = 30;
 const STEP = 5;
-/** Altezza del colore a 10 e a 30 minuti (REQ-HOME-05). */
-const LOW = 0.42;
+/** Altezza del colore a 10 e a 30 minuti (REQ-HOME-05). A 20 non taglia la frase (D-101). */
+const LOW = 0.45;
 const HIGH = 0.89;
 /** Mentre si trascina, il colore segue il dito un poco oltre i limiti. */
 const DRAG_LOW = 0.3;
@@ -134,6 +136,7 @@ function UpdateAnnouncement({ available }: { available: boolean }) {
 export function HomeScreen({
   workouts,
   catalog,
+  lastDone,
   choices,
   onChoose,
   level,
@@ -178,8 +181,8 @@ export function HomeScreen({
     sheet.show();
   };
   const proposal = useMemo(
-    () => suggest(minutes, workouts, catalog, category === 'all' ? undefined : category),
-    [minutes, workouts, catalog, category],
+    () => suggest(minutes, workouts, catalog, category === 'all' ? undefined : category, lastDone),
+    [minutes, workouts, catalog, category, lastDone],
   );
 
   const bar = (

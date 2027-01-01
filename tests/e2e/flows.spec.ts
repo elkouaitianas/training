@@ -438,7 +438,7 @@ test('REQ-HIST-01: chiusa l’app a metà dopo un minuto, l’allenamento è nel
   await again.getByRole('button', { name: 'Storico' }).click();
   const entry = again.getByRole('listitem');
   await expect(entry).toHaveCount(1);
-  await expect(entry).toContainText('Gambe e glutei');
+  await expect(entry).toContainText('Cardio a intervalli');
   await expect(entry).toContainText('Interrotto');
 });
 
