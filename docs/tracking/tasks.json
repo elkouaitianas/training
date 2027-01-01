@@ -6057,5 +6057,30 @@
     "reason": null,
     "review": null,
     "history": []
+  },
+  {
+    "id": "T-941",
+    "title": "Storico con settimana e calendario",
+    "role": "DEV-UI",
+    "milestone": "M9",
+    "deps": [
+      "T-940"
+    ],
+    "status": "TODO",
+    "owner": null,
+    "developer": null,
+    "reviewer": null,
+    "completedBy": null,
+    "integratedBy": null,
+    "rounds": 0,
+    "updatedAt": null,
+    "issue": null,
+    "branch": null,
+    "commit": null,
+    "pr": null,
+    "checkpoint": null,
+    "reason": null,
+    "review": null,
+    "history": []
   }
 ]
