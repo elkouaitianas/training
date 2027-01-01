@@ -6025,12 +6025,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2027-01-01T18:01:55.159Z",
+    "updatedAt": "2027-01-01T18:05:50.146Z",
     "issue": 91,
     "branch": "claude/t-939",
     "commit": null,
     "pr": null,
-    "checkpoint": "mutazioni chiuse; screenshot, report, consegna",
+    "checkpoint": "lint, typecheck, build, 2816 unita verdi; ultimo giro E2E",
     "reason": null,
     "review": null,
     "history": [
@@ -6080,6 +6080,14 @@
         "from": "IN_PROGRESS",
         "to": "IN_PROGRESS",
         "checkpoint": "mutazioni chiuse; screenshot, report, consegna"
+      },
+      {
+        "at": "2027-01-01T18:05:50.146Z",
+        "agent": "claude-dev-t939",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "checkpoint": "lint, typecheck, build, 2816 unita verdi; ultimo giro E2E"
       }
     ]
   },
