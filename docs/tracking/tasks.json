@@ -6414,21 +6414,21 @@
     "deps": [
       "T-940"
     ],
-    "status": "IN_REVIEW",
+    "status": "APPROVED",
     "owner": "claude-dev-t943",
     "developer": "claude-dev-t943",
-    "reviewer": null,
-    "completedBy": null,
+    "reviewer": "claude-rev-t943",
+    "completedBy": "claude-dev-t943",
     "integratedBy": null,
-    "rounds": 0,
-    "updatedAt": "2027-01-01T19:04:02.770Z",
+    "rounds": 1,
+    "updatedAt": "2027-01-01T19:21:50.401Z",
     "issue": 95,
     "branch": "claude/t-943",
     "commit": "6c395fb0761cc8534ad785586c18b422f515798b",
     "pr": null,
     "checkpoint": "Unità 2844 verdi, mutazioni fatte. Ultimo giro E2E.",
     "reason": null,
-    "review": null,
+    "review": "docs/reviews/T-943-r1.md",
     "history": [
       {
         "at": "2027-01-01T18:33:17.986Z",
@@ -6476,6 +6476,15 @@
         "from": "IN_PROGRESS",
         "to": "IN_REVIEW",
         "commit": "6c395fb0761cc8534ad785586c18b422f515798b"
+      },
+      {
+        "at": "2027-01-01T19:21:50.401Z",
+        "agent": "claude-rev-t943",
+        "command": "approve",
+        "from": "IN_REVIEW",
+        "to": "APPROVED",
+        "commit": "6c395fb0761cc8534ad785586c18b422f515798b",
+        "review": "docs/reviews/T-943-r1.md"
       }
     ]
   }

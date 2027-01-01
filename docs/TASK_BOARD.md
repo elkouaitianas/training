@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2027-01-01 19:05 UTC · **70/76 integrati** · 3 disponibili · 0 inattivi
+Aggiornamento del 2027-01-01 19:21 UTC · **70/76 integrati** · 3 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -89,7 +89,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M9 · T-940 | [#92](https://github.com/elkouaitianas/training/issues/92) | DONE | claude-dev-t940 | — | DEV-UI · Finale che premia e avvii brevi |
 | M9 · T-941 | [#94](https://github.com/elkouaitianas/training/issues/94) | IN_REVIEW | claude-dev-t941 | T-940 | DEV-UI · Storico con settimana e calendario |
 | M9 · T-942 | [#93](https://github.com/elkouaitianas/training/issues/93) | DONE | claude-dev-t942 | — | DEV-UI · Vedi esercizi&#58; elenco subito visibile |
-| M9 · T-943 | [#95](https://github.com/elkouaitianas/training/issues/95) | IN_REVIEW | claude-dev-t943 | T-940 | DEV-UI · Preparati con quantita e conto dopo Riprendi |
+| M9 · T-943 | [#95](https://github.com/elkouaitianas/training/issues/95) | APPROVED | claude-dev-t943 | T-940 | DEV-UI · Preparati con quantita e conto dopo Riprendi |
 
 ## Consegne
 
@@ -166,7 +166,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-940 | claude-dev-t940 | claude-dev-t940 | claude-rev-t940 | 1 | 0 | claude-dev-t940 | claude-pm | — | 2027-01-01 18:33 |
 | T-941 | claude-dev-t941 | claude-dev-t941 | — | — | 0 | — | — | — | 2027-01-01 19:05 |
 | T-942 | claude-dev-t942 | claude-dev-t942 | claude-rev-t942 | 2 | 1 | claude-dev-t942 | claude-pm | — | 2027-01-01 18:49 |
-| T-943 | claude-dev-t943 | claude-dev-t943 | — | — | 0 | — | — | — | 2027-01-01 19:04 |
+| T-943 | claude-dev-t943 | claude-dev-t943 | claude-rev-t943 | 1 | 0 | claude-dev-t943 | — | — | 2027-01-01 19:21 |
 
 ## Passaggi di consegne
 
@@ -304,7 +304,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | claude-dev-t940 | 0 | 1 | 0 | 1 | 0 |
 | claude-dev-t941 | 1 | 1 | 0 | 0 | 0 |
 | claude-dev-t942 | 0 | 1 | 0 | 1 | 0 |
-| claude-dev-t943 | 1 | 1 | 0 | 0 | 0 |
+| claude-dev-t943 | 1 | 1 | 0 | 1 | 0 |
 | claude-pm | 0 | 1 | 1 | 1 | 60 |
 | claude-rev-t928 | 0 | 0 | 1 | 0 | 0 |
 | claude-rev-t929 | 0 | 0 | 1 | 0 | 0 |
@@ -319,6 +319,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | claude-rev-t939 | 0 | 0 | 1 | 0 | 0 |
 | claude-rev-t940 | 0 | 0 | 1 | 0 | 0 |
 | claude-rev-t942 | 0 | 0 | 1 | 0 | 0 |
+| claude-rev-t943 | 0 | 0 | 1 | 0 | 0 |
 | claude-review-104-b | 0 | 0 | 1 | 0 | 0 |
 | claude-review-202-a | 0 | 0 | 1 | 0 | 0 |
 | claude-review-401-b | 0 | 0 | 1 | 0 | 0 |
