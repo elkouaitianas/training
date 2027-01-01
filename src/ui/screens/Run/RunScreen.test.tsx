@@ -255,9 +255,18 @@ describe('REQ-RUN-05 transizione', () => {
     show({ snapshot: fixtures.transition });
     expect(text('.run-count')).toBe('3');
     expect(text('.run-name')).toBe('Squat');
-    expect(text('.run-sub')).toBe('Preparati');
+    expect(text('.run-sub')).toBe('Preparati: 40 secondi');
     expect(screen.getByRole('img', { name: 'Squat' })).toBeInTheDocument();
     expect(tone()).toBe('rest');
+  });
+
+  it.each([
+    [{ reps: 8 }, 'Preparati: 8 volte'],
+    [{ reps: 1 }, 'Preparati: 1 volta'],
+    [{ seconds: 30 }, 'Preparati: 30 secondi'],
+  ])('REQ-RUN-05: sotto il nome la quantità %o è "%s"', (target, line) => {
+    show({ snapshot: snapshotOf({ ...byKind('transition', 'flessioni'), target }, 0) });
+    expect(text('.run-sub')).toBe(line);
   });
 
   it('REQ-RUN-05: in una transizione verso un esercizio a ripetizioni il numero è il tempo', () => {

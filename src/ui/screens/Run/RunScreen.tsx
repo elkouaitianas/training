@@ -163,7 +163,7 @@ export function RunScreen({
   if (kind === 'rest') name = 'Riposo';
 
   let sub: string | null = null;
-  if (kind === 'transition') sub = 'Preparati';
+  if (kind === 'transition') sub = `Preparati: ${goal(target)}`;
   else if (kind !== 'exercise') sub = `Dopo: ${exercise.name}, ${goal(target)}`;
   if (kind === 'exercise' && coach?.hint != null) sub = coach.hint;
   const from = kind === 'exercise' ? (coach?.guideFromMs ?? null) : null;
