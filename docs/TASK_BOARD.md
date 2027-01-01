@@ -88,7 +88,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M9 · T-939 | — | IN_PROGRESS | claude-dev-t939 | — | DEV-UI · Proposta che varia e bordo del blu |
 | M9 · T-940 | — | IN_PROGRESS | claude-dev-t940 | — | DEV-UI · Finale che premia e avvii brevi |
 | M9 · T-941 | — | TODO | — | T-940 | DEV-UI · Storico con settimana e calendario |
-| M9 · T-942 | — | CLAIMED | claude-dev-t942 | — | DEV-UI · Vedi esercizi&#58; elenco subito visibile |
+| M9 · T-942 | — | IN_PROGRESS | claude-dev-t942 | — | DEV-UI · Vedi esercizi&#58; elenco subito visibile |
 | M9 · T-943 | — | TODO | — | T-940 | DEV-UI · Preparati con quantita e conto dopo Riprendi |
 
 ## Consegne
