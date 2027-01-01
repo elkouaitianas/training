@@ -114,11 +114,12 @@ describe('HistoryScreen', () => {
       cleanup();
       render(
         <SummaryScreen
+          name={workout.name}
           summary={{ durationMs, exercisesCompleted: 0, roundsCompleted: 0, completed: false }}
           onExit={vi.fn()}
         />,
       );
-      expect(document.querySelector('.summary-row dd')!.textContent).toBe(stored);
+      expect(document.querySelector('.summary-time')!.lastChild!.textContent).toBe(stored);
     },
   );
 

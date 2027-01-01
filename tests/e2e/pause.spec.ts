@@ -121,9 +121,8 @@ test('REQ-RUN-09 / REQ-RUN-15 / REQ-HIST-01: un esercizio saltato non conta (D-0
   await run(page, 5100);
   await run(page, 20_000); // squat 2 fatto
 
-  await expect(page.locator('h1')).toHaveText('Allenamento completato');
-  await expect(page.locator('.summary-row').nth(1)).toHaveText('Esercizi completati2');
-  await expect(page.locator('.summary-row').nth(2)).toHaveText('Giri completati2');
+  await expect(page.locator('.summary-state')).toHaveText('Completato');
+  await expect(page.locator('.summary-counts')).toHaveText('2 giri, 2 esercizi');
   await expect.poll(async () => (await readHistory(page))[0]?.completed).toBe(true);
   expect(await readHistory(page)).toMatchObject([
     { exercisesCompleted: 2, roundsCompleted: 2, completed: true },
@@ -152,12 +151,9 @@ test('REQ-RUN-09 / REQ-HIST-01: "Termina" chiede conferma; "Annulla" non cambia 
   await button(page, 'Pausa').click();
   await button(page, 'Termina allenamento').click();
   await button(page, 'Sì, termina').click();
-  await expect(page.locator('h1')).toHaveText('Allenamento interrotto');
-  await expect(page.locator('.summary-row')).toHaveText([
-    'Durata00:17',
-    'Esercizi completati1',
-    'Giri completati0',
-  ]);
+  await expect(page.locator('.summary-state')).toHaveText('Interrotto');
+  await expect(page.locator('.summary-time')).toHaveText('Durata 00:17');
+  await expect(page.locator('.summary-counts')).toHaveText('0 giri, 1 esercizio');
   await expect.poll(async () => (await readHistory(page))[0]?.exercisesCompleted).toBe(1);
   const history = await readHistory(page);
   expect(history).toMatchObject([{ completed: false, roundsCompleted: 0 }]);

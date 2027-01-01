@@ -192,7 +192,7 @@ for (const [phase, skips, first, meta, skipped] of PHASES) {
 
     await tap(page, 'Termina allenamento');
     await tap(page, 'Sì, termina');
-    await expect(page.locator('h1')).toHaveText('Allenamento interrotto');
+    await expect(page.locator('.summary-state')).toHaveText('Interrotto');
   });
 }
 
@@ -405,14 +405,16 @@ test('REQ-LEV-02: la scelta prevale sul livello; senza variante il pulsante manc
   }
 });
 
-test('REQ-HIST-01: chiusa l’app a metà, l’allenamento avviato è nello storico', async ({
+test('REQ-HIST-01: chiusa l’app a metà dopo un minuto, l’allenamento è nello storico', async ({
   context,
   page,
 }) => {
+  await page.clock.install({ time: new Date('2026-03-01T09:00:00Z') });
   await page.goto('./');
   await button(page, 'Inizia').click();
   await expect(page.locator('main.run')).toBeVisible();
-  // La voce è scritta all'avvio.
+  // La voce è scritta dopo un minuto di tempo attivo (REQ-HIST-01).
+  await page.clock.runFor(61_000);
   await expect
     .poll(() =>
       page.evaluate(

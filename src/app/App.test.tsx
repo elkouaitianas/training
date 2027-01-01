@@ -232,7 +232,8 @@ describe('App', () => {
     expect(running()).toBe(true);
     await backInSession();
     expect(heading()).toBe('In pausa');
-    expect(history.add).toHaveBeenCalledTimes(1);
+    // Un avvio di pochi secondi non scrive nulla (REQ-HIST-01).
+    expect(history.add).not.toHaveBeenCalled();
     push.mockRestore();
   });
 
@@ -244,7 +245,7 @@ describe('App', () => {
       click('Termina allenamento');
       click('Sì, termina');
       await act(async () => {});
-      expect(heading()).toBe('Allenamento interrotto');
+      expect(document.querySelector('.summary-state')).toHaveTextContent('Interrotto');
       await act(async () => {
         if (exit === 'Fine') click('Fine');
         else window.history.back();
@@ -293,7 +294,18 @@ describe('App', () => {
     expect(document.querySelectorAll('.all-row')).toHaveLength(13);
     click(/Corpo intero rapido/);
     expect(title()).toBe('Corpo intero rapido');
+    // Oltre un minuto di tempo attivo: la voce nasce nello storico vero.
+    let now = 1000;
+    let frame: FrameRequestCallback | null = null;
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+      frame = cb;
+      return 1;
+    });
     click('Inizia');
+    await act(async () => {});
+    now += 61_000;
+    await act(async () => frame!(now));
     await act(async () => {
       await vi.waitFor(async () =>
         expect(await createHistoryRepo(openDatabase()).list()).toMatchObject([
