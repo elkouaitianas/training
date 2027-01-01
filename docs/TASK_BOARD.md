@@ -164,7 +164,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-938 | codex-dev-938-a | codex-dev-938-a | codex-review-938-b | 1 | 0 | codex-dev-938-a | claude-pm | — | 2026-12-30 19:56 |
 | T-939 | claude-dev-t939 | claude-dev-t939 | claude-rev-t939 | 1 | 0 | claude-dev-t939 | claude-pm | — | 2027-01-01 18:41 |
 | T-940 | claude-dev-t940 | claude-dev-t940 | claude-rev-t940 | 1 | 0 | claude-dev-t940 | claude-pm | — | 2027-01-01 18:33 |
-| T-941 | claude-dev-t941 | claude-dev-t941 | — | — | 0 | — | — | — | 2027-01-01 18:38 |
+| T-941 | claude-dev-t941 | claude-dev-t941 | — | — | 0 | — | — | — | 2027-01-01 18:43 |
 | T-942 | claude-dev-t942 | claude-dev-t942 | claude-rev-t942 | 1 | 1 | — | — | — | 2027-01-01 18:43 |
 | T-943 | claude-dev-t943 | claude-dev-t943 | — | — | 0 | — | — | — | 2027-01-01 18:37 |
 
