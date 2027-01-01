@@ -743,6 +743,9 @@ describe('versione nuova (T-933)', () => {
       expect(live).toHaveAttribute('aria-atomic', 'true');
       expect(live).toBeEmptyDOMElement();
       expect(action()).toBeVisible();
+      await act(() => vi.advanceTimersByTimeAsync(50));
+      // La zona resta vuota un momento: senza, il lettore di schermo non annuncia.
+      expect(live).toBeEmptyDOMElement();
 
       const changes = vi.fn();
       const observer = new MutationObserver(changes);

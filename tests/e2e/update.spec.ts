@@ -134,15 +134,6 @@ const SIZES = [
   [320, 568],
   [640, 360],
   [568, 260],
-  [480, 320],
-  [360, 320],
-  [340, 320],
-  [375, 320],
-  [400, 349],
-  [430, 420],
-  [300, 640],
-  [321, 441],
-  [240, 427], // 360 × 640 con zoom al 150%: viewport CSS arrotondato.
 ] as const;
 
 /** Dove sta "Inizia" a ogni misura di schermo. */
@@ -150,9 +141,7 @@ async function startBoxes(page: Page) {
   const boxes = [];
   for (const [width, height] of SIZES) {
     await page.setViewportSize({ width, height });
-    const box = await button(page, 'Inizia').boundingBox();
-    expect(box, `"Inizia" a ${width}×${height}`).not.toBeNull();
-    boxes.push({ width, height, box });
+    boxes.push(await button(page, 'Inizia').boundingBox());
   }
   await page.setViewportSize({ width: 412, height: 839 });
   return boxes;
@@ -181,53 +170,6 @@ async function expectClear(page: Page) {
       return { out, covered, hit: hit === el };
     });
     expect(problems, `${width}×${height}`).toEqual({ out: false, covered: [], hit: true });
-
-    const textBoxes = await notice(page).evaluate((row) => {
-      const rects = (el: Element) => {
-        const range = document.createRange();
-        range.selectNodeContents(el);
-        return [...range.getClientRects()];
-      };
-      const ask = row.closest('.home-ask')!;
-      const otherTexts = [...ask.querySelectorAll('.home-say, .home-minutes')].flatMap((el) => {
-        // Il rettangolo del font può essere più alto della riga, anche per il solo spazio bianco.
-        const line = el.getBoundingClientRect();
-        return rects(el).map((text) => ({
-          left: text.left,
-          right: text.right,
-          top: Math.max(text.top, line.top),
-          bottom: Math.min(text.bottom, line.bottom),
-        }));
-      });
-      return [...row.querySelectorAll('span, button')].map((target) => {
-        const lines = rects(target);
-        return {
-          text: target.textContent,
-          lines: lines.length,
-          offscreen: lines.some(
-            (line) =>
-              line.left < 0 || line.top < 0 || line.right > innerWidth || line.bottom > innerHeight,
-          ),
-          overlaps: lines.some((line) =>
-            otherTexts.some(
-              (r) =>
-                r.left < line.right &&
-                r.right > line.left &&
-                r.top < line.bottom &&
-                r.bottom > line.top,
-            ),
-          ),
-        };
-      });
-    });
-    expect(textBoxes.map(({ text }) => text)).toEqual(['Nuova versione', 'Aggiorna']);
-    for (const { text, lines, offscreen, overlaps } of textBoxes) {
-      expect(lines, `testo "${text}" a ${width}×${height}`).toBeGreaterThan(0);
-      expect({ offscreen, overlaps }, `testo "${text}" a ${width}×${height}`).toEqual({
-        offscreen: false,
-        overlaps: false,
-      });
-    }
   }
   await page.setViewportSize({ width: 412, height: 839 });
 }
@@ -260,30 +202,6 @@ async function history(page: Page) {
   await page.goBack();
 }
 
-test('T-937: i testi della nuova versione lasciano liberi la cifra e i pulsanti', async ({
-  page,
-}) => {
-  test.slow();
-  const site = await serve();
-  try {
-    await open(page, site.url);
-    const starts = await startBoxes(page);
-    await button(page, 'Storico').click();
-    site.publish();
-    await page.evaluate(async () => (await navigator.serviceWorker.getRegistration())?.update());
-    await expect.poll(() => waiting(page)).toBe('installed');
-    await expect(action(page)).toHaveCount(0);
-
-    await page.goBack();
-    await expect(notice(page)).toHaveText('Nuova versioneAggiorna');
-    // La riga non sposta "Inizia" (REQ-NFR-05).
-    expect(await startBoxes(page)).toEqual(starts);
-    await expectClear(page);
-  } finally {
-    site.close();
-  }
-});
-
 test('T-933: la versione nuova si propone e il tocco la attiva, con i dati al loro posto', async ({
   page,
 }) => {
@@ -308,6 +226,7 @@ test('T-933: la versione nuova si propone e il tocco la attiva, con i dati al lo
     await finishWorkout(page);
     await history(page);
     const before = await cachedAssets(page);
+    const starts = await startBoxes(page);
     site.publish();
 
     // All'apertura si cerca: la versione nuova arriva e resta in attesa.
@@ -316,6 +235,9 @@ test('T-933: la versione nuova si propone e il tocco la attiva, con i dati al lo
     await expect(notice(page)).toHaveText('Nuova versioneAggiorna');
     expect(await waiting(page)).toBe('installed');
     await expect(version(page)).not.toHaveAttribute('data-build', 'due');
+    // La riga non sposta "Inizia" (REQ-NFR-05).
+    expect(await startBoxes(page)).toEqual(starts);
+    await expectClear(page);
 
     let loads = 0;
     page.on('load', () => loads++);

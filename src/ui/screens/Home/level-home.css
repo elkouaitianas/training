@@ -101,10 +101,15 @@
   flex: none;
 }
 
-/* L'avviso ha una colonna a destra della cifra e resta fuori dal flusso. */
-.home-ask:has(.home-update button) {
-  --home-update-width: 80px;
-  container-type: inline-size;
+/*
+ * "Nuova versione" (T-933) sta a destra di "Ho", dove la riga è vuota: non sposta niente.
+ * Sopra il numero, se si toccano.
+ */
+.home-update {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
 }
 
 .home-ask .home-update {
@@ -112,12 +117,7 @@
   z-index: 1;
   top: 0;
   right: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 2px;
-  width: var(--home-update-width);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 650;
 }
 
@@ -128,9 +128,9 @@
 .home-update button {
   min-width: 48px;
   height: 48px;
-  padding-inline: 3px;
+  padding: 0 16px;
   border-radius: 14px;
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 750;
   background: color-mix(in srgb, currentColor 18%, transparent);
 }
@@ -143,17 +143,10 @@
 
 .home-minutes {
   margin: 2px 0 6px -0.03em;
-  --home-minutes-size: min(58vw, 28dvh, 260px);
-  font-size: var(--home-minutes-size);
+  font-size: min(58vw, 28dvh, 260px);
   font-weight: 800;
   line-height: 0.84;
   letter-spacing: -0.04em;
-}
-
-/* Mantieni l'altezza della riga. 1,5 em contiene entrambe le cifre. */
-.home-update:has(button) ~ .home-minutes {
-  min-height: calc(var(--home-minutes-size) * 0.84);
-  font-size: min(var(--home-minutes-size), calc((100cqw - var(--home-update-width) - 8px) / 1.5));
 }
 
 .home-page .home-word {
@@ -257,7 +250,7 @@
 
   .home-minutes {
     margin-block: 2px 4px;
-    --home-minutes-size: min(58vw, 16dvh);
+    font-size: min(58vw, 16dvh);
   }
 
   .home-steps {
@@ -296,8 +289,9 @@
     padding-top: 46px;
   }
 
+  /* Sulla riga di "Ho", sotto i pulsanti in alto. */
   .home-ask .home-update {
-    top: 46px;
+    top: 44px;
   }
 
   .home-ask,
@@ -309,7 +303,7 @@
   /* 255 px: barra, testi e pulsanti della colonna. Il numero prende il resto. */
   .home-minutes {
     margin-block: 8px 12px;
-    --home-minutes-size: min(max(30dvh, min(100dvh - 255px, 44dvh)), 30vw);
+    font-size: min(max(30dvh, min(100dvh - 255px, 44dvh)), 30vw);
   }
 
   /* La figura sta sotto i pulsanti in alto a destra. */
@@ -345,12 +339,12 @@
   }
 
   .home-ask .home-update {
-    top: 48px;
+    top: 46px;
   }
 
   .home-minutes {
     margin-block: 2px 4px;
-    --home-minutes-size: min(max(22dvh, min(100dvh - 210px, 44dvh)), 30vw);
+    font-size: min(max(22dvh, min(100dvh - 210px, 44dvh)), 30vw);
   }
 
   .home-page .home-say {
@@ -378,11 +372,18 @@
 /* Orizzontale minimo (es. 568x260): il numero si riduce ancora. */
 @media (orientation: landscape) and (max-height: 279px) {
   .home-minutes {
-    --home-minutes-size: min(18dvh, 30vw);
+    font-size: min(18dvh, 30vw);
   }
 
   .home-steps {
     margin-top: 3px;
+  }
+}
+
+/* Colonna stretta (es. 320x568, 568x260): "Nuova versione" va su due righe e non tocca "Ho". */
+@media (max-width: 359px), (orientation: landscape) and (max-height: 520px) {
+  .home-update span {
+    max-width: 4.5em;
   }
 }
 
