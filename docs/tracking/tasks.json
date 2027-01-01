@@ -6413,12 +6413,12 @@
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": "2027-01-01T18:46:58.099Z",
+    "updatedAt": "2027-01-01T18:57:13.315Z",
     "issue": 95,
     "branch": "claude/t-943",
     "commit": null,
     "pr": null,
-    "checkpoint": "E2E pause, run, prestart verdi. In corso visual, coach, screenshot, mutazioni.",
+    "checkpoint": "Unità 2844 verdi, mutazioni fatte. Ultimo giro E2E.",
     "reason": null,
     "review": null,
     "history": [
@@ -6452,6 +6452,14 @@
         "from": "IN_PROGRESS",
         "to": "IN_PROGRESS",
         "checkpoint": "E2E pause, run, prestart verdi. In corso visual, coach, screenshot, mutazioni."
+      },
+      {
+        "at": "2027-01-01T18:57:13.315Z",
+        "agent": "claude-dev-t943",
+        "command": "heartbeat",
+        "from": "IN_PROGRESS",
+        "to": "IN_PROGRESS",
+        "checkpoint": "Unità 2844 verdi, mutazioni fatte. Ultimo giro E2E."
       }
     ]
   }
