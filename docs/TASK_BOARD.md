@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2027-01-01 18:49 UTC · **69/76 integrati** · 3 disponibili · 0 inattivi
+Aggiornamento del 2027-01-01 18:49 UTC · **70/76 integrati** · 3 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -88,7 +88,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M9 · T-939 | [#91](https://github.com/elkouaitianas/training/issues/91) | DONE | claude-dev-t939 | — | DEV-UI · Proposta che varia e bordo del blu |
 | M9 · T-940 | [#92](https://github.com/elkouaitianas/training/issues/92) | DONE | claude-dev-t940 | — | DEV-UI · Finale che premia e avvii brevi |
 | M9 · T-941 | [#94](https://github.com/elkouaitianas/training/issues/94) | IN_PROGRESS | claude-dev-t941 | T-940 | DEV-UI · Storico con settimana e calendario |
-| M9 · T-942 | [#93](https://github.com/elkouaitianas/training/issues/93) | APPROVED | claude-dev-t942 | — | DEV-UI · Vedi esercizi&#58; elenco subito visibile |
+| M9 · T-942 | [#93](https://github.com/elkouaitianas/training/issues/93) | DONE | claude-dev-t942 | — | DEV-UI · Vedi esercizi&#58; elenco subito visibile |
 | M9 · T-943 | [#95](https://github.com/elkouaitianas/training/issues/95) | IN_PROGRESS | claude-dev-t943 | T-940 | DEV-UI · Preparati con quantita e conto dopo Riprendi |
 
 ## Consegne
@@ -165,7 +165,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-939 | claude-dev-t939 | claude-dev-t939 | claude-rev-t939 | 1 | 0 | claude-dev-t939 | claude-pm | — | 2027-01-01 18:41 |
 | T-940 | claude-dev-t940 | claude-dev-t940 | claude-rev-t940 | 1 | 0 | claude-dev-t940 | claude-pm | — | 2027-01-01 18:33 |
 | T-941 | claude-dev-t941 | claude-dev-t941 | — | — | 0 | — | — | — | 2027-01-01 18:43 |
-| T-942 | claude-dev-t942 | claude-dev-t942 | claude-rev-t942 | 2 | 1 | claude-dev-t942 | — | — | 2027-01-01 18:49 |
+| T-942 | claude-dev-t942 | claude-dev-t942 | claude-rev-t942 | 2 | 1 | claude-dev-t942 | claude-pm | — | 2027-01-01 18:49 |
 | T-943 | claude-dev-t943 | claude-dev-t943 | — | — | 0 | — | — | — | 2027-01-01 18:46 |
 
 ## Passaggi di consegne
@@ -303,9 +303,9 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | claude-dev-t939 | 0 | 1 | 0 | 1 | 0 |
 | claude-dev-t940 | 0 | 1 | 0 | 1 | 0 |
 | claude-dev-t941 | 1 | 1 | 0 | 0 | 0 |
-| claude-dev-t942 | 1 | 1 | 0 | 1 | 0 |
+| claude-dev-t942 | 0 | 1 | 0 | 1 | 0 |
 | claude-dev-t943 | 1 | 1 | 0 | 0 | 0 |
-| claude-pm | 0 | 1 | 1 | 1 | 59 |
+| claude-pm | 0 | 1 | 1 | 1 | 60 |
 | claude-rev-t928 | 0 | 0 | 1 | 0 | 0 |
 | claude-rev-t929 | 0 | 0 | 1 | 0 | 0 |
 | claude-rev-t930 | 0 | 0 | 1 | 0 | 0 |

@@ -6290,14 +6290,14 @@
     "role": "DEV-UI",
     "milestone": "M9",
     "deps": [],
-    "status": "APPROVED",
+    "status": "DONE",
     "owner": "claude-dev-t942",
     "developer": "claude-dev-t942",
     "reviewer": "claude-rev-t942",
     "completedBy": "claude-dev-t942",
-    "integratedBy": null,
+    "integratedBy": "claude-pm",
     "rounds": 2,
-    "updatedAt": "2027-01-01T18:49:35.395Z",
+    "updatedAt": "2027-01-01T18:49:45.624Z",
     "issue": 93,
     "branch": "claude/t-942",
     "commit": "06587b38da9a599263a06006c1718eb52991e832",
@@ -6379,6 +6379,14 @@
         "to": "APPROVED",
         "commit": "06587b38da9a599263a06006c1718eb52991e832",
         "review": "docs/reviews/T-942-r2.md"
+      },
+      {
+        "at": "2027-01-01T18:49:45.624Z",
+        "agent": "claude-pm",
+        "command": "done",
+        "from": "APPROVED",
+        "to": "DONE",
+        "commit": "06587b38da9a599263a06006c1718eb52991e832"
       }
     ],
     "rejections": 1
