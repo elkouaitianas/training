@@ -6057,22 +6057,31 @@
     "role": "DEV-UI",
     "milestone": "M9",
     "deps": [],
-    "status": "TODO",
-    "owner": null,
-    "developer": null,
+    "status": "CLAIMED",
+    "owner": "claude-dev-t940",
+    "developer": "claude-dev-t940",
     "reviewer": null,
     "completedBy": null,
     "integratedBy": null,
     "rounds": 0,
-    "updatedAt": null,
+    "updatedAt": "2027-01-01T17:10:59.599Z",
     "issue": null,
-    "branch": null,
+    "branch": "claude/t-940",
     "commit": null,
     "pr": null,
     "checkpoint": null,
     "reason": null,
     "review": null,
-    "history": []
+    "history": [
+      {
+        "at": "2027-01-01T17:10:59.599Z",
+        "agent": "claude-dev-t940",
+        "command": "claim",
+        "from": "TODO",
+        "to": "CLAIMED",
+        "branch": "claude/t-940"
+      }
+    ]
   },
   {
     "id": "T-941",
