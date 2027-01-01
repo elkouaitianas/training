@@ -1,5 +1,14 @@
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type RefObject,
+} from 'react';
 import type { Tip } from '../../../content';
+import { weekOf, type Week } from '../../../domain/history';
 import type { Exercise, Workout } from '../../../domain/model/types';
 import type { Feedback } from '../../../feedback';
 import { defaultRunnerDeps, useWorkoutRunner } from '../../../runner';
@@ -7,7 +16,7 @@ import type { HistoryRepo } from '../../../storage';
 import { COUNTED_IDS } from '../Coach/ids';
 import type { CoachSession } from '../Coach/types';
 import { PauseScreen } from '../Pause';
-import { RunScreen } from '../Run';
+import { RESUME_MS, ResumeScreen, RunScreen } from '../Run';
 import { SummaryScreen } from '../Summary';
 import { prefersReducedMotion, timelineOf } from './session';
 import { summarize } from './summary';
@@ -41,6 +50,8 @@ const noSubscribe = () => ignore;
 
 /** Tempo attivo massimo tra due salvataggi nello storico. */
 const SAVE_EVERY_MS = 5000;
+/** Un avvio più breve, senza esercizi completati, non lascia traccia (REQ-HIST-01). */
+const ENTRY_AFTER_MS = 60_000;
 
 /** Un allenamento: esecuzione, pausa, riepilogo e voce nello storico. */
 export function WorkoutSession({
@@ -73,12 +84,63 @@ export function WorkoutSession({
     () => (status === 'finished' ? summarize(timeline, snapshot) : null),
     [status, timeline, snapshot],
   );
-  /** Id della voce di storico di questa sessione. */
+  /** Id della voce di storico di questa sessione; null finché non nasce. */
   const entry = useRef<Promise<number> | null>(null);
+  /** Ora della partenza: la data della voce, anche se nasce dopo. */
+  const startedAt = useRef<number | null>(null);
   /** Scritture in coda, una alla volta: l'ultima richiesta è l'ultima scritta. */
   const writes = useRef<Promise<unknown>>(Promise.resolve());
-  /** Cambia quando serve salvare. All'avvio coincide con la voce appena creata. */
+  /** Cambia quando serve salvare. */
   const savedMark = useRef('running 0 0');
+  const [week, setWeek] = useState<Week | null>(null);
+
+  /** Tempo passato del conto dopo "Riprendi"; `null`: nessun conto (D-101). */
+  const [resumeMs, setResumeMs] = useState<number | null>(null);
+  const counting = resumeMs !== null;
+  /** Il segnale del conto alla rovescia di sempre, con le impostazioni attuali. */
+  const tick = useCallback(() => feedback.cue?.({ sound: 'tick', vibrate: 'short' }), [feedback]);
+
+  // Il conto: il motore resta in pausa, quindi nessun tempo passa e lo storico non cambia.
+  useEffect(() => {
+    if (!counting) return;
+    const from = deps.clock.now();
+    let second = RESUME_MS / 1000;
+    let frame: number | null = null;
+    const step = () => {
+      frame = null;
+      const passed = deps.clock.now() - from;
+      if (passed >= RESUME_MS) {
+        setResumeMs(null);
+        actions.resume();
+        return;
+      }
+      const left = Math.ceil((RESUME_MS - passed) / 1000);
+      if (left < second) {
+        second = left;
+        tick();
+      }
+      setResumeMs(passed);
+      frame = deps.requestFrame(step);
+    };
+    frame = deps.requestFrame(step);
+    // In background il conto si annulla: al ritorno c'è la pausa (REQ-RUN-14).
+    const unwatch = deps.onVisibilityChange((hidden) => {
+      if (hidden) setResumeMs(null);
+    });
+    return () => {
+      if (frame !== null) deps.cancelFrame(frame);
+      unwatch();
+    };
+  }, [counting, deps, actions, tick]);
+
+  /** "Riprendi": durante un esercizio prima il conto, nelle altre fasi subito. */
+  function resume() {
+    if (snapshot.segment!.kind !== 'exercise') return actions.resume();
+    // Nello stesso tocco: dopo il background l'audio riparte solo così.
+    void feedback.unlock();
+    tick();
+    setResumeMs(0);
+  }
 
   useEffect(() => {
     // `start` non fa nulla se il runner è già partito.
@@ -90,6 +152,8 @@ export function WorkoutSession({
     if (!backRef) return;
     backRef.current = () => {
       if (status === 'finished') return false;
+      // Durante il conto il motore è già in pausa: si annulla il conto.
+      setResumeMs(null);
       actions.pause();
       return true;
     };
@@ -98,42 +162,66 @@ export function WorkoutSession({
     };
   }, [backRef, status, actions]);
 
-  // Gli errori dello storico non fermano l'allenamento (REQ-HIST-01).
   useEffect(() => {
-    if (status === 'idle' || entry.current) return;
-    entry.current = Promise.resolve().then(() =>
-      history.add({
-        workoutId: workout.id,
-        workoutName: workout.name,
-        startedAt: Date.now(),
-        durationMs: 0,
-        completed: false,
-        roundsCompleted: 0,
-        exercisesCompleted: 0,
-      }),
-    );
-    entry.current.catch(ignore);
+    if (status === 'idle' || startedAt.current !== null) return;
+    startedAt.current = Date.now();
     onStarted?.();
-  }, [status, history, workout, onStarted]);
+  }, [status, onStarted]);
 
-  // Salva a ogni cambio di passo, a ogni pausa, ogni 5 s di tempo attivo e alla fine (REQ-HIST-01).
-  // La pagina può chiudersi in ogni momento: la voce resta "Interrotto" con la durata raggiunta.
+  // La voce nasce dopo 1 minuto, al primo esercizio completato o alla fine completa; poi si
+  // salva a ogni cambio di passo, a ogni pausa, ogni 5 s di tempo attivo e alla fine
+  // (REQ-HIST-01). La pagina può chiudersi in ogni momento: la voce resta "Interrotto" con la
+  // durata raggiunta. Gli errori dello storico non fermano l'allenamento.
   useEffect(() => {
-    const added = entry.current;
-    if (!added) return;
+    if (status === 'idle') return;
     const mark = `${status} ${index} ${Math.floor(snapshot.workoutElapsedMs / SAVE_EVERY_MS)}`;
     if (mark === savedMark.current) return;
     savedMark.current = mark;
     const result = summarize(timeline, snapshot);
-    writes.current = writes.current
-      .then(async () => history.finish(await added, result))
+    const added = entry.current;
+    if (added) {
+      writes.current = writes.current
+        .then(async () => history.finish(await added, result))
+        .catch(ignore);
+      return;
+    }
+    const { completed, exercisesCompleted, durationMs } = result;
+    if (!completed && exercisesCompleted === 0 && durationMs < ENTRY_AFTER_MS) return;
+    const created = {
+      workoutId: workout.id,
+      workoutName: workout.name,
+      startedAt: startedAt.current!,
+      ...result,
+    };
+    entry.current = Promise.resolve().then(() => history.add(created));
+    entry.current.catch(ignore);
+  }, [status, index, snapshot, timeline, history, workout]);
+
+  // La settimana si legge dopo l'ultima scrittura: comprende questo allenamento (REQ-RUN-15).
+  // Senza voce, o se lo storico non si legge, non si mostra.
+  const finished = status === 'finished';
+  useEffect(() => {
+    if (!finished || !entry.current) return;
+    let current = true;
+    Promise.all([entry.current, writes.current])
+      .then(async ([id]) => {
+        const all = await history.list();
+        const mine = all.find((e) => e.id === id);
+        // La settimana è quella della partenza, anche se finisce dopo la mezzanotte di domenica.
+        if (current && mine) setWeek(weekOf(all, mine.startedAt));
+      })
       .catch(ignore);
-  }, [status, index, snapshot, timeline, history]);
+    return () => {
+      current = false;
+    };
+  }, [finished, history]);
 
   if (summary) {
     return (
       <SummaryScreen
+        name={workout.name}
         summary={summary}
+        week={week}
         onExit={onExit}
         coach={
           view
@@ -148,11 +236,22 @@ export function WorkoutSession({
     );
   }
   if (status === 'paused') {
+    if (resumeMs !== null) {
+      return (
+        <ResumeScreen
+          snapshot={snapshot}
+          exerciseOf={exerciseOf}
+          elapsedMs={resumeMs}
+          onPause={() => setResumeMs(null)}
+          reducedMotion={reducedMotion}
+        />
+      );
+    }
     return (
       <PauseScreen
         snapshot={snapshot}
         exerciseOf={exerciseOf}
-        onResume={actions.resume}
+        onResume={resume}
         onRestart={actions.restartSegment}
         onSkip={actions.skip}
         onEnd={actions.end}

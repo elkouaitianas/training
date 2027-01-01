@@ -54,7 +54,7 @@ test('REQ-NFR-01, REQ-DATA-01: senza rete un workout completo finisce nello stor
   await page.getByRole('button', { name: 'Inizia' }).click();
   await expect(page.locator('main.run')).toBeVisible();
   // Ripetizioni, tempi e riposi avanzano da soli: basta far passare il tempo.
-  const done = page.getByRole('heading', { name: 'Allenamento completato' });
+  const done = page.locator('.summary-state', { hasText: 'Completato' });
   await expect(async () => {
     await page.clock.fastForward(5_000);
     await expect(done).toBeVisible({ timeout: 100 });

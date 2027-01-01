@@ -138,6 +138,7 @@ test('D-076 / REQ-PRE-03: avviso solo se una quantità era cambiata', async ({ p
   await home(page);
   await open(page, 'Corpo intero rapido');
   const notice = page.locator('.pre-notice');
+  await page.locator('.pre-rounds').click();
   await button(page, 'Giri: più').click();
   await pick(page, 'Intermedio');
   await expect(notice).toBeEmpty();
@@ -148,7 +149,7 @@ test('D-076 / REQ-PRE-03: avviso solo se una quantità era cambiata', async ({ p
   await pick(page, 'Avanzato');
   await expect(notice).toHaveText('Quantità riportate ai valori del livello Avanzato.');
   await expect(notice).toHaveAttribute('role', 'status');
-  await expect(page.locator('.pre-sum')).toContainText('5 giri');
+  await expect(page.locator('.pre-rounds')).toContainText('5 giri');
 });
 
 test('REQ-LEV-01 / REQ-HOME-06: Indietro, Esc e sfondo chiudono il pannello', async ({ page }) => {

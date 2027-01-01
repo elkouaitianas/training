@@ -6,7 +6,14 @@ import type { Exercise, Workout } from '../../../domain/model/types';
 import { LevelButton, LevelOptions, Sheet, TopBar, useSheet } from '../../components';
 import { catalogOf, timelineOf } from '../Workout/session';
 import { formatDuration } from '../Workout/summary';
-import { paramValue, stepParam, targetOf, type BlockField, type Param } from './params';
+import {
+  paramValue,
+  stepParam,
+  targetOf,
+  timingSummary,
+  type BlockField,
+  type Param,
+} from './params';
 import type { Personal } from './PreStartFlow';
 import '../../theme/level.css';
 import './prestart.css';
@@ -148,10 +155,12 @@ export function PreStartScreen({
   /** Una sola riga di esercizio aperta per volta. */
   const [openStep, setOpenStep] = useState<string | null>(null);
   const page = useRef<HTMLElement>(null);
+  /** Le righe di giri e riposi: chiuse all'inizio (REQ-PRE-03). */
+  const [timingOpen, setTimingOpen] = useState(false);
+  const timingId = useId();
   const catalog = catalogOf(workout, exerciseOf);
   const timeline = timelineOf(workout, exerciseOf);
-  const exercises = workout.blocks.reduce((n, block) => n + block.steps.length, 0);
-  const rounds = workout.blocks.map((block) => block.rounds).join(' + ');
+  const chosenLevel = personal?.level ?? workout.level;
   const many = workout.blocks.length > 1;
   const sheet = useSheet(
     personal?.sheetOpen ?? false,
@@ -175,7 +184,9 @@ export function PreStartScreen({
   // La riga aperta prima, chiudendosi, sposta le altre: il nome di quella nuova resta in vista.
   useLayoutEffect(() => {
     // `?.` sul metodo: jsdom non lo ha.
-    page.current!.querySelector('[aria-expanded="true"]')?.scrollIntoView?.({ block: 'nearest' });
+    page
+      .current!.querySelector('.pre-head[aria-expanded="true"]')
+      ?.scrollIntoView?.({ block: 'nearest' });
   }, [openStep]);
 
   function stepper(label: string, param: Param) {
@@ -224,34 +235,41 @@ export function PreStartScreen({
                 {coach?.on && <small>circa </small>}
                 {formatDuration(plannedDurationMs(timeline), 1)}
               </b>
-              <span>
-                {rounds} {rounds === '1' ? 'giro' : 'giri'} da {exercises}{' '}
-                {exercises === 1 ? 'esercizio' : 'esercizi'}
-              </span>
             </p>
-            {personal && (
-              <>
-                <div className="pre-level">
-                  <span>Livello</span>
-                  <LevelButton level={personal.level} onClick={sheet.show} />
+            <div className="pre-row">
+              {personal && <LevelButton level={personal.level} onClick={sheet.show} />}
+              <button
+                type="button"
+                className="pre-rounds"
+                aria-expanded={timingOpen}
+                aria-controls={timingId}
+                onClick={() => setTimingOpen(!timingOpen)}
+              >
+                {/* Se va a capo, va a capo dopo i giri: il riposo resta intero. */}
+                <span>{timingSummary(workout).replace(/(?<=, .*) /g, '\u00a0')}</span>
+                <svg className="level-chevron" viewBox="0 0 12 8" aria-hidden="true">
+                  <path d="M1 1.5l5 5 5-5" />
+                </svg>
+              </button>
+            </div>
+            <div className="pre-timing" id={timingId} hidden={!timingOpen}>
+              {workout.blocks.map((_, block) => (
+                <div
+                  key={block}
+                  role={many ? 'group' : undefined}
+                  aria-label={many ? `Blocco ${block + 1}` : undefined}
+                >
+                  {many && <h2 className="pre-block">Blocco {block + 1}</h2>}
+                  {ROUND_PARAMS.map(([field, label]) => stepper(label, { block, field }))}
                 </div>
-                <p className="pre-notice" role="status">
-                  {notice}
-                </p>
-              </>
+              ))}
+            </div>
+            {personal && (
+              <p className="pre-notice" role="status">
+                {notice}
+              </p>
             )}
             {coach?.control}
-            <p className="pre-about">{workout.description}</p>
-            {workout.blocks.map((_, block) => (
-              <div
-                key={block}
-                role={many ? 'group' : undefined}
-                aria-label={many ? `Blocco ${block + 1}` : undefined}
-              >
-                {many && <h2 className="pre-block">Blocco {block + 1}</h2>}
-                {ROUND_PARAMS.map(([field, label]) => stepper(label, { block, field }))}
-              </div>
-            ))}
           </div>
           <div className="pre-col">
             <ul className="pre-list">
@@ -277,7 +295,8 @@ export function PreStartScreen({
                           <span className="pre-text">
                             <b>{exercise.name}</b>{' '}
                             <span>
-                              {targetOf(step)} {unit}, {exercise.level}
+                              {targetOf(step)} {unit}
+                              {exercise.level !== chosenLevel && `, ${exercise.level}`}
                             </span>
                             {personal?.chosen.includes(step.exerciseId) && (
                               <>
@@ -322,6 +341,7 @@ export function PreStartScreen({
                 }),
               )}
             </ul>
+            <p className="pre-about">{workout.description}</p>
             <p className="pre-facts">{factsOf(workout, exerciseOf)}</p>
           </div>
         </div>

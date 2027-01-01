@@ -60,9 +60,9 @@ Fonti: richiesta iniziale dell'utente, decisioni D-001…D-039 (`DECISIONS_LOG.m
 
 | ID | Requisito | Priorità | Criteri di accettazione | Dipendenze | Verifica |
 |---|---|---|---|---|---|
-| REQ-PRE-01 | Mostra nome, durata prevista, elenco esercizi, numero di giri, livello. Si apre con "Vedi esercizi" o dall'elenco (D-071) | MUST | — | REQ-WK-05 | C |
+| REQ-PRE-01 | Mostra nome, durata prevista, elenco esercizi, numero di giri, livello. L'elenco degli esercizi viene subito dopo la durata e una riga con livello, giri e riposi (D-101). Si apre con "Vedi esercizi" o dall'elenco (D-071) | MUST | — | REQ-WK-05 | C |
 | REQ-PRE-02 | Mostra **qui** (e solo qui) istruzioni ed errori comuni di ogni esercizio, con anteprima dell'animazione (D-014), e "più facile / più difficile" se esistono (REQ-LEV-02) | MUST | Consultabili per ogni esercizio | REQ-EX-01 | C |
-| REQ-PRE-03 | Modifica di ripetizioni, durate, giri e riposi prima di partire (D-019) | MUST | La durata prevista si aggiorna subito; il workout originale non cambia | REQ-WK-04 | C, E |
+| REQ-PRE-03 | Modifica di ripetizioni, durate, giri e riposi prima di partire (D-019). Giri e riposi stanno in un pannello che si apre con un tocco (D-101) | MUST | La durata prevista si aggiorna subito; il workout originale non cambia | REQ-WK-04 | C, E |
 | REQ-PRE-04 | Pulsante grande **Inizia**; alla pressione parte il conto alla rovescia iniziale (REQ-WK-04), che occupa tutta la schermata | MUST | — | REQ-RUN-01 | E |
 
 ## 5. Modalità allenamento
@@ -75,17 +75,17 @@ Principio (D-014): durante il workout **solo** le informazioni essenziali, leggi
 | REQ-RUN-02 | Leggibilità a distanza | MUST | Numero ≥ 18% dell'altezza dello schermo in verticale; nome ≥ 5%; contrasto testo ≥ 7:1, numeri colorati ≥ 6:1, in entrambi i temi | REQ-UI-01 | C, M |
 | REQ-RUN-03 | Esercizio a ripetizioni: avanza da solo dopo il tempo stimato; un tocco ovunque (fuori dai pulsanti) lo chiude prima (D-016). Il numero mostra le ripetizioni che restano (D-079) | MUST | Avanzamento al secondo previsto ± 100 ms; il tocco passa subito alla fase successiva; il numero scende dal totale a 1, al ritmo dell'animazione | REQ-WK-05 | U, E |
 | REQ-RUN-04 | Esercizio a tempo: conto alla rovescia, avanzamento automatico allo zero | MUST | ± 100 ms rispetto all'orologio di sistema | — | U |
-| REQ-RUN-05 | Transizione: mostra il prossimo esercizio (nome, animazione) e il conto alla rovescia nel colore della transizione, poi avvia da solo | MUST | Durata = tempo di transizione configurato | REQ-WK-04 | U, E |
+| REQ-RUN-05 | Transizione: mostra il prossimo esercizio (nome, quantità, animazione; D-101) e il conto alla rovescia nel colore della transizione, poi avvia da solo | MUST | Durata = tempo di transizione configurato | REQ-WK-04 | U, E |
 | REQ-RUN-06 | Riposo: tempo residuo, "Riposo", "Dopo: *nome del prossimo esercizio*", avvio automatico al termine | MUST | — | REQ-WK-04 | U, E |
 | REQ-RUN-07 | Durante il riposo, visual **respiro guidato** (4 s inspira, 4 s espira, parola "Inspira"/"Espira"); negli **ultimi 5 s** la schermata diventa la transizione verso il prossimo esercizio (D-035) | MUST | Dopo un riposo non c'è una transizione separata; se il riposo dura ≤ 5 s si vede solo la transizione | REQ-RUN-05 | U, E |
 | REQ-RUN-08 | Durante esercizio, transizione e riposo sono visibili solo **Pausa** e **Salta** (D-030) | MUST | Nessun altro pulsante visibile | — | C |
-| REQ-RUN-09 | Schermata di pausa: **Riprendi**, **Ricomincia esercizio**, **Salta esercizio**, **Termina allenamento**, più esercizio, giro e tempo trascorso (D-030) | MUST | Termina chiede conferma; ogni azione in ogni fase produce lo stato atteso (tabella delle transizioni testata) | REQ-RUN-10 | U, E |
+| REQ-RUN-09 | Schermata di pausa: **Riprendi**, **Ricomincia esercizio**, **Salta esercizio**, **Termina allenamento**, più esercizio, giro e tempo trascorso (D-030). Durante un esercizio, "Riprendi" fa partire prima un conto di 3 secondi (D-101) | MUST | Termina chiede conferma; ogni azione in ogni fase produce lo stato atteso (tabella delle transizioni testata) | REQ-RUN-10 | U, E |
 | REQ-RUN-10 | Timer senza deriva, calcolati da timestamp assoluti | MUST | 30 min simulati con 50 pause/riprese casuali: scarto 0 ms (orologio finto); su telefono reale < 1 s in 30 min | — | U, M |
 | REQ-RUN-11 | Lo schermo resta acceso durante il workout (Wake Lock) | MUST | Lo schermo non si spegne in 30 min di workout | — | M |
 | REQ-RUN-12 | Schermo intero all'avvio del workout, solo nel browser. L'app installata resta in modalità `standalone` (D-072) | SHOULD | Nell'app installata `requestFullscreen()` non viene chiamato. Uscire dallo schermo intero non interrompe il workout | — | E, M |
 | REQ-RUN-13 | Layout verticale e orizzontale (telefono, tablet, monitor) | MUST | Nessun elemento tagliato o sovrapposto a 360×640, 640×360, 800×1280, 1920×1080 | — | E |
 | REQ-RUN-14 | Quando l'app va in background il workout va in pausa da solo (D-023) | MUST | Al ritorno: stato Pausa, tempo residuo uguale al momento dell'uscita ± 100 ms | REQ-RUN-10 | U, E, M |
-| REQ-RUN-15 | Schermata finale: riepilogo (durata reale, esercizi, giri completati) | MUST | Dati uguali a quelli salvati nello storico | REQ-HIST-01 | C, E |
+| REQ-RUN-15 | Schermata finale: nome dell'allenamento, completato o interrotto, figura, durata reale in grande, giri ed esercizi completati, quale allenamento della settimana è e i sette giorni (D-101) | MUST | Dati uguali a quelli salvati nello storico. La figura esulta solo se l'allenamento è completato. Con "riduci animazioni" è ferma. "Fine" si può toccare subito | REQ-HIST-01, REQ-HIST-02 | C, E |
 | REQ-RUN-16 | Layout "Il livello" (D-068): numero gigante in alto, nome sotto, figura al centro, Pausa e Salta in basso, su un campo di colore pieno | MUST | Corrisponde al prototipo `prototypes/redesign-lab/livello.html` | REQ-RUN-01 | C, R |
 | REQ-RUN-17 | Numeri sempre pieni, senza tagli, sfumature o ombre (D-033) | MUST | Nessun effetto di riempimento sul testo | REQ-RUN-16 | C, R |
 | REQ-RUN-18 | Il colore pieno mostra il tempo: durante l'esercizio si svuota, nel riposo e nella transizione si riempie (D-069) | MUST | Esercizio: altezza = frazione di tempo che resta ± 1%. Riposo con la transizione che lo segue: un solo riempimento da 0 a 100% ± 1%. Transizione senza riposo e conto iniziale: da 0 a 100% ± 1% | REQ-RUN-16 | U, C |
@@ -126,7 +126,7 @@ Principio (D-014): durante il workout **solo** le informazioni essenziali, leggi
 
 | ID | Requisito | Priorità | Criteri di accettazione | Dipendenze | Verifica |
 |---|---|---|---|---|---|
-| REQ-SUG-01 | L'utente indica i minuti (e se vuole una categoria); l'app propone il workout pronto più vicino, adattando i giri (D-026) | MUST | Durata proposta entro ± 2 min quando un numero di giri lo permette; altrimenti la proposta più vicina, con la durata reale mostrata (D-064); almeno 1 giro | REQ-WK-05 | U, E |
+| REQ-SUG-01 | L'utente indica i minuti (e se vuole una categoria); l'app propone un workout pronto adattando i giri (D-026). Tra quelli adatti sceglie quello fatto meno di recente (D-101) | MUST | Adatti: entro ± 2 min. Vengono prima quelli con al massimo 6 giri per blocco, o con i giri originali se sono di più. A parità vince il più vicino ai minuti. Con lo storico vuoto la proposta è la più vicina tra gli adatti. Se nessuno è entro ± 2 min: il più vicino, con la durata reale mostrata (D-064); almeno 1 giro | REQ-WK-05, REQ-HIST-01 | U, E |
 
 ## 9bis. Livelli (D-070)
 
@@ -152,7 +152,8 @@ Con il Coach spento l'app non cambia. Con il Coach acceso queste regole prevalgo
 
 | ID | Requisito | Priorità | Criteri di accettazione | Dipendenze | Verifica |
 |---|---|---|---|---|---|
-| REQ-HIST-01 | Storico semplice: data, workout, durata reale, completato / interrotto (D-020) | MUST | Ogni workout avviato crea una voce; i dati restano dopo la chiusura dell'app | REQ-DATA-01 | U, E |
+| REQ-HIST-01 | Storico semplice: data, workout, durata reale, completato / interrotto (D-020) | MUST | La voce nasce dopo 1 minuto o dopo il primo esercizio completato (D-101). La data è quella di partenza. Un avvio più breve non lascia traccia; i dati restano dopo la chiusura dell'app | REQ-DATA-01 | U, E |
+| REQ-HIST-02 | Storico con settimana, calendario ed elenco (D-101) | MUST | Settimana da lunedì: numero di allenamenti e minuti, interrotti compresi; se è vuota, una frase al posto dello zero. Calendario del mese con frecce: giorno pieno se c'è un allenamento completato, solo il bordo se sono tutti interrotti. Elenco diviso per mesi, dal mese mostrato all'indietro. Un tocco su un giorno mostra solo quel giorno; un secondo tocco o "Mostra tutti" riporta l'elenco. Corrisponde a `prototypes/stats-lab/storico.html` | REQ-HIST-01 | U, C, E |
 
 ## 11. Dati e requisiti non funzionali
 
@@ -173,7 +174,7 @@ Con il Coach spento l'app non cambia. Con il Coach acceso queste regole prevalgo
 | ID | Funzionalità | Origine |
 |---|---|---|
 | LATER-01 | Creazione di workout da zero (editor completo) | D-019 |
-| LATER-02 | Statistiche, calendario, streak, obiettivi settimanali | D-020 |
+| LATER-02 | Streak, obiettivi settimanali, grafici di andamento. Settimana e calendario sono in REQ-HIST-02 (D-101) | D-020 |
 | LATER-03 | Coach con fotocamera: stickman, conteggio ripetizioni, punteggio della forma, correzioni | D-015 |
 | LATER-04 | Progressione automatica, allenamenti adattivi, giorni di recupero | Richiesta iniziale §6 |
 | LATER-05 | Sostituzione di un esercizio durante il workout | Richiesta iniziale §6 |

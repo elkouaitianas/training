@@ -99,6 +99,9 @@ const duration = () => screen.getByTestId('duration').textContent;
 /** Istruzioni ed errori della riga aperta. */
 const items = () => [...document.querySelectorAll('.pre-body li')].map((li) => li.textContent);
 const heads = () => [...document.querySelectorAll('.pre-head')].map((b) => b.textContent);
+/** Il pulsante che riassume giri e riposo e apre le righe. */
+const rounds = () => document.querySelector<HTMLButtonElement>('.pre-rounds')!;
+const openTiming = () => fireEvent.click(rounds());
 /** La figura dell'anteprima aperta, come disegno. */
 const preview = () => document.querySelector('.pre-preview svg')!.innerHTML;
 const drawing = (clip: Exercise['animation'], props: object) =>
@@ -110,8 +113,9 @@ describe('PreStartScreen', () => {
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Mattina');
     expect(duration()).toBe('6:09');
-    expect(screen.getByText('4 giri da 2 esercizi')).toBeInTheDocument();
-    expect(heads()).toEqual(['Flessioni 10 volte, principiante', 'Squat 40 s, principiante']);
+    expect(rounds()).toHaveTextContent('4 giri, riposo 30 s');
+    // Il livello è quello del workout: nelle righe non si ripete.
+    expect(heads()).toEqual(['Flessioni 10 volte', 'Squat 40 s']);
     // Con un blocco solo non servono intestazioni di blocco.
     expect(screen.queryByText(/Blocco/)).not.toBeInTheDocument();
   });
@@ -130,7 +134,7 @@ describe('PreStartScreen', () => {
     expect(duration()).toBe('0:12');
   });
 
-  it('REQ-PRE-01: ogni riga mostra il livello del suo esercizio e "1 volta"', () => {
+  it('REQ-PRE-01: la riga dice il livello solo se è diverso, e "1 volta"', () => {
     const hard: Exercise = { ...detailed.squat!, id: 'difficile', level: 'avanzato' };
     detailed.difficile = hard;
     const block = workout.blocks[0]!;
@@ -141,16 +145,103 @@ describe('PreStartScreen', () => {
       },
     });
     expect(heads()).toEqual(['Squat 1 volta, avanzato']);
+    cleanup();
+    // Diverso è rispetto al livello scelto, non a quello più alto o più basso.
+    mount({
+      source: {
+        ...workout,
+        level: 'avanzato',
+        blocks: [
+          {
+            ...block,
+            steps: [
+              { kind: 'reps', exerciseId: 'difficile', reps: 1 },
+              { kind: 'reps', exerciseId: 'squat', reps: 2 },
+            ],
+          },
+        ],
+      },
+    });
+    expect(heads()).toEqual(['Squat 1 volta', 'Squat 2 volte, principiante']);
     delete detailed.difficile;
+  });
+
+  it('REQ-PRE-01 / D-101: il confronto è con il livello scelto in alto', () => {
+    render(
+      <PreStartScreen
+        workout={workout}
+        exerciseOf={exerciseOf}
+        onChange={vi.fn()}
+        onStart={vi.fn()}
+        onExit={vi.fn()}
+        reducedMotion
+        personal={{
+          catalog: {},
+          level: 'intermedio',
+          chosen: [],
+          onLevel: vi.fn(),
+          onChosen: vi.fn(),
+          sheetOpen: false,
+          onOpenSheet: vi.fn(),
+          onCloseSheet: vi.fn(),
+        }}
+      />,
+    );
+    expect(heads()).toEqual(['Flessioni 10 volte, principiante', 'Squat 40 s, principiante']);
   });
 
   it('REQ-PRE-01: al singolare e con più blocchi', () => {
     const one = { ...workout.blocks[0]!, rounds: 1, steps: [workout.blocks[0]!.steps[0]!] };
     mount({ source: { ...workout, blocks: [one] } });
-    expect(screen.getByText('1 giro da 1 esercizio')).toBeInTheDocument();
+    expect(rounds()).toHaveTextContent(/^1 giro, senza riposo$/);
     cleanup();
     mount({ source: { ...workout, blocks: [workout.blocks[0]!, one] } });
-    expect(screen.getByText('4 + 1 giri da 3 esercizi')).toBeInTheDocument();
+    expect(rounds()).toHaveTextContent(/^4 \+ 1 giri, riposo 30 s$/);
+  });
+
+  it('REQ-PRE-01 / D-101: durata, poi livello e giri in una riga, poi subito l’elenco', () => {
+    mount();
+    const page = document.querySelector('.prestart')!;
+    const order = [
+      ...page.querySelectorAll('h1, .pre-sum, .pre-row, .pre-list, .pre-about, .pre-facts'),
+    ].map((el) => el.className || el.tagName);
+    expect(order).toEqual(['H1', 'pre-sum', 'pre-row', 'pre-list', 'pre-about', 'pre-facts']);
+    // Nella durata non c'è altro; le righe dei giri sono chiuse.
+    expect(document.querySelector('.pre-sum')!.textContent).toBe('6:09');
+    expect(screen.queryByRole('group', { name: 'Giri' })).not.toBeInTheDocument();
+  });
+
+  it('REQ-PRE-01 / D-101: il riassunto va a capo solo dopo i giri', () => {
+    mount();
+    expect(rounds().textContent).toBe('4 giri, riposo\u00a030\u00a0s');
+  });
+
+  it('REQ-PRE-03 / D-101: il pulsante dei giri apre e chiude le tre righe', () => {
+    mount();
+    expect(rounds()).toHaveAttribute('aria-expanded', 'false');
+    const panel = document.getElementById(rounds().getAttribute('aria-controls')!)!;
+    expect(panel).not.toBeVisible();
+    expect(screen.queryAllByRole('group')).toHaveLength(0);
+    openTiming();
+    expect(rounds()).toHaveAttribute('aria-expanded', 'true');
+    expect(panel).toBeVisible();
+    expect(within(panel).getAllByRole('group')).toHaveLength(3);
+    openTiming();
+    expect(rounds()).toHaveAttribute('aria-expanded', 'false');
+    expect(panel).not.toBeVisible();
+  });
+
+  it('REQ-PRE-01: il pannello aperto non toglie alla riga aperta il suo posto in vista', () => {
+    const seen: (string | null)[] = [];
+    Element.prototype.scrollIntoView = function (this: Element) {
+      seen.push(this.textContent);
+    };
+    mount();
+    openTiming();
+    expect(seen).toEqual([]);
+    press(/Squat/);
+    expect(seen).toEqual(['Squat 40 s']);
+    delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
   });
 
   it('REQ-PRE-02 / REQ-ANI-02: istruzioni, errori e anteprima, una riga per volta', () => {
@@ -208,10 +299,11 @@ describe('PreStartScreen', () => {
     press(/Flessioni/);
     press(/Squat/);
     expect(seen).toEqual([
-      ['Flessioni 10 volte, principiante', { block: 'nearest' }],
-      ['Squat 40 s, principiante', { block: 'nearest' }],
+      ['Flessioni 10 volte', { block: 'nearest' }],
+      ['Squat 40 s', { block: 'nearest' }],
     ]);
     // Una modifica con la riga aperta non sposta la pagina; la chiusura neppure.
+    openTiming();
     press('Giri: più');
     press(/Squat/);
     expect(seen).toHaveLength(2);
@@ -279,7 +371,7 @@ describe('PreStartScreen', () => {
     press('Volte: più');
     // Una ripetizione in più: 2,4 s per 4 giri = 9,6 s.
     expect(duration()).toBe('6:18');
-    expect(button(/Flessioni/)).toHaveTextContent('11 volte, principiante');
+    expect(button(/Flessioni/)).toHaveTextContent('11 volte');
     press('Volte: meno');
     expect(duration()).toBe('6:09');
 
@@ -296,7 +388,7 @@ describe('PreStartScreen', () => {
 
   it('REQ-PRE-03: giri e riposi aggiornano subito la durata', () => {
     mount();
-    // Sempre visibili: nessuna riga da aprire.
+    openTiming();
     expect(screen.getAllByRole('group').map((g) => g.getAttribute('aria-label'))).toEqual([
       'Giri',
       'Riposo tra giri, secondi',
@@ -304,8 +396,9 @@ describe('PreStartScreen', () => {
     ]);
     press('Giri: più');
     expect(duration()).toBe('7:48');
-    expect(screen.getByText('5 giri da 2 esercizi')).toBeInTheDocument();
+    expect(rounds()).toHaveTextContent('5 giri, riposo 30 s');
     press('Riposo tra giri, secondi: più');
+    expect(rounds()).toHaveTextContent('5 giri, riposo 35 s');
     expect(duration()).toBe('8:08');
     press('Riposo tra esercizi, secondi: più');
     // 5 s di riposo sono coperti dalla transizione; a 10 s si aggiungono 5 s per 5 giri.
@@ -323,17 +416,19 @@ describe('PreStartScreen', () => {
     const { onChange } = mount({
       source: { ...workout, blocks: [workout.blocks[0]!, workout.blocks[0]!] },
     });
+    openTiming();
     expect(screen.getByRole('heading', { name: 'Blocco 1' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Blocco 2' })).toBeInTheDocument();
     expect(heads()).toHaveLength(4);
     const second = within(screen.getByRole('group', { name: 'Blocco 2' }));
     fireEvent.click(second.getByRole('button', { name: 'Giri: meno' }));
     expect(onChange.mock.lastCall![0].blocks.map((b) => b.rounds)).toEqual([4, 3]);
-    expect(screen.getByText('4 + 3 giri da 4 esercizi')).toBeInTheDocument();
+    expect(rounds()).toHaveTextContent('4 + 3 giri, riposo 30 s');
   });
 
   it('REQ-WK-04 / REQ-NFR-05: sul limite il pulsante risulta spento e non fa nulla', () => {
     const { onChange } = mount();
+    openTiming();
     const off = (name: string) => button(name).getAttribute('aria-disabled');
     expect(off('Riposo tra esercizi, secondi: meno')).toBe('true');
     expect(off('Riposo tra esercizi, secondi: più')).toBe('false');
@@ -353,6 +448,7 @@ describe('PreStartScreen', () => {
     const { onChange } = mount({
       source: { ...workout, blocks: [workout.blocks[0]!, workout.blocks[0]!] },
     });
+    openTiming();
     // I pulsanti dei giri hanno lo stesso nome: li distingue il gruppo "Blocco N".
     for (const name of ['Blocco 1', 'Blocco 2']) {
       const group = within(screen.getByRole('group', { name }));

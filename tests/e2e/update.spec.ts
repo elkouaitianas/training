@@ -186,7 +186,7 @@ async function startWorkout(page: Page) {
 
 /** Ripetizioni, tempi e riposi avanzano da soli: basta far passare il tempo. */
 async function finishWorkout(page: Page) {
-  const done = page.getByRole('heading', { name: 'Allenamento completato' });
+  const done = page.locator('.summary-state', { hasText: 'Completato' });
   await expect(async () => {
     await page.clock.fastForward(5_000);
     await expect(done).toBeVisible({ timeout: 100 });

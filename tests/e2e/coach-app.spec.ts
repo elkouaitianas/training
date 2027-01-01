@@ -127,6 +127,12 @@ const camera = (page: Page) =>
 
 const button = (page: Page, name: string | RegExp) =>
   page.getByRole('button', { name, exact: typeof name === 'string' });
+/** "Riprendi" durante un esercizio: prima il conto di 3 s (D-101). */
+async function resume(page: Page) {
+  await button(page, 'Riprendi').click();
+  await expect(page.locator('.run-resume')).toBeVisible();
+  await expect(page.locator('.run-resume')).toHaveCount(0);
+}
 const coachSwitch = (page: Page) => page.getByRole('switch', { name: 'Coach' });
 const message = (page: Page) => page.getByTestId('coach-message');
 const sub = (page: Page) => page.locator('.level > .l-empty .run-sub');
@@ -156,6 +162,7 @@ async function details(page: Page, workout = 'Gambe e glutei') {
 
 /** Un giro solo, e poche volte negli esercizi indicati. */
 async function shorten(page: Page, amounts: Record<string, number> = {}) {
+  await page.locator('.pre-rounds').click();
   const press = async (label: string) => {
     const less = button(page, `${label}: meno`);
     while ((await less.getAttribute('aria-disabled')) !== 'true') await less.click();
@@ -436,7 +443,7 @@ test('REQ-COA-02/03: flessioni, uscita e rientro, pausa in ogni fase, Ricomincia
   await fake(page, { gone: false });
   await page.waitForTimeout(2000);
   await shot(page, '10-pausa');
-  await button(page, 'Riprendi').click();
+  await resume(page);
   await inSet(page);
   await rep(page);
   await expect(count(page)).toHaveText('2');
@@ -459,9 +466,17 @@ test('REQ-COA-02/03: flessioni, uscita e rientro, pausa in ogni fase, Ricomincia
   await button(page, 'Pausa').click();
   await fake(page, { gone: true });
   await page.waitForTimeout(1000);
-  await button(page, 'Riprendi').click();
+  await resume(page);
   await expect(message(page)).toHaveText('Torna nell’inquadratura.');
   await fake(page, { gone: false });
+  await inSet(page);
+  await expect(count(page)).toHaveText('2');
+
+  // Un movimento completo mentre corre il conto dopo "Riprendi" non vale (REQ-COA-02).
+  await button(page, 'Pausa').click();
+  await button(page, 'Riprendi').click();
+  await rep(page);
+  await expect(page.locator('.run-resume')).toHaveCount(0);
   await inSet(page);
   await expect(count(page)).toHaveText('2');
 
@@ -472,7 +487,7 @@ test('REQ-COA-02/03: flessioni, uscita e rientro, pausa in ogni fase, Ricomincia
   await button(page, 'Pausa').click();
   await button(page, 'Ricomincia esercizio').click();
   await fake(page, { gone: true });
-  await button(page, 'Riprendi').click();
+  await resume(page);
   await expect(count(page)).toHaveText('3');
   await expect(page.locator('.coach-mirror')).toBeVisible();
   await fake(page, { gone: false });
@@ -493,7 +508,7 @@ test('REQ-COA-02/03: flessioni, uscita e rientro, pausa in ogni fase, Ricomincia
   await button(page, 'Pausa').click();
   await button(page, 'Termina allenamento').click();
   await button(page, 'Sì, termina').click();
-  await expect(page.getByRole('heading', { name: 'Allenamento interrotto' })).toBeVisible();
+  await expect(page.locator('.summary-state')).toHaveText('Interrotto');
   expect(await camera(page)).toEqual(['ended']);
   expect(await read(page, 'asked')).toBe(1);
 });

@@ -467,32 +467,46 @@ describe('"Ho X minuti" sulle 39 versioni (REQ-SUG-01)', () => {
   const CASES = LEVELS.flatMap((level) =>
     [undefined, ...CATEGORIES].map((category) => ({ level, category })),
   );
-  /** La distanza migliore fra tutti i giri possibili dei workout della categoria. */
-  const best = (list: readonly Workout[], targetMs: number): number =>
-    Math.min(
-      ...list.flatMap((w) =>
-        Array.from({ length: LIMITS.rounds.max }, (_, i) =>
-          Math.abs(
+  /**
+   * Calcolo indipendente su tutti i giri possibili (D-101): il gruppo migliore (0: entro 2 minuti
+   * con al massimo 6 giri, o quelli originali; 1: entro 2 minuti; 2: fuori) e, in quel gruppo,
+   * la distanza minore.
+   */
+  const best = (list: readonly Workout[], targetMs: number): [tier: number, dist: number] =>
+    list
+      .flatMap((w) =>
+        Array.from({ length: LIMITS.rounds.max }, (_, i): [number, number] => {
+          const rounds = i + 1;
+          const dist = Math.abs(
             plannedDurationMs(
-              compile({ ...w, blocks: [{ ...w.blocks[0]!, rounds: i + 1 }] }, CATALOG.exercises),
+              compile({ ...w, blocks: [{ ...w.blocks[0]!, rounds }] }, CATALOG.exercises),
             ) - targetMs,
-          ),
-        ),
-      ),
-    );
+          );
+          const few = rounds <= Math.max(6, w.blocks[0]!.rounds);
+          return [dist > 120_000 ? 2 : few ? 0 : 1, dist];
+        }),
+      )
+      .sort((a, b) => a[0] - b[0] || a[1] - b[1])[0]!;
 
   it.each(CASES)('$level, categoria $category: proposta più vicina da 10 a 30 minuti', (c) => {
     const list = workoutsAt(c.level).filter(
       (w) => c.category === undefined || w.categories.includes(c.category),
     );
     for (const minutes of MINUTES) {
+      // Senza storico: la più vicina del gruppo migliore.
       const s = suggest(minutes, workoutsAt(c.level), CATALOG.exercises, c.category)!;
+      const [tier, dist] = best(list, minutes * 60_000);
       expect(list).toContain(s.base);
       expect(s.workout.blocks[0]!.rounds).toBeGreaterThanOrEqual(1);
       expect(s.plannedMs).toBe(seconds(s.workout) * 1000);
       expect(s.deltaMs).toBe(s.plannedMs - minutes * 60_000);
-      expect(Math.abs(s.deltaMs), `${minutes} min`).toBe(best(list, minutes * 60_000));
+      expect(Math.abs(s.deltaMs), `${minutes} min`).toBe(dist);
       expect(s.withinTolerance).toBe(Math.abs(s.deltaMs) <= 120_000);
+      if (tier === 0) {
+        expect(s.workout.blocks[0]!.rounds, `${minutes} min`).toBeLessThanOrEqual(
+          Math.max(6, s.base.blocks[0]!.rounds),
+        );
+      }
     }
   });
 
@@ -519,9 +533,9 @@ describe('Conto iniziale di 10 secondi (D-072)', () => {
   it.each([
     [10, 'circuito-classico', [4], 597_000],
     [15, 'circuito-classico', [6], 913_000],
-    [20, 'gambe-base', [7], 1_186_000],
-    [25, 'cardio-base', [9], 1_505_000],
-    [30, 'corpo-intero-rapido', [11], 1_795_000],
+    [20, 'cardio-hiit', [4], 1_153_000],
+    [25, 'cardio-hiit', [5], 1_450_000],
+    [30, 'allungamento-completo', [4], 1_770_000],
   ])('REQ-SUG-01: %i minuti -> %s', (minutes, id, rounds, plannedMs) => {
     const s = suggest(minutes, WORKOUTS, CATALOG.exercises)!;
     expect(s.base.id).toBe(id);
