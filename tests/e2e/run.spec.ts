@@ -48,6 +48,14 @@ async function startSession(page: Page, query = '', first = '3') {
   };
 }
 
+/** "Riprendi" durante un esercizio: 3 s di conto, poi il motore riparte (D-101). */
+async function resume(page: Page) {
+  await page.getByRole('button', { name: 'Riprendi' }).click();
+  await expect(page.locator('.run-resume')).toBeVisible();
+  await page.clock.runFor(3016); // il primo fotogramma dopo i 3 s
+  await expect(page.locator('.run-resume')).toHaveCount(0);
+}
+
 /** Numero, nome e riga sotto il nome ('' se assente). */
 async function expectScreen(page: Page, count: string, name: string, sub = '') {
   await expect(ui(page, '.run-count')).toHaveText(count);
@@ -75,7 +83,7 @@ test('REQ-RUN-03: le ripetizioni avanzano da sole al tempo stimato (24 s)', asyn
   await at(26_900);
   await expectScreen(page, '1', 'Flessioni');
   await at(27_100);
-  await expectScreen(page, '5', 'Squat', 'Preparati');
+  await expectScreen(page, '5', 'Squat', 'Preparati: 20 secondi');
 });
 
 test('REQ-RUN-03, REQ-RUN-04, REQ-RUN-05, REQ-RUN-06, REQ-RUN-07, REQ-RUN-15, REQ-HIST-01: workout completo e riepilogo', async ({
@@ -102,7 +110,7 @@ test('REQ-RUN-03, REQ-RUN-04, REQ-RUN-05, REQ-RUN-06, REQ-RUN-07, REQ-RUN-15, RE
   await at(10_000);
   await expectScreen(page, '8', 'Flessioni');
   await ui(page, '.run-count').click();
-  await expectScreen(page, '5', 'Squat', 'Preparati');
+  await expectScreen(page, '5', 'Squat', 'Preparati: 20 secondi');
   // Transizione: colore, figura animata del prossimo esercizio, durata 5 s (REQ-RUN-05).
   await expectTransitionLook(page, 'Squat');
   // Il primo esercizio completato crea la voce, con l'ora della partenza.
@@ -118,12 +126,12 @@ test('REQ-RUN-03, REQ-RUN-04, REQ-RUN-05, REQ-RUN-06, REQ-RUN-07, REQ-RUN-15, RE
     ]);
   const firstPose = await figurePose(page);
   await at(11_300);
-  await expectScreen(page, '4', 'Squat', 'Preparati');
+  await expectScreen(page, '4', 'Squat', 'Preparati: 20 secondi');
   expect(await figurePose(page)).not.toBe(firstPose);
   // I due strati mostrano la stessa posa.
   expect(await figurePose(page, 'full')).toBe(await figurePose(page));
   await at(14_900);
-  await expectScreen(page, '1', 'Squat', 'Preparati');
+  await expectScreen(page, '1', 'Squat', 'Preparati: 20 secondi');
 
   // Esercizio a tempo: conto alla rovescia e passaggio automatico (REQ-RUN-04).
   await at(15_100);
@@ -145,7 +153,7 @@ test('REQ-RUN-03, REQ-RUN-04, REQ-RUN-05, REQ-RUN-06, REQ-RUN-07, REQ-RUN-15, RE
 
   // Ultimi 5 s: la schermata è la transizione (REQ-RUN-07).
   await at(50_100);
-  await expectScreen(page, '5', 'Flessioni', 'Preparati');
+  await expectScreen(page, '5', 'Flessioni', 'Preparati: 10 volte');
   await expectTransitionLook(page, 'Flessioni');
   await expect(word).toHaveCount(0);
   await expect(skip).toHaveAccessibleName('Salta esercizio');
@@ -155,7 +163,7 @@ test('REQ-RUN-03, REQ-RUN-04, REQ-RUN-05, REQ-RUN-06, REQ-RUN-07, REQ-RUN-15, RE
   await expect(meta).toHaveText('Giro 2 di 200:55');
   await at(64_000);
   await ui(page, '.run-count').click();
-  await expectScreen(page, '5', 'Squat', 'Preparati');
+  await expectScreen(page, '5', 'Squat', 'Preparati: 20 secondi');
   await at(88_900);
   await expectScreen(page, '1', 'Squat');
   await at(89_100);
@@ -220,7 +228,7 @@ test('REQ-RUN-03, REQ-RUN-02, REQ-ANI-04: il numero scende, anche dopo pausa e "
   // Dieci secondi di pausa: alla ripresa il numero è lo stesso e la ripetizione finisce.
   await page.getByRole('button', { name: 'Pausa' }).click();
   await at(15_500);
-  await page.getByRole('button', { name: 'Riprendi' }).click();
+  await resume(page);
   await expectScreen(page, '9', 'Flessioni');
   await at(17_700);
   await expectScreen(page, '9', 'Flessioni');
@@ -230,13 +238,13 @@ test('REQ-RUN-03, REQ-RUN-02, REQ-ANI-04: il numero scende, anche dopo pausa e "
   await page.getByRole('button', { name: 'Pausa' }).click();
   await page.getByRole('button', { name: 'Ricomincia esercizio' }).click();
   // Resta in pausa (REQ-RUN-09).
-  await page.getByRole('button', { name: 'Riprendi' }).click();
+  await resume(page);
   await expectScreen(page, '10', 'Flessioni');
   await at(20_500);
   await expectScreen(page, '9', 'Flessioni');
   // Il tocco anticipato chiude la serie come prima.
   await finish.click();
-  await expectScreen(page, '5', 'Squat', 'Preparati');
+  await expectScreen(page, '5', 'Squat', 'Preparati: 20 secondi');
 });
 
 /** Frazione dell'altezza coperta dal colore pieno, contata sui pixel del bordo sinistro. */
@@ -299,10 +307,10 @@ test('REQ-RUN-03, REQ-RUN-08: con il colore pieno il tocco chiude le ripetizioni
   expect(await filled(page, WORK)).toBeGreaterThanOrEqual(0.99);
   await page.getByRole('button', { name: 'Pausa' }).click();
   await expect(page.locator('h1')).toHaveText('In pausa');
-  await page.getByRole('button', { name: 'Riprendi' }).click();
+  await resume(page);
   const { width, height } = page.viewportSize()!;
   await page.mouse.click(width / 2, height / 3);
-  await expectScreen(page, '5', 'Squat', 'Preparati');
+  await expectScreen(page, '5', 'Squat', 'Preparati: 20 secondi');
   await at(8200);
   expect(await filled(page, WORK)).toBeGreaterThanOrEqual(0.98);
   await page.getByRole('button', { name: 'Salta esercizio' }).click();
@@ -382,7 +390,7 @@ async function workoutWith(page: Page, complete: () => Promise<void>) {
     await at(ms);
     await expectScreen(page, left, 'Flessioni');
     await complete();
-    await expectScreen(page, '5', 'Squat', 'Preparati');
+    await expectScreen(page, '5', 'Squat', 'Preparati: 20 secondi');
   }
   await at(89_100);
   await expect(page.locator('.summary-state')).toHaveText('Completato');
@@ -437,7 +445,7 @@ test('REQ-RUN-03 / REQ-RUN-08: il tasto tenuto premuto chiude una serie sola; a 
   // Il secondo e il terzo `down` sono ripetizioni del tasto.
   for (let i = 0; i < 3; i++) await page.keyboard.down('Enter');
   await page.keyboard.up('Enter');
-  await expectScreen(page, '5', 'Squat', 'Preparati');
+  await expectScreen(page, '5', 'Squat', 'Preparati: 20 secondi');
   await expect(page.locator('main.run')).toBeFocused();
   await expect(page.getByRole('button')).toHaveCount(2);
   await at(8200);
@@ -449,5 +457,5 @@ test('REQ-RUN-03 / REQ-RUN-08: il tocco sul numero chiude la serie una volta', a
   const at = await startSession(page);
   await at(3100);
   await page.getByRole('button', { name: FINISH }).click();
-  await expectScreen(page, '5', 'Squat', 'Preparati');
+  await expectScreen(page, '5', 'Squat', 'Preparati: 20 secondi');
 });

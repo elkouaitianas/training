@@ -358,3 +358,27 @@ for (const colorScheme of ['light', 'dark'] as const) {
     expect(edge).toBeGreaterThanOrEqual(3);
   });
 }
+
+test('REQ-RUN-09 / D-101: nel conto dopo "Riprendi", Indietro torna alla pausa', async ({
+  page,
+}) => {
+  await page.clock.install();
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Tutti gli allenamenti' }).click();
+  await page.locator('.all-row', { hasText: 'Corpo intero rapido' }).click();
+  await page.getByRole('button', { name: 'Inizia' }).click();
+  await page.clock.runFor(600);
+  await page.getByRole('button', { name: 'Salta preparazione' }).click();
+  await page.getByRole('button', { name: 'Pausa' }).click();
+  await page.getByRole('button', { name: 'Riprendi' }).click();
+  const resuming = page.locator('.run-resume');
+  await expect(resuming).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('In pausa');
+  await expect
+    .poll(() => page.evaluate(() => (history.state as { screen: string }).screen))
+    .toBe('session');
+  await page.clock.runFor(5000);
+  await expect(resuming).toHaveCount(0);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('In pausa');
+});

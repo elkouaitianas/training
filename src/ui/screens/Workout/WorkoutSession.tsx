@@ -1,4 +1,12 @@
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type RefObject,
+} from 'react';
 import type { Tip } from '../../../content';
 import { weekOf, type Week } from '../../../domain/history';
 import type { Exercise, Workout } from '../../../domain/model/types';
@@ -8,7 +16,7 @@ import type { HistoryRepo } from '../../../storage';
 import { COUNTED_IDS } from '../Coach/ids';
 import type { CoachSession } from '../Coach/types';
 import { PauseScreen } from '../Pause';
-import { RunScreen } from '../Run';
+import { RESUME_MS, ResumeScreen, RunScreen } from '../Run';
 import { SummaryScreen } from '../Summary';
 import { prefersReducedMotion, timelineOf } from './session';
 import { summarize } from './summary';
@@ -86,6 +94,54 @@ export function WorkoutSession({
   const savedMark = useRef('running 0 0');
   const [week, setWeek] = useState<Week | null>(null);
 
+  /** Tempo passato del conto dopo "Riprendi"; `null`: nessun conto (D-101). */
+  const [resumeMs, setResumeMs] = useState<number | null>(null);
+  const counting = resumeMs !== null;
+  /** Il segnale del conto alla rovescia di sempre, con le impostazioni attuali. */
+  const tick = useCallback(() => feedback.cue?.({ sound: 'tick', vibrate: 'short' }), [feedback]);
+
+  // Il conto: il motore resta in pausa, quindi nessun tempo passa e lo storico non cambia.
+  useEffect(() => {
+    if (!counting) return;
+    const from = deps.clock.now();
+    let second = RESUME_MS / 1000;
+    let frame: number | null = null;
+    const step = () => {
+      frame = null;
+      const passed = deps.clock.now() - from;
+      if (passed >= RESUME_MS) {
+        setResumeMs(null);
+        actions.resume();
+        return;
+      }
+      const left = Math.ceil((RESUME_MS - passed) / 1000);
+      if (left < second) {
+        second = left;
+        tick();
+      }
+      setResumeMs(passed);
+      frame = deps.requestFrame(step);
+    };
+    frame = deps.requestFrame(step);
+    // In background il conto si annulla: al ritorno c'è la pausa (REQ-RUN-14).
+    const unwatch = deps.onVisibilityChange((hidden) => {
+      if (hidden) setResumeMs(null);
+    });
+    return () => {
+      if (frame !== null) deps.cancelFrame(frame);
+      unwatch();
+    };
+  }, [counting, deps, actions, tick]);
+
+  /** "Riprendi": durante un esercizio prima il conto, nelle altre fasi subito. */
+  function resume() {
+    if (snapshot.segment!.kind !== 'exercise') return actions.resume();
+    // Nello stesso tocco: dopo il background l'audio riparte solo così.
+    void feedback.unlock();
+    tick();
+    setResumeMs(0);
+  }
+
   useEffect(() => {
     // `start` non fa nulla se il runner è già partito.
     if (autoStart) actions.start();
@@ -96,6 +152,8 @@ export function WorkoutSession({
     if (!backRef) return;
     backRef.current = () => {
       if (status === 'finished') return false;
+      // Durante il conto il motore è già in pausa: si annulla il conto.
+      setResumeMs(null);
       actions.pause();
       return true;
     };
@@ -178,11 +236,22 @@ export function WorkoutSession({
     );
   }
   if (status === 'paused') {
+    if (resumeMs !== null) {
+      return (
+        <ResumeScreen
+          snapshot={snapshot}
+          exerciseOf={exerciseOf}
+          elapsedMs={resumeMs}
+          onPause={() => setResumeMs(null)}
+          reducedMotion={reducedMotion}
+        />
+      );
+    }
     return (
       <PauseScreen
         snapshot={snapshot}
         exerciseOf={exerciseOf}
-        onResume={actions.resume}
+        onResume={resume}
         onRestart={actions.restartSegment}
         onSkip={actions.skip}
         onEnd={actions.end}

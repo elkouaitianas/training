@@ -5,16 +5,21 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FUNNY_TIPS, USEFUL_TIPS } from '../../../content';
 import type { Workout } from '../../../domain/model/types';
 import type { Feedback } from '../../../feedback';
+import type { CoachSession } from '../Coach/types';
 import { defaultRunnerDeps, type RunnerDeps } from '../../../runner';
 import { createHistoryRepo, openDatabase, type HistoryRepo } from '../../../storage';
-import { exerciseOf } from '../Run/fixtures';
+import { exerciseOf, fixtures } from '../Run/fixtures';
+import { ResumeScreen } from '../Run';
 import { WorkoutSession } from './WorkoutSession';
 
 const fake = vi.hoisted(() => ({
   now: 0,
   frame: null as (() => void) | null,
-  visibility: null as ((hidden: boolean) => void) | null,
+  watchers: new Set<(hidden: boolean) => void>(),
 }));
+
+/** La pagina va in background o torna: lo sentono il runner e il conto dopo "Riprendi". */
+const visibility = (hidden: boolean) => [...fake.watchers].forEach((cb) => cb(hidden));
 
 vi.mock('../../../runner', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../../runner')>();
@@ -30,8 +35,8 @@ vi.mock('../../../runner', async (importOriginal) => {
       },
       fullscreen: { enter: () => Promise.resolve(), exit: () => Promise.resolve() },
       onVisibilityChange: (cb) => {
-        fake.visibility = cb;
-        return () => undefined;
+        fake.watchers.add(cb);
+        return () => void fake.watchers.delete(cb);
       },
       requestFrame: (cb) => {
         fake.frame = cb;
@@ -47,6 +52,7 @@ vi.mock('../../../runner', async (importOriginal) => {
 beforeEach(() => {
   fake.now = 1000;
   fake.frame = null;
+  fake.watchers.clear();
   vi.spyOn(Date, 'now').mockReturnValue(1_700_000_000_000);
 });
 afterEach(() => {
@@ -143,6 +149,13 @@ async function press(name: string) {
   await flush();
 }
 
+/** "Riprendi" e, durante un esercizio, i 3 secondi del conto (D-101). */
+async function resume() {
+  await press('Riprendi');
+  if (!document.querySelector('.run-resume')) return;
+  await advance(3000);
+}
+
 const text = (selector: string) => document.querySelector(selector)?.textContent ?? null;
 const paused = () => document.querySelector('.pause') !== null;
 const count = () => text('.run-count');
@@ -169,7 +182,7 @@ describe('WorkoutSession: pausa (REQ-RUN-09)', () => {
     const session = await mount();
     await advance(PHASES[phase].at + 2000);
     // Nel conto iniziale la pausa arriva dal background (REQ-RUN-14).
-    if (phase === 'countdown') await act(async () => fake.visibility!(true));
+    if (phase === 'countdown') await act(async () => visibility(true));
     else await press('Pausa');
     expect(paused()).toBe(true);
     return session;
@@ -180,7 +193,7 @@ describe('WorkoutSession: pausa (REQ-RUN-09)', () => {
   it.each(phases)('REQ-RUN-09: %s, Riprendi continua dallo stesso tempo', async (phase) => {
     await pauseIn(phase);
     fake.now += 60_000;
-    await press('Riprendi');
+    await resume();
     expect(paused()).toBe(false);
     expect(text('.run-name')).toBe(PHASES[phase].name);
     expect(count()).toBe(remaining(PHASES[phase].duration - 2000));
@@ -190,7 +203,7 @@ describe('WorkoutSession: pausa (REQ-RUN-09)', () => {
     await pauseIn(phase);
     await press('Ricomincia esercizio');
     expect(paused()).toBe(true);
-    await press('Riprendi');
+    await resume();
     expect(text('.run-name')).toBe(PHASES[phase].name);
     expect(count()).toBe(PHASES[phase].start);
   });
@@ -204,7 +217,7 @@ describe('WorkoutSession: pausa (REQ-RUN-09)', () => {
     await pauseIn(phase);
     await press('Salta esercizio');
     expect(paused()).toBe(true);
-    await press('Riprendi');
+    await resume();
     expect(text('.run-name')).toBe(next.name);
     expect(count()).toBe(next.start);
   });
@@ -217,7 +230,7 @@ describe('WorkoutSession: pausa (REQ-RUN-09)', () => {
     await press('Annulla');
     expect(text('.pause-meta')).toBe(before);
     expect(history.finish).toHaveBeenCalledTimes(written);
-    await press('Riprendi');
+    await resume();
     expect(count()).toBe(remaining(PHASES[phase].duration - 2000));
   });
 
@@ -262,11 +275,11 @@ describe('WorkoutSession: avvio, fine e storico', () => {
     vi.mocked(Date.now).mockReturnValue(1_700_000_099_000);
     await advance(4000);
     await press('Pausa');
-    await press('Riprendi');
+    await resume();
     expect(history.add).not.toHaveBeenCalled();
     await advance(19_000);
     await press('Pausa');
-    await press('Riprendi');
+    await resume();
     expect(history.add.mock.calls).toEqual([
       [{ ...newEntry, durationMs: 23_000, exercisesCompleted: 1, roundsCompleted: 1 }],
     ]);
@@ -329,7 +342,7 @@ describe('WorkoutSession: avvio, fine e storico', () => {
     for (const ms of [19_000, 7000]) {
       await press('Pausa');
       await press('Ricomincia esercizio');
-      await press('Riprendi');
+      await resume();
       await advance(ms);
     }
     await press('Pausa');
@@ -506,7 +519,7 @@ describe('WorkoutSession: salvataggi parziali (REQ-HIST-01)', () => {
 
   it.each([
     ['Pausa', () => press('Pausa')],
-    ['background', () => act(async () => fake.visibility!(true))],
+    ['background', () => act(async () => visibility(true))],
   ])('REQ-HIST-01: salva a ogni pausa (%s); in pausa il tempo non scrive', async (_, pause) => {
     const { history } = await mount();
     await advance(23_000);
@@ -639,7 +652,7 @@ describe('WorkoutSession: quando nasce la voce (REQ-HIST-01)', () => {
     await advance(30_000);
     await press('Pausa');
     fake.now += 600_000; // la pausa non è tempo attivo
-    await press('Riprendi');
+    await resume();
     await advance(29_999);
     expect(history.add).not.toHaveBeenCalled();
     await advance(1);
@@ -719,6 +732,19 @@ describe('WorkoutSession: la settimana nel finale (REQ-RUN-15)', () => {
     expect(shown()).toBe(true);
   });
 
+  it('REQ-RUN-15: iniziato domenica e finito lunedì, vale la settimana della partenza', async () => {
+    const sunday = new Date(2023, 10, 19, 23, 59, 0).getTime();
+    vi.mocked(Date.now).mockReturnValue(sunday);
+    const history = fakeHistory();
+    history.list.mockResolvedValue([saved(7, sunday), saved(2, sunday - DAY)]);
+    await mount({ history });
+    // Da qui è lunedì.
+    vi.mocked(Date.now).mockReturnValue(sunday + 120_000);
+    await advance(200_000);
+    expect(ordinal()).toBe('Secondo della settimana');
+    expect(done()).toBe('.....xx');
+  });
+
   it.each([
     ['non si legge', () => Promise.reject(new Error('chiuso'))],
     ['non ha la voce', () => Promise.resolve([saved(2, START)])],
@@ -738,7 +764,7 @@ describe('WorkoutSession: la settimana nel finale (REQ-RUN-15)', () => {
     history.list.mockResolvedValue([saved(7, START)]);
     await mount({ history });
     await advance(2000);
-    await act(async () => fake.visibility!(true));
+    await act(async () => visibility(true));
     await press('Termina allenamento');
     await press('Sì, termina');
     expect(outcome()).toBe('Interrotto');
@@ -781,7 +807,7 @@ describe('WorkoutSession: cartolina con il consiglio (REQ-TIP-01)', () => {
     const { onStarted } = await start({ strict: true });
     await advance(12_000);
     await press('Pausa');
-    await press('Riprendi');
+    await resume();
     expect(onStarted).toHaveBeenCalledOnce();
   });
 
@@ -812,11 +838,11 @@ describe('WorkoutSession: cartolina con il consiglio (REQ-TIP-01)', () => {
     await act(async () => fireEvent.click(card()!));
     await advance(500);
     await press('Pausa');
-    await press('Riprendi');
+    await resume();
     expect(card()).toBeNull();
     await press('Pausa');
     await press('Ricomincia esercizio');
-    await press('Riprendi');
+    await resume();
     await advance(2000);
     expect(count()).toBe('8');
     expect(card()).toBeNull();
@@ -827,7 +853,7 @@ describe('WorkoutSession: cartolina con il consiglio (REQ-TIP-01)', () => {
     await advance(3000);
     await press('Pausa');
     fake.now += 60_000;
-    await press('Riprendi');
+    await resume();
     expect(card()).not.toBeNull();
     await advance(3250);
     expect(card()).toBeNull();
@@ -844,5 +870,265 @@ describe('WorkoutSession: cartolina con il consiglio (REQ-TIP-01)', () => {
     await start({ countdownSec: 3 });
     await advance(2000);
     expect(card()).toBeNull();
+  });
+});
+
+describe('WorkoutSession: il conto dopo "Riprendi" (REQ-RUN-09)', () => {
+  const resuming = () => document.querySelector('.run-resume') !== null;
+  const meta = () => text('.run-meta');
+  const button = (name: string) => screen.queryByRole('button', { name });
+  const TICK = [{ sound: 'tick', vibrate: 'short' }];
+
+  /** Nell'esercizio, a 2 s dall'inizio, in pausa; il conto è appena partito. */
+  async function counting({ coach }: { coach?: CoachSession } = {}) {
+    const history = fakeHistory();
+    const cue = vi.fn();
+    const feedback: Feedback = {
+      unlock: vi.fn(() => Promise.resolve()),
+      handle: vi.fn(),
+      cue,
+      stop: vi.fn(),
+    };
+    const backRef: { current: (() => boolean) | null } = { current: null };
+    const view = render(
+      <WorkoutSession
+        workout={workout}
+        exerciseOf={exerciseOf}
+        history={history}
+        feedback={feedback}
+        onExit={vi.fn()}
+        backRef={backRef}
+        coach={coach}
+        autoStart
+      />,
+    );
+    await flush();
+    await advance(5000);
+    await press('Pausa');
+    vi.mocked(feedback.unlock).mockClear();
+    await press('Riprendi');
+    return { ...view, history, feedback, cue, backRef };
+  }
+
+  it('REQ-RUN-09: 3, 2, 1 a schermo pieno con il nome e solo "Pausa", poi riprende da dov’era', async () => {
+    await counting();
+    expect(resuming()).toBe(true);
+    expect(paused()).toBe(false);
+    expect(count()).toBe('3');
+    expect(text('.run-name')).toBe('Squat');
+    expect(screen.getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual([
+      'Pausa',
+    ]);
+    expect(screen.getByRole('main')).toHaveFocus();
+    await advance(999);
+    expect(count()).toBe('3');
+    await advance(1);
+    expect(count()).toBe('2');
+    await advance(1000);
+    expect(count()).toBe('1');
+    await advance(999);
+    expect(count()).toBe('1');
+    expect(resuming()).toBe(true);
+    await advance(1);
+    expect(resuming()).toBe(false);
+    // Finito il conto, resta in ascolto del background solo il runner.
+    expect(fake.watchers.size).toBe(1);
+    // Restano 18 s: quelli di quando è entrata la pausa.
+    expect(count()).toBe('18');
+    await advance(1000);
+    expect(count()).toBe('17');
+  });
+
+  it('REQ-RUN-09: il colore si riempie con il conto, nel colore del conto iniziale', async () => {
+    await counting();
+    const full = () => document.querySelector<HTMLElement>('.run-resume .l-full')!;
+    expect(full().dataset['tone']).toBe('rest');
+    expect(full().style.clipPath).toBe('inset(100% 0px 0px)');
+    await advance(1500);
+    expect(full().style.clipPath).toBe('inset(50% 0px 0px)');
+  });
+
+  it('REQ-RUN-09 / REQ-HIST-01: durante il conto nessun tempo passa e lo storico non cambia', async () => {
+    const { history, feedback } = await counting();
+    const before = meta();
+    const handled = vi.mocked(feedback.handle).mock.calls.length;
+    await advance(2900);
+    expect(meta()).toBe(before);
+    expect(before).toContain('00:05');
+    expect(feedback.handle).toHaveBeenCalledTimes(handled);
+    expect(history.add).not.toHaveBeenCalled();
+    expect(history.finish).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['"Pausa"', () => press('Pausa')],
+    [
+      'il tasto Indietro',
+      (session: Awaited<ReturnType<typeof counting>>) =>
+        act(async () => void expect(session.backRef.current!()).toBe(true)),
+    ],
+    ['il background', () => act(async () => visibility(true))],
+  ])('REQ-RUN-09 / REQ-RUN-14: %s annulla il conto', async (_, cancel) => {
+    const session = await counting();
+    await advance(1500);
+    await cancel(session);
+    expect(paused()).toBe(true);
+    expect(resuming()).toBe(false);
+    expect(fake.frame).toBeNull();
+    // Il tempo del conto annullato non fa riprendere nulla.
+    fake.now += 60_000;
+    await flush();
+    expect(paused()).toBe(true);
+    expect(text('.pause-meta')).toContain('00:05');
+    expect(session.cue).toHaveBeenCalledTimes(2);
+    // Il conto seguente riparte da 3 e porta allo stesso punto.
+    await press('Riprendi');
+    expect(count()).toBe('3');
+    await advance(3000);
+    expect(count()).toBe('18');
+  });
+
+  it('REQ-RUN-14: tornare visibile non annulla il conto', async () => {
+    await counting();
+    await act(async () => visibility(false));
+    expect(resuming()).toBe(true);
+  });
+
+  it('REQ-RUN-09 / REQ-AUD-04: nel tocco sblocca l’audio; un segnale a 3, a 2 e a 1', async () => {
+    const { cue, feedback } = await counting();
+    expect(feedback.unlock).toHaveBeenCalledTimes(1);
+    // Il primo suono parte dal tocco, senza aspettare un fotogramma.
+    expect(cue.mock.calls).toEqual([TICK]);
+    expect(vi.mocked(feedback.unlock).mock.invocationCallOrder[0]).toBeLessThan(
+      cue.mock.invocationCallOrder[0]!,
+    );
+    await advance(999);
+    expect(cue).toHaveBeenCalledTimes(1);
+    await advance(1);
+    expect(cue.mock.calls).toEqual([TICK, TICK]);
+    await advance(500);
+    await advance(500);
+    expect(cue.mock.calls).toEqual([TICK, TICK, TICK]);
+    await advance(1000);
+    expect(resuming()).toBe(false);
+    expect(cue).toHaveBeenCalledTimes(3);
+  });
+
+  it('REQ-RUN-09: due tocchi su "Riprendi" fanno un solo conto', async () => {
+    await mount();
+    await advance(5000);
+    await press('Pausa');
+    const again = screen.getByRole('button', { name: 'Riprendi' });
+    await act(async () => {
+      fireEvent.click(again);
+      fireEvent.click(again);
+    });
+    expect(resuming()).toBe(true);
+    await advance(3000);
+    expect(count()).toBe('18');
+  });
+
+  it('REQ-RUN-09 / REQ-NFR-05: il conto è annunciato una volta sola', async () => {
+    await counting();
+    const status = screen.getByRole('status');
+    expect(status).toHaveTextContent('Si riprende tra 3 secondi: Squat');
+    const changes = vi.fn();
+    const observer = new MutationObserver(changes);
+    observer.observe(status, { childList: true, characterData: true, subtree: true });
+    await advance(1000);
+    await advance(1000);
+    await flush();
+    expect(changes).not.toHaveBeenCalled();
+    observer.disconnect();
+  });
+
+  it('REQ-RUN-09: la figura è ferma nel punto da cui riparte', async () => {
+    await counting();
+    const figure = () => document.querySelector('.run-figure svg')!.innerHTML;
+    const first = figure();
+    await advance(1300);
+    expect(figure()).toBe(first);
+    await advance(1700);
+    expect(figure()).toBe(first);
+  });
+
+  it('REQ-RUN-09: la figura del conto è la posa da cui l’esercizio riparte', async () => {
+    await counting();
+    const figure = () => document.querySelector('.run-figure svg')!.innerHTML;
+    const counted = figure();
+    await advance(3000);
+    expect(figure()).toBe(counted);
+    // La posa non è quella iniziale: dopo un ciclo e mezzo si vede la differenza.
+    await advance(700);
+    expect(figure()).not.toBe(counted);
+  });
+
+  it('REQ-RUN-09: "Pausa" durante il conto riporta alla pausa con il fuoco e i quattro comandi', async () => {
+    await counting();
+    await press('Pausa');
+    for (const name of ['Riprendi', 'Ricomincia esercizio', 'Salta esercizio']) {
+      expect(button(name)).not.toBeNull();
+    }
+  });
+
+  it.each([
+    [14, false],
+    [15, true],
+  ])('REQ-RUN-13: nel conto, nome di %i caratteri, corpo ridotto = %s', (length, long) => {
+    render(
+      <ResumeScreen
+        snapshot={fixtures.reps}
+        exerciseOf={(id) => ({ ...exerciseOf(id), name: 'a'.repeat(length) })}
+        elapsedMs={0}
+        onPause={vi.fn()}
+        reducedMotion={false}
+      />,
+    );
+    expect(document.querySelector('.run-name')!.classList.contains('run-name-long')).toBe(long);
+  });
+
+  it.each([
+    ['conto iniziale', 1000, '2', () => act(async () => visibility(true))],
+    ['riposo', 25_000, '23', () => press('Pausa')],
+    ['transizione', 50_000, '3', () => press('Pausa')],
+  ])('REQ-RUN-09: nella fase %s "Riprendi" riprende subito', async (_, at, left, pause) => {
+    const { feedback } = await mount();
+    await advance(at);
+    await pause();
+    vi.mocked(feedback.handle).mockClear();
+    await press('Riprendi');
+    expect(resuming()).toBe(false);
+    expect(paused()).toBe(false);
+    expect(count()).toBe(left);
+    expect(button('Pausa')).not.toBeNull();
+  });
+
+  it('REQ-RUN-09 / REQ-COA-02: con il Coach vale lo stesso conto; poi il Coach riprende', async () => {
+    const coach: CoachSession = {
+      prepare: () => Promise.resolve(),
+      bind: () => () => undefined,
+      subscribe: () => () => undefined,
+      getView: () => view,
+      stream: () => null,
+      setSlot: () => undefined,
+      dispose: () => undefined,
+      Mirror: ({ controls }) => <div className="coach-mirror">{controls}</div>,
+    };
+    const view = {
+      mirror: { message: 'Mettiti in piedi.' },
+      edge: null,
+      sagoma: false,
+      hint: null,
+      guideFromMs: null,
+      counted: false,
+      lunges: false,
+      failure: null,
+    };
+    await counting({ coach });
+    const mirror = () => document.querySelector('.coach-mirror');
+    expect(resuming()).toBe(true);
+    expect(mirror()).toBeNull();
+    await advance(3000);
+    expect(mirror()).not.toBeNull();
   });
 });
