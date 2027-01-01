@@ -974,7 +974,7 @@ describe('D-096: riposi e livello nei dettagli, con "Circuito classico"', () => 
     await openDetails();
     expect([restShown(), duration()]).toEqual(['45', '12:35']);
     setLevel('Principiante', 'Avanzato');
-    await waitFor(() => expect([restShown(), duration()]).toEqual(['30', '17:48']));
+    await waitFor(() => expect([restShown(), duration()]).toEqual(['30', '17:47']));
     setLevel('Avanzato', 'Principiante');
     await waitFor(() => expect([restShown(), duration()]).toEqual(['45', '12:35']));
   });

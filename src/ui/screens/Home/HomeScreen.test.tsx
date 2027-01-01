@@ -731,8 +731,53 @@ describe('versione nuova (T-933)', () => {
     onSettings: vi.fn(),
   } as const;
   /** Il contenitore nello strato che riceve i tocchi. */
-  const notice = () => document.querySelector('.l-empty .home-update, .home-page > .home-update')!;
+  const notice = () => document.querySelector('.l-empty .home-update')!;
   const action = () => screen.queryByRole('button', { name: 'Aggiorna' });
+
+  it('REQ-NFR-05 / T-937: al ritorno annuncia una volta una versione già disponibile', async () => {
+    vi.useFakeTimers();
+    try {
+      const view = render(<HomeScreen {...props} workouts={WORKOUTS} update="ready" />);
+      const live = document.querySelector('.home-update-announcement')!;
+      expect(live).toHaveAttribute('aria-live', 'polite');
+      expect(live).toHaveAttribute('aria-atomic', 'true');
+      expect(live).toBeEmptyDOMElement();
+      expect(action()).toBeVisible();
+      await act(() => vi.advanceTimersByTimeAsync(50));
+      // La zona resta vuota un momento: senza, il lettore di schermo non annuncia.
+      expect(live).toBeEmptyDOMElement();
+
+      const changes = vi.fn();
+      const observer = new MutationObserver(changes);
+      observer.observe(live, { childList: true, characterData: true, subtree: true });
+      try {
+        await act(() => vi.advanceTimersByTimeAsync(100));
+        expect(live).toHaveTextContent(/^Nuova versione$/);
+        expect(changes).toHaveBeenCalledTimes(1);
+
+        view.rerender(<HomeScreen {...props} workouts={WORKOUTS} update="applying" />);
+        await act(() => vi.advanceTimersByTimeAsync(100));
+        expect(live).toHaveTextContent(/^Nuova versione$/);
+        expect(changes).toHaveBeenCalledTimes(1);
+
+        view.rerender(<HomeScreen {...props} workouts={WORKOUTS} update="none" />);
+        await act(() => vi.advanceTimersByTimeAsync(100));
+        expect(live).toBeEmptyDOMElement();
+        changes.mockClear();
+
+        view.rerender(<HomeScreen {...props} workouts={WORKOUTS} update="ready" />);
+        await act(() => vi.advanceTimersByTimeAsync(50));
+        view.rerender(<HomeScreen {...props} workouts={WORKOUTS} update="none" />);
+        await act(() => vi.advanceTimersByTimeAsync(50));
+        expect(live).toBeEmptyDOMElement();
+        expect(changes).not.toHaveBeenCalled();
+      } finally {
+        observer.disconnect();
+      }
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 
   for (const [name, workouts] of [
     ['con il catalogo', WORKOUTS],
@@ -741,9 +786,7 @@ describe('versione nuova (T-933)', () => {
     it(`REQ-NFR-05: ${name}, la riga compare solo con una versione nuova`, () => {
       const onUpdate = vi.fn();
       const view = render(<HomeScreen {...props} workouts={workouts} onUpdate={onUpdate} />);
-      // Il contenitore c'è già prima: così il lettore di schermo annuncia la riga.
       const region = notice();
-      expect(region).toHaveAttribute('aria-live', 'polite');
       expect(region).toBeEmptyDOMElement();
       expect(screen.queryByText('Nuova versione')).toBeNull();
       expect(action()).toBeNull();

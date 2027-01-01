@@ -113,6 +113,23 @@ function LiveLevel({
   );
 }
 
+/** La zona nasce vuota anche se la versione è già pronta al ritorno nella Home. */
+function UpdateAnnouncement({ available }: { available: boolean }) {
+  const [message, setMessage] = useState('');
+
+  useEffect(() => {
+    // Dai al browser il tempo di registrare la zona vuota nell'albero di accessibilità.
+    const timer = window.setTimeout(() => setMessage(available ? 'Nuova versione' : ''), 100);
+    return () => window.clearTimeout(timer);
+  }, [available]);
+
+  return (
+    <p className="sr-only home-update-announcement" aria-live="polite" aria-atomic="true">
+      {message}
+    </p>
+  );
+}
+
 /** Home "Ho X minuti" (D-067, D-068): il colore è il tempo e si trascina. */
 export function HomeScreen({
   workouts,
@@ -195,10 +212,10 @@ export function HomeScreen({
     'data-pressed': pressed === key || undefined,
   });
 
-  // Il contenitore c'è sempre: il lettore di schermo annuncia ciò che vi compare.
+  const updateAvailable = update !== 'none';
   const notice = (
-    <div className="home-update" aria-live="polite">
-      {update !== 'none' && (
+    <div className="home-update">
+      {updateAvailable && (
         <>
           <span>Nuova versione</span>
           <button
@@ -246,6 +263,7 @@ export function HomeScreen({
       <>
         <main className="level-home l-empty" ref={root}>
           <h1 className="sr-only">Home Workout</h1>
+          <UpdateAnnouncement available={updateAvailable} />
           <div className="home-page">
             {bar}
             {notice}
@@ -333,6 +351,7 @@ export function HomeScreen({
         }}
       >
         <h1 className="sr-only">Home Workout</h1>
+        <UpdateAnnouncement available={updateAvailable} />
         <p className="sr-only" role="status">
           {minutes} minuti.{' '}
           {proposal ? proposal.workout.name : 'Nessun allenamento in questa categoria.'}
