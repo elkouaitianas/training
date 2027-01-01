@@ -6105,14 +6105,14 @@
     "role": "DEV-UI",
     "milestone": "M9",
     "deps": [],
-    "status": "APPROVED",
+    "status": "DONE",
     "owner": "claude-dev-t940",
     "developer": "claude-dev-t940",
     "reviewer": "claude-rev-t940",
     "completedBy": "claude-dev-t940",
-    "integratedBy": null,
+    "integratedBy": "claude-pm",
     "rounds": 1,
-    "updatedAt": "2027-01-01T18:32:36.613Z",
+    "updatedAt": "2027-01-01T18:33:07.814Z",
     "issue": 92,
     "branch": "claude/t-940",
     "commit": "43ab21428a19db73a7fad3af736f2ede18638186",
@@ -6194,6 +6194,14 @@
         "to": "APPROVED",
         "commit": "43ab21428a19db73a7fad3af736f2ede18638186",
         "review": "docs/reviews/T-940-r1.md"
+      },
+      {
+        "at": "2027-01-01T18:33:07.814Z",
+        "agent": "claude-pm",
+        "command": "done",
+        "from": "APPROVED",
+        "to": "DONE",
+        "commit": "43ab21428a19db73a7fad3af736f2ede18638186"
       }
     ]
   },
