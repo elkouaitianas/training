@@ -284,14 +284,20 @@ describe('App', () => {
     });
 
     it('REQ-SUG-01: dopo un allenamento, anche interrotto, la Home ne propone subito un altro', async () => {
+      const clock = vi.spyOn(performance, 'now').mockReturnValue(1000);
       await show(app());
       expect(proposed()).toBe('Core breve');
       click('Inizia');
       await act(async () => {});
+      // Un minuto: da qui l'allenamento entra nello storico (REQ-HIST-01).
+      clock.mockReturnValue(61_000);
       await backInSession();
       click('Termina allenamento');
       click('Sì, termina');
       await act(async () => {});
+      clock.mockRestore();
+      expect(history.add).toHaveBeenCalledTimes(1);
+      const reads = vi.mocked(history.list).mock.calls.length;
       await act(async () => {
         click('Fine');
         await vi.waitFor(() =>
@@ -300,8 +306,8 @@ describe('App', () => {
       });
       expect(busy()).toBe(false);
       expect(proposed()).toBe('Altro core');
-      // Lo storico non è stato riletto: la voce nuova basta.
-      expect(history.list).toHaveBeenCalledTimes(1);
+      // La Home non rilegge lo storico: la voce nuova basta.
+      expect(history.list).toHaveBeenCalledTimes(reads);
       expect(history.finish).toHaveBeenCalled();
     });
 
@@ -607,10 +613,11 @@ describe('App', () => {
       await settled();
     };
     await load('no');
-    expect(screen.getByRole('alert')).toHaveTextContent('Il file non è un JSON valido.');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Il file non è un JSON valido.');
     expect(await settingsRepo().get()).toMatchObject({ theme: 'dark', sound: true });
     await load(json);
-    expect(theme()).toBe('light');
+    // L'importazione legge e scrive più volte: il tempo dipende dal computer.
+    await waitFor(() => expect(theme()).toBe('light'));
     expect(screen.getByRole('switch', { name: 'Suoni' })).toHaveAttribute('aria-checked', 'false');
     anchor.mockRestore();
   });
