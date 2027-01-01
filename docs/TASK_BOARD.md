@@ -1,6 +1,6 @@
 # Home Workout · Coordinamento
 
-Aggiornamento del 2027-01-01 18:38 UTC · **68/76 integrati** · 3 disponibili · 0 inattivi
+Aggiornamento del 2027-01-01 18:40 UTC · **68/76 integrati** · 3 disponibili · 0 inattivi
 
 Questo file è generato. Prima di scegliere un task esegui `npm run agent -- list`. Un task inattivo resta assegnato.
 
@@ -85,7 +85,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | M9 · T-936 | [#86](https://github.com/elkouaitianas/training/issues/86) | DONE | claude-dev-t936 | T-935 | DEV-UI · Coach&#58; tocco in attesa e prova della velocità |
 | M9 · T-937 | [#88](https://github.com/elkouaitianas/training/issues/88) | DONE | claude-dev-t937 | T-933, T-935 | DEV-UI · Durata uguale ovunque e riga Nuova versione |
 | M9 · T-938 | [#89](https://github.com/elkouaitianas/training/issues/89) | DONE | codex-dev-938-a | T-503 | DEV-UI · Bozza delle statistiche (solo prototipo) |
-| M9 · T-939 | [#91](https://github.com/elkouaitianas/training/issues/91) | IN_REVIEW | claude-dev-t939 | — | DEV-UI · Proposta che varia e bordo del blu |
+| M9 · T-939 | [#91](https://github.com/elkouaitianas/training/issues/91) | APPROVED | claude-dev-t939 | — | DEV-UI · Proposta che varia e bordo del blu |
 | M9 · T-940 | [#92](https://github.com/elkouaitianas/training/issues/92) | DONE | claude-dev-t940 | — | DEV-UI · Finale che premia e avvii brevi |
 | M9 · T-941 | [#94](https://github.com/elkouaitianas/training/issues/94) | IN_PROGRESS | claude-dev-t941 | T-940 | DEV-UI · Storico con settimana e calendario |
 | M9 · T-942 | [#93](https://github.com/elkouaitianas/training/issues/93) | IN_REVIEW | claude-dev-t942 | — | DEV-UI · Vedi esercizi&#58; elenco subito visibile |
@@ -162,7 +162,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | T-936 | claude-dev-t936 | claude-dev-t936 | claude-rev-t936 | 1 | 0 | claude-dev-t936 | claude-pm | — | 2026-12-27 17:58 |
 | T-937 | codex-dev-937-a → codex-dev-937-d → claude-dev-t937 | claude-dev-t937 | claude-rev-t937 | 3 | 2 | claude-dev-t937 | claude-pm | — | 2027-01-01 13:20 |
 | T-938 | codex-dev-938-a | codex-dev-938-a | codex-review-938-b | 1 | 0 | codex-dev-938-a | claude-pm | — | 2026-12-30 19:56 |
-| T-939 | claude-dev-t939 | claude-dev-t939 | — | — | 0 | — | — | — | 2027-01-01 18:12 |
+| T-939 | claude-dev-t939 | claude-dev-t939 | claude-rev-t939 | 1 | 0 | claude-dev-t939 | — | — | 2027-01-01 18:40 |
 | T-940 | claude-dev-t940 | claude-dev-t940 | claude-rev-t940 | 1 | 0 | claude-dev-t940 | claude-pm | — | 2027-01-01 18:33 |
 | T-941 | claude-dev-t941 | claude-dev-t941 | — | — | 0 | — | — | — | 2027-01-01 18:38 |
 | T-942 | claude-dev-t942 | claude-dev-t942 | — | — | 0 | — | — | — | 2027-01-01 18:18 |
@@ -300,7 +300,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | claude-dev-t935 | 0 | 1 | 0 | 1 | 0 |
 | claude-dev-t936 | 0 | 1 | 0 | 1 | 0 |
 | claude-dev-t937 | 0 | 1 | 0 | 1 | 0 |
-| claude-dev-t939 | 1 | 1 | 0 | 0 | 0 |
+| claude-dev-t939 | 1 | 1 | 0 | 1 | 0 |
 | claude-dev-t940 | 0 | 1 | 0 | 1 | 0 |
 | claude-dev-t941 | 1 | 1 | 0 | 0 | 0 |
 | claude-dev-t942 | 1 | 1 | 0 | 0 | 0 |
@@ -316,6 +316,7 @@ Questo file è generato. Prima di scegliere un task esegui `npm run agent -- lis
 | claude-rev-t935 | 0 | 0 | 1 | 0 | 0 |
 | claude-rev-t936 | 0 | 0 | 1 | 0 | 0 |
 | claude-rev-t937 | 0 | 0 | 1 | 0 | 0 |
+| claude-rev-t939 | 0 | 0 | 1 | 0 | 0 |
 | claude-rev-t940 | 0 | 0 | 1 | 0 | 0 |
 | claude-review-104-b | 0 | 0 | 1 | 0 | 0 |
 | claude-review-202-a | 0 | 0 | 1 | 0 | 0 |
