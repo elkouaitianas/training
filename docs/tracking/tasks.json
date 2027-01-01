@@ -6230,14 +6230,14 @@
     "deps": [
       "T-940"
     ],
-    "status": "APPROVED",
+    "status": "DONE",
     "owner": "claude-dev-t941",
     "developer": "claude-dev-t941",
     "reviewer": "claude-rev-t941",
     "completedBy": "claude-dev-t941",
-    "integratedBy": null,
+    "integratedBy": "claude-pm",
     "rounds": 1,
-    "updatedAt": "2027-01-01T19:23:24.685Z",
+    "updatedAt": "2027-01-01T19:24:35.742Z",
     "issue": 94,
     "branch": "claude/t-941",
     "commit": "884db010594b1327889c19aca3e634b2e9acb089",
@@ -6305,6 +6305,14 @@
         "to": "APPROVED",
         "commit": "884db010594b1327889c19aca3e634b2e9acb089",
         "review": "docs/reviews/T-941-r1.md"
+      },
+      {
+        "at": "2027-01-01T19:24:35.742Z",
+        "agent": "claude-pm",
+        "command": "done",
+        "from": "APPROVED",
+        "to": "DONE",
+        "commit": "884db010594b1327889c19aca3e634b2e9acb089"
       }
     ]
   },
