@@ -5690,21 +5690,21 @@
       "T-933",
       "T-935"
     ],
-    "status": "IN_REVIEW",
+    "status": "APPROVED",
     "owner": "claude-dev-t937",
     "developer": "claude-dev-t937",
-    "reviewer": null,
-    "completedBy": null,
+    "reviewer": "claude-rev-t937",
+    "completedBy": "claude-dev-t937",
     "integratedBy": null,
-    "rounds": 2,
-    "updatedAt": "2027-01-01T13:16:23.234Z",
+    "rounds": 3,
+    "updatedAt": "2027-01-01T13:20:18.765Z",
     "issue": 88,
     "branch": "claude/t-937",
     "commit": "123e8c0f3a821c466fc844acbb4d26aac797f0b3",
     "pr": null,
     "checkpoint": "Durata e annuncio pronti; resta la posizione della riga",
     "reason": null,
-    "review": null,
+    "review": "docs/reviews/T-937-r3.md",
     "history": [
       {
         "at": "2026-12-28T21:48:17.557Z",
@@ -5925,6 +5925,15 @@
         "from": "IN_PROGRESS",
         "to": "IN_REVIEW",
         "commit": "123e8c0f3a821c466fc844acbb4d26aac797f0b3"
+      },
+      {
+        "at": "2027-01-01T13:20:18.765Z",
+        "agent": "claude-rev-t937",
+        "command": "approve",
+        "from": "IN_REVIEW",
+        "to": "APPROVED",
+        "commit": "123e8c0f3a821c466fc844acbb4d26aac797f0b3",
+        "review": "docs/reviews/T-937-r3.md"
       }
     ],
     "rejections": 2
